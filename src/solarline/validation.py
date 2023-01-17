@@ -1,0 +1,105 @@
+"""Boundary parsing: raw caller strings become exact typed values.
+
+Money is integer cents, rates are integer basis points, power is integer
+watts and energy integer watt-hours. Fractional cents are refused, never
+rounded; out-of-range values are refused, never clamped.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from decimal import Decimal, InvalidOperation
+
+from solarline.errors import InputError, bad_value
+
+_CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_INT_RE = re.compile(r"^-?\d+$")
+
+
+def parse_code(field: str, raw: str) -> str:
+    """Record identifiers: short, shell-safe, no whitespace."""
+    if not _CODE_RE.match(raw):
+        raise bad_value(field, "must be 1-64 chars of letters, digits, '.', '_' or '-'")
+    return raw
+
+
+def parse_text(field: str, raw: str) -> str:
+    text = raw.strip()
+    if not text:
+        raise bad_value(field, "must not be blank")
+    return text
+
+
+def parse_int(field: str, raw: str) -> int:
+    if not _INT_RE.match(raw.strip()):
+        raise bad_value(field, "must be a whole number")
+    return int(raw)
+
+
+def parse_cents(field: str, raw: str) -> int:
+    """Decimal dollars to integer cents; fractional cents refused."""
+    try:
+        amount = Decimal(raw.strip())
+    except InvalidOperation:
+        raise bad_value(field, "must be a decimal amount") from None
+    cents = amount * 100
+    if cents != cents.to_integral_value():
+        raise bad_value(field, "fractional cents are not accepted")
+    return int(cents)
+
+
+def parse_bp(field: str, raw: str) -> int:
+    """Basis points: 10000 bp is 100 percent."""
+    value = parse_int(field, raw)
+    if not 0 <= value <= 10000:
+        raise bad_value(field, "basis points must be between 0 and 10000")
+    return value
+
+
+def parse_date(field: str, raw: str) -> str:
+    """ISO calendar date, stored verbatim once proven real."""
+    try:
+        parsed = date.fromisoformat(raw.strip())
+    except ValueError:
+        raise InputError("bad_date", f"{field}: not an ISO date: {raw!r}") from None
+    return parsed.isoformat()
+
+
+def stored_date(value: str) -> date:
+    """Dates read back from storage were validated on the way in."""
+    return date.fromisoformat(value)
+
+
+def parse_bool(field: str, raw: str) -> bool:
+    lowered = raw.strip().lower()
+    if lowered in ("true", "yes", "1"):
+        return True
+    if lowered in ("false", "no", "0"):
+        return False
+    raise bad_value(field, "must be true or false")
+
+
+def escape_like(raw: str) -> str:
+    """Escape LIKE wildcards so caller text matches literally."""
+    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def check_range(field: str, value: int, minimum: int | None, maximum: int | None) -> int:
+    if minimum is not None and value < minimum:
+        raise bad_value(field, f"must be at least {minimum}")
+    if maximum is not None and value > maximum:
+        raise bad_value(field, f"must be at most {maximum}")
+    return value
+
+
+def require_non_negative(field: str, value: int) -> int:
+    if value < 0:
+        raise InputError(f"negative_{field}", f"{field} must not be negative")
+    return value
+
+
+def require_positive(field: str, value: int) -> int:
+    if value <= 0:
+        raise InputError(f"non_positive_{field}", f"{field} must be positive")
+    return value
