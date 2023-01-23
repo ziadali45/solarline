@@ -1,0 +1,63 @@
+"""Append-only migrations with literal DDL, applied atomically.
+
+Each migration is a version number and the exact statements that take
+the database from the previous version to it. Shipped DDL is never
+edited; a correction is a new migration.
+"""
+
+from __future__ import annotations
+
+from solarline.errors import InputError
+from solarline.store import Store
+
+Migration = tuple[int, tuple[str, ...]]
+
+_AUDIT_DDL = (
+    """
+    CREATE TABLE audit_log (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        at TEXT NOT NULL,
+        actor TEXT NOT NULL,
+        entity TEXT NOT NULL,
+        record_id TEXT NOT NULL,
+        action TEXT NOT NULL,
+        detail TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX audit_entity_idx ON audit_log (entity, record_id)",
+    "CREATE INDEX audit_actor_idx ON audit_log (actor, seq)",
+)
+
+MIGRATIONS: list[Migration] = [
+    (1, _AUDIT_DDL),
+]
+
+
+def schema_version(store: Store) -> int:
+    row = store.query_one("PRAGMA user_version")
+    return int(row["user_version"]) if row else 0
+
+
+def check_contiguous(migrations: list[Migration]) -> None:
+    versions = [version for version, _ in migrations]
+    if versions != list(range(1, len(versions) + 1)):
+        raise InputError("bad_schema", f"migration versions not contiguous: {versions}")
+
+
+def migrate(store: Store) -> int:
+    """Apply pending migrations in one transaction; return new version."""
+    check_contiguous(MIGRATIONS)
+    current = schema_version(store)
+    pending = [(v, ddl) for v, ddl in MIGRATIONS if v > current]
+    if not pending:
+        return current
+    with store.transaction():
+        for version, statements in pending:
+            for statement in statements:
+                store.execute(statement)
+            store.execute(f"PRAGMA user_version = {int(version)}")
+    return schema_version(store)
+
+
+def latest_version() -> int:
+    return MIGRATIONS[-1][0] if MIGRATIONS else 0
