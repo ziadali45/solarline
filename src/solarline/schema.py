@@ -30,6 +30,50 @@ _AUDIT_DDL = (
 
 MIGRATIONS: list[Migration] = [
     (1, _AUDIT_DDL),
+    (2, (
+    """
+    CREATE TABLE staff (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        email TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE customer (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        name TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        email TEXT NOT NULL,
+        phone TEXT,
+        credit_limit_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE site (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        customer_id TEXT NOT NULL,
+        address TEXT NOT NULL,
+        latitude_microdeg INTEGER NOT NULL,
+        longitude_microdeg INTEGER NOT NULL,
+        mounting TEXT NOT NULL,
+        usable_area_m2 INTEGER NOT NULL,
+        grid_region TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
