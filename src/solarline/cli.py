@@ -1,0 +1,175 @@
+"""Thin CLI generated from the catalog: parse, call, format.
+
+Exit codes: 0 answered, 1 negative or partial answer, 2 unusable
+input or environment. ``--json`` switches every answer to JSON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from typing import Any
+
+from solarline import __version__, audit, observability, schema
+from solarline.catalog import build_catalog
+from solarline.declarations import Entity
+from solarline.engine import Engine
+from solarline.errors import DomainError, InputError
+from solarline.store import Row, Store
+
+
+def _field_option(field_name: str) -> str:
+    return "--" + field_name.replace("_", "-")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="solarline", description=__doc__)
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("--db", default=os.environ.get("SOLARLINE_DB", "solarline.db"))
+    parser.add_argument("--actor", default=os.environ.get("SOLARLINE_ACTOR"))
+    parser.add_argument("--json", action="store_true", help="emit JSON")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("init", help="create or migrate the database")
+    sub.add_parser("health", help="report database and schema health")
+
+    audit_parser = sub.add_parser("audit", help="show the audit trail")
+    audit_parser.add_argument("--entity")
+    audit_parser.add_argument("--record")
+    audit_parser.add_argument("--limit", type=int, default=50)
+
+    catalog = build_catalog()
+    for entity in catalog.entities():
+        _add_entity_commands(sub, entity)
+    return parser
+
+
+def _add_entity_commands(sub: Any, entity: Entity) -> None:
+    group = sub.add_parser(entity.name, help=f"{entity.name} records")
+    actions = group.add_subparsers(dest="action", required=True)
+
+    create = actions.add_parser("create")
+    create.add_argument("id")
+    for field in entity.fields:
+        create.add_argument(
+            _field_option(field.name), dest=field.name, required=field.required
+        )
+
+    listing = actions.add_parser("list")
+    listing.add_argument("--state", choices=entity.states)
+    listing.add_argument("--limit", type=int, default=100)
+    listing.add_argument("--offset", type=int, default=0)
+
+    show = actions.add_parser("show")
+    show.add_argument("id")
+
+    update = actions.add_parser("update")
+    update.add_argument("id")
+    for field in entity.fields:
+        update.add_argument(_field_option(field.name), dest=field.name)
+
+    transition = actions.add_parser("transition")
+    transition.add_argument("id")
+    transition.add_argument("--to", required=True, choices=entity.states)
+
+
+def _emit(payload: Any, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(payload, indent=2, sort_keys=True, default=str))
+    elif isinstance(payload, list):
+        for row in payload:
+            print(_format_row(row))
+        if not payload:
+            print("(none)")
+    elif isinstance(payload, dict):
+        print(_format_row(payload))
+    else:
+        print(payload)
+
+
+def _format_row(row: Row) -> str:
+    parts = []
+    for key in sorted(row):
+        value = row[key]
+        if value is None:
+            continue
+        parts.append(f"{key}={value}")
+    return " ".join(parts)
+
+
+def _actor(args: argparse.Namespace) -> str:
+    return audit.require_actor(args.actor)
+
+
+def run(args: argparse.Namespace) -> int:
+    observability.configure()
+    store = Store(args.db)
+    try:
+        schema.migrate(store)
+        engine = Engine(store, build_catalog())
+        if args.command == "init":
+            _emit(
+                {"db": args.db, "schema_version": schema.schema_version(store)},
+                args.json,
+            )
+            return 0
+        if args.command == "health":
+            _emit(observability.health(store), args.json)
+            return 0
+        if args.command == "audit":
+            from solarline import permissions
+
+            permissions.authorize_read(store, args.actor)
+            rows = audit.history(store, args.entity, args.record, args.limit)
+            _emit(rows, args.json)
+            return 0
+        entity = engine.catalog.get(args.command)
+        if args.action == "create":
+            raw = {
+                f.name: getattr(args, f.name)
+                for f in entity.fields
+                if getattr(args, f.name) is not None
+            }
+            _emit(engine.create(entity.name, args.id, raw, _actor(args)), args.json)
+        elif args.action == "update":
+            raw = {
+                f.name: getattr(args, f.name)
+                for f in entity.fields
+                if getattr(args, f.name) is not None
+            }
+            _emit(engine.update(entity.name, args.id, raw, _actor(args)), args.json)
+        elif args.action == "transition":
+            _emit(
+                engine.transition(entity.name, args.id, args.to, _actor(args)),
+                args.json,
+            )
+        elif args.action == "show":
+            _emit(engine.show(entity.name, args.id, args.actor), args.json)
+        elif args.action == "list":
+            rows = engine.list(
+                entity.name, args.actor, args.state, args.limit, args.offset
+            )
+            _emit(rows, args.json)
+        else:  # pragma: no cover - argparse constrains actions
+            raise InputError("bad_value", f"unknown action {args.action}")
+        return 0
+    finally:
+        store.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return run(args)
+    except DomainError as error:
+        if getattr(args, "json", False):
+            print(
+                json.dumps({"error": error.code, "message": error.message}),
+                file=sys.stderr,
+            )
+        else:
+            print(f"error [{error.code}]: {error.message}", file=sys.stderr)
+        return error.exit_code
