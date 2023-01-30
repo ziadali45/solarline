@@ -74,6 +74,41 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (3, (
+    """
+    CREATE TABLE survey (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        surveyor_id TEXT NOT NULL,
+        surveyed_on TEXT NOT NULL,
+        roof_pitch_deg INTEGER NOT NULL,
+        azimuth_deg INTEGER NOT NULL,
+        shading_loss_bp INTEGER NOT NULL,
+        structure TEXT NOT NULL,
+        notes TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE yield_estimate (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        survey_id TEXT NOT NULL,
+        capacity_w INTEGER NOT NULL,
+        specific_yield_wh_per_w INTEGER NOT NULL,
+        system_loss_bp INTEGER NOT NULL,
+        annual_yield_wh INTEGER NOT NULL,
+        confidence_bp INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
