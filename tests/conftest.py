@@ -88,3 +88,20 @@ def make_site(engine: Engine, site_id: str = "site1", actor: str = "boss") -> No
 
 def as_json(text: str) -> object:
     return json.loads(text)
+
+
+def make_survey(engine: Engine, survey_id: str = "sv1", actor: str = "boss") -> None:
+    engine.create(
+        "survey",
+        survey_id,
+        {
+            "site_id": "site1",
+            "surveyor_id": actor,
+            "surveyed_on": "2026-12-20",
+            "roof_pitch_deg": "30",
+            "azimuth_deg": "180",
+            "shading_loss_bp": "1000",
+            "structure": "sound",
+        },
+        actor,
+    )
