@@ -109,6 +109,62 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (4, (
+    """
+    CREATE TABLE panel_model (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        manufacturer TEXT NOT NULL,
+        model_code TEXT NOT NULL,
+        watt_peak INTEGER NOT NULL,
+        area_cm2 INTEGER NOT NULL,
+        efficiency_bp INTEGER NOT NULL,
+        voc_mv INTEGER NOT NULL,
+        isc_ma INTEGER NOT NULL,
+        unit_price_cents INTEGER NOT NULL,
+        warranty_years INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE inverter_model (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        manufacturer TEXT NOT NULL,
+        model_code TEXT NOT NULL,
+        rated_w INTEGER NOT NULL,
+        max_dc_v INTEGER NOT NULL,
+        mppt_count INTEGER NOT NULL,
+        peak_efficiency_bp INTEGER NOT NULL,
+        phase TEXT NOT NULL,
+        unit_price_cents INTEGER NOT NULL,
+        warranty_years INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE battery_model (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        manufacturer TEXT NOT NULL,
+        model_code TEXT NOT NULL,
+        capacity_wh INTEGER NOT NULL,
+        max_discharge_w INTEGER NOT NULL,
+        depth_of_discharge_bp INTEGER NOT NULL,
+        cycle_life INTEGER NOT NULL,
+        chemistry TEXT NOT NULL,
+        unit_price_cents INTEGER NOT NULL,
+        warranty_years INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
