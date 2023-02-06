@@ -105,3 +105,60 @@ def make_survey(engine: Engine, survey_id: str = "sv1", actor: str = "boss") -> 
         },
         actor,
     )
+
+
+def make_panel(engine: Engine, panel_id: str = "p550", actor: str = "boss") -> None:
+    engine.create(
+        "panel_model",
+        panel_id,
+        {
+            "manufacturer": "Helios",
+            "model_code": "H-550",
+            "watt_peak": "550",
+            "area_cm2": "22700",
+            "efficiency_bp": "2130",
+            "voc_mv": "49800",
+            "isc_ma": "13900",
+            "unit_price_cents": "120.00",
+            "warranty_years": "25",
+        },
+        actor,
+    )
+
+
+def make_inverter(engine: Engine, inverter_id: str = "inv10", actor: str = "boss") -> None:
+    engine.create(
+        "inverter_model",
+        inverter_id,
+        {
+            "manufacturer": "Voltwerk",
+            "model_code": "V-10K",
+            "rated_w": "10000",
+            "max_dc_v": "1000",
+            "mppt_count": "3",
+            "peak_efficiency_bp": "9780",
+            "phase": "three",
+            "unit_price_cents": "1800.00",
+            "warranty_years": "10",
+        },
+        actor,
+    )
+
+
+def make_battery(engine: Engine, battery_id: str = "bat10", actor: str = "boss") -> None:
+    engine.create(
+        "battery_model",
+        battery_id,
+        {
+            "manufacturer": "Storecell",
+            "model_code": "S-10",
+            "capacity_wh": "10240",
+            "max_discharge_w": "5000",
+            "depth_of_discharge_bp": "9000",
+            "cycle_life": "6000",
+            "chemistry": "lfp",
+            "unit_price_cents": "3200.00",
+            "warranty_years": "10",
+        },
+        actor,
+    )
