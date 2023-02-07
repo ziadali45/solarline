@@ -162,3 +162,22 @@ def make_battery(engine: Engine, battery_id: str = "bat10", actor: str = "boss")
         },
         actor,
     )
+
+
+def make_quote(engine: Engine, quote_id: str = "q1", actor: str = "boss") -> None:
+    engine.create(
+        "quote",
+        quote_id,
+        {
+            "customer_id": "acme",
+            "site_id": "site1",
+            "capacity_w": "10000",
+            "subtotal_cents": "10000.00",
+            "discount_bp": "1000",
+            "tax_bp": "2000",
+            "total_cents": "10800.00",
+            "valid_until": "2027-01-31",
+            "finance": "cash",
+        },
+        actor,
+    )
