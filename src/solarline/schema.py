@@ -165,6 +165,42 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (5, (
+    """
+    CREATE TABLE quote (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        customer_id TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        yield_estimate_id TEXT,
+        capacity_w INTEGER NOT NULL,
+        subtotal_cents INTEGER NOT NULL,
+        discount_bp INTEGER NOT NULL,
+        tax_bp INTEGER NOT NULL,
+        total_cents INTEGER NOT NULL,
+        valid_until TEXT NOT NULL,
+        finance TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE quote_line (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        quote_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        description TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        unit_price_cents INTEGER NOT NULL,
+        line_total_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
