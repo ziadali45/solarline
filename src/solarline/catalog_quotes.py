@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import bp, cents, day, enum, integer, linear, ref, text
+from solarline.declarations import Entity, bp, cents, day, enum, integer, linear, ref, text
 from solarline.engine import Catalog
 
-QUOTE = linear(
+QUOTE = Entity(
     name="quote",
     fields=(
         ref("customer_id", "customer"),
@@ -19,7 +19,15 @@ QUOTE = linear(
         day("valid_until"),
         enum("finance", ("cash", "loan", "lease", "ppa")),
     ),
-    states=("draft", "sent", "accepted", "declined", "expired"),
+    states=("draft", "sent", "accepted", "declined", "expired", "cancelled"),
+    transitions={
+        "draft": ("sent", "cancelled"),
+        "sent": ("accepted", "declined", "expired", "cancelled"),
+        "accepted": (),
+        "declined": (),
+        "expired": (),
+        "cancelled": (),
+    },
     create_permission="commercial.write",
     update_permission="commercial.write",
     manage_permission="commercial.manage",
