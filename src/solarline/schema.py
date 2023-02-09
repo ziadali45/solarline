@@ -201,6 +201,40 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (6, (
+    """
+    CREATE TABLE permit (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        authority TEXT NOT NULL,
+        reference TEXT,
+        submitted_on TEXT,
+        expires_on TEXT,
+        fee_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE grid_connection (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        network_operator TEXT NOT NULL,
+        export_limit_w INTEGER NOT NULL,
+        connection_type TEXT NOT NULL,
+        meter_point_id TEXT,
+        energised_on TEXT,
+        connection_fee_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
