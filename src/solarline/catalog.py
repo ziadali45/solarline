@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import catalog_equipment, catalog_people, catalog_permits, catalog_projects, catalog_quotes, catalog_survey
+from solarline import catalog_commissioning, catalog_equipment, catalog_people, catalog_permits, catalog_projects, catalog_quotes, catalog_survey
 from solarline.engine import Catalog
 
 
@@ -14,4 +14,5 @@ def build_catalog() -> Catalog:
     catalog_quotes.register(catalog)
     catalog_permits.register(catalog)
     catalog_projects.register(catalog)
+    catalog_commissioning.register(catalog)
     return catalog
