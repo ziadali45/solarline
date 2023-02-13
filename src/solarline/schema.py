@@ -235,6 +235,52 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (7, (
+    """
+    CREATE TABLE project (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        quote_id TEXT,
+        manager_id TEXT NOT NULL,
+        capacity_w INTEGER NOT NULL,
+        planned_start TEXT NOT NULL,
+        planned_finish TEXT NOT NULL,
+        budget_cents INTEGER NOT NULL,
+        progress_bp INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE crew (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        name TEXT NOT NULL,
+        lead_id TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        specialism TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE assignment (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        crew_id TEXT NOT NULL,
+        starts_on TEXT NOT NULL,
+        ends_on TEXT NOT NULL,
+        role TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
