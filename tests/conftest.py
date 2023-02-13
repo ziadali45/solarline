@@ -181,3 +181,20 @@ def make_quote(engine: Engine, quote_id: str = "q1", actor: str = "boss") -> Non
         },
         actor,
     )
+
+
+def make_project(engine: Engine, project_id: str = "pr1", actor: str = "boss") -> None:
+    engine.create(
+        "project",
+        project_id,
+        {
+            "site_id": "site1",
+            "manager_id": actor,
+            "capacity_w": "10000",
+            "planned_start": "2027-02-01",
+            "planned_finish": "2027-02-12",
+            "budget_cents": "9000.00",
+            "progress_bp": "0",
+        },
+        actor,
+    )
