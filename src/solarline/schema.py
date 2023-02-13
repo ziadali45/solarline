@@ -281,6 +281,40 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (8, (
+    """
+    CREATE TABLE commissioning_test (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        tester_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        measured_value INTEGER NOT NULL,
+        unit TEXT NOT NULL,
+        pass_threshold INTEGER NOT NULL,
+        tested_on TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE inspection (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        inspector_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        inspected_on TEXT NOT NULL,
+        soiling_loss_bp INTEGER NOT NULL,
+        hotspots_found INTEGER NOT NULL,
+        findings TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
