@@ -315,6 +315,38 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (9, (
+    """
+    CREATE TABLE telemetry_import (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        source TEXT NOT NULL,
+        period_start TEXT NOT NULL,
+        period_end TEXT NOT NULL,
+        rows_received INTEGER NOT NULL,
+        rows_accepted INTEGER NOT NULL,
+        checksum TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE meter_reading (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        channel TEXT NOT NULL,
+        reading_on TEXT NOT NULL,
+        energy_wh INTEGER NOT NULL,
+        quality TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
