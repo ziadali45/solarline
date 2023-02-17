@@ -347,6 +347,53 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (10, (
+    """
+    CREATE TABLE fault_ticket (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        category TEXT NOT NULL,
+        severity TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        reported_on TEXT NOT NULL,
+        due_on TEXT NOT NULL,
+        assignee_id TEXT,
+        lost_yield_wh INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE maintenance_plan (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        interval_days INTEGER NOT NULL,
+        next_due_on TEXT NOT NULL,
+        visit_price_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE maintenance_visit (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        plan_id TEXT NOT NULL,
+        crew_id TEXT,
+        scheduled_on TEXT NOT NULL,
+        completed_on TEXT,
+        outcome TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
