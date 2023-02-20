@@ -426,6 +426,37 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (12, (
+    """
+    CREATE TABLE spare_part (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        sku TEXT NOT NULL,
+        description TEXT NOT NULL,
+        category TEXT NOT NULL,
+        reorder_level INTEGER NOT NULL,
+        unit_cost_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE stock_movement (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        part_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        quantity_delta INTEGER NOT NULL,
+        moved_on TEXT NOT NULL,
+        site_id TEXT,
+        reference TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
