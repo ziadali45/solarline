@@ -394,6 +394,38 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (11, (
+    """
+    CREATE TABLE warranty (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        component TEXT NOT NULL,
+        manufacturer TEXT NOT NULL,
+        serial_number TEXT,
+        starts_on TEXT NOT NULL,
+        expires_on TEXT NOT NULL,
+        cover_limit_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE rma (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        warranty_id TEXT NOT NULL,
+        fault_summary TEXT NOT NULL,
+        raised_on TEXT NOT NULL,
+        manufacturer_reference TEXT,
+        claim_value_cents INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
