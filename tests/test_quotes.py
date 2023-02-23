@@ -5,24 +5,19 @@ import pytest
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.finance_math import line_total_cents, quote_total_cents
-from tests.conftest import make_admin, make_customer, make_quote, make_site
+from tests.conftest import make_quote, seed_site
 
-
-def seeded(engine: Engine) -> None:
-    make_admin(engine)
-    make_customer(engine)
-    make_site(engine)
 
 
 def test_quote_total_matches_arithmetic(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     make_quote(engine)
     row = engine.show("quote", "q1", "boss")
     assert row["total_cents"] == quote_total_cents(1_000_000, 1000, 2000)
 
 
 def test_quote_acceptance_flow(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     make_quote(engine)
     assert engine.transition("quote", "q1", "sent", "boss")["state"] == "sent"
     assert engine.transition("quote", "q1", "accepted", "boss")["state"] == "accepted"
@@ -31,7 +26,7 @@ def test_quote_acceptance_flow(engine: Engine) -> None:
 
 
 def test_quote_lines_sum_to_subtotal(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     make_quote(engine)
     lines = [
         ("panel", 19, "120.00"),
