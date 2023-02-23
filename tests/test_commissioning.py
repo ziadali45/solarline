@@ -4,18 +4,12 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import make_admin, make_customer, make_project, make_site
+from tests.conftest import make_project, seed_site
 
-
-def seeded(engine: Engine) -> None:
-    make_admin(engine)
-    make_customer(engine)
-    make_site(engine)
-    make_project(engine)
 
 
 def test_failed_test_retests_to_pass(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     engine.create(
         "commissioning_test",
         "ct1",
@@ -40,7 +34,7 @@ def test_failed_test_retests_to_pass(engine: Engine) -> None:
 
 
 def test_inspection_actions_flow(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     engine.create(
         "inspection",
         "in1",

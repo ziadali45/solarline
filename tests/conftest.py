@@ -198,3 +198,10 @@ def make_project(engine: Engine, project_id: str = "pr1", actor: str = "boss") -
         },
         actor,
     )
+
+
+def seed_site(engine: Engine, actor: str = "boss") -> None:
+    """Admin, customer and site: the base most area tests stand on."""
+    make_admin(engine, actor)
+    make_customer(engine, actor=actor)
+    make_site(engine, actor=actor)

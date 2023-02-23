@@ -1,17 +1,12 @@
 """Telemetry import and meter reading records."""
 
 from solarline.engine import Engine
-from tests.conftest import make_admin, make_customer, make_site
+from tests.conftest import seed_site
 
-
-def seeded(engine: Engine) -> None:
-    make_admin(engine)
-    make_customer(engine)
-    make_site(engine)
 
 
 def test_import_applies_after_validation(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     engine.create(
         "telemetry_import",
         "ti1",
@@ -30,7 +25,7 @@ def test_import_applies_after_validation(engine: Engine) -> None:
 
 
 def test_readings_by_channel(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     for index, (channel, energy) in enumerate(
         [("generation", 42000), ("export", 15000), ("import", 9000)]
     ):

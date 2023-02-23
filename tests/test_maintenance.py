@@ -1,17 +1,12 @@
 """Fault ticket and maintenance plan/visit flow."""
 
 from solarline.engine import Engine
-from tests.conftest import make_admin, make_customer, make_site
+from tests.conftest import seed_site
 
-
-def seeded(engine: Engine) -> None:
-    make_admin(engine)
-    make_customer(engine)
-    make_site(engine)
 
 
 def test_fault_resolved_and_reopened(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     engine.create(
         "fault_ticket",
         "ft1",
@@ -34,7 +29,7 @@ def test_fault_resolved_and_reopened(engine: Engine) -> None:
 
 
 def test_maintenance_plan_and_visit(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     engine.create(
         "maintenance_plan",
         "mp1",

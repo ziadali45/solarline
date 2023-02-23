@@ -4,17 +4,12 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import make_admin, make_customer, make_project, make_site
+from tests.conftest import make_project, seed_site
 
-
-def seeded(engine: Engine) -> None:
-    make_admin(engine)
-    make_customer(engine)
-    make_site(engine)
 
 
 def test_project_to_handover(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     make_project(engine)
     for target in ("scheduled", "installing", "commissioning", "handover", "complete"):
         row = engine.transition("project", "pr1", target, "boss")
@@ -24,7 +19,7 @@ def test_project_to_handover(engine: Engine) -> None:
 
 
 def test_crew_assignment(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     make_project(engine)
     engine.create(
         "crew",
@@ -50,7 +45,7 @@ def test_crew_assignment(engine: Engine) -> None:
 
 
 def test_progress_bp_bounded(engine: Engine) -> None:
-    seeded(engine)
+    seed_site(engine)
     make_project(engine)
     row = engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
     assert row["progress_bp"] == 4500
