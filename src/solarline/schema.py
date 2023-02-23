@@ -457,6 +457,54 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (13, (
+    """
+    CREATE TABLE milestone (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        label TEXT NOT NULL,
+        share_bp INTEGER NOT NULL,
+        amount_cents INTEGER NOT NULL,
+        due_on TEXT NOT NULL,
+        trigger TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE invoice (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        customer_id TEXT NOT NULL,
+        milestone_id TEXT,
+        number TEXT NOT NULL,
+        subtotal_cents INTEGER NOT NULL,
+        tax_bp INTEGER NOT NULL,
+        total_cents INTEGER NOT NULL,
+        issued_on TEXT NOT NULL,
+        due_on TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE payment (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        invoice_id TEXT NOT NULL,
+        amount_cents INTEGER NOT NULL,
+        received_on TEXT NOT NULL,
+        method TEXT NOT NULL,
+        reference TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
