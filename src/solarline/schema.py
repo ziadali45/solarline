@@ -505,6 +505,51 @@ MIGRATIONS: list[Migration] = [
     )
     """,
     )),
+    (14, (
+    """
+    CREATE TABLE document (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT,
+        kind TEXT NOT NULL,
+        title TEXT NOT NULL,
+        storage_ref TEXT NOT NULL,
+        checksum TEXT,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE task (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        title TEXT NOT NULL,
+        site_id TEXT,
+        assignee_id TEXT,
+        due_on TEXT NOT NULL,
+        priority TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE safety_permit (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        issued_by_id TEXT NOT NULL,
+        valid_from TEXT NOT NULL,
+        valid_until TEXT NOT NULL,
+        risk_assessment_done INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    )),
 ]
 
 
