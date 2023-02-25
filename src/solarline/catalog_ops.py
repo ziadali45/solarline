@@ -23,9 +23,6 @@ DOCUMENT = Entity(
         "superseded": ("archived",),
         "archived": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     summary_fields=("kind", "title"),
 )
 
@@ -45,13 +42,10 @@ TASK = Entity(
         "done": (),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     summary_fields=("title", "due_on", "priority"),
 )
 
-SAFETY_PERMIT = Entity(
+SAFETY_PERMIT = seated("engineering", 
     name="safety_permit",
     fields=(
         ref("project_id", "project"),
@@ -68,9 +62,6 @@ SAFETY_PERMIT = Entity(
         "closed": (),
         "revoked": (),
     },
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("project_id",),
     summary_fields=("project_id", "kind", "valid_until"),
 )

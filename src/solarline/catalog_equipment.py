@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import bp, cents, enum, integer, linear, text
+from solarline.declarations import seated, seated_linear, bp, cents, enum, integer, linear, text
 from solarline.engine import Catalog
 
-PANEL_MODEL = linear(
+PANEL_MODEL = seated_linear("engineering", 
     name="panel_model",
     fields=(
         text("manufacturer"),
@@ -19,13 +19,10 @@ PANEL_MODEL = linear(
         integer("warranty_years", minimum=0),
     ),
     states=("listed", "preferred", "discontinued"),
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     summary_fields=("manufacturer", "model_code", "watt_peak"),
 )
 
-INVERTER_MODEL = linear(
+INVERTER_MODEL = seated_linear("engineering", 
     name="inverter_model",
     fields=(
         text("manufacturer"),
@@ -39,13 +36,10 @@ INVERTER_MODEL = linear(
         integer("warranty_years", minimum=0),
     ),
     states=("listed", "preferred", "discontinued"),
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     summary_fields=("manufacturer", "model_code", "rated_w"),
 )
 
-BATTERY_MODEL = linear(
+BATTERY_MODEL = seated_linear("engineering", 
     name="battery_model",
     fields=(
         text("manufacturer"),
@@ -59,9 +53,6 @@ BATTERY_MODEL = linear(
         integer("warranty_years", minimum=0),
     ),
     states=("listed", "preferred", "discontinued"),
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     summary_fields=("manufacturer", "model_code", "capacity_wh"),
 )
 

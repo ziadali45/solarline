@@ -35,9 +35,6 @@ PROJECT = Entity(
         "complete": (),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "capacity_w", "progress_bp"),
 )
@@ -56,9 +53,6 @@ CREW = Entity(
         "stood_down": ("active", "disbanded"),
         "disbanded": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     summary_fields=("name", "specialism", "size"),
 )
 
@@ -78,9 +72,6 @@ ASSIGNMENT = Entity(
         "done": (),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("project_id", "crew_id"),
     summary_fields=("project_id", "crew_id", "starts_on"),
 )

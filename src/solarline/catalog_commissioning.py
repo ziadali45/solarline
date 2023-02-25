@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, bp, day, enum, integer, ref, text
+from solarline.declarations import seated, seated_linear, bp, day, enum, integer, ref, text
 from solarline.engine import Catalog
 
-COMMISSIONING_TEST = Entity(
+COMMISSIONING_TEST = seated("engineering", 
     name="commissioning_test",
     fields=(
         ref("project_id", "project"),
@@ -34,14 +34,11 @@ COMMISSIONING_TEST = Entity(
         "failed": ("retest",),
         "retest": ("passed", "failed"),
     },
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("project_id",),
     summary_fields=("project_id", "kind", "measured_value"),
 )
 
-INSPECTION = Entity(
+INSPECTION = seated("engineering", 
     name="inspection",
     fields=(
         ref("site_id", "site"),
@@ -60,9 +57,6 @@ INSPECTION = Entity(
         "closed": (),
         "cancelled": (),
     },
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "kind", "inspected_on"),
 )
