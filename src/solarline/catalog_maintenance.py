@@ -29,9 +29,6 @@ FAULT_TICKET = Entity(
         "closed": (),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "category", "severity", "due_on"),
 )
@@ -51,9 +48,6 @@ MAINTENANCE_PLAN = Entity(
         "paused": ("active", "ended"),
         "ended": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "kind", "next_due_on"),
 )
@@ -74,9 +68,6 @@ MAINTENANCE_VISIT = Entity(
         "missed": ("scheduled",),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("plan_id",),
     summary_fields=("plan_id", "scheduled_on"),
 )

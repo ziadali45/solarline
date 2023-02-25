@@ -25,14 +25,11 @@ PERMIT = Entity(
         "expired": ("draft",),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "kind", "authority"),
 )
 
-GRID_CONNECTION = Entity(
+GRID_CONNECTION = seated("engineering", 
     name="grid_connection",
     fields=(
         ref("site_id", "site"),
@@ -52,9 +49,6 @@ GRID_CONNECTION = Entity(
         "suspended": ("energised",),
         "cancelled": (),
     },
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "network_operator", "export_limit_w"),
 )

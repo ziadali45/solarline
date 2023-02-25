@@ -16,9 +16,6 @@ SPARE_PART = Entity(
     ),
     states=("stocked", "discontinued"),
     transitions={"stocked": ("discontinued",), "discontinued": ("stocked",)},
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     summary_fields=("sku", "description", "reorder_level"),
 )
 
@@ -38,9 +35,6 @@ STOCK_MOVEMENT = Entity(
         "verified": ("reversed",),
         "reversed": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("part_id", "quantity_delta"),
     summary_fields=("part_id", "kind", "quantity_delta"),
 )

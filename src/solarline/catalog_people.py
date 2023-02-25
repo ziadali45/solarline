@@ -79,9 +79,6 @@ SITE = Entity(
         "decommissioned": (),
         "cancelled": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("customer_id",),
     summary_fields=("address", "mounting", "grid_region"),
 )

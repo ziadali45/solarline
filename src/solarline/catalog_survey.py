@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import bp, day, enum, integer, linear, ref, text
+from solarline.declarations import seated, seated_linear, bp, day, enum, integer, linear, ref, text
 from solarline.engine import Catalog
 
-SURVEY = linear(
+SURVEY = seated_linear("engineering", 
     name="survey",
     fields=(
         ref("site_id", "site"),
@@ -18,14 +18,11 @@ SURVEY = linear(
         text("notes", required=False),
     ),
     states=("draft", "complete", "approved", "superseded"),
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "structure"),
 )
 
-YIELD_ESTIMATE = linear(
+YIELD_ESTIMATE = seated_linear("engineering", 
     name="yield_estimate",
     fields=(
         ref("site_id", "site"),
@@ -37,9 +34,6 @@ YIELD_ESTIMATE = linear(
         bp("confidence_bp"),
     ),
     states=("draft", "issued", "accepted", "superseded"),
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("site_id", "survey_id"),
     summary_fields=("site_id", "capacity_w", "annual_yield_wh"),
 )

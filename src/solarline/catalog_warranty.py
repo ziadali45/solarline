@@ -23,9 +23,6 @@ WARRANTY = Entity(
         "expired": (),
         "void": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "component", "expires_on"),
 )
@@ -48,9 +45,6 @@ RMA = Entity(
         "rejected": ("closed",),
         "closed": (),
     },
-    create_permission="ops.write",
-    update_permission="ops.write",
-    manage_permission="ops.manage",
     readonly_fields=("warranty_id",),
     summary_fields=("warranty_id", "raised_on", "claim_value_cents"),
 )
