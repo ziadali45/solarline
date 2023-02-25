@@ -113,3 +113,32 @@ def linear(name: str, states: tuple[str, ...], **kw: object) -> Entity:
     all_states = states + ("cancelled",)
     transitions["cancelled"] = ()
     return Entity(name=name, states=all_states, transitions=transitions, **kw)  # type: ignore[arg-type]
+
+
+SEATS: dict[str, tuple[str, str]] = {
+    "ops": ("ops.write", "ops.manage"),
+    "engineering": ("engineering.write", "engineering.manage"),
+    "commercial": ("commercial.write", "commercial.manage"),
+    "finance": ("finance.write", "finance.manage"),
+}
+
+
+def seated(seat: str, **kw: object) -> Entity:
+    """Entity whose create/update/manage seats follow one discipline."""
+    write, manage = SEATS[seat]
+    return Entity(
+        create_permission=write,
+        update_permission=write,
+        manage_permission=manage,
+        **kw,  # type: ignore[arg-type]
+    )
+
+
+def seated_linear(seat: str, **kw: object) -> Entity:
+    write, manage = SEATS[seat]
+    return linear(
+        create_permission=write,
+        update_permission=write,
+        manage_permission=manage,
+        **kw,
+    )

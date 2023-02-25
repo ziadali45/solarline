@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, bp, cents, day, enum, integer, linear, ref, text
+from solarline.declarations import seated, seated_linear, bp, cents, day, enum, integer, linear, ref, text
 from solarline.engine import Catalog
 
-QUOTE = Entity(
+QUOTE = seated("commercial", 
     name="quote",
     fields=(
         ref("customer_id", "customer"),
@@ -28,14 +28,11 @@ QUOTE = Entity(
         "expired": (),
         "cancelled": (),
     },
-    create_permission="commercial.write",
-    update_permission="commercial.write",
-    manage_permission="commercial.manage",
     readonly_fields=("customer_id", "site_id"),
     summary_fields=("customer_id", "capacity_w", "total_cents"),
 )
 
-QUOTE_LINE = linear(
+QUOTE_LINE = seated_linear("commercial", 
     name="quote_line",
     fields=(
         ref("quote_id", "quote"),
@@ -46,9 +43,6 @@ QUOTE_LINE = linear(
         cents("line_total_cents", minimum=0),
     ),
     states=("included", "optional", "excluded"),
-    create_permission="commercial.write",
-    update_permission="commercial.write",
-    manage_permission="commercial.manage",
     readonly_fields=("quote_id",),
     summary_fields=("quote_id", "kind", "line_total_cents"),
 )

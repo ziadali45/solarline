@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, day, enum, integer, ref, text
+from solarline.declarations import seated, seated_linear, day, enum, integer, ref, text
 from solarline.engine import Catalog
 
-TELEMETRY_IMPORT = Entity(
+TELEMETRY_IMPORT = seated("engineering", 
     name="telemetry_import",
     fields=(
         ref("site_id", "site"),
@@ -23,14 +23,11 @@ TELEMETRY_IMPORT = Entity(
         "applied": (),
         "rejected": (),
     },
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("site_id",),
     summary_fields=("site_id", "source", "rows_accepted"),
 )
 
-METER_READING = Entity(
+METER_READING = seated("engineering", 
     name="meter_reading",
     fields=(
         ref("site_id", "site"),
@@ -46,9 +43,6 @@ METER_READING = Entity(
         "disputed": ("verified", "superseded"),
         "superseded": (),
     },
-    create_permission="engineering.write",
-    update_permission="engineering.write",
-    manage_permission="engineering.manage",
     readonly_fields=("site_id", "channel", "reading_on"),
     summary_fields=("site_id", "channel", "energy_wh"),
 )

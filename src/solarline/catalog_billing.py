@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, bp, cents, day, enum, ref, text
+from solarline.declarations import seated, seated_linear, bp, cents, day, enum, ref, text
 from solarline.engine import Catalog
 
-MILESTONE = Entity(
+MILESTONE = seated("finance", 
     name="milestone",
     fields=(
         ref("project_id", "project"),
@@ -23,14 +23,11 @@ MILESTONE = Entity(
         "paid": (),
         "cancelled": (),
     },
-    create_permission="finance.write",
-    update_permission="finance.write",
-    manage_permission="finance.manage",
     readonly_fields=("project_id",),
     summary_fields=("project_id", "label", "amount_cents", "due_on"),
 )
 
-INVOICE = Entity(
+INVOICE = seated("finance", 
     name="invoice",
     fields=(
         ref("customer_id", "customer"),
@@ -51,14 +48,11 @@ INVOICE = Entity(
         "paid": (),
         "void": (),
     },
-    create_permission="finance.write",
-    update_permission="finance.write",
-    manage_permission="finance.manage",
     readonly_fields=("customer_id", "number"),
     summary_fields=("customer_id", "number", "total_cents", "due_on"),
 )
 
-PAYMENT = Entity(
+PAYMENT = seated("finance", 
     name="payment",
     fields=(
         ref("invoice_id", "invoice"),
@@ -74,9 +68,6 @@ PAYMENT = Entity(
         "bounced": (),
         "refunded": (),
     },
-    create_permission="finance.write",
-    update_permission="finance.write",
-    manage_permission="finance.manage",
     readonly_fields=("invoice_id", "amount_cents"),
     summary_fields=("invoice_id", "amount_cents", "received_on"),
 )
