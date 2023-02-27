@@ -30,8 +30,10 @@ _AUDIT_DDL = (
 
 MIGRATIONS: list[Migration] = [
     (1, _AUDIT_DDL),
-    (2, (
-    """
+    (
+        2,
+        (
+            """
     CREATE TABLE staff (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -43,7 +45,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE customer (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -57,7 +59,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE site (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -73,9 +75,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (3, (
-    """
+        ),
+    ),
+    (
+        3,
+        (
+            """
     CREATE TABLE survey (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -92,7 +97,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE yield_estimate (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -108,9 +113,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (4, (
-    """
+        ),
+    ),
+    (
+        4,
+        (
+            """
     CREATE TABLE panel_model (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -128,7 +136,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE inverter_model (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -146,7 +154,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE battery_model (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -164,9 +172,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (5, (
-    """
+        ),
+    ),
+    (
+        5,
+        (
+            """
     CREATE TABLE quote (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -185,7 +196,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE quote_line (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -200,9 +211,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (6, (
-    """
+        ),
+    ),
+    (
+        6,
+        (
+            """
     CREATE TABLE permit (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -218,7 +232,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE grid_connection (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -234,9 +248,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (7, (
-    """
+        ),
+    ),
+    (
+        7,
+        (
+            """
     CREATE TABLE project (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -253,7 +270,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE crew (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -266,7 +283,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE assignment (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -280,9 +297,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (8, (
-    """
+        ),
+    ),
+    (
+        8,
+        (
+            """
     CREATE TABLE commissioning_test (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -298,7 +318,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE inspection (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -314,9 +334,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (9, (
-    """
+        ),
+    ),
+    (
+        9,
+        (
+            """
     CREATE TABLE telemetry_import (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -332,7 +355,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE meter_reading (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -346,9 +369,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (10, (
-    """
+        ),
+    ),
+    (
+        10,
+        (
+            """
     CREATE TABLE fault_ticket (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -365,7 +391,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE maintenance_plan (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -379,7 +405,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE maintenance_visit (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -393,9 +419,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (11, (
-    """
+        ),
+    ),
+    (
+        11,
+        (
+            """
     CREATE TABLE warranty (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -411,7 +440,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE rma (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -425,9 +454,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (12, (
-    """
+        ),
+    ),
+    (
+        12,
+        (
+            """
     CREATE TABLE spare_part (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -441,7 +473,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE stock_movement (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -456,9 +488,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (13, (
-    """
+        ),
+    ),
+    (
+        13,
+        (
+            """
     CREATE TABLE milestone (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -473,7 +508,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE invoice (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -490,7 +525,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE payment (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -504,9 +539,12 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
-    (14, (
-    """
+        ),
+    ),
+    (
+        14,
+        (
+            """
     CREATE TABLE document (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -520,7 +558,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE task (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -534,7 +572,7 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    """
+            """
     CREATE TABLE safety_permit (
         id TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -549,7 +587,8 @@ MIGRATIONS: list[Migration] = [
         updated_at TEXT NOT NULL
     )
     """,
-    )),
+        ),
+    ),
 ]
 
 

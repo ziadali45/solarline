@@ -53,9 +53,7 @@ def _add_entity_commands(sub: Any, entity: Entity) -> None:
     create = actions.add_parser("create")
     create.add_argument("id")
     for field in entity.fields:
-        create.add_argument(
-            _field_option(field.name), dest=field.name, required=field.required
-        )
+        create.add_argument(_field_option(field.name), dest=field.name, required=field.required)
 
     listing = actions.add_parser("list")
     listing.add_argument("--state", choices=entity.states)
@@ -148,9 +146,7 @@ def run(args: argparse.Namespace) -> int:
         elif args.action == "show":
             _emit(engine.show(entity.name, args.id, args.actor), args.json)
         elif args.action == "list":
-            rows = engine.list(
-                entity.name, args.actor, args.state, args.limit, args.offset
-            )
+            rows = engine.list(entity.name, args.actor, args.state, args.limit, args.offset)
             _emit(rows, args.json)
         else:  # pragma: no cover - argparse constrains actions
             raise InputError("bad_value", f"unknown action {args.action}")

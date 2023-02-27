@@ -8,6 +8,7 @@ permission is stated once and enforced everywhere.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 KINDS = ("text", "int", "cents", "bp", "date", "ref", "enum", "bool")
 
@@ -107,10 +108,10 @@ class Entity:
 def linear(name: str, states: tuple[str, ...], **kw: object) -> Entity:
     """Entity whose lifecycle walks ``states`` in order, plus cancel."""
     transitions: dict[str, tuple[str, ...]] = {}
-    for current, following in zip(states, states[1:], strict=False):
+    for current, following in pairwise(states):
         transitions[current] = (following, "cancelled")
     transitions[states[-1]] = ()
-    all_states = states + ("cancelled",)
+    all_states = (*states, "cancelled")
     transitions["cancelled"] = ()
     return Entity(name=name, states=all_states, transitions=transitions, **kw)  # type: ignore[arg-type]
 
