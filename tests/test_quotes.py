@@ -8,7 +8,6 @@ from solarline.finance_math import line_total_cents, quote_total_cents
 from tests.conftest import make_quote, seed_site
 
 
-
 def test_quote_total_matches_arithmetic(engine: Engine) -> None:
     seed_site(engine)
     make_quote(engine)

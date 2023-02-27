@@ -34,7 +34,9 @@ def db_path(tmp_path: Path) -> str:
 
 
 @pytest.fixture()
-def run_cli(db_path: str, capsys: pytest.CaptureFixture[str]) -> Callable[..., tuple[int, str, str]]:
+def run_cli(
+    db_path: str, capsys: pytest.CaptureFixture[str]
+) -> Callable[..., tuple[int, str, str]]:
     def run(*argv: str, actor: str | None = "boss") -> tuple[int, str, str]:
         args = ["--db", db_path]
         if actor is not None:

@@ -4,9 +4,8 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, RefusalError
-from tests.conftest import seed_site, make_survey
 from solarline.yield_math import annual_yield_wh
-
+from tests.conftest import make_survey, seed_site
 
 
 def test_survey_lifecycle(engine: Engine) -> None:

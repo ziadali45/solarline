@@ -4,7 +4,6 @@ from solarline.engine import Engine
 from tests.conftest import seed_site
 
 
-
 def test_fault_resolved_and_reopened(engine: Engine) -> None:
     seed_site(engine)
     engine.create(

@@ -7,7 +7,6 @@ from solarline.errors import RefusalError
 from tests.conftest import make_project, seed_site
 
 
-
 def test_failed_test_retests_to_pass(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)

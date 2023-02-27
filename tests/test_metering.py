@@ -4,7 +4,6 @@ from solarline.engine import Engine
 from tests.conftest import seed_site
 
 
-
 def test_import_applies_after_validation(engine: Engine) -> None:
     seed_site(engine)
     engine.create(
