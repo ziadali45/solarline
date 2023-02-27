@@ -2,7 +2,21 @@
 
 from __future__ import annotations
 
-from solarline import catalog_commissioning, catalog_equipment, catalog_billing, catalog_maintenance, catalog_metering, catalog_ops, catalog_stock, catalog_warranty, catalog_people, catalog_permits, catalog_projects, catalog_quotes, catalog_survey
+from solarline import (
+    catalog_billing,
+    catalog_commissioning,
+    catalog_equipment,
+    catalog_maintenance,
+    catalog_metering,
+    catalog_ops,
+    catalog_people,
+    catalog_permits,
+    catalog_projects,
+    catalog_quotes,
+    catalog_stock,
+    catalog_survey,
+    catalog_warranty,
+)
 from solarline.engine import Catalog
 
 

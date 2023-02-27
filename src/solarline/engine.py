@@ -94,9 +94,7 @@ def parse_value(field: Field, raw: str) -> Any:
     return value
 
 
-def parse_values(
-    entity: Entity, raw: Mapping[str, str], *, partial: bool
-) -> dict[str, Any]:
+def parse_values(entity: Entity, raw: Mapping[str, str], *, partial: bool) -> dict[str, Any]:
     values: dict[str, Any] = {}
     for key, item in raw.items():
         field = entity.field_named(key)
@@ -131,10 +129,7 @@ class Engine:
         for field in entity.fields:
             if not field.unique or field.name not in values:
                 continue
-            sql = (
-                f"SELECT id FROM {entity.table} WHERE {field.name} = ? "
-                "AND (? IS NULL OR id != ?)"
-            )
+            sql = f"SELECT id FROM {entity.table} WHERE {field.name} = ? AND (? IS NULL OR id != ?)"
             clash = self.store.query_one(sql, (values[field.name], exclude_id, exclude_id))
             if clash is not None:
                 raise ConflictError(
@@ -142,9 +137,7 @@ class Engine:
                     f"{entity.name} {field.name} already used by {clash['id']}",
                 )
 
-    def create(
-        self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str
-    ) -> Row:
+    def create(self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str) -> Row:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.create_permission)
@@ -166,12 +159,12 @@ class Engine:
             for hook in self.catalog.hooks_for(entity.name):
                 hook(self.store, entity, row, actor)
             self.store.insert_row(entity.table, row)
-            audit.record(self.store, actor, entity.name, record_id, "create", {"state": row["state"]})
+            audit.record(
+                self.store, actor, entity.name, record_id, "create", {"state": row["state"]}
+            )
         return self.show(entity_name, record_id, actor)
 
-    def update(
-        self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str
-    ) -> Row:
+    def update(self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str) -> Row:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.update_permission)
@@ -193,9 +186,7 @@ class Engine:
             audit.record(self.store, actor, entity.name, record_id, "update", changed)
         return self.show(entity_name, record_id, actor)
 
-    def transition(
-        self, entity_name: str, record_id: str, target: str, actor: str
-    ) -> Row:
+    def transition(self, entity_name: str, record_id: str, target: str, actor: str) -> Row:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.manage_permission)
@@ -215,7 +206,11 @@ class Engine:
                 entity.table, record_id, {"state": target, "updated_at": audit.now_iso()}
             )
             audit.record(
-                self.store, actor, entity.name, record_id, "transition",
+                self.store,
+                actor,
+                entity.name,
+                record_id,
+                "transition",
                 {"from": state, "to": target},
             )
         return self.show(entity_name, record_id, actor)
