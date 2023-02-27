@@ -1,0 +1,261 @@
+"""Reporting books: set-based aggregates over operational records.
+
+Each book is one or two aggregate queries, never per-record loops.
+Unknown figures stay unknown: a ratio with no denominator is None,
+not zero.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from solarline.engine import Catalog
+from solarline.errors import InputError
+from solarline.store import Row, Store
+from solarline.validation import escape_like, parse_date
+from solarline.yield_math import performance_ratio_bp
+
+Book = dict[str, Any]
+
+
+def pipeline(store: Store, catalog: Catalog) -> Book:
+    """Record counts by entity and state across the whole catalog."""
+    result: Book = {}
+    for entity in catalog.entities():
+        rows = store.query(f"SELECT state, COUNT(*) AS n FROM {entity.table} GROUP BY state")
+        result[entity.name] = {str(r["state"]): int(r["n"]) for r in rows}
+    return result
+
+
+def quote_conversion(store: Store) -> Book:
+    rows = store.query("SELECT state, COUNT(*) AS n FROM quote GROUP BY state")
+    counts = {str(r["state"]): int(r["n"]) for r in rows}
+    decided = counts.get("accepted", 0) + counts.get("declined", 0)
+    rate = counts.get("accepted", 0) * 10000 // decided if decided else None
+    return {"by_state": counts, "conversion_bp": rate}
+
+
+def capacity_book(store: Store) -> Book:
+    row = store.aggregate(
+        "SELECT COALESCE(SUM(capacity_w), 0) AS quoted_w FROM quote WHERE state = 'accepted'"
+    )
+    projects = store.aggregate(
+        "SELECT COALESCE(SUM(capacity_w), 0) AS project_w, "
+        "COALESCE(SUM(budget_cents), 0) AS budget_cents FROM project "
+        "WHERE state != 'cancelled'"
+    )
+    sites = (
+        store.aggregate("SELECT grid_region, COUNT(*) AS sites FROM site GROUP BY grid_region")
+        if False
+        else None
+    )
+    regions = store.query(
+        "SELECT grid_region, COUNT(*) AS sites FROM site "
+        "WHERE state != 'cancelled' GROUP BY grid_region ORDER BY grid_region"
+    )
+    return {
+        "accepted_quote_w": int(row.get("quoted_w") or 0),
+        "project_w": int(projects.get("project_w") or 0),
+        "project_budget_cents": int(projects.get("budget_cents") or 0),
+        "sites_by_region": regions,
+        "_unused": sites,
+    }
+
+
+def performance_book(store: Store) -> Book:
+    """Generation per site against its issued yield estimate."""
+    rows = store.query(
+        """
+        SELECT s.id AS site_id,
+               COALESCE(SUM(m.energy_wh), 0) AS generation_wh,
+               (SELECT annual_yield_wh FROM yield_estimate y
+                WHERE y.site_id = s.id AND y.state IN ('issued', 'accepted')
+                ORDER BY y.created_at DESC LIMIT 1) AS expected_wh
+        FROM site s
+        LEFT JOIN meter_reading m
+          ON m.site_id = s.id AND m.channel = 'generation'
+         AND m.state IN ('recorded', 'verified')
+        GROUP BY s.id
+        ORDER BY s.id
+        """
+    )
+    for row in rows:
+        expected = row["expected_wh"]
+        row["performance_ratio_bp"] = (
+            performance_ratio_bp(int(row["generation_wh"]), int(expected)) if expected else None
+        )
+    return {"sites": rows}
+
+
+def fault_book(store: Store, as_of: str) -> Book:
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        """
+        SELECT severity, COUNT(*) AS open_tickets,
+               COALESCE(SUM(lost_yield_wh), 0) AS lost_yield_wh,
+               SUM(CASE WHEN due_on < ? THEN 1 ELSE 0 END) AS overdue
+        FROM fault_ticket
+        WHERE state IN ('open', 'triaged', 'in_progress')
+        GROUP BY severity ORDER BY severity
+        """,
+        (day,),
+    )
+    return {"as_of": day, "by_severity": rows}
+
+
+def warranty_book(store: Store, as_of: str) -> Book:
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        """
+        SELECT component, COUNT(*) AS warranties,
+               COALESCE(SUM(cover_limit_cents), 0) AS cover_cents,
+               SUM(CASE WHEN expires_on < ? THEN 1 ELSE 0 END) AS expired_by_date
+        FROM warranty WHERE state IN ('active', 'claim_open')
+        GROUP BY component ORDER BY component
+        """,
+        (day,),
+    )
+    return {"as_of": day, "by_component": rows}
+
+
+def stock_book(store: Store) -> Book:
+    rows = store.query(
+        """
+        SELECT p.id AS part_id, p.sku, p.reorder_level,
+               COALESCE(SUM(m.quantity_delta), 0) AS balance
+        FROM spare_part p
+        LEFT JOIN stock_movement m
+          ON m.part_id = p.id AND m.state IN ('recorded', 'verified')
+        WHERE p.state = 'stocked'
+        GROUP BY p.id ORDER BY p.sku
+        """
+    )
+    for row in rows:
+        row["below_reorder"] = int(row["balance"]) <= int(row["reorder_level"])
+    return {"parts": rows}
+
+
+def invoice_book(store: Store, as_of: str) -> Book:
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        """
+        SELECT state, COUNT(*) AS invoices,
+               COALESCE(SUM(total_cents), 0) AS total_cents,
+               SUM(CASE WHEN due_on < ? AND state IN ('issued', 'part_paid')
+                        THEN total_cents ELSE 0 END) AS overdue_cents
+        FROM invoice WHERE state != 'void'
+        GROUP BY state ORDER BY state
+        """,
+        (day,),
+    )
+    paid = store.aggregate(
+        "SELECT COALESCE(SUM(amount_cents), 0) AS received_cents "
+        "FROM payment WHERE state = 'cleared'"
+    )
+    return {
+        "as_of": day,
+        "by_state": rows,
+        "received_cents": int(paid.get("received_cents") or 0),
+    }
+
+
+def diary(store: Store, as_of: str) -> Book:
+    """Everything due on or before the date, across operational areas."""
+    day = parse_date("as_of", as_of)
+    sources = [
+        (
+            "task",
+            "SELECT id, title AS label, due_on FROM task "
+            "WHERE state IN ('open', 'doing') AND due_on <= ?",
+        ),
+        (
+            "fault_ticket",
+            "SELECT id, summary AS label, due_on FROM fault_ticket "
+            "WHERE state IN ('open', 'triaged', 'in_progress') "
+            "AND due_on <= ?",
+        ),
+        (
+            "maintenance_plan",
+            "SELECT id, kind AS label, next_due_on AS due_on "
+            "FROM maintenance_plan WHERE state = 'active' "
+            "AND next_due_on <= ?",
+        ),
+        (
+            "invoice",
+            "SELECT id, number AS label, due_on FROM invoice "
+            "WHERE state IN ('issued', 'part_paid', 'overdue') "
+            "AND due_on <= ?",
+        ),
+        (
+            "quote",
+            "SELECT id, customer_id AS label, valid_until AS due_on "
+            "FROM quote WHERE state = 'sent' AND valid_until <= ?",
+        ),
+        (
+            "permit",
+            "SELECT id, kind AS label, expires_on AS due_on FROM permit "
+            "WHERE state = 'approved' AND expires_on IS NOT NULL "
+            "AND expires_on <= ?",
+        ),
+    ]
+    items: list[Row] = []
+    for entity, sql in sources:
+        for row in store.query(sql, (day,)):
+            items.append({"entity": entity, **row})
+    items.sort(key=lambda r: (str(r["due_on"]), str(r["entity"]), str(r["id"])))
+    return {"as_of": day, "items": items}
+
+
+def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
+    """Literal substring search over summary fields, one query per entity."""
+    if not text.strip():
+        raise InputError("bad_value", "search text must not be blank")
+    pattern = f"%{escape_like(text.strip())}%"
+    hits: list[Row] = []
+    for entity in catalog.entities():
+        fields = entity.summary_fields or ("id",)
+        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
+        rows = store.query(
+            f"SELECT id, state FROM {entity.table} WHERE {clauses} ORDER BY id LIMIT ?",
+            tuple(pattern for _ in fields) + (limit,),
+        )
+        for row in rows:
+            hits.append({"entity": entity.name, **row})
+    return {"query": text, "hits": hits}
+
+
+REPORTS = (
+    "pipeline",
+    "quote-conversion",
+    "capacity",
+    "performance",
+    "faults",
+    "warranties",
+    "stock",
+    "invoices",
+    "diary",
+)
+
+
+def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
+    if name == "pipeline":
+        return pipeline(store, catalog)
+    if name == "quote-conversion":
+        return quote_conversion(store)
+    if name == "capacity":
+        book = capacity_book(store)
+        book.pop("_unused", None)
+        return book
+    if name == "performance":
+        return performance_book(store)
+    if name == "faults":
+        return fault_book(store, as_of)
+    if name == "warranties":
+        return warranty_book(store, as_of)
+    if name == "stock":
+        return stock_book(store)
+    if name == "invoices":
+        return invoice_book(store, as_of)
+    if name == "diary":
+        return diary(store, as_of)
+    raise InputError("unknown_report", f"unknown report: {name}")
