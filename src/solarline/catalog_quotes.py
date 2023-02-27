@@ -2,10 +2,21 @@
 
 from __future__ import annotations
 
-from solarline.declarations import seated, seated_linear, bp, cents, day, enum, integer, linear, ref, text
+from solarline.declarations import (
+    bp,
+    cents,
+    day,
+    enum,
+    integer,
+    ref,
+    seated,
+    seated_linear,
+    text,
+)
 from solarline.engine import Catalog
 
-QUOTE = seated("commercial", 
+QUOTE = seated(
+    "commercial",
     name="quote",
     fields=(
         ref("customer_id", "customer"),
@@ -32,7 +43,8 @@ QUOTE = seated("commercial",
     summary_fields=("customer_id", "capacity_w", "total_cents"),
 )
 
-QUOTE_LINE = seated_linear("commercial", 
+QUOTE_LINE = seated_linear(
+    "commercial",
     name="quote_line",
     fields=(
         ref("quote_id", "quote"),

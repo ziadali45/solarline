@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from solarline.declarations import seated, seated_linear, day, enum, integer, ref, text
+from solarline.declarations import day, enum, integer, ref, seated, text
 from solarline.engine import Catalog
 
-TELEMETRY_IMPORT = seated("engineering", 
+TELEMETRY_IMPORT = seated(
+    "engineering",
     name="telemetry_import",
     fields=(
         ref("site_id", "site"),
@@ -27,11 +28,22 @@ TELEMETRY_IMPORT = seated("engineering",
     summary_fields=("site_id", "source", "rows_accepted"),
 )
 
-METER_READING = seated("engineering", 
+METER_READING = seated(
+    "engineering",
     name="meter_reading",
     fields=(
         ref("site_id", "site"),
-        enum("channel", ("generation", "export", "import", "consumption", "battery_charge", "battery_discharge")),
+        enum(
+            "channel",
+            (
+                "generation",
+                "export",
+                "import",
+                "consumption",
+                "battery_charge",
+                "battery_discharge",
+            ),
+        ),
         day("reading_on"),
         integer("energy_wh", minimum=0),
         enum("quality", ("measured", "estimated", "corrected")),

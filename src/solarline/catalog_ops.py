@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, boolean, day, enum, ref, text
+from solarline.declarations import Entity, boolean, day, enum, ref, seated, text
 from solarline.engine import Catalog
 
 DOCUMENT = Entity(
@@ -45,7 +45,8 @@ TASK = Entity(
     summary_fields=("title", "due_on", "priority"),
 )
 
-SAFETY_PERMIT = seated("engineering", 
+SAFETY_PERMIT = seated(
+    "engineering",
     name="safety_permit",
     fields=(
         ref("project_id", "project"),

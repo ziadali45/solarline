@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from solarline.declarations import seated, seated_linear, bp, cents, day, enum, ref, text
+from solarline.declarations import bp, cents, day, enum, ref, seated, text
 from solarline.engine import Catalog
 
-MILESTONE = seated("finance", 
+MILESTONE = seated(
+    "finance",
     name="milestone",
     fields=(
         ref("project_id", "project"),
@@ -27,7 +28,8 @@ MILESTONE = seated("finance",
     summary_fields=("project_id", "label", "amount_cents", "due_on"),
 )
 
-INVOICE = seated("finance", 
+INVOICE = seated(
+    "finance",
     name="invoice",
     fields=(
         ref("customer_id", "customer"),
@@ -52,7 +54,8 @@ INVOICE = seated("finance",
     summary_fields=("customer_id", "number", "total_cents", "due_on"),
 )
 
-PAYMENT = seated("finance", 
+PAYMENT = seated(
+    "finance",
     name="payment",
     fields=(
         ref("invoice_id", "invoice"),
