@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from solarline.declarations import seated, seated_linear, bp, day, enum, integer, ref, text
+from solarline.declarations import bp, day, enum, integer, ref, seated, text
 from solarline.engine import Catalog
 
-COMMISSIONING_TEST = seated("engineering", 
+COMMISSIONING_TEST = seated(
+    "engineering",
     name="commissioning_test",
     fields=(
         ref("project_id", "project"),
@@ -38,7 +39,8 @@ COMMISSIONING_TEST = seated("engineering",
     summary_fields=("project_id", "kind", "measured_value"),
 )
 
-INSPECTION = seated("engineering", 
+INSPECTION = seated(
+    "engineering",
     name="inspection",
     fields=(
         ref("site_id", "site"),

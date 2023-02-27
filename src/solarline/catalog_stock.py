@@ -10,7 +10,9 @@ SPARE_PART = Entity(
     fields=(
         text("sku", unique=True),
         text("description"),
-        enum("category", ("panel", "inverter", "battery", "connector", "cable", "mounting", "other")),
+        enum(
+            "category", ("panel", "inverter", "battery", "connector", "cable", "mounting", "other")
+        ),
         integer("reorder_level", minimum=0),
         cents("unit_cost_cents", minimum=0),
     ),
