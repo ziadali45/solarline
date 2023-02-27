@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from solarline.declarations import seated, seated_linear, bp, day, enum, integer, linear, ref, text
+from solarline.declarations import bp, day, enum, integer, ref, seated_linear, text
 from solarline.engine import Catalog
 
-SURVEY = seated_linear("engineering", 
+SURVEY = seated_linear(
+    "engineering",
     name="survey",
     fields=(
         ref("site_id", "site"),
@@ -22,7 +23,8 @@ SURVEY = seated_linear("engineering",
     summary_fields=("site_id", "structure"),
 )
 
-YIELD_ESTIMATE = seated_linear("engineering", 
+YIELD_ESTIMATE = seated_linear(
+    "engineering",
     name="yield_estimate",
     fields=(
         ref("site_id", "site"),

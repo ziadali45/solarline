@@ -87,9 +87,7 @@ SITE = Entity(
 def _first_staff_must_be_admin(store: Store, entity: Entity, row: Row, actor: str) -> None:
     """Bootstrap rule: the registry locks on an admin, never a viewer."""
     if store.count_rows("staff") == 0 and row["role"] != "admin":
-        raise RefusalError(
-            "bootstrap_admin", "the first staff member must have the admin role"
-        )
+        raise RefusalError("bootstrap_admin", "the first staff member must have the admin role")
 
 
 def register(catalog: Catalog) -> None:

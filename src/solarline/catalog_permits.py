@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, day, enum, integer, ref, text
+from solarline.declarations import Entity, cents, day, enum, integer, ref, seated, text
 from solarline.engine import Catalog
 
 PERMIT = Entity(
@@ -29,7 +29,8 @@ PERMIT = Entity(
     summary_fields=("site_id", "kind", "authority"),
 )
 
-GRID_CONNECTION = seated("engineering", 
+GRID_CONNECTION = seated(
+    "engineering",
     name="grid_connection",
     fields=(
         ref("site_id", "site"),

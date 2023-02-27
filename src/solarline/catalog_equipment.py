@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from solarline.declarations import seated, seated_linear, bp, cents, enum, integer, linear, text
+from solarline.declarations import bp, cents, enum, integer, seated_linear, text
 from solarline.engine import Catalog
 
-PANEL_MODEL = seated_linear("engineering", 
+PANEL_MODEL = seated_linear(
+    "engineering",
     name="panel_model",
     fields=(
         text("manufacturer"),
@@ -22,7 +23,8 @@ PANEL_MODEL = seated_linear("engineering",
     summary_fields=("manufacturer", "model_code", "watt_peak"),
 )
 
-INVERTER_MODEL = seated_linear("engineering", 
+INVERTER_MODEL = seated_linear(
+    "engineering",
     name="inverter_model",
     fields=(
         text("manufacturer"),
@@ -39,7 +41,8 @@ INVERTER_MODEL = seated_linear("engineering",
     summary_fields=("manufacturer", "model_code", "rated_w"),
 )
 
-BATTERY_MODEL = seated_linear("engineering", 
+BATTERY_MODEL = seated_linear(
+    "engineering",
     name="battery_model",
     fields=(
         text("manufacturer"),
