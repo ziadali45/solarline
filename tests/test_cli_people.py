@@ -10,8 +10,15 @@ RunCli = Callable[..., tuple[int, str, str]]
 def seed(run_cli: RunCli) -> None:
     assert run_cli("init")[0] == 0
     code, _, _ = run_cli(
-        "staff", "create", "boss", "--full-name", "Boss",
-        "--role", "admin", "--email", "boss@example.com",
+        "staff",
+        "create",
+        "boss",
+        "--full-name",
+        "Boss",
+        "--role",
+        "admin",
+        "--email",
+        "boss@example.com",
     )
     assert code == 0
 
@@ -32,9 +39,17 @@ def test_init_and_health_json(run_cli: RunCli) -> None:
 def test_customer_round_trip_text_and_json(run_cli: RunCli) -> None:
     seed(run_cli)
     code, out, _ = run_cli(
-        "customer", "create", "acme", "--name", "Acme", "--kind",
-        "commercial", "--email", "a@acme.example",
-        "--credit-limit-cents", "1234.56",
+        "customer",
+        "create",
+        "acme",
+        "--name",
+        "Acme",
+        "--kind",
+        "commercial",
+        "--email",
+        "a@acme.example",
+        "--credit-limit-cents",
+        "1234.56",
     )
     assert code == 0
     assert "credit_limit_cents=123456" in out
@@ -62,9 +77,17 @@ def test_missing_record_exit_1(run_cli: RunCli) -> None:
 def test_bad_money_exit_2(run_cli: RunCli) -> None:
     seed(run_cli)
     code, _, err = run_cli(
-        "customer", "create", "acme", "--name", "Acme", "--kind",
-        "commercial", "--email", "a@acme.example",
-        "--credit-limit-cents", "1.005",
+        "customer",
+        "create",
+        "acme",
+        "--name",
+        "Acme",
+        "--kind",
+        "commercial",
+        "--email",
+        "a@acme.example",
+        "--credit-limit-cents",
+        "1.005",
     )
     assert code == 2
     assert "bad_value" in err
@@ -73,9 +96,18 @@ def test_bad_money_exit_2(run_cli: RunCli) -> None:
 def test_mutation_without_actor_exit_2(run_cli: RunCli) -> None:
     seed(run_cli)
     code, _, err = run_cli(
-        "customer", "create", "acme", "--name", "Acme", "--kind",
-        "commercial", "--email", "a@acme.example",
-        "--credit-limit-cents", "0", actor=None,
+        "customer",
+        "create",
+        "acme",
+        "--name",
+        "Acme",
+        "--kind",
+        "commercial",
+        "--email",
+        "a@acme.example",
+        "--credit-limit-cents",
+        "0",
+        actor=None,
     )
     assert code == 2
     assert "missing_actor" in err
@@ -84,9 +116,17 @@ def test_mutation_without_actor_exit_2(run_cli: RunCli) -> None:
 def test_audit_trail_records_mutations(run_cli: RunCli) -> None:
     seed(run_cli)
     run_cli(
-        "customer", "create", "acme", "--name", "Acme", "--kind",
-        "commercial", "--email", "a@acme.example",
-        "--credit-limit-cents", "0",
+        "customer",
+        "create",
+        "acme",
+        "--name",
+        "Acme",
+        "--kind",
+        "commercial",
+        "--email",
+        "a@acme.example",
+        "--credit-limit-cents",
+        "0",
     )
     code, out, _ = run_cli("--json", "audit", "--entity", "customer")
     assert code == 0
