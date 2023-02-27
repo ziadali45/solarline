@@ -3,9 +3,8 @@
 import pytest
 
 from solarline.engine import Engine
-from solarline.errors import RefusalError
+from solarline.errors import InputError, RefusalError
 from tests.conftest import make_project, seed_site
-
 
 
 def test_project_to_handover(engine: Engine) -> None:
@@ -49,5 +48,5 @@ def test_progress_bp_bounded(engine: Engine) -> None:
     make_project(engine)
     row = engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
     assert row["progress_bp"] == 4500
-    with pytest.raises(Exception):
+    with pytest.raises(InputError):
         engine.update("project", "pr1", {"progress_bp": "10001"}, "boss")

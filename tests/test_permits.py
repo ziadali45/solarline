@@ -7,7 +7,6 @@ from solarline.errors import ConflictError, RefusalError
 from tests.conftest import seed_site
 
 
-
 def test_permit_rejection_can_redraft(engine: Engine) -> None:
     seed_site(engine)
     engine.create(
