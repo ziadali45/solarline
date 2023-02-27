@@ -73,7 +73,5 @@ def authorize_read(store: Store, actor: str | None) -> None:
     if not registry_locked(store):
         return
     if actor is None:
-        raise PermissionDeniedError(
-            "permission_denied", "an actor with the read seat is required"
-        )
+        raise PermissionDeniedError("permission_denied", "an actor with the read seat is required")
     authorize(store, actor, "read")
