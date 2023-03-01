@@ -58,7 +58,6 @@ def capacity_book(store: Store) -> Book:
         "project_w": int(projects.get("project_w") or 0),
         "project_budget_cents": int(projects.get("budget_cents") or 0),
         "sites_by_region": regions,
-        "_unused": sites,
     }
 
 
@@ -217,7 +216,7 @@ def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
         rows = store.query(
             f"SELECT id, state FROM {entity.table} WHERE {clauses} ORDER BY id LIMIT ?",
-            tuple(pattern for _ in fields) + (limit,),
+            (*[pattern for _ in fields], limit),
         )
         for row in rows:
             hits.append({"entity": entity.name, **row})
@@ -243,9 +242,7 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
     if name == "quote-conversion":
         return quote_conversion(store)
     if name == "capacity":
-        book = capacity_book(store)
-        book.pop("_unused", None)
-        return book
+        return capacity_book(store)
     if name == "performance":
         return performance_book(store)
     if name == "faults":
