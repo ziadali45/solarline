@@ -44,11 +44,6 @@ def capacity_book(store: Store) -> Book:
         "COALESCE(SUM(budget_cents), 0) AS budget_cents FROM project "
         "WHERE state != 'cancelled'"
     )
-    sites = (
-        store.aggregate("SELECT grid_region, COUNT(*) AS sites FROM site GROUP BY grid_region")
-        if False
-        else None
-    )
     regions = store.query(
         "SELECT grid_region, COUNT(*) AS sites FROM site "
         "WHERE state != 'cancelled' GROUP BY grid_region ORDER BY grid_region"
