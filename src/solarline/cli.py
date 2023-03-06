@@ -12,7 +12,7 @@ import os
 import sys
 from typing import Any
 
-from solarline import __version__, audit, observability, schema
+from solarline import __version__, audit, observability, reports, schema
 from solarline.catalog import build_catalog
 from solarline.declarations import Entity
 from solarline.engine import Engine
@@ -39,6 +39,14 @@ def build_parser() -> argparse.ArgumentParser:
     audit_parser.add_argument("--entity")
     audit_parser.add_argument("--record")
     audit_parser.add_argument("--limit", type=int, default=50)
+
+    report_parser = sub.add_parser("report", help="run a reporting book")
+    report_parser.add_argument("name", choices=reports.REPORTS)
+    report_parser.add_argument("--as-of", default="9999-12-31")
+
+    search_parser = sub.add_parser("search", help="literal search over summaries")
+    search_parser.add_argument("text")
+    search_parser.add_argument("--limit", type=int, default=20)
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -122,6 +130,19 @@ def run(args: argparse.Namespace) -> int:
             permissions.authorize_read(store, args.actor)
             rows = audit.history(store, args.entity, args.record, args.limit)
             _emit(rows, args.json)
+            return 0
+        if args.command == "report":
+            from solarline import permissions
+
+            permissions.authorize_read(store, args.actor)
+            book = reports.run_report(store, engine.catalog, args.name, args.as_of)
+            _emit(book, args.json)
+            return 0
+        if args.command == "search":
+            from solarline import permissions
+
+            permissions.authorize_read(store, args.actor)
+            _emit(reports.search(store, engine.catalog, args.text, args.limit), args.json)
             return 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
