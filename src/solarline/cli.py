@@ -12,7 +12,15 @@ import os
 import sys
 from typing import Any
 
-from solarline import __version__, audit, observability, permissions, reports, schema
+from solarline import (
+    __version__,
+    audit,
+    backup,
+    observability,
+    permissions,
+    reports,
+    schema,
+)
 from solarline.catalog import build_catalog
 from solarline.declarations import Entity
 from solarline.engine import Engine
@@ -47,6 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
     search_parser = sub.add_parser("search", help="literal search over summaries")
     search_parser.add_argument("text")
     search_parser.add_argument("--limit", type=int, default=20)
+
+    backup_parser = sub.add_parser("backup", help="create a database backup")
+    backup_parser.add_argument("destination")
+    restore_parser = sub.add_parser("restore", help="restore a database backup")
+    restore_parser.add_argument("source")
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -137,6 +150,12 @@ def run(args: argparse.Namespace) -> int:
         if args.command == "search":
             permissions.authorize_read(store, args.actor)
             _emit(reports.search(store, engine.catalog, args.text, args.limit), args.json)
+            return 0
+        if args.command == "backup":
+            _emit(backup.create_backup(store, args.destination, _actor(args)), args.json)
+            return 0
+        if args.command == "restore":
+            _emit(backup.restore_backup(store, args.source, _actor(args)), args.json)
             return 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
