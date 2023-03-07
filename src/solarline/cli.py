@@ -12,7 +12,7 @@ import os
 import sys
 from typing import Any
 
-from solarline import __version__, audit, observability, reports, schema
+from solarline import __version__, audit, observability, permissions, reports, schema
 from solarline.catalog import build_catalog
 from solarline.declarations import Entity
 from solarline.engine import Engine
@@ -125,22 +125,16 @@ def run(args: argparse.Namespace) -> int:
             _emit(observability.health(store), args.json)
             return 0
         if args.command == "audit":
-            from solarline import permissions
-
             permissions.authorize_read(store, args.actor)
             rows = audit.history(store, args.entity, args.record, args.limit)
             _emit(rows, args.json)
             return 0
         if args.command == "report":
-            from solarline import permissions
-
             permissions.authorize_read(store, args.actor)
             book = reports.run_report(store, engine.catalog, args.name, args.as_of)
             _emit(book, args.json)
             return 0
         if args.command == "search":
-            from solarline import permissions
-
             permissions.authorize_read(store, args.actor)
             _emit(reports.search(store, engine.catalog, args.text, args.limit), args.json)
             return 0
