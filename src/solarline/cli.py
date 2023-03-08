@@ -20,6 +20,7 @@ from solarline import (
     permissions,
     reports,
     schema,
+    transfer,
 )
 from solarline.catalog import build_catalog
 from solarline.declarations import Entity
@@ -60,6 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
     backup_parser.add_argument("destination")
     restore_parser = sub.add_parser("restore", help="restore a database backup")
     restore_parser.add_argument("source")
+
+    export_parser = sub.add_parser("export", help="export an entity as JSON")
+    export_parser.add_argument("entity")
+    export_parser.add_argument("path")
+    import_parser = sub.add_parser("import", help="import entity records from JSON")
+    import_parser.add_argument("entity")
+    import_parser.add_argument("path")
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -157,6 +165,13 @@ def run(args: argparse.Namespace) -> int:
         if args.command == "restore":
             _emit(backup.restore_backup(store, args.source, _actor(args)), args.json)
             return 0
+        if args.command == "export":
+            _emit(transfer.write_export(engine, args.entity, args.path, args.actor), args.json)
+            return 0
+        if args.command == "import":
+            result = transfer.read_import(engine, args.entity, args.path, _actor(args))
+            _emit(result, args.json)
+            return 1 if result["failures"] else 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
             raw = {
