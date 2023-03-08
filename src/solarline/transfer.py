@@ -1,0 +1,84 @@
+"""Import and export of entity records as JSON.
+
+Export refuses past a stated cap instead of truncating silently.
+Import runs in one transaction with a savepoint per row: good rows
+land, bad rows are reported with their error code, and the answer is
+partial (exit 1 at the CLI) when any row fails.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from solarline import audit, permissions
+from solarline.engine import Engine
+from solarline.errors import DomainError, InputError, RefusalError
+
+EXPORT_CAP = 100_000
+
+
+def export_entity(engine: Engine, entity_name: str, actor: str | None) -> dict[str, Any]:
+    entity = engine.catalog.get(entity_name)
+    permissions.authorize_read(engine.store, actor)
+    total = engine.store.count_rows(entity.table)
+    if total > EXPORT_CAP:
+        raise RefusalError(
+            "export_too_large", f"{entity.name} has {total} rows, cap is {EXPORT_CAP}"
+        )
+    rows = engine.store.list_rows(entity.table, None, EXPORT_CAP, 0)
+    return {"entity": entity.name, "count": len(rows), "records": rows}
+
+
+def write_export(engine: Engine, entity_name: str, path: str, actor: str | None) -> dict[str, Any]:
+    payload = export_entity(engine, entity_name, actor)
+    Path(path).write_text(json.dumps(payload, indent=2, sort_keys=True, default=str))
+    return {"entity": entity_name, "count": payload["count"], "path": path}
+
+
+def import_records(
+    engine: Engine, entity_name: str, records: list[dict[str, Any]], actor: str
+) -> dict[str, Any]:
+    entity = engine.catalog.get(entity_name)
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, entity.create_permission)
+    imported: list[str] = []
+    failures: list[dict[str, Any]] = []
+    with engine.store.transaction():
+        for index, record in enumerate(records):
+            record_id = str(record.get("id", ""))
+            raw = {
+                key: str(value)
+                for key, value in record.items()
+                if key not in ("id", "state", "created_by", "created_at", "updated_at")
+                and value is not None
+            }
+            # Cents round-trip as decimal strings at the boundary.
+            for field in entity.fields:
+                if field.kind == "cents" and field.name in raw:
+                    cents = int(float(raw[field.name]))
+                    raw[field.name] = f"{cents / 100:.2f}"
+            try:
+                with engine.store.savepoint(f"import_row_{index}"):
+                    engine.create(entity.name, record_id, raw, actor)
+                imported.append(record_id)
+            except DomainError as error:
+                failures.append(
+                    {"index": index, "id": record_id, "code": error.code, "message": error.message}
+                )
+    return {"entity": entity.name, "imported": imported, "failures": failures}
+
+
+def read_import(engine: Engine, entity_name: str, path: str, actor: str) -> dict[str, Any]:
+    source = Path(path)
+    if not source.exists():
+        raise InputError("bad_value", f"import file not found: {path}")
+    try:
+        payload = json.loads(source.read_text())
+    except json.JSONDecodeError as error:
+        raise InputError("bad_value", f"import file is not JSON: {error}") from None
+    records = payload.get("records") if isinstance(payload, dict) else payload
+    if not isinstance(records, list):
+        raise InputError("bad_value", "import payload needs a records list")
+    return import_records(engine, entity_name, records, actor)
