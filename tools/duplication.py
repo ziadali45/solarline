@@ -24,6 +24,10 @@ def substantive(line: str) -> bool:
     stripped = line.strip()
     if not stripped or stripped.startswith("#"):
         return False
+    if stripped.startswith(("import ", "from ")):
+        return False
+    if set(stripped) <= {'"', "'"}:
+        return False
     return not _PUNCT.match(stripped)
 
 
