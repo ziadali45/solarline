@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, boolean, day, enum, ref, seated, text
-from solarline.engine import Catalog
 
 DOCUMENT = Entity(
     name="document",
@@ -68,7 +67,8 @@ SAFETY_PERMIT = seated(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(DOCUMENT)
-    catalog.register(TASK)
-    catalog.register(SAFETY_PERMIT)
+ENTITIES = (
+    DOCUMENT,
+    TASK,
+    SAFETY_PERMIT,
+)
