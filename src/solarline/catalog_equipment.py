@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import bp, cents, enum, integer, seated_linear, text
-from solarline.engine import Catalog
 
 PANEL_MODEL = seated_linear(
     "engineering",
@@ -60,7 +59,8 @@ BATTERY_MODEL = seated_linear(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(PANEL_MODEL)
-    catalog.register(INVERTER_MODEL)
-    catalog.register(BATTERY_MODEL)
+ENTITIES = (
+    PANEL_MODEL,
+    INVERTER_MODEL,
+    BATTERY_MODEL,
+)

@@ -13,7 +13,6 @@ from solarline.declarations import (
     seated_linear,
     text,
 )
-from solarline.engine import Catalog
 
 QUOTE = seated(
     "commercial",
@@ -60,6 +59,7 @@ QUOTE_LINE = seated_linear(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(QUOTE)
-    catalog.register(QUOTE_LINE)
+ENTITIES = (
+    QUOTE,
+    QUOTE_LINE,
+)
