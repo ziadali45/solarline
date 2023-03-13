@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, cents, day, enum, integer, ref, text
-from solarline.engine import Catalog
 
 SPARE_PART = Entity(
     name="spare_part",
@@ -42,6 +41,7 @@ STOCK_MOVEMENT = Entity(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(SPARE_PART)
-    catalog.register(STOCK_MOVEMENT)
+ENTITIES = (
+    SPARE_PART,
+    STOCK_MOVEMENT,
+)

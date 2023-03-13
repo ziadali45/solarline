@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, cents, day, enum, ref, text
-from solarline.engine import Catalog
 
 WARRANTY = Entity(
     name="warranty",
@@ -50,6 +49,7 @@ RMA = Entity(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(WARRANTY)
-    catalog.register(RMA)
+ENTITIES = (
+    WARRANTY,
+    RMA,
+)

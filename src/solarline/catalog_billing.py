@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import bp, cents, day, enum, ref, seated, text
-from solarline.engine import Catalog
 
 MILESTONE = seated(
     "finance",
@@ -76,7 +75,8 @@ PAYMENT = seated(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(MILESTONE)
-    catalog.register(INVOICE)
-    catalog.register(PAYMENT)
+ENTITIES = (
+    MILESTONE,
+    INVOICE,
+    PAYMENT,
+)
