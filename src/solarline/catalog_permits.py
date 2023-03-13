@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, cents, day, enum, integer, ref, seated, text
-from solarline.engine import Catalog
 
 PERMIT = Entity(
     name="permit",
@@ -55,6 +54,7 @@ GRID_CONNECTION = seated(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(PERMIT)
-    catalog.register(GRID_CONNECTION)
+ENTITIES = (
+    PERMIT,
+    GRID_CONNECTION,
+)

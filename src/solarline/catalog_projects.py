@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, bp, cents, day, enum, integer, ref, text
-from solarline.engine import Catalog
 
 PROJECT = Entity(
     name="project",
@@ -77,7 +76,8 @@ ASSIGNMENT = Entity(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(PROJECT)
-    catalog.register(CREW)
-    catalog.register(ASSIGNMENT)
+ENTITIES = (
+    PROJECT,
+    CREW,
+    ASSIGNMENT,
+)

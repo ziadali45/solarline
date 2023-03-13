@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import bp, day, enum, integer, ref, seated_linear, text
-from solarline.engine import Catalog
 
 SURVEY = seated_linear(
     "engineering",
@@ -41,6 +40,7 @@ YIELD_ESTIMATE = seated_linear(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(SURVEY)
-    catalog.register(YIELD_ESTIMATE)
+ENTITIES = (
+    SURVEY,
+    YIELD_ESTIMATE,
+)
