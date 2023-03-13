@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import bp, day, enum, integer, ref, seated, text
-from solarline.engine import Catalog
 
 COMMISSIONING_TEST = seated(
     "engineering",
@@ -64,6 +63,7 @@ INSPECTION = seated(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(COMMISSIONING_TEST)
-    catalog.register(INSPECTION)
+ENTITIES = (
+    COMMISSIONING_TEST,
+    INSPECTION,
+)

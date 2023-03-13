@@ -90,8 +90,12 @@ def _first_staff_must_be_admin(store: Store, entity: Entity, row: Row, actor: st
         raise RefusalError("bootstrap_admin", "the first staff member must have the admin role")
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(STAFF)
-    catalog.register(CUSTOMER)
-    catalog.register(SITE)
+ENTITIES = (
+    STAFF,
+    CUSTOMER,
+    SITE,
+)
+
+
+def register_hooks(catalog: Catalog) -> None:
     catalog.on_create("staff", _first_staff_must_be_admin)
