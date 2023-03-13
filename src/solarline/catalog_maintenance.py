@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, cents, day, enum, integer, ref, text
-from solarline.engine import Catalog
 
 FAULT_TICKET = Entity(
     name="fault_ticket",
@@ -73,7 +72,8 @@ MAINTENANCE_VISIT = Entity(
 )
 
 
-def register(catalog: Catalog) -> None:
-    catalog.register(FAULT_TICKET)
-    catalog.register(MAINTENANCE_PLAN)
-    catalog.register(MAINTENANCE_VISIT)
+ENTITIES = (
+    FAULT_TICKET,
+    MAINTENANCE_PLAN,
+    MAINTENANCE_VISIT,
+)
