@@ -12,6 +12,9 @@ from solarline.store import Store
 
 Migration = tuple[int, tuple[str, ...]]
 
+# Stamp columns every entity table carries, stated once.
+_STAMP_COLUMNS = "created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL"
+
 _AUDIT_DDL = (
     """
     CREATE TABLE audit_log (
@@ -40,11 +43,9 @@ MIGRATIONS: list[Migration] = [
         full_name TEXT NOT NULL,
         role TEXT NOT NULL,
         email TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE customer (
         id TEXT PRIMARY KEY,
@@ -54,11 +55,9 @@ MIGRATIONS: list[Migration] = [
         email TEXT NOT NULL,
         phone TEXT,
         credit_limit_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE site (
         id TEXT PRIMARY KEY,
@@ -70,11 +69,9 @@ MIGRATIONS: list[Migration] = [
         mounting TEXT NOT NULL,
         usable_area_m2 INTEGER NOT NULL,
         grid_region TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -92,11 +89,9 @@ MIGRATIONS: list[Migration] = [
         shading_loss_bp INTEGER NOT NULL,
         structure TEXT NOT NULL,
         notes TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE yield_estimate (
         id TEXT PRIMARY KEY,
@@ -108,11 +103,9 @@ MIGRATIONS: list[Migration] = [
         system_loss_bp INTEGER NOT NULL,
         annual_yield_wh INTEGER NOT NULL,
         confidence_bp INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -131,11 +124,9 @@ MIGRATIONS: list[Migration] = [
         isc_ma INTEGER NOT NULL,
         unit_price_cents INTEGER NOT NULL,
         warranty_years INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE inverter_model (
         id TEXT PRIMARY KEY,
@@ -149,11 +140,9 @@ MIGRATIONS: list[Migration] = [
         phase TEXT NOT NULL,
         unit_price_cents INTEGER NOT NULL,
         warranty_years INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE battery_model (
         id TEXT PRIMARY KEY,
@@ -167,11 +156,9 @@ MIGRATIONS: list[Migration] = [
         chemistry TEXT NOT NULL,
         unit_price_cents INTEGER NOT NULL,
         warranty_years INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -191,11 +178,9 @@ MIGRATIONS: list[Migration] = [
         total_cents INTEGER NOT NULL,
         valid_until TEXT NOT NULL,
         finance TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE quote_line (
         id TEXT PRIMARY KEY,
@@ -206,11 +191,9 @@ MIGRATIONS: list[Migration] = [
         quantity INTEGER NOT NULL,
         unit_price_cents INTEGER NOT NULL,
         line_total_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -227,11 +210,9 @@ MIGRATIONS: list[Migration] = [
         submitted_on TEXT,
         expires_on TEXT,
         fee_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE grid_connection (
         id TEXT PRIMARY KEY,
@@ -243,11 +224,9 @@ MIGRATIONS: list[Migration] = [
         meter_point_id TEXT,
         energised_on TEXT,
         connection_fee_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -265,11 +244,9 @@ MIGRATIONS: list[Migration] = [
         planned_finish TEXT NOT NULL,
         budget_cents INTEGER NOT NULL,
         progress_bp INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE crew (
         id TEXT PRIMARY KEY,
@@ -278,11 +255,9 @@ MIGRATIONS: list[Migration] = [
         lead_id TEXT NOT NULL,
         size INTEGER NOT NULL,
         specialism TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE assignment (
         id TEXT PRIMARY KEY,
@@ -292,11 +267,9 @@ MIGRATIONS: list[Migration] = [
         starts_on TEXT NOT NULL,
         ends_on TEXT NOT NULL,
         role TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -313,11 +286,9 @@ MIGRATIONS: list[Migration] = [
         unit TEXT NOT NULL,
         pass_threshold INTEGER NOT NULL,
         tested_on TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE inspection (
         id TEXT PRIMARY KEY,
@@ -329,11 +300,9 @@ MIGRATIONS: list[Migration] = [
         soiling_loss_bp INTEGER NOT NULL,
         hotspots_found INTEGER NOT NULL,
         findings TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -350,11 +319,9 @@ MIGRATIONS: list[Migration] = [
         rows_received INTEGER NOT NULL,
         rows_accepted INTEGER NOT NULL,
         checksum TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE meter_reading (
         id TEXT PRIMARY KEY,
@@ -364,11 +331,9 @@ MIGRATIONS: list[Migration] = [
         reading_on TEXT NOT NULL,
         energy_wh INTEGER NOT NULL,
         quality TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -386,11 +351,9 @@ MIGRATIONS: list[Migration] = [
         due_on TEXT NOT NULL,
         assignee_id TEXT,
         lost_yield_wh INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE maintenance_plan (
         id TEXT PRIMARY KEY,
@@ -400,11 +363,9 @@ MIGRATIONS: list[Migration] = [
         interval_days INTEGER NOT NULL,
         next_due_on TEXT NOT NULL,
         visit_price_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE maintenance_visit (
         id TEXT PRIMARY KEY,
@@ -414,11 +375,9 @@ MIGRATIONS: list[Migration] = [
         scheduled_on TEXT NOT NULL,
         completed_on TEXT,
         outcome TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -435,11 +394,9 @@ MIGRATIONS: list[Migration] = [
         starts_on TEXT NOT NULL,
         expires_on TEXT NOT NULL,
         cover_limit_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE rma (
         id TEXT PRIMARY KEY,
@@ -449,11 +406,9 @@ MIGRATIONS: list[Migration] = [
         raised_on TEXT NOT NULL,
         manufacturer_reference TEXT,
         claim_value_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -468,11 +423,9 @@ MIGRATIONS: list[Migration] = [
         category TEXT NOT NULL,
         reorder_level INTEGER NOT NULL,
         unit_cost_cents INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE stock_movement (
         id TEXT PRIMARY KEY,
@@ -483,11 +436,9 @@ MIGRATIONS: list[Migration] = [
         moved_on TEXT NOT NULL,
         site_id TEXT,
         reference TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -503,11 +454,9 @@ MIGRATIONS: list[Migration] = [
         amount_cents INTEGER NOT NULL,
         due_on TEXT NOT NULL,
         trigger TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE invoice (
         id TEXT PRIMARY KEY,
@@ -520,11 +469,9 @@ MIGRATIONS: list[Migration] = [
         total_cents INTEGER NOT NULL,
         issued_on TEXT NOT NULL,
         due_on TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE payment (
         id TEXT PRIMARY KEY,
@@ -534,11 +481,9 @@ MIGRATIONS: list[Migration] = [
         received_on TEXT NOT NULL,
         method TEXT NOT NULL,
         reference TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
     (
@@ -553,11 +498,9 @@ MIGRATIONS: list[Migration] = [
         title TEXT NOT NULL,
         storage_ref TEXT NOT NULL,
         checksum TEXT,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE task (
         id TEXT PRIMARY KEY,
@@ -567,11 +510,9 @@ MIGRATIONS: list[Migration] = [
         assignee_id TEXT,
         due_on TEXT NOT NULL,
         priority TEXT NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
             """
     CREATE TABLE safety_permit (
         id TEXT PRIMARY KEY,
@@ -582,11 +523,9 @@ MIGRATIONS: list[Migration] = [
         valid_from TEXT NOT NULL,
         valid_until TEXT NOT NULL,
         risk_assessment_done INTEGER NOT NULL,
-        created_by TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-    )
-    """,
+    """
+            + _STAMP_COLUMNS
+            + ")",
         ),
     ),
 ]
