@@ -116,12 +116,20 @@ class Engine:
         self.catalog = catalog
 
     def _check_refs(self, entity: Entity, values: Mapping[str, Any]) -> None:
+        """Batch reference checks: one query per target table."""
+        wanted: dict[str, list[tuple[str, str]]] = {}
         for field in entity.fields:
             if field.kind != "ref" or field.name not in values:
                 continue
             target = self.catalog.get(str(field.ref))
-            if self.store.fetch(target.table, str(values[field.name])) is None:
-                raise not_found(target.name, str(values[field.name]))
+            wanted.setdefault(target.table, []).append((target.name, str(values[field.name])))
+        for table, refs in wanted.items():
+            found = {
+                str(row["id"]) for row in self.store.fetch_many(table, [rid for _, rid in refs])
+            }
+            for target_name, record_id in refs:
+                if record_id not in found:
+                    raise not_found(target_name, record_id)
 
     def _check_unique(
         self, entity: Entity, values: Mapping[str, Any], exclude_id: str | None
