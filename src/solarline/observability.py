@@ -7,6 +7,7 @@ import os
 import sys
 from typing import Any
 
+import sentry_sdk
 import structlog
 
 from solarline import __version__, schema
@@ -32,8 +33,6 @@ def configure() -> None:
     )
     dsn = os.environ.get("SOLARLINE_SENTRY_DSN")
     if dsn:
-        import sentry_sdk
-
         sentry_sdk.init(dsn=dsn, release=f"solarline@{__version__}")
 
 
