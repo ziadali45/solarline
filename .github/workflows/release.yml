@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: pip install -e . --group dev
+      - name: Verify tag matches package version
+        run: |
+          version=$(uv run python -c "import solarline; print(solarline.__version__)")
+          test "v$version" = "$GITHUB_REF_NAME"
+      - run: pytest
+      - run: uv build
+      - name: Container smoke test
+        run: |
+          docker build -t solarline .
+          docker run --rm solarline --db /tmp/smoke.db health
+      - name: Publish to PyPI via OIDC trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
