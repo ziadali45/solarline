@@ -1,0 +1,14 @@
+services:
+  solarline:
+    build: .
+    volumes:
+      - solarline-data:/data
+    command: ["--db", "/data/solarline.db", "health"]
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/solarline", "--db", "/data/solarline.db", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  solarline-data:
