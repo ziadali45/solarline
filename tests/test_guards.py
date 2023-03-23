@@ -126,3 +126,16 @@ def test_version_single_source() -> None:
     assert f'version = "{version.group(1)}"' in pyproject
     changelog = (ROOT / "CHANGELOG.md").read_text()
     assert version.group(1) in changelog
+
+
+def test_command_reference_matches_catalog() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "command_reference", ROOT / "tools" / "command_reference.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    documented = (ROOT / "docs" / "command-reference.md").read_text()
+    assert documented == module.render()
