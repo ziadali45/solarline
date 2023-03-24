@@ -8,8 +8,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 
-from solarline.catalog import build_catalog  # noqa: E402
-from solarline.reports import REPORTS  # noqa: E402
+from solarline.catalog import build_catalog
+from solarline.reports import REPORTS
 
 
 def render() -> str:
