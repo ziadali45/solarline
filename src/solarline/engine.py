@@ -51,6 +51,7 @@ class Catalog:
     def __init__(self) -> None:
         self._entities: dict[str, Entity] = {}
         self._hooks: dict[str, list[Hook]] = {}
+        self._transition_hooks: dict[tuple[str, str], list[Hook]] = {}
 
     def register(self, entity: Entity) -> Entity:
         if entity.name in self._entities:
@@ -63,6 +64,12 @@ class Catalog:
 
     def hooks_for(self, entity_name: str) -> list[Hook]:
         return list(self._hooks.get(entity_name, ()))
+
+    def on_transition(self, entity_name: str, target: str, hook: Hook) -> None:
+        self._transition_hooks.setdefault((entity_name, target), []).append(hook)
+
+    def transition_hooks_for(self, entity_name: str, target: str) -> list[Hook]:
+        return list(self._transition_hooks.get((entity_name, target), ()))
 
     def get(self, name: str) -> Entity:
         entity = self._entities.get(name)
@@ -210,6 +217,8 @@ class Engine:
                     "bad_transition",
                     f"{entity.name} cannot move {state} -> {target}",
                 )
+            for hook in self.catalog.transition_hooks_for(entity.name, target):
+                hook(self.store, entity, current, actor)
             self.store.update_row(
                 entity.table, record_id, {"state": target, "updated_at": audit.now_iso()}
             )
