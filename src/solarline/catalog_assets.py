@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from solarline.declarations import Entity, day, enum, integer, ref, seated, text
-from solarline.engine import Catalog
 
 INSTALLED_ASSET = Entity(
     name="installed_asset",
