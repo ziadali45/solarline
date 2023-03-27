@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from solarline import (
+    catalog_assets,
     catalog_billing,
     catalog_commissioning,
     catalog_equipment,
@@ -21,6 +22,7 @@ from solarline import (
 from solarline.engine import Catalog
 
 AREAS = (
+    catalog_assets,
     catalog_people,
     catalog_survey,
     catalog_equipment,
@@ -32,6 +34,7 @@ AREAS = (
     catalog_maintenance,
     catalog_warranty,
     catalog_stock,
+    catalog_assets,
     catalog_billing,
     catalog_ops,
 )
