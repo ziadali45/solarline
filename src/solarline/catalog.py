@@ -16,8 +16,8 @@ from solarline import (
     catalog_stock,
     catalog_survey,
     catalog_warranty,
+    invariants,
 )
-from solarline import invariants
 from solarline.engine import Catalog
 
 AREAS = (
