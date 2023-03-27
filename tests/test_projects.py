@@ -10,6 +10,21 @@ from tests.conftest import make_project, seed_site
 def test_project_to_handover(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)
+    engine.create(
+        "commissioning_test",
+        "ct1",
+        {
+            "project_id": "pr1",
+            "tester_id": "boss",
+            "kind": "polarity",
+            "measured_value": "1",
+            "unit": "ok",
+            "pass_threshold": "1",
+            "tested_on": "2027-02-10",
+        },
+        "boss",
+    )
+    engine.transition("commissioning_test", "ct1", "passed", "boss")
     for target in ("scheduled", "installing", "commissioning", "handover", "complete"):
         row = engine.transition("project", "pr1", target, "boss")
     assert row["state"] == "complete"
