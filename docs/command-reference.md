@@ -148,6 +148,20 @@ States: scheduled, complete, actions_raised, closed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## installed_asset
+
+States: installed, faulty, replaced, removed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| kind | enum:panel_array/inverter/battery/meter/mounting | yes |
+| serial_number | text | no |
+| capacity_w | int | yes |
+| installed_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## inverter_model
 
 States: listed, preferred, discontinued, cancelled.
@@ -239,6 +253,20 @@ States: pending, reached, invoiced, paid, cancelled.
 | trigger | enum:signing/delivery/install_start/commissioning/handover | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## monitoring_alert
+
+States: raised, acknowledged, cleared, escalated.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| kind | enum:offline/underperformance/overtemperature/grid_fault | yes |
+| raised_on | date | yes |
+| lost_yield_wh | int | yes |
+| fault_ticket_id | ref:fault_ticket | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## panel_model
 
@@ -424,6 +452,22 @@ States: recorded, verified, reversed.
 | reference | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## string_layout
+
+States: draft, checked, installed, superseded, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| panel_model_id | ref:panel_model | yes |
+| inverter_model_id | ref:inverter_model | yes |
+| panels_in_series | int | yes |
+| parallel_strings | int | yes |
+| string_voc_mv | int | yes |
+| array_w | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## survey
 

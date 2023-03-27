@@ -261,4 +261,47 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
         ),
     ),
+    (
+        15,
+        (
+            """
+    CREATE TABLE installed_asset (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        serial_number TEXT,
+        capacity_w INTEGER NOT NULL,
+        installed_on TEXT NOT NULL,
+    """
+            + _STAMP_COLUMNS
+            + ")",
+            """
+    CREATE TABLE string_layout (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        panel_model_id TEXT NOT NULL,
+        inverter_model_id TEXT NOT NULL,
+        panels_in_series INTEGER NOT NULL,
+        parallel_strings INTEGER NOT NULL,
+        string_voc_mv INTEGER NOT NULL,
+        array_w INTEGER NOT NULL,
+    """
+            + _STAMP_COLUMNS
+            + ")",
+            """
+    CREATE TABLE monitoring_alert (
+        id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        site_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        raised_on TEXT NOT NULL,
+        lost_yield_wh INTEGER NOT NULL,
+        fault_ticket_id TEXT,
+    """
+            + _STAMP_COLUMNS
+            + ")",
+        ),
+    ),
 ]
