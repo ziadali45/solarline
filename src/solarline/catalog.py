@@ -34,7 +34,6 @@ AREAS = (
     catalog_maintenance,
     catalog_warranty,
     catalog_stock,
-    catalog_assets,
     catalog_billing,
     catalog_ops,
 )
