@@ -17,6 +17,7 @@ from solarline import (
     catalog_survey,
     catalog_warranty,
 )
+from solarline import invariants
 from solarline.engine import Catalog
 
 AREAS = (
@@ -42,4 +43,5 @@ def build_catalog() -> Catalog:
         for entity in area.ENTITIES:
             catalog.register(entity)
     catalog_people.register_hooks(catalog)
+    invariants.register(catalog)
     return catalog
