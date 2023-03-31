@@ -11,8 +11,8 @@ from typing import Any
 
 from solarline.engine import Catalog
 from solarline.errors import InputError
-from solarline.store import Row, Store
 from solarline.reliability_math import age_days, ageing_bucket
+from solarline.store import Row, Store
 from solarline.validation import escape_like, parse_date
 from solarline.yield_math import performance_ratio_bp
 
