@@ -21,6 +21,7 @@ from solarline import (
     permissions,
     reports,
     schema,
+    services,
     transfer,
 )
 from solarline.catalog import build_catalog
@@ -72,6 +73,22 @@ def build_parser() -> argparse.ArgumentParser:
 
     check_parser = sub.add_parser("check", help="run reconciliation checks")
     check_parser.add_argument("--as-of", default="9999-12-31")
+
+    accept_parser = sub.add_parser("accept-quote", help="accept quote, open project")
+    accept_parser.add_argument("quote_id")
+    accept_parser.add_argument("project_id")
+    accept_parser.add_argument("--manager-id", required=True)
+    accept_parser.add_argument("--planned-start", required=True)
+    accept_parser.add_argument("--planned-finish", required=True)
+
+    visits_parser = sub.add_parser("schedule-visits", help="book maintenance visits")
+    visits_parser.add_argument("plan_id")
+    visits_parser.add_argument("--count", type=int, default=4)
+
+    fault_parser = sub.add_parser("raise-fault", help="escalate alert to fault ticket")
+    fault_parser.add_argument("alert_id")
+    fault_parser.add_argument("ticket_id")
+    fault_parser.add_argument("--due-on", required=True)
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -181,6 +198,30 @@ def run(args: argparse.Namespace) -> int:
             result = checks.run_checks(store, args.as_of)
             _emit(result, args.json)
             return 1 if result["failures"] else 0
+        if args.command == "accept-quote":
+            project = services.accept_quote_to_project(
+                engine,
+                args.quote_id,
+                args.project_id,
+                args.manager_id,
+                args.planned_start,
+                args.planned_finish,
+                _actor(args),
+            )
+            _emit(project, args.json)
+            return 0
+        if args.command == "schedule-visits":
+            visits = services.schedule_maintenance_visits(
+                engine, args.plan_id, args.count, _actor(args)
+            )
+            _emit(visits, args.json)
+            return 0
+        if args.command == "raise-fault":
+            ticket = services.raise_fault_from_alert(
+                engine, args.alert_id, args.ticket_id, args.due_on, _actor(args)
+            )
+            _emit(ticket, args.json)
+            return 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
             raw = {
