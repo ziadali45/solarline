@@ -16,6 +16,7 @@ from solarline import (
     __version__,
     audit,
     backup,
+    checks,
     observability,
     permissions,
     reports,
@@ -68,6 +69,9 @@ def build_parser() -> argparse.ArgumentParser:
     import_parser = sub.add_parser("import", help="import entity records from JSON")
     import_parser.add_argument("entity")
     import_parser.add_argument("path")
+
+    check_parser = sub.add_parser("check", help="run reconciliation checks")
+    check_parser.add_argument("--as-of", default="9999-12-31")
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -170,6 +174,11 @@ def run(args: argparse.Namespace) -> int:
             return 0
         if args.command == "import":
             result = transfer.read_import(engine, args.entity, args.path, _actor(args))
+            _emit(result, args.json)
+            return 1 if result["failures"] else 0
+        if args.command == "check":
+            permissions.authorize_read(store, args.actor)
+            result = checks.run_checks(store, args.as_of)
             _emit(result, args.json)
             return 1 if result["failures"] else 0
         entity = engine.catalog.get(args.command)

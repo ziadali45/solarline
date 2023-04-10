@@ -1,0 +1,131 @@
+"""Reconciliation checks: declared as data, run by one runner.
+
+Each check is a query returning offending rows; an empty result is a
+pass. Checks catch drift between records that single-record
+invariants cannot see, such as quote lines that no longer sum to the
+quoted subtotal after an edit.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from solarline.store import Store
+from solarline.validation import parse_date
+
+
+@dataclass(frozen=True)
+class Check:
+    name: str
+    description: str
+    sql: str
+    needs_as_of: bool = False
+
+
+CHECKS: tuple[Check, ...] = (
+    Check(
+        "quote_lines_vs_subtotal",
+        "Included quote lines sum to the quote subtotal",
+        """
+        SELECT q.id AS record_id, q.subtotal_cents AS expected,
+               COALESCE(SUM(l.line_total_cents), 0) AS actual
+        FROM quote q
+        LEFT JOIN quote_line l ON l.quote_id = q.id AND l.state = 'included'
+        WHERE q.state IN ('sent', 'accepted')
+        GROUP BY q.id
+        HAVING expected != actual
+        """,
+    ),
+    Check(
+        "invoice_payments_vs_total",
+        "Paid invoices have cleared payments covering the total",
+        """
+        SELECT i.id AS record_id, i.total_cents AS expected,
+               COALESCE(SUM(p.amount_cents), 0) AS actual
+        FROM invoice i
+        LEFT JOIN payment p ON p.invoice_id = i.id AND p.state = 'cleared'
+        WHERE i.state = 'paid'
+        GROUP BY i.id
+        HAVING actual < expected
+        """,
+    ),
+    Check(
+        "milestone_shares_whole",
+        "Project milestone shares sum to at most 100 percent",
+        """
+        SELECT project_id AS record_id, 10000 AS expected,
+               SUM(share_bp) AS actual
+        FROM milestone WHERE state != 'cancelled'
+        GROUP BY project_id
+        HAVING actual > expected
+        """,
+    ),
+    Check(
+        "stock_balance_non_negative",
+        "No spare part has a negative stock balance",
+        """
+        SELECT part_id AS record_id, 0 AS expected,
+               SUM(quantity_delta) AS actual
+        FROM stock_movement WHERE state IN ('recorded', 'verified')
+        GROUP BY part_id
+        HAVING actual < 0
+        """,
+    ),
+    Check(
+        "warranty_expired_still_active",
+        "Active warranties have not passed their expiry date",
+        """
+        SELECT id AS record_id, expires_on AS expected, ? AS actual
+        FROM warranty
+        WHERE state IN ('active', 'claim_open') AND expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "permit_expired_still_approved",
+        "Approved permits have not passed their expiry date",
+        """
+        SELECT id AS record_id, expires_on AS expected, ? AS actual
+        FROM permit
+        WHERE state = 'approved' AND expires_on IS NOT NULL AND expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "project_progress_complete",
+        "Complete projects report 100 percent progress",
+        """
+        SELECT id AS record_id, 10000 AS expected, progress_bp AS actual
+        FROM project WHERE state = 'complete' AND progress_bp != 10000
+        """,
+    ),
+    Check(
+        "telemetry_rows_accepted_within_received",
+        "Accepted telemetry rows never exceed received rows",
+        """
+        SELECT id AS record_id, rows_received AS expected,
+               rows_accepted AS actual
+        FROM telemetry_import WHERE rows_accepted > rows_received
+        """,
+    ),
+)
+
+
+def run_checks(store: Store, as_of: str) -> dict[str, Any]:
+    day = parse_date("as_of", as_of)
+    results: list[dict[str, Any]] = []
+    failures = 0
+    for check in CHECKS:
+        params = (day, day) if check.needs_as_of else ()
+        rows = store.query(check.sql, params)
+        failures += len(rows)
+        results.append(
+            {
+                "check": check.name,
+                "description": check.description,
+                "status": "fail" if rows else "pass",
+                "offenders": rows,
+            }
+        )
+    return {"as_of": day, "failures": failures, "checks": results}
