@@ -140,8 +140,10 @@ class Store:
 
     def count_rows(self, table: str, state: str | None = None) -> int:
         check_identifier(table)
-        sql = f"SELECT COUNT(*) AS n FROM {table} WHERE (? IS NULL OR state = ?)"
-        row = self.query_one(sql, (state, state))
+        if state is None:
+            row = self.query_one(f"SELECT COUNT(*) AS n FROM {table}")
+        else:
+            row = self.query_one(f"SELECT COUNT(*) AS n FROM {table} WHERE state = ?", (state,))
         return int(row["n"]) if row else 0
 
     def aggregate(self, sql: str, params: Sequence[Any] = ()) -> Row:
