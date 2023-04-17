@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
+from solarline.electrical_math import cold_voc_mv, dc_ac_ratio_bp
 from solarline.errors import RefusalError, not_found
+from solarline.finance_math import quote_total_cents
 from solarline.reliability_math import next_due_date
 from solarline.store import Row
 
@@ -166,3 +168,134 @@ def raise_fault_from_alert(
         if alert["state"] == "raised":
             engine.transition("monitoring_alert", alert_id, "acknowledged", actor)
     return ticket
+
+
+def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
+    """Verify a string layout against cold Voc and inverter limits.
+
+    The layout moves draft -> checked only when cold open-circuit
+    voltage stays under the inverter maximum and the DC/AC ratio is
+    within the stated oversizing bound; otherwise it is refused with
+    the figures, never silently adjusted.
+    """
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "engineering.manage")
+    with engine.store.transaction():
+        layout = engine.store.fetch("string_layout", layout_id)
+        if layout is None:
+            raise not_found("string_layout", layout_id)
+        panel = engine.store.fetch("panel_model", str(layout["panel_model_id"]))
+        inverter = engine.store.fetch("inverter_model", str(layout["inverter_model_id"]))
+        if panel is None or inverter is None:
+            raise not_found("equipment", layout_id)
+        cold_mv = cold_voc_mv(int(layout["string_voc_mv"]), 27, 20)
+        limit_mv = int(inverter["max_dc_v"]) * 1000
+        if cold_mv > limit_mv:
+            raise RefusalError(
+                "string_overvoltage",
+                f"cold Voc {cold_mv} mV exceeds inverter limit {limit_mv} mV",
+            )
+        ratio = dc_ac_ratio_bp(int(layout["array_w"]), int(inverter["rated_w"]))
+        if ratio > 15000:
+            raise RefusalError(
+                "dc_ac_ratio_excessive",
+                f"DC/AC ratio {ratio} bp exceeds 15000 bp bound",
+            )
+        checked = engine.transition("string_layout", layout_id, "checked", actor)
+    return checked
+
+
+def invoice_milestone(
+    engine: Engine,
+    milestone_id: str,
+    invoice_id: str,
+    number: str,
+    tax_bp: int,
+    issued_on: str,
+    due_on: str,
+    actor: str,
+) -> Row:
+    """Raise an invoice for a reached milestone and mark it invoiced."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "finance.manage")
+    with engine.store.transaction():
+        milestone = engine.store.fetch("milestone", milestone_id)
+        if milestone is None:
+            raise not_found("milestone", milestone_id)
+        if milestone["state"] != "reached":
+            raise RefusalError(
+                "milestone_not_reached",
+                f"milestone {milestone_id} is {milestone['state']}",
+            )
+        project = engine.store.fetch("project", str(milestone["project_id"]))
+        site = engine.store.fetch("site", str(project["site_id"])) if project is not None else None
+        if project is None or site is None:
+            raise not_found("project", str(milestone["project_id"]))
+        subtotal = int(milestone["amount_cents"])
+        total = quote_total_cents(subtotal, 0, tax_bp)
+        invoice = engine.create(
+            "invoice",
+            invoice_id,
+            {
+                "customer_id": str(site["customer_id"]),
+                "milestone_id": milestone_id,
+                "number": number,
+                "subtotal_cents": f"{subtotal / 100:.2f}",
+                "tax_bp": str(tax_bp),
+                "total_cents": f"{total / 100:.2f}",
+                "issued_on": issued_on,
+                "due_on": due_on,
+            },
+            actor,
+        )
+        engine.transition("invoice", invoice_id, "issued", actor)
+        engine.transition("milestone", milestone_id, "invoiced", actor)
+    return invoice
+
+
+def record_payment(
+    engine: Engine,
+    invoice_id: str,
+    payment_id: str,
+    amount_cents: int,
+    received_on: str,
+    method: str,
+    actor: str,
+) -> Row:
+    """Record a cleared payment and settle the invoice state from cover."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "finance.manage")
+    with engine.store.transaction():
+        invoice = engine.store.fetch("invoice", invoice_id)
+        if invoice is None:
+            raise not_found("invoice", invoice_id)
+        if invoice["state"] not in ("issued", "part_paid", "overdue"):
+            raise RefusalError("invoice_not_open", f"invoice {invoice_id} is {invoice['state']}")
+        payment = engine.create(
+            "payment",
+            payment_id,
+            {
+                "invoice_id": invoice_id,
+                "amount_cents": f"{amount_cents / 100:.2f}",
+                "received_on": received_on,
+                "method": method,
+            },
+            actor,
+        )
+        engine.transition("payment", payment_id, "cleared", actor)
+        paid = engine.store.aggregate(
+            "SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM payment "
+            "WHERE invoice_id = ? AND state = 'cleared'",
+            (invoice_id,),
+        )
+        covered = int(paid.get("paid") or 0)
+        if covered >= int(invoice["total_cents"]):
+            engine.transition("invoice", invoice_id, "paid", actor)
+            milestone_id = invoice.get("milestone_id")
+            if milestone_id:
+                milestone = engine.store.fetch("milestone", str(milestone_id))
+                if milestone is not None and milestone["state"] == "invoiced":
+                    engine.transition("milestone", str(milestone_id), "paid", actor)
+        elif invoice["state"] == "issued":
+            engine.transition("invoice", invoice_id, "part_paid", actor)
+    return payment
