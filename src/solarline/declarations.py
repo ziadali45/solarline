@@ -35,36 +35,64 @@ class Field:
             raise ValueError(f"enum field {self.name} needs choices")
 
 
-def text(name: str, **kw: object) -> Field:
-    return Field(name, "text", **kw)  # type: ignore[arg-type]
+def _field(
+    name: str,
+    kind: str,
+    required: bool = True,
+    minimum: int | None = None,
+    maximum: int | None = None,
+    unique: bool = False,
+) -> Field:
+    return Field(
+        name,
+        kind,
+        required=required,
+        minimum=minimum,
+        maximum=maximum,
+        unique=unique,
+    )
 
 
-def integer(name: str, **kw: object) -> Field:
-    return Field(name, "int", **kw)  # type: ignore[arg-type]
+def text(name: str, required: bool = True, unique: bool = False) -> Field:
+    return _field(name, "text", required=required, unique=unique)
 
 
-def cents(name: str, **kw: object) -> Field:
-    return Field(name, "cents", **kw)  # type: ignore[arg-type]
+def integer(
+    name: str,
+    required: bool = True,
+    minimum: int | None = None,
+    maximum: int | None = None,
+) -> Field:
+    return _field(name, "int", required=required, minimum=minimum, maximum=maximum)
 
 
-def bp(name: str, **kw: object) -> Field:
-    return Field(name, "bp", **kw)  # type: ignore[arg-type]
+def cents(
+    name: str,
+    required: bool = True,
+    minimum: int | None = None,
+    maximum: int | None = None,
+) -> Field:
+    return _field(name, "cents", required=required, minimum=minimum, maximum=maximum)
 
 
-def day(name: str, **kw: object) -> Field:
-    return Field(name, "date", **kw)  # type: ignore[arg-type]
+def bp(name: str, required: bool = True) -> Field:
+    return _field(name, "bp", required=required)
 
 
-def ref(name: str, target: str, **kw: object) -> Field:
-    return Field(name, "ref", ref=target, **kw)  # type: ignore[arg-type]
+def day(name: str, required: bool = True) -> Field:
+    return _field(name, "date", required=required)
 
 
-def enum(name: str, choices: tuple[str, ...], **kw: object) -> Field:
-    return Field(name, "enum", choices=choices, **kw)  # type: ignore[arg-type]
+def ref(name: str, target: str, required: bool = True) -> Field:
+    return Field(name, "ref", required=required, ref=target)
 
 
-def boolean(name: str, **kw: object) -> Field:
-    return Field(name, "bool", **kw)  # type: ignore[arg-type]
+def enum(name: str, choices: tuple[str, ...], required: bool = True) -> Field:
+    return Field(name, "enum", required=required, choices=choices)
+
+
+def boolean(name: str, required: bool = True) -> Field:
+    return _field(name, "bool", required=required)
 
 
 @dataclass(frozen=True)
@@ -105,15 +133,33 @@ class Entity:
         return base + declared + stamps
 
 
-def linear(name: str, states: tuple[str, ...], **kw: object) -> Entity:
+def linear(
+    name: str,
+    states: tuple[str, ...],
+    fields: tuple[Field, ...],
+    create_permission: str = "ops.write",
+    update_permission: str = "ops.write",
+    manage_permission: str = "ops.manage",
+    readonly_fields: tuple[str, ...] = (),
+    summary_fields: tuple[str, ...] = (),
+) -> Entity:
     """Entity whose lifecycle walks ``states`` in order, plus cancel."""
     transitions: dict[str, tuple[str, ...]] = {}
     for current, following in pairwise(states):
         transitions[current] = (following, "cancelled")
     transitions[states[-1]] = ()
-    all_states = (*states, "cancelled")
     transitions["cancelled"] = ()
-    return Entity(name=name, states=all_states, transitions=transitions, **kw)  # type: ignore[arg-type]
+    return Entity(
+        name=name,
+        fields=fields,
+        states=(*states, "cancelled"),
+        transitions=transitions,
+        create_permission=create_permission,
+        update_permission=update_permission,
+        manage_permission=manage_permission,
+        readonly_fields=readonly_fields,
+        summary_fields=summary_fields,
+    )
 
 
 SEATS: dict[str, tuple[str, str]] = {
@@ -124,22 +170,46 @@ SEATS: dict[str, tuple[str, str]] = {
 }
 
 
-def seated(seat: str, **kw: object) -> Entity:
+def seated(
+    seat: str,
+    name: str,
+    fields: tuple[Field, ...],
+    states: tuple[str, ...],
+    transitions: dict[str, tuple[str, ...]] | None = None,
+    readonly_fields: tuple[str, ...] = (),
+    summary_fields: tuple[str, ...] = (),
+) -> Entity:
     """Entity whose create/update/manage seats follow one discipline."""
     write, manage = SEATS[seat]
     return Entity(
+        name=name,
+        fields=fields,
+        states=states,
+        transitions=transitions or {},
         create_permission=write,
         update_permission=write,
         manage_permission=manage,
-        **kw,  # type: ignore[arg-type]
+        readonly_fields=readonly_fields,
+        summary_fields=summary_fields,
     )
 
 
-def seated_linear(seat: str, **kw: object) -> Entity:
+def seated_linear(
+    seat: str,
+    name: str,
+    states: tuple[str, ...],
+    fields: tuple[Field, ...],
+    readonly_fields: tuple[str, ...] = (),
+    summary_fields: tuple[str, ...] = (),
+) -> Entity:
     write, manage = SEATS[seat]
     return linear(
+        name,
+        states,
+        fields,
         create_permission=write,
         update_permission=write,
         manage_permission=manage,
-        **kw,
+        readonly_fields=readonly_fields,
+        summary_fields=summary_fields,
     )
