@@ -9,7 +9,8 @@ from __future__ import annotations
 
 Migration = tuple[int, tuple[str, ...]]
 
-# Stamp columns every entity table carries, stated once.
+# Base and stamp columns every entity table carries, stated once.
+_BASE_COLUMNS = "id TEXT PRIMARY KEY, state TEXT NOT NULL, "
 _STAMP_COLUMNS = "created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL"
 
 _AUDIT_DDL = (
@@ -35,8 +36,9 @@ MIGRATIONS_CORE: list[Migration] = [
         (
             """
     CREATE TABLE staff (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         full_name TEXT NOT NULL,
         role TEXT NOT NULL,
         email TEXT NOT NULL,
@@ -45,8 +47,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE customer (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         name TEXT NOT NULL,
         kind TEXT NOT NULL,
         email TEXT NOT NULL,
@@ -57,8 +60,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE site (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         customer_id TEXT NOT NULL,
         address TEXT NOT NULL,
         latitude_microdeg INTEGER NOT NULL,
@@ -76,8 +80,9 @@ MIGRATIONS_CORE: list[Migration] = [
         (
             """
     CREATE TABLE survey (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         surveyor_id TEXT NOT NULL,
         surveyed_on TEXT NOT NULL,
@@ -91,8 +96,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE yield_estimate (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         survey_id TEXT NOT NULL,
         capacity_w INTEGER NOT NULL,
@@ -110,8 +116,9 @@ MIGRATIONS_CORE: list[Migration] = [
         (
             """
     CREATE TABLE panel_model (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         manufacturer TEXT NOT NULL,
         model_code TEXT NOT NULL,
         watt_peak INTEGER NOT NULL,
@@ -126,8 +133,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE inverter_model (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         manufacturer TEXT NOT NULL,
         model_code TEXT NOT NULL,
         rated_w INTEGER NOT NULL,
@@ -142,8 +150,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE battery_model (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         manufacturer TEXT NOT NULL,
         model_code TEXT NOT NULL,
         capacity_wh INTEGER NOT NULL,
@@ -163,8 +172,9 @@ MIGRATIONS_CORE: list[Migration] = [
         (
             """
     CREATE TABLE quote (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         customer_id TEXT NOT NULL,
         site_id TEXT NOT NULL,
         yield_estimate_id TEXT,
@@ -180,8 +190,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE quote_line (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         quote_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         description TEXT NOT NULL,
@@ -198,8 +209,9 @@ MIGRATIONS_CORE: list[Migration] = [
         (
             """
     CREATE TABLE permit (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         authority TEXT NOT NULL,
@@ -212,8 +224,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE grid_connection (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         network_operator TEXT NOT NULL,
         export_limit_w INTEGER NOT NULL,
@@ -231,8 +244,9 @@ MIGRATIONS_CORE: list[Migration] = [
         (
             """
     CREATE TABLE project (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         quote_id TEXT,
         manager_id TEXT NOT NULL,
@@ -246,8 +260,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE crew (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         name TEXT NOT NULL,
         lead_id TEXT NOT NULL,
         size INTEGER NOT NULL,
@@ -257,8 +272,9 @@ MIGRATIONS_CORE: list[Migration] = [
             + ")",
             """
     CREATE TABLE assignment (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         project_id TEXT NOT NULL,
         crew_id TEXT NOT NULL,
         starts_on TEXT NOT NULL,
