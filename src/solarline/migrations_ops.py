@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline.migrations_core import _STAMP_COLUMNS, Migration
+from solarline.migrations_core import _BASE_COLUMNS, _STAMP_COLUMNS, Migration
 
 MIGRATIONS_OPS: list[Migration] = [
     (
@@ -10,8 +10,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE commissioning_test (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         project_id TEXT NOT NULL,
         tester_id TEXT NOT NULL,
         kind TEXT NOT NULL,
@@ -24,8 +25,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE inspection (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         inspector_id TEXT NOT NULL,
         kind TEXT NOT NULL,
@@ -43,8 +45,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE telemetry_import (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         source TEXT NOT NULL,
         period_start TEXT NOT NULL,
@@ -57,8 +60,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE meter_reading (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         channel TEXT NOT NULL,
         reading_on TEXT NOT NULL,
@@ -74,8 +78,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE fault_ticket (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         category TEXT NOT NULL,
         severity TEXT NOT NULL,
@@ -89,8 +94,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE maintenance_plan (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         interval_days INTEGER NOT NULL,
@@ -101,8 +107,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE maintenance_visit (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         plan_id TEXT NOT NULL,
         crew_id TEXT,
         scheduled_on TEXT NOT NULL,
@@ -118,8 +125,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE warranty (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         component TEXT NOT NULL,
         manufacturer TEXT NOT NULL,
@@ -132,8 +140,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE rma (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         warranty_id TEXT NOT NULL,
         fault_summary TEXT NOT NULL,
         raised_on TEXT NOT NULL,
@@ -149,8 +158,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE spare_part (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         sku TEXT NOT NULL,
         description TEXT NOT NULL,
         category TEXT NOT NULL,
@@ -161,8 +171,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE stock_movement (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         part_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         quantity_delta INTEGER NOT NULL,
@@ -179,8 +190,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE milestone (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         project_id TEXT NOT NULL,
         label TEXT NOT NULL,
         share_bp INTEGER NOT NULL,
@@ -192,8 +204,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE invoice (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         customer_id TEXT NOT NULL,
         milestone_id TEXT,
         number TEXT NOT NULL,
@@ -207,8 +220,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE payment (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         invoice_id TEXT NOT NULL,
         amount_cents INTEGER NOT NULL,
         received_on TEXT NOT NULL,
@@ -224,8 +238,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE document (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT,
         kind TEXT NOT NULL,
         title TEXT NOT NULL,
@@ -236,8 +251,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE task (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         title TEXT NOT NULL,
         site_id TEXT,
         assignee_id TEXT,
@@ -248,8 +264,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE safety_permit (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         project_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         issued_by_id TEXT NOT NULL,
@@ -266,8 +283,9 @@ MIGRATIONS_OPS: list[Migration] = [
         (
             """
     CREATE TABLE installed_asset (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         serial_number TEXT,
@@ -278,8 +296,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE string_layout (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         panel_model_id TEXT NOT NULL,
         inverter_model_id TEXT NOT NULL,
@@ -292,8 +311,9 @@ MIGRATIONS_OPS: list[Migration] = [
             + ")",
             """
     CREATE TABLE monitoring_alert (
-        id TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
+    """
+            + _BASE_COLUMNS
+            + """
         site_id TEXT NOT NULL,
         kind TEXT NOT NULL,
         raised_on TEXT NOT NULL,
