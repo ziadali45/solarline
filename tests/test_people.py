@@ -4,41 +4,38 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import ConflictError, PermissionDeniedError, RefusalError
-from tests.conftest import make_admin, make_customer, make_site
+from tests.conftest import create, make_admin, make_customer, make_site
 
 
 def test_first_staff_must_be_admin(engine: Engine) -> None:
     with pytest.raises(RefusalError) as caught:
-        engine.create(
+        create(
+            engine,
             "staff",
             "vic",
-            {"full_name": "Vic", "role": "viewer", "email": "vic@example.com"},
-            "vic",
+            actor="vic",
+            full_name="Vic",
+            role="viewer",
+            email="vic@example.com",
         )
     assert caught.value.code == "bootstrap_admin"
 
 
 def test_registry_locks_and_viewer_is_read_only(engine: Engine) -> None:
     make_admin(engine)
-    engine.create(
-        "staff",
-        "vic",
-        {"full_name": "Vic", "role": "viewer", "email": "vic@example.com"},
-        "boss",
-    )
+    create(engine, "staff", "vic", full_name="Vic", role="viewer", email="vic@example.com")
     make_customer(engine)
     assert engine.show("customer", "acme", "vic")["state"] == "prospect"
     with pytest.raises(PermissionDeniedError):
-        engine.create(
+        create(
+            engine,
             "customer",
             "other",
-            {
-                "name": "Other",
-                "kind": "residential",
-                "email": "o@example.com",
-                "credit_limit_cents": "0",
-            },
-            "vic",
+            actor="vic",
+            name="Other",
+            kind="residential",
+            email="o@example.com",
+            credit_limit_cents="0",
         )
     with pytest.raises(PermissionDeniedError):
         engine.show("customer", "acme", "stranger")
@@ -63,16 +60,14 @@ def test_duplicate_id_and_unique_email_refused(engine: Engine) -> None:
     with pytest.raises(ConflictError):
         make_customer(engine)
     with pytest.raises(ConflictError) as caught:
-        engine.create(
+        create(
+            engine,
             "customer",
             "acme2",
-            {
-                "name": "Acme Two",
-                "kind": "commercial",
-                "email": "acme@example.com",
-                "credit_limit_cents": "0",
-            },
-            "boss",
+            name="Acme Two",
+            kind="commercial",
+            email="acme@example.com",
+            credit_limit_cents="0",
         )
     assert caught.value.code == "duplicate_value"
 
@@ -96,18 +91,16 @@ def test_site_coordinate_range_refused_not_clamped(engine: Engine) -> None:
     make_admin(engine)
     make_customer(engine)
     with pytest.raises(Exception) as caught:
-        engine.create(
+        create(
+            engine,
             "site",
             "pole",
-            {
-                "customer_id": "acme",
-                "address": "Pole",
-                "latitude_microdeg": "91000000",
-                "longitude_microdeg": "0",
-                "mounting": "ground",
-                "usable_area_m2": "10",
-                "grid_region": "north",
-            },
-            "boss",
+            customer_id="acme",
+            address="Pole",
+            latitude_microdeg="91000000",
+            longitude_microdeg="0",
+            mounting="ground",
+            usable_area_m2="10",
+            grid_region="north",
         )
     assert getattr(caught.value, "code", "") == "bad_value"

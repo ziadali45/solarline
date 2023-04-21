@@ -207,3 +207,10 @@ def seed_site(engine: Engine, actor: str = "boss") -> None:
     make_admin(engine, actor)
     make_customer(engine, actor=actor)
     make_site(engine, actor=actor)
+
+
+def create(
+    engine: Engine, entity: str, record_id: str, actor: str = "boss", **payload: str
+) -> dict[str, object]:
+    """Create a record with keyword payload; actor defaults to boss."""
+    return engine.create(entity, record_id, payload, actor)  # type: ignore[return-value]

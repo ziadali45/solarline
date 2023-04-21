@@ -4,21 +4,19 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import ConflictError, RefusalError
-from tests.conftest import seed_site
+from tests.conftest import create, seed_site
 
 
 def test_permit_rejection_can_redraft(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "permit",
         "pm1",
-        {
-            "site_id": "site1",
-            "kind": "building",
-            "authority": "City Council",
-            "fee_cents": "250.00",
-        },
-        "boss",
+        site_id="site1",
+        kind="building",
+        authority="City Council",
+        fee_cents="250.00",
     )
     engine.transition("permit", "pm1", "submitted", "boss")
     engine.transition("permit", "pm1", "rejected", "boss")
@@ -27,18 +25,16 @@ def test_permit_rejection_can_redraft(engine: Engine) -> None:
 
 def test_grid_connection_energise_flow(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "grid_connection",
         "gc1",
-        {
-            "site_id": "site1",
-            "network_operator": "GridCo",
-            "export_limit_w": "8000",
-            "connection_type": "three_phase",
-            "meter_point_id": "MP-001",
-            "connection_fee_cents": "900.00",
-        },
-        "boss",
+        site_id="site1",
+        network_operator="GridCo",
+        export_limit_w="8000",
+        connection_type="three_phase",
+        meter_point_id="MP-001",
+        connection_fee_cents="900.00",
     )
     with pytest.raises(RefusalError):
         engine.transition("grid_connection", "gc1", "energised", "boss")
