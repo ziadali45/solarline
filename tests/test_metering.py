@@ -1,23 +1,21 @@
 """Telemetry import and meter reading records."""
 
 from solarline.engine import Engine
-from tests.conftest import seed_site
+from tests.conftest import create, seed_site
 
 
 def test_import_applies_after_validation(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "telemetry_import",
         "ti1",
-        {
-            "site_id": "site1",
-            "source": "inverter_portal",
-            "period_start": "2027-03-01",
-            "period_end": "2027-03-31",
-            "rows_received": "31",
-            "rows_accepted": "31",
-        },
-        "boss",
+        site_id="site1",
+        source="inverter_portal",
+        period_start="2027-03-01",
+        period_end="2027-03-31",
+        rows_received="31",
+        rows_accepted="31",
     )
     engine.transition("telemetry_import", "ti1", "validated", "boss")
     assert engine.transition("telemetry_import", "ti1", "applied", "boss")["state"] == "applied"

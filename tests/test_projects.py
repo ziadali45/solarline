@@ -4,25 +4,23 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, RefusalError
-from tests.conftest import make_project, seed_site
+from tests.conftest import create, make_project, seed_site
 
 
 def test_project_to_handover(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)
-    engine.create(
+    create(
+        engine,
         "commissioning_test",
         "ct1",
-        {
-            "project_id": "pr1",
-            "tester_id": "boss",
-            "kind": "polarity",
-            "measured_value": "1",
-            "unit": "ok",
-            "pass_threshold": "1",
-            "tested_on": "2027-02-10",
-        },
-        "boss",
+        project_id="pr1",
+        tester_id="boss",
+        kind="polarity",
+        measured_value="1",
+        unit="ok",
+        pass_threshold="1",
+        tested_on="2027-02-10",
     )
     engine.transition("commissioning_test", "ct1", "passed", "boss")
     for target in ("scheduled", "installing", "commissioning", "handover", "complete"):
@@ -35,23 +33,16 @@ def test_project_to_handover(engine: Engine) -> None:
 def test_crew_assignment(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)
-    engine.create(
-        "crew",
-        "crew-a",
-        {"name": "Alpha", "lead_id": "boss", "size": "4", "specialism": "roof"},
-        "boss",
-    )
-    row = engine.create(
+    create(engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof")
+    row = create(
+        engine,
         "assignment",
         "as1",
-        {
-            "project_id": "pr1",
-            "crew_id": "crew-a",
-            "starts_on": "2027-02-01",
-            "ends_on": "2027-02-05",
-            "role": "install",
-        },
-        "boss",
+        project_id="pr1",
+        crew_id="crew-a",
+        starts_on="2027-02-01",
+        ends_on="2027-02-05",
+        role="install",
     )
     assert row["state"] == "booked"
     engine.transition("assignment", "as1", "on_site", "boss")
