@@ -4,25 +4,23 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import make_project, seed_site
+from tests.conftest import create, make_project, seed_site
 
 
 def test_failed_test_retests_to_pass(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)
-    engine.create(
+    create(
+        engine,
         "commissioning_test",
         "ct1",
-        {
-            "project_id": "pr1",
-            "tester_id": "boss",
-            "kind": "insulation_resistance",
-            "measured_value": "400",
-            "unit": "kohm",
-            "pass_threshold": "1000",
-            "tested_on": "2027-02-10",
-        },
-        "boss",
+        project_id="pr1",
+        tester_id="boss",
+        kind="insulation_resistance",
+        measured_value="400",
+        unit="kohm",
+        pass_threshold="1000",
+        tested_on="2027-02-10",
     )
     engine.transition("commissioning_test", "ct1", "failed", "boss")
     engine.transition("commissioning_test", "ct1", "retest", "boss")
@@ -35,18 +33,16 @@ def test_failed_test_retests_to_pass(engine: Engine) -> None:
 
 def test_inspection_actions_flow(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "inspection",
         "in1",
-        {
-            "site_id": "site1",
-            "inspector_id": "boss",
-            "kind": "handover",
-            "inspected_on": "2027-02-12",
-            "soiling_loss_bp": "200",
-            "hotspots_found": "0",
-        },
-        "boss",
+        site_id="site1",
+        inspector_id="boss",
+        kind="handover",
+        inspected_on="2027-02-12",
+        soiling_loss_bp="200",
+        hotspots_found="0",
     )
     engine.transition("inspection", "in1", "complete", "boss")
     assert engine.transition("inspection", "in1", "closed", "boss")["state"] == "closed"
