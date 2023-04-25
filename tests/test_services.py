@@ -5,11 +5,11 @@ import pytest
 from solarline import services
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create, make_project, make_quote, seed_site
+from tests.conftest import create, make_project, make_quote
 
 
-def test_accept_quote_opens_project(engine: Engine) -> None:
-    seed_site(engine)
+def test_accept_quote_opens_project(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_quote(engine)
     with pytest.raises(RefusalError):
         services.accept_quote_to_project(
@@ -24,8 +24,8 @@ def test_accept_quote_opens_project(engine: Engine) -> None:
     assert engine.show("quote", "q1", "boss")["state"] == "accepted"
 
 
-def test_generate_milestones_sums_to_budget(engine: Engine) -> None:
-    seed_site(engine)
+def test_generate_milestones_sums_to_budget(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     created = services.generate_milestones(
         engine,
@@ -44,8 +44,8 @@ def test_generate_milestones_sums_to_budget(engine: Engine) -> None:
         )
 
 
-def test_schedule_visits_advances_due_date(engine: Engine) -> None:
-    seed_site(engine)
+def test_schedule_visits_advances_due_date(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "maintenance_plan",
@@ -66,8 +66,8 @@ def test_schedule_visits_advances_due_date(engine: Engine) -> None:
     assert plan["next_due_on"] == "2028-08-22"
 
 
-def test_raise_fault_from_alert(engine: Engine) -> None:
-    seed_site(engine)
+def test_raise_fault_from_alert(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "monitoring_alert",

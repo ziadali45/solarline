@@ -4,11 +4,11 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create, make_project, seed_site
+from tests.conftest import create, make_project
 
 
-def test_safety_permit_needs_risk_assessment(engine: Engine) -> None:
-    seed_site(engine)
+def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     create(
         engine,
@@ -26,8 +26,8 @@ def test_safety_permit_needs_risk_assessment(engine: Engine) -> None:
     assert caught.value.code == "risk_assessment_missing"
 
 
-def test_stock_cannot_go_negative(engine: Engine) -> None:
-    seed_site(engine)
+def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "spare_part",
@@ -51,8 +51,8 @@ def test_stock_cannot_go_negative(engine: Engine) -> None:
     assert caught.value.code == "stock_negative"
 
 
-def test_crew_double_booking_refused(engine: Engine) -> None:
-    seed_site(engine)
+def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     create(engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof")
     payload = {
@@ -68,8 +68,8 @@ def test_crew_double_booking_refused(engine: Engine) -> None:
     assert caught.value.code == "crew_double_booked"
 
 
-def test_milestone_shares_capped(engine: Engine) -> None:
-    seed_site(engine)
+def test_milestone_shares_capped(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     base = {
         "project_id": "pr1",
@@ -84,8 +84,8 @@ def test_milestone_shares_capped(engine: Engine) -> None:
     assert caught.value.code == "milestone_shares_exceed"
 
 
-def test_invoice_paid_needs_cleared_cover(engine: Engine) -> None:
-    seed_site(engine)
+def test_invoice_paid_needs_cleared_cover(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "invoice",
@@ -104,8 +104,8 @@ def test_invoice_paid_needs_cleared_cover(engine: Engine) -> None:
     assert caught.value.code == "invoice_unpaid"
 
 
-def test_handover_needs_passed_tests(engine: Engine) -> None:
-    seed_site(engine)
+def test_handover_needs_passed_tests(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     for target in ("scheduled", "installing", "commissioning"):
         engine.transition("project", "pr1", target, "boss")
