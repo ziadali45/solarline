@@ -5,7 +5,7 @@ from collections.abc import Callable
 from solarline import checks
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import as_json, make_quote, seed_site
+from tests.conftest import as_json, create, make_quote, seed_site
 
 RunCli = Callable[..., tuple[int, str, str]]
 
@@ -29,18 +29,16 @@ def test_quote_line_drift_caught(engine: Engine, store: Store) -> None:
 
 def test_expired_warranty_caught(engine: Engine, store: Store) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "warranty",
         "w1",
-        {
-            "site_id": "site1",
-            "component": "panel",
-            "manufacturer": "Helios",
-            "starts_on": "2020-01-01",
-            "expires_on": "2025-01-01",
-            "cover_limit_cents": "100.00",
-        },
-        "boss",
+        site_id="site1",
+        component="panel",
+        manufacturer="Helios",
+        starts_on="2020-01-01",
+        expires_on="2025-01-01",
+        cover_limit_cents="100.00",
     )
     result = checks.run_checks(store, "2027-01-15")
     failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}

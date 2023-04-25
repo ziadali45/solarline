@@ -2,37 +2,33 @@
 
 from solarline.electrical_math import string_voc_mv
 from solarline.engine import Engine
-from tests.conftest import make_inverter, make_panel, seed_site
+from tests.conftest import create, make_inverter, make_panel, seed_site
 
 
 def test_asset_and_alert_flow(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "installed_asset",
         "asset1",
-        {
-            "site_id": "site1",
-            "kind": "inverter",
-            "serial_number": "VW-123",
-            "capacity_w": "10000",
-            "installed_on": "2027-02-12",
-        },
-        "boss",
+        site_id="site1",
+        kind="inverter",
+        serial_number="VW-123",
+        capacity_w="10000",
+        installed_on="2027-02-12",
     )
     engine.transition("installed_asset", "asset1", "faulty", "boss")
     assert (
         engine.transition("installed_asset", "asset1", "installed", "boss")["state"] == "installed"
     )
-    engine.create(
+    create(
+        engine,
         "monitoring_alert",
         "al1",
-        {
-            "site_id": "site1",
-            "kind": "offline",
-            "raised_on": "2027-04-01",
-            "lost_yield_wh": "42000",
-        },
-        "boss",
+        site_id="site1",
+        kind="offline",
+        raised_on="2027-04-01",
+        lost_yield_wh="42000",
     )
     engine.transition("monitoring_alert", "al1", "acknowledged", "boss")
     assert engine.transition("monitoring_alert", "al1", "cleared", "boss")["state"] == "cleared"

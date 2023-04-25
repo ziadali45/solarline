@@ -3,7 +3,7 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import seed_site
+from tests.conftest import create, seed_site
 
 
 def test_ageing_buckets(engine: Engine, store: Store) -> None:
@@ -34,17 +34,15 @@ def test_ageing_buckets(engine: Engine, store: Store) -> None:
 
 def test_export_revenue(engine: Engine, store: Store) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "meter_reading",
         "mr1",
-        {
-            "site_id": "site1",
-            "channel": "export",
-            "reading_on": "2027-03-15",
-            "energy_wh": "15000000",
-            "quality": "measured",
-        },
-        "boss",
+        site_id="site1",
+        channel="export",
+        reading_on="2027-03-15",
+        energy_wh="15000000",
+        quality="measured",
     )
     book = reports.export_book(store, 8)
     assert book["total_export_wh"] == 15000000
@@ -53,17 +51,15 @@ def test_export_revenue(engine: Engine, store: Store) -> None:
 
 def test_maintenance_and_asset_books(engine: Engine, store: Store) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "maintenance_plan",
         "mp1",
-        {
-            "site_id": "site1",
-            "kind": "cleaning",
-            "interval_days": "180",
-            "next_due_on": "2027-01-01",
-            "visit_price_cents": "150.00",
-        },
-        "boss",
+        site_id="site1",
+        kind="cleaning",
+        interval_days="180",
+        next_due_on="2027-01-01",
+        visit_price_cents="150.00",
     )
     book = reports.maintenance_book(store, "2027-01-15")
     plans = book["plans_by_kind"]
