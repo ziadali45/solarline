@@ -214,3 +214,10 @@ def create(
 ) -> dict[str, object]:
     """Create a record with keyword payload; actor defaults to boss."""
     return engine.create(entity, record_id, payload, actor)  # type: ignore[return-value]
+
+
+@pytest.fixture()
+def seeded_engine(engine: Engine) -> Engine:
+    """Engine with admin, customer and site already registered."""
+    seed_site(engine)
+    return engine
