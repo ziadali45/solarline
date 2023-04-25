@@ -4,11 +4,11 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import ConflictError, RefusalError
-from tests.conftest import create, seed_site
+from tests.conftest import create
 
 
-def test_permit_rejection_can_redraft(engine: Engine) -> None:
-    seed_site(engine)
+def test_permit_rejection_can_redraft(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "permit",
@@ -23,8 +23,8 @@ def test_permit_rejection_can_redraft(engine: Engine) -> None:
     assert engine.transition("permit", "pm1", "draft", "boss")["state"] == "draft"
 
 
-def test_grid_connection_energise_flow(engine: Engine) -> None:
-    seed_site(engine)
+def test_grid_connection_energise_flow(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "grid_connection",
@@ -44,8 +44,8 @@ def test_grid_connection_energise_flow(engine: Engine) -> None:
     assert row["export_limit_w"] == 8000
 
 
-def test_meter_point_unique(engine: Engine) -> None:
-    seed_site(engine)
+def test_meter_point_unique(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     payload = {
         "site_id": "site1",
         "network_operator": "GridCo",

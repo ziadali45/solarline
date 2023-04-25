@@ -1,11 +1,11 @@
 """Fault ticket and maintenance plan/visit flow."""
 
 from solarline.engine import Engine
-from tests.conftest import create, seed_site
+from tests.conftest import create
 
 
-def test_fault_resolved_and_reopened(engine: Engine) -> None:
-    seed_site(engine)
+def test_fault_resolved_and_reopened(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "fault_ticket",
@@ -25,8 +25,8 @@ def test_fault_resolved_and_reopened(engine: Engine) -> None:
     assert engine.transition("fault_ticket", "ft1", "closed", "boss")["state"] == "closed"
 
 
-def test_maintenance_plan_and_visit(engine: Engine) -> None:
-    seed_site(engine)
+def test_maintenance_plan_and_visit(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "maintenance_plan",

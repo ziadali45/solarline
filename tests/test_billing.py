@@ -2,11 +2,11 @@
 
 from solarline.engine import Engine
 from solarline.finance_math import quote_total_cents
-from tests.conftest import create, make_project, seed_site
+from tests.conftest import create, make_project
 
 
-def test_milestone_to_paid_invoice(engine: Engine) -> None:
-    seed_site(engine)
+def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     create(
         engine,
