@@ -5,20 +5,19 @@ from collections.abc import Callable
 from solarline import checks
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import as_json, create, make_quote, seed_site
+from tests.conftest import as_json, create, make_quote
 
 RunCli = Callable[..., tuple[int, str, str]]
 
 
-def test_clean_data_passes(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_clean_data_passes(seeded_engine: Engine, store: Store) -> None:
     result = checks.run_checks(store, "2027-01-15")
     assert result["failures"] == 0
     assert all(c["status"] == "pass" for c in result["checks"])
 
 
-def test_quote_line_drift_caught(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_quote_line_drift_caught(seeded_engine: Engine, store: Store) -> None:
+    engine = seeded_engine
     make_quote(engine)
     engine.transition("quote", "q1", "sent", "boss")
     result = checks.run_checks(store, "2027-01-15")
@@ -27,8 +26,8 @@ def test_quote_line_drift_caught(engine: Engine, store: Store) -> None:
     assert failing[0]["offenders"][0]["record_id"] == "q1"
 
 
-def test_expired_warranty_caught(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_expired_warranty_caught(seeded_engine: Engine, store: Store) -> None:
+    engine = seeded_engine
     create(
         engine,
         "warranty",

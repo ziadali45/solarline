@@ -8,7 +8,6 @@ from tests.conftest import (
     make_project,
     make_quote,
     make_survey,
-    seed_site,
 )
 
 SAMPLES: list[tuple[str, str, dict[str, str]]] = [
@@ -265,8 +264,8 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
 ]
 
 
-def test_every_entity_creates(engine: Engine) -> None:
-    seed_site(engine)
+def test_every_entity_creates(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_survey(engine)
     make_panel(engine)
     make_inverter(engine)
