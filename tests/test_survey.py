@@ -5,11 +5,11 @@ import pytest
 from solarline.engine import Engine
 from solarline.errors import InputError, RefusalError
 from solarline.yield_math import annual_yield_wh
-from tests.conftest import make_survey, seed_site
+from tests.conftest import make_survey
 
 
-def test_survey_lifecycle(engine: Engine) -> None:
-    seed_site(engine)
+def test_survey_lifecycle(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_survey(engine)
     assert engine.transition("survey", "sv1", "complete", "boss")["state"] == "complete"
     assert engine.transition("survey", "sv1", "approved", "boss")["state"] == "approved"
@@ -17,8 +17,8 @@ def test_survey_lifecycle(engine: Engine) -> None:
         engine.transition("survey", "sv1", "draft", "boss")
 
 
-def test_survey_bad_date_and_pitch_refused(engine: Engine) -> None:
-    seed_site(engine)
+def test_survey_bad_date_and_pitch_refused(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     base = {
         "site_id": "site1",
         "surveyor_id": "boss",
@@ -37,8 +37,8 @@ def test_survey_bad_date_and_pitch_refused(engine: Engine) -> None:
         engine.create("survey", "svx", base, "boss")
 
 
-def test_yield_estimate_stores_computed_figure(engine: Engine) -> None:
-    seed_site(engine)
+def test_yield_estimate_stores_computed_figure(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_survey(engine)
     computed = annual_yield_wh(10000, 1500, 1000, 1400)
     row = engine.create(

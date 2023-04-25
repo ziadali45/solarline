@@ -4,11 +4,11 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, RefusalError
-from tests.conftest import create, make_project, seed_site
+from tests.conftest import create, make_project
 
 
-def test_project_to_handover(engine: Engine) -> None:
-    seed_site(engine)
+def test_project_to_handover(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     create(
         engine,
@@ -30,8 +30,8 @@ def test_project_to_handover(engine: Engine) -> None:
         engine.transition("project", "pr1", "cancelled", "boss")
 
 
-def test_crew_assignment(engine: Engine) -> None:
-    seed_site(engine)
+def test_crew_assignment(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     create(engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof")
     row = create(
@@ -49,8 +49,8 @@ def test_crew_assignment(engine: Engine) -> None:
     assert engine.transition("assignment", "as1", "done", "boss")["state"] == "done"
 
 
-def test_progress_bp_bounded(engine: Engine) -> None:
-    seed_site(engine)
+def test_progress_bp_bounded(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     row = engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
     assert row["progress_bp"] == 4500
