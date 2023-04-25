@@ -27,8 +27,7 @@ def test_pipeline_and_conversion(engine: Engine, store: Store) -> None:
     assert conversion["conversion_bp"] == 10000
 
 
-def test_conversion_unknown_without_decisions(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_conversion_unknown_without_decisions(seeded_engine: Engine, store: Store) -> None:
     assert reports.quote_conversion(store)["conversion_bp"] is None
 
 

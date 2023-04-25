@@ -5,11 +5,11 @@ import pytest
 from solarline import services
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create, make_inverter, make_panel, make_project, seed_site
+from tests.conftest import create, make_inverter, make_panel, make_project
 
 
-def test_string_layout_checked_within_limits(engine: Engine) -> None:
-    seed_site(engine)
+def test_string_layout_checked_within_limits(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_panel(engine)
     make_inverter(engine)
     create(
@@ -28,8 +28,8 @@ def test_string_layout_checked_within_limits(engine: Engine) -> None:
     assert row["state"] == "checked"
 
 
-def test_string_overvoltage_refused(engine: Engine) -> None:
-    seed_site(engine)
+def test_string_overvoltage_refused(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_panel(engine)
     make_inverter(engine)
     create(
@@ -50,8 +50,8 @@ def test_string_overvoltage_refused(engine: Engine) -> None:
     assert engine.show("string_layout", "sl1", "boss")["state"] == "draft"
 
 
-def test_invoice_and_payment_settle_milestone(engine: Engine) -> None:
-    seed_site(engine)
+def test_invoice_and_payment_settle_milestone(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     services.generate_milestones(
         engine,

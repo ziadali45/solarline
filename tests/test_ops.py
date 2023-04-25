@@ -1,11 +1,11 @@
 """Document, task and safety-permit records."""
 
 from solarline.engine import Engine
-from tests.conftest import create, make_project, seed_site
+from tests.conftest import create, make_project
 
 
-def test_document_and_task_flow(engine: Engine) -> None:
-    seed_site(engine)
+def test_document_and_task_flow(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     create(
         engine,
         "document",
@@ -30,8 +30,8 @@ def test_document_and_task_flow(engine: Engine) -> None:
     assert engine.transition("task", "t1", "done", "boss")["state"] == "done"
 
 
-def test_safety_permit_boolean(engine: Engine) -> None:
-    seed_site(engine)
+def test_safety_permit_boolean(seeded_engine: Engine) -> None:
+    engine = seeded_engine
     make_project(engine)
     row = create(
         engine,

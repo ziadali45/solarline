@@ -3,11 +3,11 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, seed_site
+from tests.conftest import create
 
 
-def test_ageing_buckets(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_ageing_buckets(seeded_engine: Engine, store: Store) -> None:
+    engine = seeded_engine
     for index, due in enumerate(["2027-01-01", "2026-11-01", "2027-06-01"]):
         engine.create(
             "invoice",
@@ -32,8 +32,8 @@ def test_ageing_buckets(engine: Engine, store: Store) -> None:
     assert buckets["not_due"]["invoices"] == 1
 
 
-def test_export_revenue(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_export_revenue(seeded_engine: Engine, store: Store) -> None:
+    engine = seeded_engine
     create(
         engine,
         "meter_reading",
@@ -49,8 +49,8 @@ def test_export_revenue(engine: Engine, store: Store) -> None:
     assert book["total_revenue_cents"] == 120000
 
 
-def test_maintenance_and_asset_books(engine: Engine, store: Store) -> None:
-    seed_site(engine)
+def test_maintenance_and_asset_books(seeded_engine: Engine, store: Store) -> None:
+    engine = seeded_engine
     create(
         engine,
         "maintenance_plan",
