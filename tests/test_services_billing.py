@@ -5,26 +5,24 @@ import pytest
 from solarline import services
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import make_inverter, make_panel, make_project, seed_site
+from tests.conftest import create, make_inverter, make_panel, make_project, seed_site
 
 
 def test_string_layout_checked_within_limits(engine: Engine) -> None:
     seed_site(engine)
     make_panel(engine)
     make_inverter(engine)
-    engine.create(
+    create(
+        engine,
         "string_layout",
         "sl1",
-        {
-            "site_id": "site1",
-            "panel_model_id": "p550",
-            "inverter_model_id": "inv10",
-            "panels_in_series": "18",
-            "parallel_strings": "1",
-            "string_voc_mv": "896400",
-            "array_w": "9900",
-        },
-        "boss",
+        site_id="site1",
+        panel_model_id="p550",
+        inverter_model_id="inv10",
+        panels_in_series="18",
+        parallel_strings="1",
+        string_voc_mv="896400",
+        array_w="9900",
     )
     row = services.check_string_layout(engine, "sl1", "boss")
     assert row["state"] == "checked"
@@ -34,19 +32,17 @@ def test_string_overvoltage_refused(engine: Engine) -> None:
     seed_site(engine)
     make_panel(engine)
     make_inverter(engine)
-    engine.create(
+    create(
+        engine,
         "string_layout",
         "sl1",
-        {
-            "site_id": "site1",
-            "panel_model_id": "p550",
-            "inverter_model_id": "inv10",
-            "panels_in_series": "20",
-            "parallel_strings": "1",
-            "string_voc_mv": "996000",
-            "array_w": "11000",
-        },
-        "boss",
+        site_id="site1",
+        panel_model_id="p550",
+        inverter_model_id="inv10",
+        panels_in_series="20",
+        parallel_strings="1",
+        string_voc_mv="996000",
+        array_w="11000",
     )
     with pytest.raises(RefusalError) as caught:
         services.check_string_layout(engine, "sl1", "boss")

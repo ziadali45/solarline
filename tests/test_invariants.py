@@ -4,24 +4,22 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import make_project, seed_site
+from tests.conftest import create, make_project, seed_site
 
 
 def test_safety_permit_needs_risk_assessment(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)
-    engine.create(
+    create(
+        engine,
         "safety_permit",
         "sp1",
-        {
-            "project_id": "pr1",
-            "kind": "electrical_isolation",
-            "issued_by_id": "boss",
-            "valid_from": "2027-02-01",
-            "valid_until": "2027-02-12",
-            "risk_assessment_done": "false",
-        },
-        "boss",
+        project_id="pr1",
+        kind="electrical_isolation",
+        issued_by_id="boss",
+        valid_from="2027-02-01",
+        valid_until="2027-02-12",
+        risk_assessment_done="false",
     )
     with pytest.raises(RefusalError) as caught:
         engine.transition("safety_permit", "sp1", "active", "boss")
@@ -30,29 +28,25 @@ def test_safety_permit_needs_risk_assessment(engine: Engine) -> None:
 
 def test_stock_cannot_go_negative(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "spare_part",
         "mc4",
-        {
-            "sku": "MC4-SET",
-            "description": "MC4 pair",
-            "category": "connector",
-            "reorder_level": "5",
-            "unit_cost_cents": "3.50",
-        },
-        "boss",
+        sku="MC4-SET",
+        description="MC4 pair",
+        category="connector",
+        reorder_level="5",
+        unit_cost_cents="3.50",
     )
     with pytest.raises(RefusalError) as caught:
-        engine.create(
+        create(
+            engine,
             "stock_movement",
             "sm1",
-            {
-                "part_id": "mc4",
-                "kind": "issue",
-                "quantity_delta": "-1",
-                "moved_on": "2027-04-02",
-            },
-            "boss",
+            part_id="mc4",
+            kind="issue",
+            quantity_delta="-1",
+            moved_on="2027-04-02",
         )
     assert caught.value.code == "stock_negative"
 
@@ -60,12 +54,7 @@ def test_stock_cannot_go_negative(engine: Engine) -> None:
 def test_crew_double_booking_refused(engine: Engine) -> None:
     seed_site(engine)
     make_project(engine)
-    engine.create(
-        "crew",
-        "crew-a",
-        {"name": "Alpha", "lead_id": "boss", "size": "4", "specialism": "roof"},
-        "boss",
-    )
+    create(engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof")
     payload = {
         "project_id": "pr1",
         "crew_id": "crew-a",
@@ -97,19 +86,17 @@ def test_milestone_shares_capped(engine: Engine) -> None:
 
 def test_invoice_paid_needs_cleared_cover(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "invoice",
         "inv1",
-        {
-            "customer_id": "acme",
-            "number": "INV-001",
-            "subtotal_cents": "100.00",
-            "tax_bp": "0",
-            "total_cents": "100.00",
-            "issued_on": "2027-02-12",
-            "due_on": "2027-03-14",
-        },
-        "boss",
+        customer_id="acme",
+        number="INV-001",
+        subtotal_cents="100.00",
+        tax_bp="0",
+        total_cents="100.00",
+        issued_on="2027-02-12",
+        due_on="2027-03-14",
     )
     engine.transition("invoice", "inv1", "issued", "boss")
     with pytest.raises(RefusalError) as caught:
