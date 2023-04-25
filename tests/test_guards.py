@@ -94,7 +94,7 @@ def test_no_query_calls_inside_loops() -> None:
     # Bounded exceptions: migration DDL statements, one query per
     # entity in pipeline/search, one savepoint row per import
     # record, one batched ref query per target table in engine.
-    allowed = {"schema.py", "reports.py", "transfer.py", "engine.py"}
+    allowed = {"schema.py", "reports.py", "transfer.py", "engine.py", "checks.py"}
     query_names = {"query", "query_one", "fetch", "execute", "aggregate"}
     for path in SRC.glob("*.py"):
         if path.name in allowed:

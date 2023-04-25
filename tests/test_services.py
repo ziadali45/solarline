@@ -5,7 +5,7 @@ import pytest
 from solarline import services
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import make_project, make_quote, seed_site
+from tests.conftest import create, make_project, make_quote, seed_site
 
 
 def test_accept_quote_opens_project(engine: Engine) -> None:
@@ -46,17 +46,15 @@ def test_generate_milestones_sums_to_budget(engine: Engine) -> None:
 
 def test_schedule_visits_advances_due_date(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "maintenance_plan",
         "mp1",
-        {
-            "site_id": "site1",
-            "kind": "cleaning",
-            "interval_days": "180",
-            "next_due_on": "2027-03-01",
-            "visit_price_cents": "150.00",
-        },
-        "boss",
+        site_id="site1",
+        kind="cleaning",
+        interval_days="180",
+        next_due_on="2027-03-01",
+        visit_price_cents="150.00",
     )
     visits = services.schedule_maintenance_visits(engine, "mp1", 3, "boss")
     assert [row["scheduled_on"] for row in visits] == [
@@ -70,16 +68,14 @@ def test_schedule_visits_advances_due_date(engine: Engine) -> None:
 
 def test_raise_fault_from_alert(engine: Engine) -> None:
     seed_site(engine)
-    engine.create(
+    create(
+        engine,
         "monitoring_alert",
         "al1",
-        {
-            "site_id": "site1",
-            "kind": "offline",
-            "raised_on": "2027-04-01",
-            "lost_yield_wh": "42000",
-        },
-        "boss",
+        site_id="site1",
+        kind="offline",
+        raised_on="2027-04-01",
+        lost_yield_wh="42000",
     )
     ticket = services.raise_fault_from_alert(engine, "al1", "ft1", "2027-04-03", "boss")
     assert ticket["category"] == "monitoring"
