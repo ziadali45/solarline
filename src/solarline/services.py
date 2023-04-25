@@ -14,6 +14,7 @@ from solarline.errors import RefusalError, not_found
 from solarline.finance_math import quote_total_cents
 from solarline.reliability_math import next_due_date
 from solarline.store import Row
+from solarline.yield_math import performance_ratio_bp
 
 
 def accept_quote_to_project(
@@ -299,3 +300,106 @@ def record_payment(
         elif invoice["state"] == "issued":
             engine.transition("invoice", invoice_id, "part_paid", actor)
     return payment
+
+
+def assess_performance(
+    engine: Engine, site_id: str, as_of: str, threshold_bp: int, actor: str
+) -> dict[str, object]:
+    """Compare generation with the issued estimate; alert if below threshold.
+
+    Returns the figures either way. An alert is raised only when an
+    estimate exists and performance is under the stated threshold, so
+    unknown performance never masquerades as a fault.
+    """
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "engineering.manage")
+    if not 0 <= threshold_bp <= 10000:
+        raise RefusalError("bad_value", "threshold_bp out of range")
+    with engine.store.transaction():
+        site = engine.store.fetch("site", site_id)
+        if site is None:
+            raise not_found("site", site_id)
+        generation = engine.store.aggregate(
+            "SELECT COALESCE(SUM(energy_wh), 0) AS wh FROM meter_reading "
+            "WHERE site_id = ? AND channel = 'generation' "
+            "AND state IN ('recorded', 'verified')",
+            (site_id,),
+        )
+        estimate = engine.store.query_one(
+            "SELECT annual_yield_wh FROM yield_estimate WHERE site_id = ? "
+            "AND state IN ('issued', 'accepted') "
+            "ORDER BY created_at DESC LIMIT 1",
+            (site_id,),
+        )
+        actual = int(generation.get("wh") or 0)
+        if estimate is None:
+            return {
+                "site_id": site_id,
+                "generation_wh": actual,
+                "expected_wh": None,
+                "performance_ratio_bp": None,
+                "alert_raised": False,
+            }
+        expected = int(estimate["annual_yield_wh"])
+        ratio = performance_ratio_bp(actual, expected)
+        alert_raised = False
+        if ratio < threshold_bp:
+            alert_id = f"perf-{site_id}-{as_of}"
+            if engine.store.fetch("monitoring_alert", alert_id) is None:
+                engine.create(
+                    "monitoring_alert",
+                    alert_id,
+                    {
+                        "site_id": site_id,
+                        "kind": "underperformance",
+                        "raised_on": as_of,
+                        "lost_yield_wh": str(max(0, expected - actual)),
+                    },
+                    actor,
+                )
+                alert_raised = True
+        return {
+            "site_id": site_id,
+            "generation_wh": actual,
+            "expected_wh": expected,
+            "performance_ratio_bp": ratio,
+            "alert_raised": alert_raised,
+        }
+
+
+def overdue_invoices(engine: Engine, as_of: str, actor: str) -> list[Row]:
+    """Move issued/part-paid invoices past due date to overdue, audited."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "finance.manage")
+    moved: list[Row] = []
+    with engine.store.transaction():
+        rows = engine.store.query(
+            "SELECT id FROM invoice WHERE state IN ('issued', 'part_paid') "
+            "AND due_on < ? ORDER BY id",
+            (as_of,),
+        )
+        for row in rows:
+            moved.append(engine.transition("invoice", str(row["id"]), "overdue", actor))
+    return moved
+
+
+def expire_warranties(engine: Engine, as_of: str, actor: str) -> list[Row]:
+    """Expire active warranties and approved permits past their dates."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "ops.manage")
+    moved: list[Row] = []
+    with engine.store.transaction():
+        warranties = engine.store.query(
+            "SELECT id FROM warranty WHERE state = 'active' AND expires_on < ?",
+            (as_of,),
+        )
+        for row in warranties:
+            moved.append(engine.transition("warranty", str(row["id"]), "expired", actor))
+        permits = engine.store.query(
+            "SELECT id FROM permit WHERE state = 'approved' "
+            "AND expires_on IS NOT NULL AND expires_on < ?",
+            (as_of,),
+        )
+        for row in permits:
+            moved.append(engine.transition("permit", str(row["id"]), "expired", actor))
+    return moved
