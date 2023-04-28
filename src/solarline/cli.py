@@ -90,6 +90,17 @@ def build_parser() -> argparse.ArgumentParser:
     fault_parser.add_argument("ticket_id")
     fault_parser.add_argument("--due-on", required=True)
 
+    assess_parser = sub.add_parser("assess-performance", help="assess site yield")
+    assess_parser.add_argument("site_id")
+    assess_parser.add_argument("--as-of", required=True)
+    assess_parser.add_argument("--threshold-bp", type=int, default=8500)
+
+    overdue_parser = sub.add_parser("overdue-invoices", help="sweep overdue invoices")
+    overdue_parser.add_argument("--as-of", required=True)
+
+    expire_parser = sub.add_parser("expire", help="expire warranties and permits")
+    expire_parser.add_argument("--as-of", required=True)
+
     catalog = build_catalog()
     for entity in catalog.entities():
         _add_entity_commands(sub, entity)
@@ -221,6 +232,18 @@ def run(args: argparse.Namespace) -> int:
                 engine, args.alert_id, args.ticket_id, args.due_on, _actor(args)
             )
             _emit(ticket, args.json)
+            return 0
+        if args.command == "assess-performance":
+            result = services.assess_performance(
+                engine, args.site_id, args.as_of, args.threshold_bp, _actor(args)
+            )
+            _emit(result, args.json)
+            return 0
+        if args.command == "overdue-invoices":
+            _emit(services.overdue_invoices(engine, args.as_of, _actor(args)), args.json)
+            return 0
+        if args.command == "expire":
+            _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
             return 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
