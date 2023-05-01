@@ -26,7 +26,7 @@ def test_faults_and_warranties_books(seeded_engine: Engine, store: Store) -> Non
         "f1",
         site_id="site1",
         category="inverter",
-        severity="high",
+        severity="major",
         reported_on="2027-03-01",
         due_on="2027-03-03",
         summary="Fan alarm",
