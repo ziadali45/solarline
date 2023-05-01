@@ -18,7 +18,7 @@ def guide_commands(db: str) -> list[list[str]]:
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            argv = shlex.split(line.replace("$DB", db))
+            argv = shlex.split(line.replace("$DB", db).replace("$BACKUP", db + ".backup"))
             assert argv[0] == "solarline", line
             commands.append(argv[1:])
     return commands
@@ -27,6 +27,6 @@ def guide_commands(db: str) -> list[list[str]]:
 def test_guide_commands_all_succeed(tmp_path: pathlib.Path) -> None:
     db = str(tmp_path / "guide.db")
     commands = guide_commands(db)
-    assert len(commands) >= 15
+    assert len(commands) >= 35
     for argv in commands:
         assert main(argv) == 0, argv
