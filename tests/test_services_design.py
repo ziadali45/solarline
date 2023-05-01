@@ -1,6 +1,7 @@
 """Quote builder pricing and telemetry CSV import."""
 
-from solarline import checks, services
+from solarline import checks
+from solarline import services_design as services
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import make_battery, make_inverter, make_panel
