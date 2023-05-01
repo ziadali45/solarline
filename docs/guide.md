@@ -64,3 +64,69 @@ solarline --db $DB --actor boss --json report quote-conversion
 solarline --db $DB --actor boss audit --entity customer
 solarline --db $DB --actor boss health
 ```
+
+## 8. Accept the quote and open the project
+
+The quote from section 4 is already accepted, so open its project
+directly and book a crew:
+
+```bash
+solarline --db $DB --actor boss crew create crew-a --name Alpha --lead-id boss --size 4 --specialism roof
+solarline --db $DB --actor boss assignment create as1 --project-id pr1 --crew-id crew-a --starts-on 2027-02-01 --ends-on 2027-02-05 --role install
+solarline --db $DB --actor boss safety_permit create sp1 --project-id pr1 --kind working_at_height --issued-by-id boss --valid-from 2027-02-01 --valid-until 2027-02-12 --risk-assessment-done true
+solarline --db $DB --actor boss safety_permit transition sp1 --to active
+```
+
+A safety permit cannot activate without a completed risk assessment.
+
+## 9. Commissioning and handover
+
+```bash
+solarline --db $DB --actor boss commissioning_test create ct1 --project-id pr1 --tester-id boss --kind polarity --measured-value 1 --unit ok --pass-threshold 1 --tested-on 2027-02-10
+solarline --db $DB --actor boss commissioning_test transition ct1 --to passed
+solarline --db $DB --actor boss project transition pr1 --to scheduled
+solarline --db $DB --actor boss project transition pr1 --to installing
+solarline --db $DB --actor boss project transition pr1 --to commissioning
+solarline --db $DB --actor boss project transition pr1 --to handover
+```
+
+Handover is refused while commissioning tests are outstanding.
+
+## 10. Metering, performance and faults
+
+```bash
+solarline --db $DB --actor boss meter_reading create mr1 --site-id site1 --channel generation --reading-on 2027-12-31 --energy-wh 11000000 --quality measured
+solarline --db $DB --actor boss assess-performance site1 --as-of 2028-01-15 --threshold-bp 8500
+solarline --db $DB --actor boss report performance
+solarline --db $DB --actor boss report export
+```
+
+Performance below the threshold raises a monitoring alert; unknown
+performance (no issued estimate) is reported as unknown, not zero.
+
+## 11. Maintenance, stock and warranty
+
+```bash
+solarline --db $DB --actor boss maintenance_plan create mp1 --site-id site1 --kind cleaning --interval-days 180 --next-due-on 2027-08-01 --visit-price-cents 150.00
+solarline --db $DB --actor boss schedule-visits mp1 --count 2
+solarline --db $DB --actor boss spare_part create mc4 --sku MC4-SET --description "MC4 pair" --category connector --reorder-level 5 --unit-cost-cents 3.50
+solarline --db $DB --actor boss stock_movement create sm1 --part-id mc4 --kind receipt --quantity-delta 50 --moved-on 2027-02-01
+solarline --db $DB --actor boss warranty create w1 --site-id site1 --component panel --manufacturer Helios --starts-on 2027-02-12 --expires-on 2052-02-12 --cover-limit-cents 2280.00
+solarline --db $DB --actor boss report stock
+```
+
+Stock can never go negative; an issue beyond balance is refused.
+
+## 12. Invoicing, checks and backup
+
+```bash
+solarline --db $DB --actor boss milestone create ms1 --project-id pr1 --label Handover --share-bp 10000 --amount-cents 10800.00 --due-on 2027-02-12 --trigger handover
+solarline --db $DB --actor boss invoice create inv1 --customer-id acme --milestone-id ms1 --number INV-001 --subtotal-cents 10800.00 --tax-bp 0 --total-cents 10800.00 --issued-on 2027-02-12 --due-on 2027-03-14
+solarline --db $DB --actor boss invoice transition inv1 --to issued
+solarline --db $DB --actor boss check --as-of 2027-02-15
+solarline --db $DB --actor boss backup $BACKUP
+```
+
+Reconciliation checks exit 1 and name offenders when records drift.
+Backup and restore require the staff-manage seat once the registry
+is locked; a viewer cannot restore over the live database.
