@@ -37,6 +37,9 @@ solarline --db $DB --actor boss yield_estimate transition ye1 --to issued
 ```bash
 solarline --db $DB --actor boss panel_model create p550 --manufacturer Helios --model-code H-550 --watt-peak 550 --area-cm2 22700 --efficiency-bp 2130 --voc-mv 49800 --isc-ma 13900 --unit-price-cents 120.00 --warranty-years 25
 solarline --db $DB --actor boss quote create q1 --customer-id acme --site-id site1 --capacity-w 10000 --subtotal-cents 10000.00 --discount-bp 1000 --tax-bp 2000 --total-cents 10800.00 --valid-until 2027-01-31 --finance cash
+solarline --db $DB --actor boss quote_line create ql1 --quote-id q1 --kind panel --description Panels --quantity 19 --unit-price-cents 120.00 --line-total-cents 2280.00
+solarline --db $DB --actor boss quote_line create ql2 --quote-id q1 --kind inverter --description Inverter --quantity 1 --unit-price-cents 1800.00 --line-total-cents 1800.00
+solarline --db $DB --actor boss quote_line create ql3 --quote-id q1 --kind labour --description Labour --quantity 1 --unit-price-cents 5920.00 --line-total-cents 5920.00
 solarline --db $DB --actor boss quote transition q1 --to sent
 solarline --db $DB --actor boss quote transition q1 --to accepted
 ```
