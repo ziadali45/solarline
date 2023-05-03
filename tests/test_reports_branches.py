@@ -30,6 +30,7 @@ def test_faults_and_warranties_books(seeded_engine: Engine, store: Store) -> Non
         reported_on="2027-03-01",
         due_on="2027-03-03",
         summary="Fan alarm",
+        lost_yield_wh="0",
     )
     create(
         engine,
