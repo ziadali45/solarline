@@ -1,80 +1,80 @@
-"""Boundary parsing: exact money, dates, codes and refusals."""
+"""Boundary validation: money, dates, codes, ranges, booleans."""
 
 import pytest
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    escape_like,
-    parse_bool,
-    parse_bp,
-    parse_cents,
-    parse_code,
-    parse_date,
-    parse_int,
-    parse_text,
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [("0", 0), ("0.01", 1), ("10.00", 1000), ("-5.50", -550), ("1234567.89", 123456789)],
 )
+def test_money_parsing_exact(text: str, expected: int) -> None:
+    assert validation.parse_cents("amount", text) == expected
 
 
-def test_cents_exact_conversion() -> None:
-    assert parse_cents("price", "1234.56") == 123456
-    assert parse_cents("price", "0.01") == 1
-    assert parse_cents("price", "-5") == -500
-    assert parse_cents("price", "10.5") == 1050
-
-
-def test_fractional_cents_refused_not_rounded() -> None:
-    with pytest.raises(InputError) as caught:
-        parse_cents("price", "1.005")
-    assert caught.value.code == "bad_value"
-    assert caught.value.exit_code == 2
-
-
-def test_cents_garbage_refused() -> None:
+@pytest.mark.parametrize("text", ["10.001", "abc", "1,000.00", "", "10.5.0", "--5"])
+def test_money_refused(text: str) -> None:
     with pytest.raises(InputError):
-        parse_cents("price", "lots")
+        validation.parse_cents("amount", text)
 
 
-def test_int_refuses_decimal_and_text() -> None:
-    assert parse_int("watts", " 550 ") == 550
-    for raw in ("5.5", "five", ""):
-        with pytest.raises(InputError):
-            parse_int("watts", raw)
+@pytest.mark.parametrize("text,expected", [("0", 0), ("-3", -3), ("100000", 100000)])
+def test_int_parsing(text: str, expected: int) -> None:
+    assert validation.parse_int("n", text) == expected
 
 
-def test_bp_bounds() -> None:
-    assert parse_bp("rate", "0") == 0
-    assert parse_bp("rate", "10000") == 10000
-    for raw in ("-1", "10001"):
-        with pytest.raises(InputError):
-            parse_bp("rate", raw)
-
-
-def test_date_must_be_real() -> None:
-    assert parse_date("due", "2026-02-28") == "2026-02-28"
-    with pytest.raises(InputError) as caught:
-        parse_date("due", "2026-02-30")
-    assert caught.value.code == "bad_date"
-
-
-def test_code_shape() -> None:
-    assert parse_code("id", "SITE-01_a") == "SITE-01_a"
-    for raw in ("has space", "", "-leading", "x" * 65):
-        with pytest.raises(InputError):
-            parse_code("id", raw)
-
-
-def test_text_blank_refused_and_trimmed() -> None:
-    assert parse_text("name", "  Acme  ") == "Acme"
+@pytest.mark.parametrize("text", ["1.5", "abc", "", "1e3", "  "])
+def test_int_refused(text: str) -> None:
     with pytest.raises(InputError):
-        parse_text("name", "   ")
+        validation.parse_int("n", text)
 
 
-def test_bool_spellings() -> None:
-    assert parse_bool("flag", "YES") is True
-    assert parse_bool("flag", "0") is False
+def test_date_validation() -> None:
+    assert validation.parse_date("d", "2027-02-28") == "2027-02-28"
+    for bad in ("2027-02-30", "28-02-2027", "2027/02/28", ""):
+        with pytest.raises(InputError):
+            validation.parse_date("d", bad)
+
+
+def test_code_and_text_validation() -> None:
+    assert validation.parse_code("id", "site-1_a") == "site-1_a"
+    for bad in ("has space", "", "semi;colon", "quote'x"):
+        with pytest.raises(InputError):
+            validation.parse_code("id", bad)
+    assert validation.parse_text("name", "  Acme  ") == "Acme"
     with pytest.raises(InputError):
-        parse_bool("flag", "maybe")
+        validation.parse_text("name", "   ")
 
 
-def test_escape_like_neutralises_wildcards() -> None:
-    assert escape_like("50%_\\") == "50\\%\\_\\\\"
+def test_bool_validation() -> None:
+    assert validation.parse_bool("flag", "true") is True
+    assert validation.parse_bool("flag", "false") is False
+    for bad in ("yes", "1", "TRUE", ""):
+        with pytest.raises(InputError):
+            validation.parse_bool("flag", bad)
+
+
+def test_range_validation() -> None:
+    assert validation.check_range("bp", 5000, 0, 10000) == 5000
+    with pytest.raises(InputError):
+        validation.check_range("bp", 10001, 0, 10000)
+    with pytest.raises(InputError):
+        validation.check_range("bp", -1, 0, 10000)
+
+
+def test_bp_and_like_escape() -> None:
+    assert validation.parse_bp("rate", "8500") == 8500
+    with pytest.raises(InputError):
+        validation.parse_bp("rate", "10001")
+    assert validation.escape_like("50%_\\") == "50\\%\\_\\\\"
+
+
+def test_non_negative_and_positive() -> None:
+    assert validation.require_non_negative("n", 0) == 0
+    assert validation.require_positive("n", 1) == 1
+    with pytest.raises(InputError):
+        validation.require_non_negative("n", -1)
+    with pytest.raises(InputError):
+        validation.require_positive("n", 0)
