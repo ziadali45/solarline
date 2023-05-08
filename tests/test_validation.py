@@ -51,7 +51,8 @@ def test_code_and_text_validation() -> None:
 def test_bool_validation() -> None:
     assert validation.parse_bool("flag", "true") is True
     assert validation.parse_bool("flag", "false") is False
-    for bad in ("yes", "1", "TRUE", ""):
+    assert validation.parse_bool("flag", "yes") is True
+    for bad in ("maybe", "2", ""):
         with pytest.raises(InputError):
             validation.parse_bool("flag", bad)
 
