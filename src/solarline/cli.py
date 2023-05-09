@@ -17,6 +17,7 @@ from solarline import (
     audit,
     backup,
     checks,
+    diagnostics,
     observability,
     permissions,
     reports,
@@ -97,6 +98,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     overdue_parser = sub.add_parser("overdue-invoices", help="sweep overdue invoices")
     overdue_parser.add_argument("--as-of", required=True)
+
+    diagnose_parser = sub.add_parser("diagnose", help="integrity and backlog")
+    diagnose_parser.add_argument("--as-of", required=True)
 
     expire_parser = sub.add_parser("expire", help="expire warranties and permits")
     expire_parser.add_argument("--as-of", required=True)
@@ -241,6 +245,12 @@ def run(args: argparse.Namespace) -> int:
             return 0
         if args.command == "overdue-invoices":
             _emit(services.overdue_invoices(engine, args.as_of, _actor(args)), args.json)
+            return 0
+        if args.command == "diagnose":
+            _emit(
+                diagnostics.diagnose(engine.store, engine.catalog, args.as_of),
+                args.json,
+            )
             return 0
         if args.command == "expire":
             _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
