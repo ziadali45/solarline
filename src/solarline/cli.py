@@ -23,6 +23,7 @@ from solarline import (
     reports,
     schema,
     services,
+    services_design,
     transfer,
 )
 from solarline.catalog import build_catalog
@@ -101,6 +102,27 @@ def build_parser() -> argparse.ArgumentParser:
 
     diagnose_parser = sub.add_parser("diagnose", help="integrity and backlog")
     diagnose_parser.add_argument("--as-of", required=True)
+
+    string_parser = sub.add_parser("check-string", help="verify a string layout")
+    string_parser.add_argument("layout_id")
+
+    build_parser_cmd = sub.add_parser("build-quote", help="price a system from catalogue")
+    build_parser_cmd.add_argument("quote_id")
+    build_parser_cmd.add_argument("--customer-id", required=True)
+    build_parser_cmd.add_argument("--site-id", required=True)
+    build_parser_cmd.add_argument("--panel-model-id", required=True)
+    build_parser_cmd.add_argument("--panel-count", type=int, required=True)
+    build_parser_cmd.add_argument("--inverter-model-id", required=True)
+    build_parser_cmd.add_argument("--battery-model-id")
+    build_parser_cmd.add_argument("--labour-cents", type=int, required=True)
+    build_parser_cmd.add_argument("--discount-bp", type=int, default=0)
+    build_parser_cmd.add_argument("--tax-bp", type=int, default=0)
+    build_parser_cmd.add_argument("--valid-until", required=True)
+
+    telemetry_parser = sub.add_parser("import-telemetry", help="import meter CSV")
+    telemetry_parser.add_argument("site_id")
+    telemetry_parser.add_argument("import_id")
+    telemetry_parser.add_argument("path")
 
     expire_parser = sub.add_parser("expire", help="expire warranties and permits")
     expire_parser.add_argument("--as-of", required=True)
@@ -252,6 +274,38 @@ def run(args: argparse.Namespace) -> int:
                 args.json,
             )
             return 0
+        if args.command == "check-string":
+            _emit(services.check_string_layout(engine, args.layout_id, _actor(args)), args.json)
+            return 0
+        if args.command == "build-quote":
+            _emit(
+                services_design.build_quote(
+                    engine,
+                    args.quote_id,
+                    args.customer_id,
+                    args.site_id,
+                    args.panel_model_id,
+                    args.panel_count,
+                    args.inverter_model_id,
+                    args.battery_model_id,
+                    args.labour_cents,
+                    args.discount_bp,
+                    args.tax_bp,
+                    args.valid_until,
+                    _actor(args),
+                ),
+                args.json,
+            )
+            return 0
+        if args.command == "import-telemetry":
+            from pathlib import Path
+
+            text = Path(args.path).read_text()
+            result = services_design.import_telemetry_csv(
+                engine, args.site_id, args.import_id, text, _actor(args)
+            )
+            _emit(result, args.json)
+            return 1 if result["failures"] else 0
         if args.command == "expire":
             _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
             return 0
