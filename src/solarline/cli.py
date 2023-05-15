@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 from solarline import (
@@ -298,8 +299,6 @@ def run(args: argparse.Namespace) -> int:
             )
             return 0
         if args.command == "import-telemetry":
-            from pathlib import Path
-
             text = Path(args.path).read_text()
             result = services_design.import_telemetry_csv(
                 engine, args.site_id, args.import_id, text, _actor(args)
