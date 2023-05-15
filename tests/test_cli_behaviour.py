@@ -55,10 +55,10 @@ def test_text_output_is_key_value(run_cli: RunCli) -> None:
     assert "state=prospect" in out
 
 
-def test_unknown_record_exit_2(run_cli: RunCli) -> None:
+def test_unknown_record_exit_1(run_cli: RunCli) -> None:
     bootstrap(run_cli)
     code, _, err = run_cli("customer", "show", "nope")
-    assert code == 2
+    assert code == 1
     assert "not_found" in err
 
 
@@ -113,7 +113,7 @@ def test_check_clean_exit_0(run_cli: RunCli) -> None:
 
 def test_audit_command(run_cli: RunCli) -> None:
     bootstrap(run_cli)
-    code, out, _ = run_cli("--json", "audit", "customer", "acme")
+    code, out, _ = run_cli("--json", "audit", "--entity", "customer", "--record", "acme")
     assert code == 0
     rows = json.loads(out)
     assert rows[0]["action"] == "create"
