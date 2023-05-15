@@ -64,7 +64,7 @@ def test_inactive_staff_loses_seat(engine: Engine, store: Store) -> None:
         email="eng@example.com",
     )
     assert permissions.role_of(store, "eng") == "engineer"
-    engine.transition("staff", "eng", "inactive", "boss")
+    engine.transition("staff", "eng", "suspended", "boss")
     assert permissions.role_of(store, "eng") is None
     assert permissions.permissions_of(store, "eng") == frozenset()
 
