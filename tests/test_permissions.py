@@ -74,4 +74,4 @@ def test_role_seat_matrix() -> None:
     assert "finance.manage" not in permissions.ROLES["commercial"]
     assert "engineering.manage" not in permissions.ROLES["engineer"]
     assert permissions.ROLES["viewer"] == frozenset({"read"})
-    assert permissions.ALL_PERMISSIONS == permissions.ROLES["admin"]
+    assert permissions.ROLES["admin"] == permissions.ALL_PERMISSIONS
