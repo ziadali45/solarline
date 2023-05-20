@@ -133,3 +133,42 @@ solarline --db $DB --actor boss backup $BACKUP
 Reconciliation checks exit 1 and name offenders when records drift.
 Backup and restore require the staff-manage seat once the registry
 is locked; a viewer cannot restore over the live database.
+
+## 13. Price a system from the catalogue
+
+Instead of typing quote lines by hand, price the system from
+catalogue equipment. Lines, capacity and totals derive from the
+catalogue prices, and reconciliation still passes:
+
+```bash
+solarline --db $DB --actor boss inverter_model create inv10 --manufacturer VoltEdge --model-code VE-10K --rated-w 10000 --max-dc-v 1000 --mppt-count 2 --unit-price-cents 1800.00 --warranty-years 10
+solarline --db $DB --actor boss build-quote q2 --customer-id acme --site-id site1 --panel-model-id p550 --panel-count 19 --inverter-model-id inv10 --labour-cents 592000 --discount-bp 1000 --tax-bp 2000 --valid-until 2027-02-28
+solarline --db $DB --actor boss quote_line list
+```
+
+## 14. Verify the string design
+
+A string layout is checked against cold open-circuit voltage and
+the DC/AC oversizing bound before it can be marked checked:
+
+```bash
+solarline --db $DB --actor boss string_layout create sl1 --site-id site1 --panel-model-id p550 --inverter-model-id inv10 --panels-in-series 19 --parallel-strings 1 --array-w 10450 --string-voc-mv 946200
+solarline --db $DB --actor boss check-string sl1
+```
+
+An overvoltage string is refused with the figures, never adjusted.
+
+## 15. Diagnose and sweep
+
+```bash
+solarline --db $DB --actor boss diagnose --as-of 2027-02-15
+solarline --db $DB --actor boss overdue-invoices --as-of 2027-02-15
+solarline --db $DB --actor boss expire --as-of 2027-02-15
+solarline --db $DB --actor boss report ageing
+solarline --db $DB --actor boss report maintenance
+solarline --db $DB --actor boss report assets
+```
+
+Diagnostics report integrity, schema status, backlog counts and
+record totals in one bundle for support calls. The sweeps move
+overdue invoices and expired warranties/permits with audit rows.
