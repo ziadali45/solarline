@@ -141,7 +141,7 @@ catalogue equipment. Lines, capacity and totals derive from the
 catalogue prices, and reconciliation still passes:
 
 ```bash
-solarline --db $DB --actor boss inverter_model create inv10 --manufacturer VoltEdge --model-code VE-10K --rated-w 10000 --max-dc-v 1000 --mppt-count 2 --unit-price-cents 1800.00 --warranty-years 10
+solarline --db $DB --actor boss inverter_model create inv10 --manufacturer VoltEdge --model-code VE-10K --rated-w 10000 --max-dc-v 1000 --mppt-count 2 --peak-efficiency-bp 9760 --phase three --unit-price-cents 1800.00 --warranty-years 10
 solarline --db $DB --actor boss build-quote q2 --customer-id acme --site-id site1 --panel-model-id p550 --panel-count 19 --inverter-model-id inv10 --labour-cents 592000 --discount-bp 1000 --tax-bp 2000 --valid-until 2027-02-28
 solarline --db $DB --actor boss quote_line list
 ```
