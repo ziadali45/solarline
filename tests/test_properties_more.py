@@ -55,7 +55,8 @@ def test_payback_unknown_without_saving() -> None:
     for _ in range(50):
         cost = RNG.randint(1, 10000000)
         assert finance_math.payback_months(cost, 0) is None
-        assert finance_math.payback_months(cost, -100) is None
+        with pytest.raises(InputError):
+            finance_math.payback_months(cost, -100)
 
 
 def test_margin_bounds() -> None:
