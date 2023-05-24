@@ -57,7 +57,7 @@ def test_milestones_sum_to_budget_exactly(seeded_engine: Engine) -> None:
         "pr1",
         [
             ("Deposit", 3333, "2027-02-01", "signing"),
-            ("Install", 3333, "2027-02-05", "install"),
+            ("Install", 3333, "2027-02-05", "install_start"),
             ("Handover", 3334, "2027-02-12", "handover"),
         ],
         "boss",
