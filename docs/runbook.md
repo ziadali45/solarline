@@ -43,3 +43,28 @@ sidecars, then audits the restore in the restored database.
   truncating; filter by state through list pagination instead.
 - Import partial failures exit 1 and name each failed row with its
   error code; good rows have landed.
+
+## Daily operations
+
+1. `solarline diagnose --as-of <today>` — integrity, schema,
+   backlog. Any integrity failure stops the day: restore from the
+   last verified backup before writing.
+2. `solarline check --as-of <today>` — reconciliation. Exit 1
+   names the drifting records; fix the records, never the check.
+3. `solarline overdue-invoices --as-of <today>` and
+   `solarline expire --as-of <today>` — audited sweeps.
+4. `solarline report diary` — everything due, across areas.
+5. `solarline backup <path>` — owner-only copy, integrity-checked.
+   Backup and restore require the staff-manage seat once the
+   registry is locked; a viewer cannot restore over the live file.
+
+## Incident notes
+
+- Performance alert raised: check the fault book and the site's
+  meter readings before dispatching; unknown performance (no issued
+  estimate) never raises an alert.
+- Import partial failure: the answer lists line numbers and error
+  codes; correct those rows and re-import — good rows already landed
+  and duplicate ids fail their own row only.
+- String overvoltage refusal: the message carries cold Voc and the
+  inverter limit; shorten the string or choose another inverter.

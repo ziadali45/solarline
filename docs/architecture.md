@@ -42,3 +42,49 @@ Declare entities in a new `catalog_<area>.py`, add it to `AREAS` in
 `catalog.py`, append a migration with literal DDL, and add outcome
 tests through the engine and CLI. Registries (guide, guards, report
 sources) are updated in the same change.
+
+## Services
+
+Cross-record operations live in services, never in the CLI. Each
+service authorizes its seat, opens one transaction, re-reads inside
+the lock, and writes through the engine so audit and invariants
+apply uniformly:
+
+- `accept_quote_to_project` accepts a sent quote and opens the
+  installation project atomically; a draft quote is refused.
+- `generate_milestones` requires shares summing to exactly 10000 bp;
+  the final milestone absorbs truncation so amounts sum to budget.
+- `schedule_maintenance_visits` books visits from the plan interval
+  and advances the plan's next due date in the same transaction.
+- `raise_fault_from_alert` escalates a monitoring alert into a
+  fault ticket linked both ways and acknowledges the alert.
+- `check_string_layout` verifies cold open-circuit voltage against
+  the inverter maximum and the DC/AC oversizing bound (15000 bp);
+  refusal carries the figures.
+- `invoice_milestone` and `record_payment` settle milestones and
+  invoices; part-paid and paid states derive from cleared payments.
+- `assess_performance` compares generation with the issued yield
+  estimate and raises an underperformance alert below threshold;
+  without an estimate the ratio is unknown, never zero.
+- `overdue_invoices` and `expire_warranties` are audited sweeps.
+- `build_quote` prices a system from catalogue equipment: lines,
+  capacity and totals derive from catalogue unit prices.
+- `import_telemetry_csv` lands daily generation rows, reporting
+  malformed rows by line and code instead of skipping them.
+
+## Diagnostics and reconciliation
+
+`diagnose` bundles SQLite integrity, schema status, backlog counts
+and per-entity record totals for support calls. `check` runs
+declared reconciliation queries (quote lines vs subtotal, paid
+invoices vs cleared payments, milestone shares, stock balance,
+expired-but-active warranties and permits, project progress,
+telemetry accepted within received) and exits 1 naming offenders.
+
+## Exactness
+
+Money is integer cents, rates basis points, power integer watts,
+energy integer watt-hours. Fractional cents are refused at the
+boundary. Unknown ratios are `None`, never zero. Nothing is
+silently clamped, defaulted, truncated or skipped: partial answers
+exit 1 with the failures named, unusable input exits 2.
