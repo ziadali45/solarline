@@ -83,7 +83,8 @@ def test_domain_never_reads_environment() -> None:
 
 
 def test_sql_interpolation_sites_allowlisted() -> None:
-    allowed = {"store.py", "reports.py", "engine.py"}
+    # diagnostics counts catalog tables (closed-shape names only)
+    allowed = {"store.py", "reports.py", "engine.py", "diagnostics.py"}
     pattern = re.compile(r'f"[^"]*(SELECT|INSERT|UPDATE|DELETE|CREATE)')
     for path in SRC.glob("*.py"):
         if pattern.search(path.read_text()):
@@ -93,8 +94,17 @@ def test_sql_interpolation_sites_allowlisted() -> None:
 def test_no_query_calls_inside_loops() -> None:
     # Bounded exceptions: migration DDL statements, one query per
     # entity in pipeline/search, one savepoint row per import
-    # record, one batched ref query per target table in engine.
-    allowed = {"schema.py", "reports.py", "transfer.py", "engine.py", "checks.py"}
+    # record, one batched ref query per target table in engine,
+    # one count per declared backlog query / catalog entity in
+    # diagnostics.
+    allowed = {
+        "schema.py",
+        "reports.py",
+        "transfer.py",
+        "engine.py",
+        "checks.py",
+        "diagnostics.py",
+    }
     query_names = {"query", "query_one", "fetch", "execute", "aggregate"}
     for path in SRC.glob("*.py"):
         if path.name in allowed:
