@@ -15,8 +15,9 @@ def test_apply_loss_bounds() -> None:
 
 
 def test_annual_yield_exact() -> None:
-    assert yield_math.annual_yield_wh(10000, 1500, 1400) == 12900000
-    assert yield_math.annual_yield_wh(0, 1500, 1400) == 0
+    assert yield_math.annual_yield_wh(10000, 1500, 1000, 1400) == 11610000
+    with pytest.raises(InputError):
+        yield_math.annual_yield_wh(0, 1500, 1000, 1400)
 
 
 def test_performance_ratio() -> None:
@@ -69,4 +70,4 @@ def test_reliability_edges() -> None:
 
 def test_ageing_buckets() -> None:
     buckets = [reliability_math.ageing_bucket(d) for d in (0, 15, 45, 75, 120)]
-    assert len(set(buckets)) == 5
+    assert buckets == ["0_30", "0_30", "31_60", "61_90", "over_90"]
