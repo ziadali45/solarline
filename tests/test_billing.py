@@ -6,10 +6,9 @@ from tests.conftest import create, make_project
 
 
 def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "milestone",
         "ms1",
         project_id="pr1",
@@ -19,9 +18,9 @@ def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
         due_on="2027-02-12",
         trigger="commissioning",
     )
-    engine.transition("milestone", "ms1", "reached", "boss")
+    seeded_engine.transition("milestone", "ms1", "reached", "boss")
     total = quote_total_cents(432000, 0, 2000)
-    engine.create(
+    seeded_engine.create(
         "invoice",
         "inv1",
         {
@@ -36,10 +35,10 @@ def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
         },
         "boss",
     )
-    engine.transition("milestone", "ms1", "invoiced", "boss")
-    engine.transition("invoice", "inv1", "issued", "boss")
+    seeded_engine.transition("milestone", "ms1", "invoiced", "boss")
+    seeded_engine.transition("invoice", "inv1", "issued", "boss")
     create(
-        engine,
+        seeded_engine,
         "payment",
         "pay1",
         invoice_id="inv1",
@@ -47,6 +46,6 @@ def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
         received_on="2027-02-20",
         method="bank_transfer",
     )
-    engine.transition("payment", "pay1", "cleared", "boss")
-    assert engine.transition("invoice", "inv1", "paid", "boss")["total_cents"] == 518400
-    assert engine.transition("milestone", "ms1", "paid", "boss")["state"] == "paid"
+    seeded_engine.transition("payment", "pay1", "cleared", "boss")
+    assert seeded_engine.transition("invoice", "inv1", "paid", "boss")["total_cents"] == 518400
+    assert seeded_engine.transition("milestone", "ms1", "paid", "boss")["state"] == "paid"

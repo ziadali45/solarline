@@ -5,9 +5,8 @@ from tests.conftest import create, make_project
 
 
 def test_document_and_task_flow(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "document",
         "doc1",
         site_id="site1",
@@ -15,9 +14,9 @@ def test_document_and_task_flow(seeded_engine: Engine) -> None:
         title="Commissioning certificate",
         storage_ref="files/cert.pdf",
     )
-    assert engine.transition("document", "doc1", "archived", "boss")["state"] == "archived"
+    assert seeded_engine.transition("document", "doc1", "archived", "boss")["state"] == "archived"
     create(
-        engine,
+        seeded_engine,
         "task",
         "t1",
         title="Chase grid offer",
@@ -26,15 +25,14 @@ def test_document_and_task_flow(seeded_engine: Engine) -> None:
         due_on="2027-01-15",
         priority="high",
     )
-    engine.transition("task", "t1", "doing", "boss")
-    assert engine.transition("task", "t1", "done", "boss")["state"] == "done"
+    seeded_engine.transition("task", "t1", "doing", "boss")
+    assert seeded_engine.transition("task", "t1", "done", "boss")["state"] == "done"
 
 
 def test_safety_permit_boolean(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     row = create(
-        engine,
+        seeded_engine,
         "safety_permit",
         "sp1",
         project_id="pr1",
@@ -45,4 +43,4 @@ def test_safety_permit_boolean(seeded_engine: Engine) -> None:
         risk_assessment_done="true",
     )
     assert row["risk_assessment_done"] == 1
-    assert engine.transition("safety_permit", "sp1", "active", "boss")["state"] == "active"
+    assert seeded_engine.transition("safety_permit", "sp1", "active", "boss")["state"] == "active"

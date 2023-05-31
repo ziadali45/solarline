@@ -8,10 +8,9 @@ from tests.conftest import create, make_project
 
 
 def test_failed_test_retests_to_pass(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "commissioning_test",
         "ct1",
         project_id="pr1",
@@ -22,19 +21,18 @@ def test_failed_test_retests_to_pass(seeded_engine: Engine) -> None:
         pass_threshold="1000",
         tested_on="2027-02-10",
     )
-    engine.transition("commissioning_test", "ct1", "failed", "boss")
-    engine.transition("commissioning_test", "ct1", "retest", "boss")
-    engine.update("commissioning_test", "ct1", {"measured_value": "2500"}, "boss")
-    row = engine.transition("commissioning_test", "ct1", "passed", "boss")
+    seeded_engine.transition("commissioning_test", "ct1", "failed", "boss")
+    seeded_engine.transition("commissioning_test", "ct1", "retest", "boss")
+    seeded_engine.update("commissioning_test", "ct1", {"measured_value": "2500"}, "boss")
+    row = seeded_engine.transition("commissioning_test", "ct1", "passed", "boss")
     assert row["measured_value"] == 2500
     with pytest.raises(RefusalError):
-        engine.transition("commissioning_test", "ct1", "failed", "boss")
+        seeded_engine.transition("commissioning_test", "ct1", "failed", "boss")
 
 
 def test_inspection_actions_flow(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "inspection",
         "in1",
         site_id="site1",
@@ -44,5 +42,5 @@ def test_inspection_actions_flow(seeded_engine: Engine) -> None:
         soiling_loss_bp="200",
         hotspots_found="0",
     )
-    engine.transition("inspection", "in1", "complete", "boss")
-    assert engine.transition("inspection", "in1", "closed", "boss")["state"] == "closed"
+    seeded_engine.transition("inspection", "in1", "complete", "boss")
+    assert seeded_engine.transition("inspection", "in1", "closed", "boss")["state"] == "closed"
