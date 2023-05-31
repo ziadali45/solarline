@@ -5,9 +5,8 @@ from tests.conftest import create
 
 
 def test_fault_resolved_and_reopened(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "fault_ticket",
         "ft1",
         site_id="site1",
@@ -19,16 +18,18 @@ def test_fault_resolved_and_reopened(seeded_engine: Engine) -> None:
         lost_yield_wh="84000",
     )
     for target in ("triaged", "in_progress", "resolved"):
-        engine.transition("fault_ticket", "ft1", target, "boss")
-    assert engine.transition("fault_ticket", "ft1", "in_progress", "boss")["state"] == "in_progress"
-    engine.transition("fault_ticket", "ft1", "resolved", "boss")
-    assert engine.transition("fault_ticket", "ft1", "closed", "boss")["state"] == "closed"
+        seeded_engine.transition("fault_ticket", "ft1", target, "boss")
+    assert (
+        seeded_engine.transition("fault_ticket", "ft1", "in_progress", "boss")["state"]
+        == "in_progress"
+    )
+    seeded_engine.transition("fault_ticket", "ft1", "resolved", "boss")
+    assert seeded_engine.transition("fault_ticket", "ft1", "closed", "boss")["state"] == "closed"
 
 
 def test_maintenance_plan_and_visit(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "maintenance_plan",
         "mp1",
         site_id="site1",
@@ -37,8 +38,8 @@ def test_maintenance_plan_and_visit(seeded_engine: Engine) -> None:
         next_due_on="2027-09-01",
         visit_price_cents="150.00",
     )
-    create(engine, "maintenance_visit", "mv1", plan_id="mp1", scheduled_on="2027-09-01")
-    engine.transition("maintenance_visit", "mv1", "missed", "boss")
-    engine.transition("maintenance_visit", "mv1", "scheduled", "boss")
-    row = engine.transition("maintenance_visit", "mv1", "done", "boss")
+    create(seeded_engine, "maintenance_visit", "mv1", plan_id="mp1", scheduled_on="2027-09-01")
+    seeded_engine.transition("maintenance_visit", "mv1", "missed", "boss")
+    seeded_engine.transition("maintenance_visit", "mv1", "scheduled", "boss")
+    row = seeded_engine.transition("maintenance_visit", "mv1", "done", "boss")
     assert row["state"] == "done"

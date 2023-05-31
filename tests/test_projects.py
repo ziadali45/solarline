@@ -8,10 +8,9 @@ from tests.conftest import create, make_project
 
 
 def test_project_to_handover(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "commissioning_test",
         "ct1",
         project_id="pr1",
@@ -22,20 +21,21 @@ def test_project_to_handover(seeded_engine: Engine) -> None:
         pass_threshold="1",
         tested_on="2027-02-10",
     )
-    engine.transition("commissioning_test", "ct1", "passed", "boss")
+    seeded_engine.transition("commissioning_test", "ct1", "passed", "boss")
     for target in ("scheduled", "installing", "commissioning", "handover", "complete"):
-        row = engine.transition("project", "pr1", target, "boss")
+        row = seeded_engine.transition("project", "pr1", target, "boss")
     assert row["state"] == "complete"
     with pytest.raises(RefusalError):
-        engine.transition("project", "pr1", "cancelled", "boss")
+        seeded_engine.transition("project", "pr1", "cancelled", "boss")
 
 
 def test_crew_assignment(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
-    create(engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof")
+    make_project(seeded_engine)
+    create(
+        seeded_engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof"
+    )
     row = create(
-        engine,
+        seeded_engine,
         "assignment",
         "as1",
         project_id="pr1",
@@ -45,14 +45,13 @@ def test_crew_assignment(seeded_engine: Engine) -> None:
         role="install",
     )
     assert row["state"] == "booked"
-    engine.transition("assignment", "as1", "on_site", "boss")
-    assert engine.transition("assignment", "as1", "done", "boss")["state"] == "done"
+    seeded_engine.transition("assignment", "as1", "on_site", "boss")
+    assert seeded_engine.transition("assignment", "as1", "done", "boss")["state"] == "done"
 
 
 def test_progress_bp_bounded(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
-    row = engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
+    make_project(seeded_engine)
+    row = seeded_engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
     assert row["progress_bp"] == 4500
     with pytest.raises(InputError):
-        engine.update("project", "pr1", {"progress_bp": "10001"}, "boss")
+        seeded_engine.update("project", "pr1", {"progress_bp": "10001"}, "boss")

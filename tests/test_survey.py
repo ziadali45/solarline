@@ -9,16 +9,14 @@ from tests.conftest import make_survey
 
 
 def test_survey_lifecycle(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_survey(engine)
-    assert engine.transition("survey", "sv1", "complete", "boss")["state"] == "complete"
-    assert engine.transition("survey", "sv1", "approved", "boss")["state"] == "approved"
+    make_survey(seeded_engine)
+    assert seeded_engine.transition("survey", "sv1", "complete", "boss")["state"] == "complete"
+    assert seeded_engine.transition("survey", "sv1", "approved", "boss")["state"] == "approved"
     with pytest.raises(RefusalError):
-        engine.transition("survey", "sv1", "draft", "boss")
+        seeded_engine.transition("survey", "sv1", "draft", "boss")
 
 
 def test_survey_bad_date_and_pitch_refused(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     base = {
         "site_id": "site1",
         "surveyor_id": "boss",
@@ -29,19 +27,18 @@ def test_survey_bad_date_and_pitch_refused(seeded_engine: Engine) -> None:
         "structure": "sound",
     }
     with pytest.raises(InputError) as caught:
-        engine.create("survey", "svx", base, "boss")
+        seeded_engine.create("survey", "svx", base, "boss")
     assert caught.value.code == "bad_date"
     base["surveyed_on"] = "2026-12-20"
     base["roof_pitch_deg"] = "91"
     with pytest.raises(InputError):
-        engine.create("survey", "svx", base, "boss")
+        seeded_engine.create("survey", "svx", base, "boss")
 
 
 def test_yield_estimate_stores_computed_figure(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_survey(engine)
+    make_survey(seeded_engine)
     computed = annual_yield_wh(10000, 1500, 1000, 1400)
-    row = engine.create(
+    row = seeded_engine.create(
         "yield_estimate",
         "ye1",
         {
@@ -56,4 +53,4 @@ def test_yield_estimate_stores_computed_figure(seeded_engine: Engine) -> None:
         "boss",
     )
     assert row["annual_yield_wh"] == 11_610_000
-    assert engine.transition("yield_estimate", "ye1", "issued", "boss")["state"] == "issued"
+    assert seeded_engine.transition("yield_estimate", "ye1", "issued", "boss")["state"] == "issued"
