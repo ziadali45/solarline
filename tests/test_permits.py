@@ -8,9 +8,8 @@ from tests.conftest import create
 
 
 def test_permit_rejection_can_redraft(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "permit",
         "pm1",
         site_id="site1",
@@ -18,15 +17,14 @@ def test_permit_rejection_can_redraft(seeded_engine: Engine) -> None:
         authority="City Council",
         fee_cents="250.00",
     )
-    engine.transition("permit", "pm1", "submitted", "boss")
-    engine.transition("permit", "pm1", "rejected", "boss")
-    assert engine.transition("permit", "pm1", "draft", "boss")["state"] == "draft"
+    seeded_engine.transition("permit", "pm1", "submitted", "boss")
+    seeded_engine.transition("permit", "pm1", "rejected", "boss")
+    assert seeded_engine.transition("permit", "pm1", "draft", "boss")["state"] == "draft"
 
 
 def test_grid_connection_energise_flow(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "grid_connection",
         "gc1",
         site_id="site1",
@@ -37,15 +35,14 @@ def test_grid_connection_energise_flow(seeded_engine: Engine) -> None:
         connection_fee_cents="900.00",
     )
     with pytest.raises(RefusalError):
-        engine.transition("grid_connection", "gc1", "energised", "boss")
+        seeded_engine.transition("grid_connection", "gc1", "energised", "boss")
     for target in ("offered", "accepted", "energised"):
-        row = engine.transition("grid_connection", "gc1", target, "boss")
+        row = seeded_engine.transition("grid_connection", "gc1", target, "boss")
     assert row["state"] == "energised"
     assert row["export_limit_w"] == 8000
 
 
 def test_meter_point_unique(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     payload = {
         "site_id": "site1",
         "network_operator": "GridCo",
@@ -54,6 +51,6 @@ def test_meter_point_unique(seeded_engine: Engine) -> None:
         "meter_point_id": "MP-001",
         "connection_fee_cents": "0",
     }
-    engine.create("grid_connection", "gc1", payload, "boss")
+    seeded_engine.create("grid_connection", "gc1", payload, "boss")
     with pytest.raises(ConflictError):
-        engine.create("grid_connection", "gc2", payload, "boss")
+        seeded_engine.create("grid_connection", "gc2", payload, "boss")
