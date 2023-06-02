@@ -10,10 +10,9 @@ from tests.conftest import create, make_admin
 
 
 def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     for index in range(25):
         create(
-            engine,
+            seeded_engine,
             "task",
             f"t{index:02d}",
             title=f"Task {index}",
@@ -23,7 +22,7 @@ def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
     seen: list[str] = []
     offset = 0
     while True:
-        page = engine.list("task", "boss", limit=10, offset=offset)
+        page = seeded_engine.list("task", "boss", limit=10, offset=offset)
         if not page:
             break
         seen.extend(str(row["id"]) for row in page)
@@ -32,25 +31,23 @@ def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
 
 
 def test_list_state_filter_and_bounds(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    create(engine, "task", "t1", title="One", due_on="2027-01-15", priority="low")
-    create(engine, "task", "t2", title="Two", due_on="2027-01-15", priority="low")
-    engine.transition("task", "t2", "done", "boss")
-    assert [r["id"] for r in engine.list("task", "boss", state="open")] == ["t1"]
+    create(seeded_engine, "task", "t1", title="One", due_on="2027-01-15", priority="low")
+    create(seeded_engine, "task", "t2", title="Two", due_on="2027-01-15", priority="low")
+    seeded_engine.transition("task", "t2", "done", "boss")
+    assert [r["id"] for r in seeded_engine.list("task", "boss", state="open")] == ["t1"]
     with pytest.raises(InputError):
-        engine.list("task", "boss", state="bogus")
+        seeded_engine.list("task", "boss", state="bogus")
     with pytest.raises(InputError):
-        engine.list("task", "boss", offset=-1)
+        seeded_engine.list("task", "boss", offset=-1)
 
 
 def test_update_unknown_and_readonly(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     with pytest.raises(InputError) as caught:
-        engine.update("customer", "acme", {"bogus": "x"}, "boss")
+        seeded_engine.update("customer", "acme", {"bogus": "x"}, "boss")
     assert caught.value.code == "unknown_field"
     with pytest.raises(InputError):
-        engine.update("customer", "acme", {}, "boss")
-    row = engine.update("customer", "acme", {"phone": "555-0100"}, "boss")
+        seeded_engine.update("customer", "acme", {}, "boss")
+    row = seeded_engine.update("customer", "acme", {"phone": "555-0100"}, "boss")
     assert row["phone"] == "555-0100"
 
 
@@ -61,9 +58,8 @@ def test_create_missing_required(seeded_engine: Engine) -> None:
 
 
 def test_audit_records_every_mutation(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
-    engine.transition("customer", "acme", "active", "boss")
-    engine.update("customer", "acme", {"phone": "555-0100"}, "boss")
+    seeded_engine.transition("customer", "acme", "active", "boss")
+    seeded_engine.update("customer", "acme", {"phone": "555-0100"}, "boss")
     rows = audit.history(store, "customer", "acme", 10)
     actions = [row["action"] for row in rows]
     assert actions == ["update", "transition", "create"]
@@ -117,8 +113,8 @@ def test_seat_enforcement_by_discipline(engine: Engine) -> None:
         )
 
 
-def test_transition_unknown_state(seeded_engine: Engine) -> None:
+def test_transition_unknown_state(engine: Engine) -> None:
     with pytest.raises(InputError):
-        seeded_engine.transition("customer", "acme", "bogus", "boss")
+        engine.transition("customer", "acme", "bogus", "boss")
     with pytest.raises(RefusalError):
-        seeded_engine.transition("customer", "acme", "on_hold", "boss")
+        engine.transition("customer", "acme", "on_hold", "boss")

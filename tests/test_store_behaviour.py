@@ -18,25 +18,23 @@ def test_identifier_allowlist() -> None:
 
 
 def test_transaction_rolls_back(store: Store) -> None:
-    with pytest.raises(RuntimeError):
-        with store.transaction():
-            store.execute(
-                "INSERT INTO task (id, state, created_by, created_at, "
-                "updated_at, title, due_on, priority) VALUES "
-                "('t1', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
-            )
-            raise RuntimeError("boom")
+    with pytest.raises(RuntimeError), store.transaction():
+        store.execute(
+            "INSERT INTO task (id, state, created_by, created_at, "
+            "updated_at, title, due_on, priority) VALUES "
+            "('t1', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
+        )
+        raise RuntimeError("boom")
     assert store.fetch("task", "t1") is None
 
 
 def test_nested_transaction_joins_outer(store: Store) -> None:
-    with store.transaction():
-        with store.transaction():
-            store.execute(
-                "INSERT INTO task (id, state, created_by, created_at, "
-                "updated_at, title, due_on, priority) VALUES "
-                "('t1', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
-            )
+    with store.transaction(), store.transaction():
+        store.execute(
+            "INSERT INTO task (id, state, created_by, created_at, "
+            "updated_at, title, due_on, priority) VALUES "
+            "('t1', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
+        )
     assert store.fetch("task", "t1") is not None
 
 
@@ -47,14 +45,13 @@ def test_savepoint_rolls_back_one_row(store: Store) -> None:
             "updated_at, title, due_on, priority) VALUES "
             "('t1', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
         )
-        with pytest.raises(RuntimeError):
-            with store.savepoint("row2"):
-                store.execute(
-                    "INSERT INTO task (id, state, created_by, created_at, "
-                    "updated_at, title, due_on, priority) VALUES "
-                    "('t2', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
-                )
-                raise RuntimeError("boom")
+        with pytest.raises(RuntimeError), store.savepoint("row2"):
+            store.execute(
+                "INSERT INTO task (id, state, created_by, created_at, "
+                "updated_at, title, due_on, priority) VALUES "
+                "('t2', 'open', 'boss', 'now', 'now', 'T', '2027-01-01', 'low')"
+            )
+            raise RuntimeError("boom")
     assert store.fetch("task", "t1") is not None
     assert store.fetch("task", "t2") is None
 

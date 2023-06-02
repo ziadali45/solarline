@@ -265,13 +265,12 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
 
 
 def test_every_entity_creates(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_survey(engine)
-    make_panel(engine)
-    make_inverter(engine)
-    make_battery(engine)
-    make_quote(engine)
-    make_project(engine)
+    make_survey(seeded_engine)
+    make_panel(seeded_engine)
+    make_inverter(seeded_engine)
+    make_battery(seeded_engine)
+    make_quote(seeded_engine)
+    make_project(seeded_engine)
     created = {
         "staff",
         "customer",
@@ -284,8 +283,8 @@ def test_every_entity_creates(seeded_engine: Engine) -> None:
         "project",
     }
     for entity_name, record_id, payload in SAMPLES:
-        row = engine.create(entity_name, record_id, payload, "boss")
+        row = seeded_engine.create(entity_name, record_id, payload, "boss")
         assert row["id"] == record_id
-        assert row["state"] == engine.catalog.get(entity_name).initial_state
+        assert row["state"] == seeded_engine.catalog.get(entity_name).initial_state
         created.add(entity_name)
-    assert created == set(engine.catalog.names())
+    assert created == set(seeded_engine.catalog.names())

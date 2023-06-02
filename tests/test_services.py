@@ -9,26 +9,24 @@ from tests.conftest import create, make_project, make_quote
 
 
 def test_accept_quote_opens_project(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_quote(engine)
+    make_quote(seeded_engine)
     with pytest.raises(RefusalError):
         services.accept_quote_to_project(
-            engine, "q1", "pr1", "boss", "2027-02-01", "2027-02-12", "boss"
+            seeded_engine, "q1", "pr1", "boss", "2027-02-01", "2027-02-12", "boss"
         )
-    engine.transition("quote", "q1", "sent", "boss")
+    seeded_engine.transition("quote", "q1", "sent", "boss")
     project = services.accept_quote_to_project(
-        engine, "q1", "pr1", "boss", "2027-02-01", "2027-02-12", "boss"
+        seeded_engine, "q1", "pr1", "boss", "2027-02-01", "2027-02-12", "boss"
     )
     assert project["capacity_w"] == 10000
     assert project["budget_cents"] == 1080000
-    assert engine.show("quote", "q1", "boss")["state"] == "accepted"
+    assert seeded_engine.show("quote", "q1", "boss")["state"] == "accepted"
 
 
 def test_generate_milestones_sums_to_budget(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     created = services.generate_milestones(
-        engine,
+        seeded_engine,
         "pr1",
         [
             ("Signing", 3000, "2027-02-01", "signing"),
@@ -40,14 +38,13 @@ def test_generate_milestones_sums_to_budget(seeded_engine: Engine) -> None:
     assert sum(int(row["amount_cents"]) for row in created) == 900000
     with pytest.raises(RefusalError):
         services.generate_milestones(
-            engine, "pr1", [("Only", 5000, "2027-02-01", "signing")], "boss"
+            seeded_engine, "pr1", [("Only", 5000, "2027-02-01", "signing")], "boss"
         )
 
 
 def test_schedule_visits_advances_due_date(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "maintenance_plan",
         "mp1",
         site_id="site1",
@@ -56,20 +53,19 @@ def test_schedule_visits_advances_due_date(seeded_engine: Engine) -> None:
         next_due_on="2027-03-01",
         visit_price_cents="150.00",
     )
-    visits = services.schedule_maintenance_visits(engine, "mp1", 3, "boss")
+    visits = services.schedule_maintenance_visits(seeded_engine, "mp1", 3, "boss")
     assert [row["scheduled_on"] for row in visits] == [
         "2027-03-01",
         "2027-08-28",
         "2028-02-24",
     ]
-    plan = engine.show("maintenance_plan", "mp1", "boss")
+    plan = seeded_engine.show("maintenance_plan", "mp1", "boss")
     assert plan["next_due_on"] == "2028-08-22"
 
 
 def test_raise_fault_from_alert(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "monitoring_alert",
         "al1",
         site_id="site1",
@@ -77,8 +73,8 @@ def test_raise_fault_from_alert(seeded_engine: Engine) -> None:
         raised_on="2027-04-01",
         lost_yield_wh="42000",
     )
-    ticket = services.raise_fault_from_alert(engine, "al1", "ft1", "2027-04-03", "boss")
+    ticket = services.raise_fault_from_alert(seeded_engine, "al1", "ft1", "2027-04-03", "boss")
     assert ticket["category"] == "monitoring"
-    alert = engine.show("monitoring_alert", "al1", "boss")
+    alert = seeded_engine.show("monitoring_alert", "al1", "boss")
     assert alert["fault_ticket_id"] == "ft1"
     assert alert["state"] == "acknowledged"
