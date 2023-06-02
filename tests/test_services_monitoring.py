@@ -6,10 +6,9 @@ from tests.conftest import create, make_survey
 
 
 def test_underperformance_raises_alert(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_survey(engine)
+    make_survey(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "yield_estimate",
         "ye1",
         site_id="site1",
@@ -20,9 +19,9 @@ def test_underperformance_raises_alert(seeded_engine: Engine) -> None:
         annual_yield_wh="11610000",
         confidence_bp="9000",
     )
-    engine.transition("yield_estimate", "ye1", "issued", "boss")
+    seeded_engine.transition("yield_estimate", "ye1", "issued", "boss")
     create(
-        engine,
+        seeded_engine,
         "meter_reading",
         "mr1",
         site_id="site1",
@@ -31,12 +30,12 @@ def test_underperformance_raises_alert(seeded_engine: Engine) -> None:
         energy_wh="8000000",
         quality="measured",
     )
-    result = services.assess_performance(engine, "site1", "2028-01-15", 8500, "boss")
+    result = services.assess_performance(seeded_engine, "site1", "2028-01-15", 8500, "boss")
     assert result["performance_ratio_bp"] == 6890
     assert result["alert_raised"] is True
-    alert = engine.show("monitoring_alert", "perf-site1-2028-01-15", "boss")
+    alert = seeded_engine.show("monitoring_alert", "perf-site1-2028-01-15", "boss")
     assert alert["kind"] == "underperformance"
-    again = services.assess_performance(engine, "site1", "2028-01-15", 8500, "boss")
+    again = services.assess_performance(seeded_engine, "site1", "2028-01-15", 8500, "boss")
     assert again["alert_raised"] is False
 
 
@@ -47,9 +46,8 @@ def test_performance_unknown_without_estimate(seeded_engine: Engine) -> None:
 
 
 def test_overdue_and_expiry_sweeps(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "invoice",
         "inv1",
         customer_id="acme",
@@ -60,12 +58,12 @@ def test_overdue_and_expiry_sweeps(seeded_engine: Engine) -> None:
         issued_on="2027-01-01",
         due_on="2027-01-31",
     )
-    engine.transition("invoice", "inv1", "issued", "boss")
-    moved = services.overdue_invoices(engine, "2027-02-15", "boss")
+    seeded_engine.transition("invoice", "inv1", "issued", "boss")
+    moved = services.overdue_invoices(seeded_engine, "2027-02-15", "boss")
     assert [row["id"] for row in moved] == ["inv1"]
-    assert engine.show("invoice", "inv1", "boss")["state"] == "overdue"
+    assert seeded_engine.show("invoice", "inv1", "boss")["state"] == "overdue"
     create(
-        engine,
+        seeded_engine,
         "warranty",
         "w1",
         site_id="site1",
@@ -75,5 +73,5 @@ def test_overdue_and_expiry_sweeps(seeded_engine: Engine) -> None:
         expires_on="2025-01-01",
         cover_limit_cents="100.00",
     )
-    expired = services.expire_warranties(engine, "2027-02-15", "boss")
+    expired = services.expire_warranties(seeded_engine, "2027-02-15", "boss")
     assert [row["id"] for row in expired] == ["w1"]

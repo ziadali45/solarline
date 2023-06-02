@@ -17,9 +17,8 @@ def test_clean_data_passes(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_quote_line_drift_caught(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
-    make_quote(engine)
-    engine.transition("quote", "q1", "sent", "boss")
+    make_quote(seeded_engine)
+    seeded_engine.transition("quote", "q1", "sent", "boss")
     result = checks.run_checks(store, "2027-01-15")
     failing = [c for c in result["checks"] if c["status"] == "fail"]
     assert [c["check"] for c in failing] == ["quote_lines_vs_subtotal"]
@@ -27,9 +26,8 @@ def test_quote_line_drift_caught(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_expired_warranty_caught(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "warranty",
         "w1",
         site_id="site1",

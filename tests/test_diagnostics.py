@@ -17,10 +17,9 @@ def test_diagnose_bundle(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_backlog_counts_open_work(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
-    create(engine, "task", "t1", title="Call", due_on="2027-02-01", priority="low")
+    create(seeded_engine, "task", "t1", title="Call", due_on="2027-02-01", priority="low")
     create(
-        engine,
+        seeded_engine,
         "fault_ticket",
         "f1",
         site_id="site1",

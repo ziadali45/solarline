@@ -8,10 +8,9 @@ from tests.conftest import create, make_project
 
 
 def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "safety_permit",
         "sp1",
         project_id="pr1",
@@ -22,14 +21,13 @@ def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
         risk_assessment_done="false",
     )
     with pytest.raises(RefusalError) as caught:
-        engine.transition("safety_permit", "sp1", "active", "boss")
+        seeded_engine.transition("safety_permit", "sp1", "active", "boss")
     assert caught.value.code == "risk_assessment_missing"
 
 
 def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "spare_part",
         "mc4",
         sku="MC4-SET",
@@ -40,7 +38,7 @@ def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
     )
     with pytest.raises(RefusalError) as caught:
         create(
-            engine,
+            seeded_engine,
             "stock_movement",
             "sm1",
             part_id="mc4",
@@ -52,9 +50,10 @@ def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
 
 
 def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
-    create(engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof")
+    make_project(seeded_engine)
+    create(
+        seeded_engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof"
+    )
     payload = {
         "project_id": "pr1",
         "crew_id": "crew-a",
@@ -62,15 +61,14 @@ def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
         "ends_on": "2027-02-05",
         "role": "install",
     }
-    engine.create("assignment", "as1", payload, "boss")
+    seeded_engine.create("assignment", "as1", payload, "boss")
     with pytest.raises(RefusalError) as caught:
-        engine.create("assignment", "as2", payload, "boss")
+        seeded_engine.create("assignment", "as2", payload, "boss")
     assert caught.value.code == "crew_double_booked"
 
 
 def test_milestone_shares_capped(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     base = {
         "project_id": "pr1",
         "label": "Stage",
@@ -78,16 +76,15 @@ def test_milestone_shares_capped(seeded_engine: Engine) -> None:
         "due_on": "2027-02-12",
         "trigger": "signing",
     }
-    engine.create("milestone", "ms1", {**base, "share_bp": "7000"}, "boss")
+    seeded_engine.create("milestone", "ms1", {**base, "share_bp": "7000"}, "boss")
     with pytest.raises(RefusalError) as caught:
-        engine.create("milestone", "ms2", {**base, "share_bp": "4000"}, "boss")
+        seeded_engine.create("milestone", "ms2", {**base, "share_bp": "4000"}, "boss")
     assert caught.value.code == "milestone_shares_exceed"
 
 
 def test_invoice_paid_needs_cleared_cover(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "invoice",
         "inv1",
         customer_id="acme",
@@ -98,17 +95,16 @@ def test_invoice_paid_needs_cleared_cover(seeded_engine: Engine) -> None:
         issued_on="2027-02-12",
         due_on="2027-03-14",
     )
-    engine.transition("invoice", "inv1", "issued", "boss")
+    seeded_engine.transition("invoice", "inv1", "issued", "boss")
     with pytest.raises(RefusalError) as caught:
-        engine.transition("invoice", "inv1", "paid", "boss")
+        seeded_engine.transition("invoice", "inv1", "paid", "boss")
     assert caught.value.code == "invoice_unpaid"
 
 
 def test_handover_needs_passed_tests(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     for target in ("scheduled", "installing", "commissioning"):
-        engine.transition("project", "pr1", target, "boss")
+        seeded_engine.transition("project", "pr1", target, "boss")
     with pytest.raises(RefusalError) as caught:
-        engine.transition("project", "pr1", "handover", "boss")
+        seeded_engine.transition("project", "pr1", "handover", "boss")
     assert caught.value.code == "commissioning_incomplete"

@@ -7,9 +7,8 @@ from tests.conftest import create
 
 
 def test_ageing_buckets(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
     for index, due in enumerate(["2027-01-01", "2026-11-01", "2027-06-01"]):
-        engine.create(
+        seeded_engine.create(
             "invoice",
             f"inv{index}",
             {
@@ -23,7 +22,7 @@ def test_ageing_buckets(seeded_engine: Engine, store: Store) -> None:
             },
             "boss",
         )
-        engine.transition("invoice", f"inv{index}", "issued", "boss")
+        seeded_engine.transition("invoice", f"inv{index}", "issued", "boss")
     book = reports.ageing_book(store, "2027-01-15")
     buckets = book["buckets"]
     assert isinstance(buckets, dict)
@@ -33,9 +32,8 @@ def test_ageing_buckets(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_export_revenue(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "meter_reading",
         "mr1",
         site_id="site1",
@@ -50,9 +48,8 @@ def test_export_revenue(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_maintenance_and_asset_books(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "maintenance_plan",
         "mp1",
         site_id="site1",
