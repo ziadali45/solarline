@@ -9,11 +9,10 @@ from tests.conftest import create, make_inverter, make_panel, make_project
 
 
 def test_string_layout_checked_within_limits(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_panel(engine)
-    make_inverter(engine)
+    make_panel(seeded_engine)
+    make_inverter(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "string_layout",
         "sl1",
         site_id="site1",
@@ -24,16 +23,15 @@ def test_string_layout_checked_within_limits(seeded_engine: Engine) -> None:
         string_voc_mv="896400",
         array_w="9900",
     )
-    row = services.check_string_layout(engine, "sl1", "boss")
+    row = services.check_string_layout(seeded_engine, "sl1", "boss")
     assert row["state"] == "checked"
 
 
 def test_string_overvoltage_refused(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_panel(engine)
-    make_inverter(engine)
+    make_panel(seeded_engine)
+    make_inverter(seeded_engine)
     create(
-        engine,
+        seeded_engine,
         "string_layout",
         "sl1",
         site_id="site1",
@@ -45,23 +43,22 @@ def test_string_overvoltage_refused(seeded_engine: Engine) -> None:
         array_w="11000",
     )
     with pytest.raises(RefusalError) as caught:
-        services.check_string_layout(engine, "sl1", "boss")
+        services.check_string_layout(seeded_engine, "sl1", "boss")
     assert caught.value.code == "string_overvoltage"
-    assert engine.show("string_layout", "sl1", "boss")["state"] == "draft"
+    assert seeded_engine.show("string_layout", "sl1", "boss")["state"] == "draft"
 
 
 def test_invoice_and_payment_settle_milestone(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_project(engine)
+    make_project(seeded_engine)
     services.generate_milestones(
-        engine,
+        seeded_engine,
         "pr1",
         [("All", 10000, "2027-02-12", "handover")],
         "boss",
     )
-    engine.transition("milestone", "pr1-ms1", "reached", "boss")
+    seeded_engine.transition("milestone", "pr1-ms1", "reached", "boss")
     invoice = services.invoice_milestone(
-        engine,
+        seeded_engine,
         "pr1-ms1",
         "inv1",
         "INV-001",
@@ -71,9 +68,13 @@ def test_invoice_and_payment_settle_milestone(seeded_engine: Engine) -> None:
         "boss",
     )
     assert invoice["total_cents"] == 1080000
-    assert engine.show("milestone", "pr1-ms1", "boss")["state"] == "invoiced"
-    services.record_payment(engine, "inv1", "pay1", 500000, "2027-02-20", "bank_transfer", "boss")
-    assert engine.show("invoice", "inv1", "boss")["state"] == "part_paid"
-    services.record_payment(engine, "inv1", "pay2", 580000, "2027-02-25", "bank_transfer", "boss")
-    assert engine.show("invoice", "inv1", "boss")["state"] == "paid"
-    assert engine.show("milestone", "pr1-ms1", "boss")["state"] == "paid"
+    assert seeded_engine.show("milestone", "pr1-ms1", "boss")["state"] == "invoiced"
+    services.record_payment(
+        seeded_engine, "inv1", "pay1", 500000, "2027-02-20", "bank_transfer", "boss"
+    )
+    assert seeded_engine.show("invoice", "inv1", "boss")["state"] == "part_paid"
+    services.record_payment(
+        seeded_engine, "inv1", "pay2", 580000, "2027-02-25", "bank_transfer", "boss"
+    )
+    assert seeded_engine.show("invoice", "inv1", "boss")["state"] == "paid"
+    assert seeded_engine.show("milestone", "pr1-ms1", "boss")["state"] == "paid"

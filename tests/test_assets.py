@@ -6,9 +6,8 @@ from tests.conftest import create, make_inverter, make_panel
 
 
 def test_asset_and_alert_flow(seeded_engine: Engine) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "installed_asset",
         "asset1",
         site_id="site1",
@@ -17,12 +16,13 @@ def test_asset_and_alert_flow(seeded_engine: Engine) -> None:
         capacity_w="10000",
         installed_on="2027-02-12",
     )
-    engine.transition("installed_asset", "asset1", "faulty", "boss")
+    seeded_engine.transition("installed_asset", "asset1", "faulty", "boss")
     assert (
-        engine.transition("installed_asset", "asset1", "installed", "boss")["state"] == "installed"
+        seeded_engine.transition("installed_asset", "asset1", "installed", "boss")["state"]
+        == "installed"
     )
     create(
-        engine,
+        seeded_engine,
         "monitoring_alert",
         "al1",
         site_id="site1",
@@ -30,16 +30,17 @@ def test_asset_and_alert_flow(seeded_engine: Engine) -> None:
         raised_on="2027-04-01",
         lost_yield_wh="42000",
     )
-    engine.transition("monitoring_alert", "al1", "acknowledged", "boss")
-    assert engine.transition("monitoring_alert", "al1", "cleared", "boss")["state"] == "cleared"
+    seeded_engine.transition("monitoring_alert", "al1", "acknowledged", "boss")
+    assert (
+        seeded_engine.transition("monitoring_alert", "al1", "cleared", "boss")["state"] == "cleared"
+    )
 
 
 def test_string_layout_voltage(seeded_engine: Engine) -> None:
-    engine = seeded_engine
-    make_panel(engine)
-    make_inverter(engine)
+    make_panel(seeded_engine)
+    make_inverter(seeded_engine)
     voc = string_voc_mv(49800, 18)
-    row = engine.create(
+    row = seeded_engine.create(
         "string_layout",
         "sl1",
         {
@@ -54,4 +55,4 @@ def test_string_layout_voltage(seeded_engine: Engine) -> None:
         "boss",
     )
     assert row["string_voc_mv"] == 896400
-    assert engine.transition("string_layout", "sl1", "checked", "boss")["state"] == "checked"
+    assert seeded_engine.transition("string_layout", "sl1", "checked", "boss")["state"] == "checked"

@@ -8,9 +8,8 @@ from tests.conftest import create, make_project, make_quote
 
 
 def test_capacity_and_pipeline_populated(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
-    make_quote(engine)
-    make_project(engine)
+    make_quote(seeded_engine)
+    make_project(seeded_engine)
     capacity = reports.capacity_book(store)
     assert capacity["project_w"] == 10000
     pipeline = reports.pipeline(store, build_catalog())
@@ -19,9 +18,8 @@ def test_capacity_and_pipeline_populated(seeded_engine: Engine, store: Store) ->
 
 
 def test_faults_and_warranties_books(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "fault_ticket",
         "f1",
         site_id="site1",
@@ -33,7 +31,7 @@ def test_faults_and_warranties_books(seeded_engine: Engine, store: Store) -> Non
         lost_yield_wh="0",
     )
     create(
-        engine,
+        seeded_engine,
         "warranty",
         "w1",
         site_id="site1",
@@ -51,10 +49,9 @@ def test_faults_and_warranties_books(seeded_engine: Engine, store: Store) -> Non
 
 
 def test_diary_collects_due_kinds(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
-    create(engine, "task", "t1", title="Call", due_on="2027-02-01", priority="low")
+    create(seeded_engine, "task", "t1", title="Call", due_on="2027-02-01", priority="low")
     create(
-        engine,
+        seeded_engine,
         "invoice",
         "inv1",
         customer_id="acme",
@@ -65,16 +62,15 @@ def test_diary_collects_due_kinds(seeded_engine: Engine, store: Store) -> None:
         issued_on="2027-01-01",
         due_on="2027-02-02",
     )
-    engine.transition("invoice", "inv1", "issued", "boss")
+    seeded_engine.transition("invoice", "inv1", "issued", "boss")
     diary = reports.diary(store, "2027-02-15")
     kinds = {item["entity"] for item in diary["items"]}
     assert kinds == {"task", "invoice"}
 
 
 def test_ageing_buckets_populated(seeded_engine: Engine, store: Store) -> None:
-    engine = seeded_engine
     create(
-        engine,
+        seeded_engine,
         "invoice",
         "inv1",
         customer_id="acme",
@@ -85,6 +81,6 @@ def test_ageing_buckets_populated(seeded_engine: Engine, store: Store) -> None:
         issued_on="2027-01-01",
         due_on="2027-01-31",
     )
-    engine.transition("invoice", "inv1", "issued", "boss")
+    seeded_engine.transition("invoice", "inv1", "issued", "boss")
     ageing = reports.ageing_book(store, "2027-03-15")
     assert sum(b["total_cents"] for b in ageing["buckets"].values()) == 1000
