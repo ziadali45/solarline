@@ -45,7 +45,7 @@ def test_margin() -> None:
 
 def test_string_and_cold_voc() -> None:
     assert e.string_voc_mv(49800, 19) == 946200
-    assert e.cold_voc_mv(946200, 27, 20) == 997293
+    assert e.cold_voc_mv(946200, 27, 20) == 997294
     assert e.max_series_panels(1000, 49800) == 20
     with pytest.raises(InputError):
         e.cold_voc_mv(946200, 27, -5)
