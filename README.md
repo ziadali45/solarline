@@ -120,3 +120,18 @@ mypy
 
 See `CONTRIBUTING.md` for conventions and `docs/architecture.md` for
 the layering rules.
+
+## Domain coverage
+
+Customers and sites; roof/ground surveys with shading and yield
+estimates; panel, inverter and battery catalogue; quotes priced
+from catalogue equipment; permits and grid connection; installation
+projects, crews and assignments; commissioning tests and
+inspections; telemetry imports and meter readings with performance
+ratio; fault tickets, preventive maintenance plans and visits;
+warranties and RMA; spare parts and stock movements; milestones,
+invoices and payments; export/feed-in metering; compliance and
+safety permits; documents, diary and tasks; reporting books,
+reconciliation checks, diagnostics, import/export, backup/restore
+and a full audit trail. Staff seats segregate operations,
+engineering, commercial and finance work once the registry locks.
