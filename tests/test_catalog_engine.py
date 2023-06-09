@@ -52,7 +52,7 @@ def test_unique_field_conflict(seeded_engine: Engine) -> None:
             "globex",
             name="Globex",
             kind="commercial",
-            email="ops@acme.example",
+            email="acme@example.com",
             credit_limit_cents="0",
         )
 
