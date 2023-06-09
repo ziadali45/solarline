@@ -83,5 +83,6 @@ def test_illegal_transition_refused(seeded_engine: Engine) -> None:
 
 
 def test_readonly_field_update_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(RefusalError) as caught:
         seeded_engine.update("site", "site1", {"customer_id": "globex"}, "boss")
+    assert caught.value.code == "readonly_field"
