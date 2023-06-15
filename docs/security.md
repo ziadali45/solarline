@@ -48,3 +48,23 @@ tracking is simply off and structured logs remain.
   trail shows the claim, not proof of identity.
 - SQLite file access bypasses seat checks; protect the file with
   operating-system permissions and encrypted backups at rest.
+
+## Seat enforcement points
+
+Authorization is checked in the engine for create, update and
+transition, in services for cross-record operations, and for reads
+once the registry locks. Backup and restore require the
+staff-manage seat of the destination registry; restore checks the
+seat before closing the live connection or swapping any file, and
+refuses corrupt sources and the live database itself. The first
+staff member must be an admin; registration then locks permanently
+and an empty registry is single-operator mode, documented as such.
+
+## Data protection
+
+Database and backup files are owner-only (0600). SQL uses bound
+parameters everywhere; identifiers are closed-shape or catalog
+names; LIKE wildcards in caller text are escaped so search matches
+literally. Secrets come from the environment only and are never
+stored in the database or logs. Structured logs go to stderr so
+stdout JSON stays machine-readable.
