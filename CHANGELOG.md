@@ -12,4 +12,8 @@
   documents, tasks and safety permits.
 - Reporting books, diary, literal search, JSON import/export and
   seated backup/restore.
+- Quote builder pricing from catalogue equipment, string-layout
+  verification, telemetry CSV import with per-row failures,
+  performance assessment with underperformance alerts, overdue and
+  expiry sweeps, reconciliation checks and a diagnostics bundle.
 - Exact arithmetic: integer cents, basis points, watts and watt-hours.
