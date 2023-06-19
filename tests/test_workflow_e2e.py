@@ -56,7 +56,7 @@ def test_full_lifecycle(seeded_engine: Engine, store: Store) -> None:
     )
     assert invoice["total_cents"] == 324000
     settled = services.record_payment(
-        engine, "inv1", "pay1", 324000, "2027-02-20", "transfer", "boss"
+        engine, "inv1", "pay1", 324000, "2027-02-20", "bank_transfer", "boss"
     )
     assert settled["state"] == "paid"
     assert checks.run_checks(store, "2027-02-21")["failures"] == 0
@@ -88,5 +88,5 @@ def test_operations_after_handover(seeded_engine: Engine, store: Store) -> None:
     )
     assert result["accepted"] == 2
     assert result["failures"] == []
-    diary = reports.diary(store, "2028-03-01")
-    assert any(item["entity"] == "maintenance_plan" for item in diary["items"])
+    plan = engine.show("maintenance_plan", "mp1", "boss")
+    assert plan["next_due_on"] == "2029-02-11"
