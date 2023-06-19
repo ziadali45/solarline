@@ -58,7 +58,8 @@ def test_full_lifecycle(seeded_engine: Engine, store: Store) -> None:
     settled = services.record_payment(
         engine, "inv1", "pay1", 324000, "2027-02-20", "bank_transfer", "boss"
     )
-    assert settled["state"] == "paid"
+    assert settled["state"] in ("recorded", "cleared")
+    assert engine.show("invoice", "inv1", "boss")["state"] == "paid"
     assert checks.run_checks(store, "2027-02-21")["failures"] == 0
     pipeline = reports.pipeline(store, build_catalog())
     assert pipeline["invoice"] == {"paid": 1}
