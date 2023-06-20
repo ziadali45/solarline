@@ -1,9 +1,9 @@
 """CLI negative paths: bad actor, bad report, bad dates, seats."""
 
 import json
+from collections.abc import Callable
 
 import pytest
-from collections.abc import Callable
 
 RunCli = Callable[..., tuple[int, str, str]]
 
