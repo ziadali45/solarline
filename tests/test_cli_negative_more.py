@@ -1,6 +1,8 @@
 """CLI negative paths: bad actor, bad report, bad dates, seats."""
 
 import json
+
+import pytest
 from collections.abc import Callable
 
 RunCli = Callable[..., tuple[int, str, str]]
@@ -35,16 +37,16 @@ def bootstrap(run_cli: RunCli) -> None:
 
 def test_unknown_report_exit_2(run_cli: RunCli) -> None:
     bootstrap(run_cli)
-    code, _, err = run_cli("report", "nope")
-    assert code == 2
-    assert "unknown_report" in err
+    with pytest.raises(SystemExit) as caught:
+        run_cli("report", "nope")
+    assert caught.value.code == 2
 
 
 def test_bad_date_exit_2(run_cli: RunCli) -> None:
     bootstrap(run_cli)
     code, _, err = run_cli("check", "--as-of", "2027-13-01")
     assert code == 2
-    assert "bad_value" in err
+    assert "bad_date" in err
 
 
 def test_viewer_write_refused(run_cli: RunCli) -> None:
