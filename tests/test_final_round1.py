@@ -50,3 +50,26 @@ def test_reports_and_checks_declared() -> None:
     assert len(reports.REPORTS) == 13
     assert len(checks.CHECKS) == 8
     assert len({check.name for check in checks.CHECKS}) == 8
+
+
+def test_every_entity_has_lifecycle_and_seats() -> None:
+    for entity in build_catalog().entities():
+        assert entity.states
+        assert entity.initial_state == entity.states[0]
+        assert entity.create_permission.endswith((".write", ".manage"))
+        assert entity.manage_permission.endswith(".manage")
+        for state in entity.states:
+            for target in entity.allowed_from(state):
+                assert target in entity.states
+
+
+def test_every_entity_fields_typed() -> None:
+    kinds = {"text", "int", "cents", "bp", "date", "ref", "enum", "bool"}
+    for entity in build_catalog().entities():
+        assert entity.fields
+        for field in entity.fields:
+            assert field.kind in kinds
+            if field.kind == "ref":
+                assert field.ref
+            if field.kind == "enum":
+                assert field.choices
