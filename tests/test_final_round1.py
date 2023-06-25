@@ -73,3 +73,12 @@ def test_every_entity_fields_typed() -> None:
                 assert field.ref
             if field.kind == "enum":
                 assert field.choices
+
+
+def test_summary_fields_are_declared() -> None:
+    for entity in build_catalog().entities():
+        declared = {field.name for field in entity.fields} | {"id", "state"}
+        for name in entity.summary_fields:
+            assert name in declared, (entity.name, name)
+        for name in entity.readonly_fields:
+            assert name in declared, (entity.name, name)
