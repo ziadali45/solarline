@@ -79,3 +79,12 @@ def test_non_negative_and_positive() -> None:
         validation.require_non_negative("n", -1)
     with pytest.raises(InputError):
         validation.require_positive("n", 0)
+
+
+def test_format_cents_integer_exact() -> None:
+    assert validation.format_cents(0) == "0.00"
+    assert validation.format_cents(1) == "0.01"
+    assert validation.format_cents(1080000) == "10800.00"
+    assert validation.format_cents(-550) == "-5.50"
+    for cents in (0, 99, 100, 123456789):
+        assert validation.parse_cents("amount", validation.format_cents(cents)) == cents
