@@ -15,6 +15,7 @@ from typing import Any
 from solarline import audit, permissions
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError, RefusalError
+from solarline.validation import format_cents
 
 EXPORT_CAP = 100_000
 
@@ -57,8 +58,8 @@ def import_records(
             # Cents round-trip as decimal strings at the boundary.
             for field in entity.fields:
                 if field.kind == "cents" and field.name in raw:
-                    cents = int(float(raw[field.name]))
-                    raw[field.name] = f"{cents / 100:.2f}"
+                    cents = int(raw[field.name])
+                    raw[field.name] = format_cents(cents)
             try:
                 with engine.store.savepoint(f"import_row_{index}"):
                     engine.create(entity.name, record_id, raw, actor)
