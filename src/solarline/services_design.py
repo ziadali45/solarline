@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
+from solarline.errors import DomainError, RefusalError, not_found
 from solarline.finance_math import quote_total_cents
 from solarline.store import Row
-from solarline.validation import parse_date, parse_int
+from solarline.validation import format_cents, parse_date, parse_int
 
 
 def build_quote(
@@ -83,10 +83,10 @@ def build_quote(
                 "customer_id": customer_id,
                 "site_id": site_id,
                 "capacity_w": str(capacity_w),
-                "subtotal_cents": f"{subtotal / 100:.2f}",
+                "subtotal_cents": format_cents(subtotal),
                 "discount_bp": str(discount_bp),
                 "tax_bp": str(tax_bp),
-                "total_cents": f"{total / 100:.2f}",
+                "total_cents": format_cents(total),
                 "valid_until": valid_until,
                 "finance": "cash",
             },
@@ -101,8 +101,8 @@ def build_quote(
                     "kind": kind,
                     "description": description,
                     "quantity": str(quantity),
-                    "unit_price_cents": f"{unit / 100:.2f}",
-                    "line_total_cents": f"{quantity * unit / 100:.2f}",
+                    "unit_price_cents": format_cents(unit),
+                    "line_total_cents": format_cents(quantity * unit),
                 },
                 actor,
             )
@@ -134,8 +134,8 @@ def import_telemetry_csv(
             energy = parse_int("energy_wh", energy_text)
             if energy < 0:
                 raise RefusalError("bad_value", "energy_wh negative")
-        except Exception as error:
-            code = getattr(error, "code", "bad_row")
+        except DomainError as error:
+            code = error.code
             failures.append({"line": index + 1, "code": code})
             continue
         rows.append((day, energy))

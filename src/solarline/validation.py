@@ -49,6 +49,13 @@ def parse_cents(field: str, raw: str) -> int:
     return int(cents)
 
 
+def format_cents(cents: int) -> str:
+    """Integer cents to decimal string without float round-tripping."""
+    sign = "-" if cents < 0 else ""
+    whole, fraction = divmod(abs(cents), 100)
+    return f"{sign}{whole}.{fraction:02d}"
+
+
 def parse_bp(field: str, raw: str) -> int:
     """Basis points: 10000 bp is 100 percent."""
     value = parse_int(field, raw)
