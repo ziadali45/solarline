@@ -49,7 +49,7 @@ INVOICE = seated(
         "paid": (),
         "void": (),
     },
-    readonly_fields=("customer_id", "number"),
+    readonly_fields=("customer_id", "number", "subtotal_cents", "total_cents"),
     summary_fields=("customer_id", "number", "total_cents", "due_on"),
 )
 
