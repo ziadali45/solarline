@@ -270,6 +270,7 @@ def run(args: argparse.Namespace) -> int:
             _emit(services.overdue_invoices(engine, args.as_of, _actor(args)), args.json)
             return 0
         if args.command == "diagnose":
+            permissions.authorize_read(engine.store, args.actor)
             _emit(
                 diagnostics.diagnose(engine.store, engine.catalog, args.as_of),
                 args.json,
