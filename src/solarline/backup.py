@@ -60,11 +60,16 @@ def restore_backup(store: Store, source: str, actor: str) -> dict[str, object]:
     # Seat check against the destination registry before any swap.
     permissions.authorize(store, actor, "staff.manage")
     destination = store.path
+    staging = destination.with_suffix(destination.suffix + ".restore-tmp")
+    shutil.copyfile(src, staging)
+    os.chmod(staging, 0o600)
+    if not _integrity_ok(staging):
+        staging.unlink(missing_ok=True)
+        raise RefusalError("backup_failed", "staged restore failed integrity")
     store.close()
     for suffix in ("-wal", "-shm"):
         Path(str(destination) + suffix).unlink(missing_ok=True)
-    shutil.copyfile(src, destination)
-    os.chmod(destination, 0o600)
+    os.replace(staging, destination)
     reopened = Store(destination)
     try:
         with reopened.transaction():

@@ -38,7 +38,7 @@ QUOTE = seated(
         "expired": (),
         "cancelled": (),
     },
-    readonly_fields=("customer_id", "site_id"),
+    readonly_fields=("customer_id", "site_id", "subtotal_cents", "total_cents"),
     summary_fields=("customer_id", "capacity_w", "total_cents"),
 )
 
@@ -54,7 +54,7 @@ QUOTE_LINE = seated_linear(
         cents("line_total_cents", minimum=0),
     ),
     states=("included", "optional", "excluded"),
-    readonly_fields=("quote_id",),
+    readonly_fields=("quote_id", "line_total_cents"),
     summary_fields=("quote_id", "kind", "line_total_cents"),
 )
 
