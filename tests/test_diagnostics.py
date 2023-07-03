@@ -1,0 +1,37 @@
+"""Diagnostics: integrity, schema status, backlog and counts."""
+
+from solarline import diagnostics
+from solarline.catalog import build_catalog
+from solarline.engine import Engine
+from solarline.store import Store
+from tests.conftest import create
+
+
+def test_diagnose_bundle(seeded_engine: Engine, store: Store) -> None:
+    result = diagnostics.diagnose(store, build_catalog(), "2027-02-01")
+    assert result["integrity"]["integrity_ok"] is True
+    assert result["integrity"]["foreign_key_violations"] == 0
+    assert result["schema"]["up_to_date"] is True
+    assert result["records"]["counts"]["customer"] == 1
+    assert result["records"]["total"] >= 3
+
+
+def test_backlog_counts_open_work(seeded_engine: Engine, store: Store) -> None:
+    create(seeded_engine, "task", "t1", title="Call", due_on="2027-02-01", priority="low")
+    create(
+        seeded_engine,
+        "fault_ticket",
+        "f1",
+        site_id="site1",
+        category="inverter",
+        severity="major",
+        reported_on="2027-01-20",
+        due_on="2027-01-25",
+        summary="Fan alarm",
+        lost_yield_wh="0",
+    )
+    backlog = diagnostics.backlog(store, "2027-02-01")
+    assert backlog["open_tasks"] == 1
+    assert backlog["open_faults"] == 1
+    assert backlog["overdue_faults"] == 1
+    assert backlog["sent_quotes"] == 0

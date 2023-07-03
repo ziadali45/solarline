@@ -1,0 +1,174 @@
+# Solarline guide
+
+Every command in this guide is executed by the test suite against a
+fresh database, so the examples cannot drift from the CLI.
+
+## 1. Initialise and register the first admin
+
+```bash
+solarline --db $DB --actor boss init
+solarline --db $DB --actor boss staff create boss --full-name "Boss" --role admin --email boss@example.com
+```
+
+Registering the first staff member locks the registry; the first
+member must be an admin.
+
+## 2. Customer and site
+
+```bash
+solarline --db $DB --actor boss customer create acme --name Acme --kind commercial --email ops@acme.example --credit-limit-cents 50000.00
+solarline --db $DB --actor boss customer transition acme --to active
+solarline --db $DB --actor boss site create site1 --customer-id acme --address "1 Solar Way" --latitude-microdeg 30044000 --longitude-microdeg 31235700 --mounting roof --usable-area-m2 400 --grid-region north
+```
+
+Money is decimal at the boundary and integer cents inside:
+`50000.00` is stored as 5000000 cents. Fractional cents are refused.
+
+## 3. Survey and yield estimate
+
+```bash
+solarline --db $DB --actor boss survey create sv1 --site-id site1 --surveyor-id boss --surveyed-on 2026-12-20 --roof-pitch-deg 30 --azimuth-deg 180 --shading-loss-bp 1000 --structure sound
+solarline --db $DB --actor boss yield_estimate create ye1 --site-id site1 --survey-id sv1 --capacity-w 10000 --specific-yield-wh-per-w 1500 --system-loss-bp 1400 --annual-yield-wh 11610000 --confidence-bp 9000
+solarline --db $DB --actor boss yield_estimate transition ye1 --to issued
+```
+
+## 4. Equipment and quote
+
+```bash
+solarline --db $DB --actor boss panel_model create p550 --manufacturer Helios --model-code H-550 --watt-peak 550 --area-cm2 22700 --efficiency-bp 2130 --voc-mv 49800 --isc-ma 13900 --unit-price-cents 120.00 --warranty-years 25
+solarline --db $DB --actor boss quote create q1 --customer-id acme --site-id site1 --capacity-w 10000 --subtotal-cents 10000.00 --discount-bp 1000 --tax-bp 2000 --total-cents 10800.00 --valid-until 2027-01-31 --finance cash
+solarline --db $DB --actor boss quote_line create ql1 --quote-id q1 --kind panel --description Panels --quantity 19 --unit-price-cents 120.00 --line-total-cents 2280.00
+solarline --db $DB --actor boss quote_line create ql2 --quote-id q1 --kind inverter --description Inverter --quantity 1 --unit-price-cents 1800.00 --line-total-cents 1800.00
+solarline --db $DB --actor boss quote_line create ql3 --quote-id q1 --kind labour --description Labour --quantity 1 --unit-price-cents 5920.00 --line-total-cents 5920.00
+solarline --db $DB --actor boss quote transition q1 --to sent
+solarline --db $DB --actor boss quote transition q1 --to accepted
+```
+
+## 5. Permit, grid and project
+
+```bash
+solarline --db $DB --actor boss permit create pm1 --site-id site1 --kind building --authority "City Council" --fee-cents 250.00
+solarline --db $DB --actor boss grid_connection create gc1 --site-id site1 --network-operator GridCo --export-limit-w 8000 --connection-type three_phase --connection-fee-cents 900.00
+solarline --db $DB --actor boss project create pr1 --site-id site1 --manager-id boss --capacity-w 10000 --planned-start 2027-02-01 --planned-finish 2027-02-12 --budget-cents 9000.00 --progress-bp 0
+```
+
+## 6. Reports, diary and search
+
+```bash
+solarline --db $DB --actor boss report pipeline
+solarline --db $DB --actor boss report diary --as-of 2027-02-01
+solarline --db $DB --actor boss search Acme
+solarline --db $DB --actor boss --json report quote-conversion
+```
+
+## 7. Audit and health
+
+```bash
+solarline --db $DB --actor boss audit --entity customer
+solarline --db $DB --actor boss health
+```
+
+## 8. Accept the quote and open the project
+
+The quote from section 4 is already accepted, so open its project
+directly and book a crew:
+
+```bash
+solarline --db $DB --actor boss crew create crew-a --name Alpha --lead-id boss --size 4 --specialism roof
+solarline --db $DB --actor boss assignment create as1 --project-id pr1 --crew-id crew-a --starts-on 2027-02-01 --ends-on 2027-02-05 --role install
+solarline --db $DB --actor boss safety_permit create sp1 --project-id pr1 --kind working_at_height --issued-by-id boss --valid-from 2027-02-01 --valid-until 2027-02-12 --risk-assessment-done true
+solarline --db $DB --actor boss safety_permit transition sp1 --to active
+```
+
+A safety permit cannot activate without a completed risk assessment.
+
+## 9. Commissioning and handover
+
+```bash
+solarline --db $DB --actor boss commissioning_test create ct1 --project-id pr1 --tester-id boss --kind polarity --measured-value 1 --unit ok --pass-threshold 1 --tested-on 2027-02-10
+solarline --db $DB --actor boss commissioning_test transition ct1 --to passed
+solarline --db $DB --actor boss project transition pr1 --to scheduled
+solarline --db $DB --actor boss project transition pr1 --to installing
+solarline --db $DB --actor boss project transition pr1 --to commissioning
+solarline --db $DB --actor boss project transition pr1 --to handover
+```
+
+Handover is refused while commissioning tests are outstanding.
+
+## 10. Metering, performance and faults
+
+```bash
+solarline --db $DB --actor boss meter_reading create mr1 --site-id site1 --channel generation --reading-on 2027-12-31 --energy-wh 11000000 --quality measured
+solarline --db $DB --actor boss assess-performance site1 --as-of 2028-01-15 --threshold-bp 8500
+solarline --db $DB --actor boss report performance
+solarline --db $DB --actor boss report export
+```
+
+Performance below the threshold raises a monitoring alert; unknown
+performance (no issued estimate) is reported as unknown, not zero.
+
+## 11. Maintenance, stock and warranty
+
+```bash
+solarline --db $DB --actor boss maintenance_plan create mp1 --site-id site1 --kind cleaning --interval-days 180 --next-due-on 2027-08-01 --visit-price-cents 150.00
+solarline --db $DB --actor boss schedule-visits mp1 --count 2
+solarline --db $DB --actor boss spare_part create mc4 --sku MC4-SET --description "MC4 pair" --category connector --reorder-level 5 --unit-cost-cents 3.50
+solarline --db $DB --actor boss stock_movement create sm1 --part-id mc4 --kind receipt --quantity-delta 50 --moved-on 2027-02-01
+solarline --db $DB --actor boss warranty create w1 --site-id site1 --component panel --manufacturer Helios --starts-on 2027-02-12 --expires-on 2052-02-12 --cover-limit-cents 2280.00
+solarline --db $DB --actor boss report stock
+```
+
+Stock can never go negative; an issue beyond balance is refused.
+
+## 12. Invoicing, checks and backup
+
+```bash
+solarline --db $DB --actor boss milestone create ms1 --project-id pr1 --label Handover --share-bp 10000 --amount-cents 10800.00 --due-on 2027-02-12 --trigger handover
+solarline --db $DB --actor boss invoice create inv1 --customer-id acme --milestone-id ms1 --number INV-001 --subtotal-cents 10800.00 --tax-bp 0 --total-cents 10800.00 --issued-on 2027-02-12 --due-on 2027-03-14
+solarline --db $DB --actor boss invoice transition inv1 --to issued
+solarline --db $DB --actor boss check --as-of 2027-02-15
+solarline --db $DB --actor boss backup $BACKUP
+```
+
+Reconciliation checks exit 1 and name offenders when records drift.
+Backup and restore require the staff-manage seat once the registry
+is locked; a viewer cannot restore over the live database.
+
+## 13. Price a system from the catalogue
+
+Instead of typing quote lines by hand, price the system from
+catalogue equipment. Lines, capacity and totals derive from the
+catalogue prices, and reconciliation still passes:
+
+```bash
+solarline --db $DB --actor boss inverter_model create inv10 --manufacturer VoltEdge --model-code VE-10K --rated-w 10000 --max-dc-v 1000 --mppt-count 2 --peak-efficiency-bp 9760 --phase three --unit-price-cents 1800.00 --warranty-years 10
+solarline --db $DB --actor boss build-quote q2 --customer-id acme --site-id site1 --panel-model-id p550 --panel-count 19 --inverter-model-id inv10 --labour-cents 592000 --discount-bp 1000 --tax-bp 2000 --valid-until 2027-02-28
+solarline --db $DB --actor boss quote_line list
+```
+
+## 14. Verify the string design
+
+A string layout is checked against cold open-circuit voltage and
+the DC/AC oversizing bound before it can be marked checked:
+
+```bash
+solarline --db $DB --actor boss string_layout create sl1 --site-id site1 --panel-model-id p550 --inverter-model-id inv10 --panels-in-series 19 --parallel-strings 1 --array-w 10450 --string-voc-mv 946200
+solarline --db $DB --actor boss check-string sl1
+```
+
+An overvoltage string is refused with the figures, never adjusted.
+
+## 15. Diagnose and sweep
+
+```bash
+solarline --db $DB --actor boss diagnose --as-of 2027-02-15
+solarline --db $DB --actor boss overdue-invoices --as-of 2027-02-15
+solarline --db $DB --actor boss expire --as-of 2027-02-15
+solarline --db $DB --actor boss report ageing
+solarline --db $DB --actor boss report maintenance
+solarline --db $DB --actor boss report assets
+```
+
+Diagnostics report integrity, schema status, backlog counts and
+record totals in one bundle for support calls. The sweeps move
+overdue invoices and expired warranties/permits with audit rows.
