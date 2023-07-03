@@ -1,0 +1,56 @@
+"""Survey and yield-estimate records through the engine."""
+
+import pytest
+
+from solarline.engine import Engine
+from solarline.errors import InputError, RefusalError
+from solarline.yield_math import annual_yield_wh
+from tests.conftest import make_survey
+
+
+def test_survey_lifecycle(seeded_engine: Engine) -> None:
+    make_survey(seeded_engine)
+    assert seeded_engine.transition("survey", "sv1", "complete", "boss")["state"] == "complete"
+    assert seeded_engine.transition("survey", "sv1", "approved", "boss")["state"] == "approved"
+    with pytest.raises(RefusalError):
+        seeded_engine.transition("survey", "sv1", "draft", "boss")
+
+
+def test_survey_bad_date_and_pitch_refused(seeded_engine: Engine) -> None:
+    base = {
+        "site_id": "site1",
+        "surveyor_id": "boss",
+        "surveyed_on": "2026-02-30",
+        "roof_pitch_deg": "30",
+        "azimuth_deg": "180",
+        "shading_loss_bp": "0",
+        "structure": "sound",
+    }
+    with pytest.raises(InputError) as caught:
+        seeded_engine.create("survey", "svx", base, "boss")
+    assert caught.value.code == "bad_date"
+    base["surveyed_on"] = "2026-12-20"
+    base["roof_pitch_deg"] = "91"
+    with pytest.raises(InputError):
+        seeded_engine.create("survey", "svx", base, "boss")
+
+
+def test_yield_estimate_stores_computed_figure(seeded_engine: Engine) -> None:
+    make_survey(seeded_engine)
+    computed = annual_yield_wh(10000, 1500, 1000, 1400)
+    row = seeded_engine.create(
+        "yield_estimate",
+        "ye1",
+        {
+            "site_id": "site1",
+            "survey_id": "sv1",
+            "capacity_w": "10000",
+            "specific_yield_wh_per_w": "1500",
+            "system_loss_bp": "1400",
+            "annual_yield_wh": str(computed),
+            "confidence_bp": "9000",
+        },
+        "boss",
+    )
+    assert row["annual_yield_wh"] == 11_610_000
+    assert seeded_engine.transition("yield_estimate", "ye1", "issued", "boss")["state"] == "issued"

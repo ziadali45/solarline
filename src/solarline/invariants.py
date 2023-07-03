@@ -1,0 +1,99 @@
+"""Cross-record invariants enforced through engine hooks.
+
+Each rule re-reads inside the write transaction, so concurrent
+writers cannot slip past a check-then-write gap.
+"""
+
+from __future__ import annotations
+
+from solarline.declarations import Entity
+from solarline.engine import Catalog
+from solarline.errors import RefusalError
+from solarline.store import Row, Store
+
+
+def _safety_permit_needs_assessment(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if not row["risk_assessment_done"]:
+        raise RefusalError(
+            "risk_assessment_missing",
+            "safety permit cannot activate without a risk assessment",
+        )
+
+
+def _invoice_paid_needs_cover(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    paid = store.aggregate(
+        "SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM payment "
+        "WHERE invoice_id = ? AND state = 'cleared'",
+        (row["id"],),
+    )
+    if int(paid.get("paid") or 0) < int(row["total_cents"]):
+        raise RefusalError(
+            "invoice_unpaid",
+            f"cleared payments {paid.get('paid')} below total {row['total_cents']}",
+        )
+
+
+def _stock_never_negative(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    balance = store.aggregate(
+        "SELECT COALESCE(SUM(quantity_delta), 0) AS balance FROM stock_movement "
+        "WHERE part_id = ? AND state IN ('recorded', 'verified')",
+        (row["part_id"],),
+    )
+    if int(balance.get("balance") or 0) + int(row["quantity_delta"]) < 0:
+        raise RefusalError(
+            "stock_negative",
+            f"movement would take {row['part_id']} below zero stock",
+        )
+
+
+def _assignment_no_overlap(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    clash = store.query_one(
+        "SELECT id FROM assignment WHERE crew_id = ? "
+        "AND state IN ('booked', 'on_site') "
+        "AND starts_on <= ? AND ends_on >= ?",
+        (row["crew_id"], row["ends_on"], row["starts_on"]),
+    )
+    if clash is not None:
+        raise RefusalError(
+            "crew_double_booked",
+            f"crew {row['crew_id']} already assigned in {clash['id']}",
+        )
+
+
+def _milestone_shares_within_whole(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    total = store.aggregate(
+        "SELECT COALESCE(SUM(share_bp), 0) AS shares FROM milestone "
+        "WHERE project_id = ? AND state != 'cancelled'",
+        (row["project_id"],),
+    )
+    if int(total.get("shares") or 0) + int(row["share_bp"]) > 10000:
+        raise RefusalError(
+            "milestone_shares_exceed",
+            "milestone shares for a project cannot exceed 100 percent",
+        )
+
+
+def _project_commissioning_needs_tests(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    failed = store.aggregate(
+        "SELECT COUNT(*) AS n FROM commissioning_test "
+        "WHERE project_id = ? AND state IN ('recorded', 'failed', 'retest')",
+        (row["id"],),
+    )
+    passed = store.aggregate(
+        "SELECT COUNT(*) AS n FROM commissioning_test WHERE project_id = ? AND state = 'passed'",
+        (row["id"],),
+    )
+    if int(failed.get("n") or 0) or not int(passed.get("n") or 0):
+        raise RefusalError(
+            "commissioning_incomplete",
+            "handover needs passed commissioning tests and none outstanding",
+        )
+
+
+def register(catalog: Catalog) -> None:
+    catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
+    catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
+    catalog.on_transition("project", "handover", _project_commissioning_needs_tests)
+    catalog.on_create("stock_movement", _stock_never_negative)
+    catalog.on_create("assignment", _assignment_no_overlap)
+    catalog.on_create("milestone", _milestone_shares_within_whole)

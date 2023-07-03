@@ -1,0 +1,223 @@
+"""Shared fixtures: fresh migrated store, engine and CLI runner."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+import pytest
+
+from solarline import schema
+from solarline.catalog import build_catalog
+from solarline.cli import main
+from solarline.engine import Engine
+from solarline.store import Store
+
+
+@pytest.fixture()
+def store(tmp_path: Path) -> Iterator[Store]:
+    instance = Store(tmp_path / "test.db")
+    schema.migrate(instance)
+    yield instance
+    instance.close()
+
+
+@pytest.fixture()
+def engine(store: Store) -> Engine:
+    return Engine(store, build_catalog())
+
+
+@pytest.fixture()
+def db_path(tmp_path: Path) -> str:
+    return str(tmp_path / "cli.db")
+
+
+@pytest.fixture()
+def run_cli(
+    db_path: str, capsys: pytest.CaptureFixture[str]
+) -> Callable[..., tuple[int, str, str]]:
+    def run(*argv: str, actor: str | None = "boss") -> tuple[int, str, str]:
+        args = ["--db", db_path]
+        if actor is not None:
+            args += ["--actor", actor]
+        code = main([*args, *argv])
+        captured = capsys.readouterr()
+        return code, captured.out, captured.err
+
+    return run
+
+
+def make_admin(engine: Engine, actor: str = "boss") -> None:
+    engine.create(
+        "staff",
+        actor,
+        {"full_name": "Boss", "role": "admin", "email": f"{actor}@example.com"},
+        actor,
+    )
+
+
+def make_customer(engine: Engine, customer_id: str = "acme", actor: str = "boss") -> None:
+    engine.create(
+        "customer",
+        customer_id,
+        {
+            "name": "Acme",
+            "kind": "commercial",
+            "email": f"{customer_id}@example.com",
+            "credit_limit_cents": "50000.00",
+        },
+        actor,
+    )
+
+
+def make_site(engine: Engine, site_id: str = "site1", actor: str = "boss") -> None:
+    engine.create(
+        "site",
+        site_id,
+        {
+            "customer_id": "acme",
+            "address": "1 Solar Way",
+            "latitude_microdeg": "30044000",
+            "longitude_microdeg": "31235700",
+            "mounting": "roof",
+            "usable_area_m2": "400",
+            "grid_region": "north",
+        },
+        actor,
+    )
+
+
+def as_json(text: str) -> object:
+    return json.loads(text)
+
+
+def make_survey(engine: Engine, survey_id: str = "sv1", actor: str = "boss") -> None:
+    engine.create(
+        "survey",
+        survey_id,
+        {
+            "site_id": "site1",
+            "surveyor_id": actor,
+            "surveyed_on": "2026-12-20",
+            "roof_pitch_deg": "30",
+            "azimuth_deg": "180",
+            "shading_loss_bp": "1000",
+            "structure": "sound",
+        },
+        actor,
+    )
+
+
+def make_panel(engine: Engine, panel_id: str = "p550", actor: str = "boss") -> None:
+    engine.create(
+        "panel_model",
+        panel_id,
+        {
+            "manufacturer": "Helios",
+            "model_code": "H-550",
+            "watt_peak": "550",
+            "area_cm2": "22700",
+            "efficiency_bp": "2130",
+            "voc_mv": "49800",
+            "isc_ma": "13900",
+            "unit_price_cents": "120.00",
+            "warranty_years": "25",
+        },
+        actor,
+    )
+
+
+def make_inverter(engine: Engine, inverter_id: str = "inv10", actor: str = "boss") -> None:
+    engine.create(
+        "inverter_model",
+        inverter_id,
+        {
+            "manufacturer": "Voltwerk",
+            "model_code": "V-10K",
+            "rated_w": "10000",
+            "max_dc_v": "1000",
+            "mppt_count": "3",
+            "peak_efficiency_bp": "9780",
+            "phase": "three",
+            "unit_price_cents": "1800.00",
+            "warranty_years": "10",
+        },
+        actor,
+    )
+
+
+def make_battery(engine: Engine, battery_id: str = "bat10", actor: str = "boss") -> None:
+    engine.create(
+        "battery_model",
+        battery_id,
+        {
+            "manufacturer": "Storecell",
+            "model_code": "S-10",
+            "capacity_wh": "10240",
+            "max_discharge_w": "5000",
+            "depth_of_discharge_bp": "9000",
+            "cycle_life": "6000",
+            "chemistry": "lfp",
+            "unit_price_cents": "3200.00",
+            "warranty_years": "10",
+        },
+        actor,
+    )
+
+
+def make_quote(engine: Engine, quote_id: str = "q1", actor: str = "boss") -> None:
+    engine.create(
+        "quote",
+        quote_id,
+        {
+            "customer_id": "acme",
+            "site_id": "site1",
+            "capacity_w": "10000",
+            "subtotal_cents": "10000.00",
+            "discount_bp": "1000",
+            "tax_bp": "2000",
+            "total_cents": "10800.00",
+            "valid_until": "2027-01-31",
+            "finance": "cash",
+        },
+        actor,
+    )
+
+
+def make_project(engine: Engine, project_id: str = "pr1", actor: str = "boss") -> None:
+    engine.create(
+        "project",
+        project_id,
+        {
+            "site_id": "site1",
+            "manager_id": actor,
+            "capacity_w": "10000",
+            "planned_start": "2027-02-01",
+            "planned_finish": "2027-02-12",
+            "budget_cents": "9000.00",
+            "progress_bp": "0",
+        },
+        actor,
+    )
+
+
+def seed_site(engine: Engine, actor: str = "boss") -> None:
+    """Admin, customer and site: the base most area tests stand on."""
+    make_admin(engine, actor)
+    make_customer(engine, actor=actor)
+    make_site(engine, actor=actor)
+
+
+def create(
+    engine: Engine, entity: str, record_id: str, actor: str = "boss", **payload: str
+) -> dict[str, object]:
+    """Create a record with keyword payload; actor defaults to boss."""
+    return engine.create(entity, record_id, payload, actor)  # type: ignore[return-value]
+
+
+@pytest.fixture()
+def seeded_engine(engine: Engine) -> Engine:
+    """Engine with admin, customer and site already registered."""
+    seed_site(engine)
+    return engine
