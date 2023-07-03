@@ -2,326 +2,226 @@
 
 from __future__ import annotations
 
-from solarline.migrations_core import _BASE_COLUMNS, _STAMP_COLUMNS, Migration
+from solarline.migrations_core import Migration, entity_table
 
 MIGRATIONS_OPS: list[Migration] = [
     (
         8,
         (
-            """
-    CREATE TABLE commissioning_test (
-    """
-            + _BASE_COLUMNS
-            + """
-        project_id TEXT NOT NULL,
-        tester_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        measured_value INTEGER NOT NULL,
-        unit TEXT NOT NULL,
-        pass_threshold INTEGER NOT NULL,
-        tested_on TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE inspection (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        inspector_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        inspected_on TEXT NOT NULL,
-        soiling_loss_bp INTEGER NOT NULL,
-        hotspots_found INTEGER NOT NULL,
-        findings TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "commissioning_test",
+                "project_id TEXT NOT NULL,\n        "
+                "tester_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "measured_value INTEGER NOT NULL,\n        "
+                "unit TEXT NOT NULL,\n        "
+                "pass_threshold INTEGER NOT NULL,\n        "
+                "tested_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "inspection",
+                "site_id TEXT NOT NULL,\n        "
+                "inspector_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "soiling_loss_bp INTEGER NOT NULL,\n        "
+                "hotspots_found INTEGER NOT NULL,\n        "
+                "findings TEXT,",
+            ),
         ),
     ),
     (
         9,
         (
-            """
-    CREATE TABLE telemetry_import (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        source TEXT NOT NULL,
-        period_start TEXT NOT NULL,
-        period_end TEXT NOT NULL,
-        rows_received INTEGER NOT NULL,
-        rows_accepted INTEGER NOT NULL,
-        checksum TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE meter_reading (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        channel TEXT NOT NULL,
-        reading_on TEXT NOT NULL,
-        energy_wh INTEGER NOT NULL,
-        quality TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "telemetry_import",
+                "site_id TEXT NOT NULL,\n        "
+                "source TEXT NOT NULL,\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "period_end TEXT NOT NULL,\n        "
+                "rows_received INTEGER NOT NULL,\n        "
+                "rows_accepted INTEGER NOT NULL,\n        "
+                "checksum TEXT,",
+            ),
+            entity_table(
+                "meter_reading",
+                "site_id TEXT NOT NULL,\n        "
+                "channel TEXT NOT NULL,\n        "
+                "reading_on TEXT NOT NULL,\n        "
+                "energy_wh INTEGER NOT NULL,\n        "
+                "quality TEXT NOT NULL,",
+            ),
         ),
     ),
     (
         10,
         (
-            """
-    CREATE TABLE fault_ticket (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        category TEXT NOT NULL,
-        severity TEXT NOT NULL,
-        summary TEXT NOT NULL,
-        reported_on TEXT NOT NULL,
-        due_on TEXT NOT NULL,
-        assignee_id TEXT,
-        lost_yield_wh INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE maintenance_plan (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        interval_days INTEGER NOT NULL,
-        next_due_on TEXT NOT NULL,
-        visit_price_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE maintenance_visit (
-    """
-            + _BASE_COLUMNS
-            + """
-        plan_id TEXT NOT NULL,
-        crew_id TEXT,
-        scheduled_on TEXT NOT NULL,
-        completed_on TEXT,
-        outcome TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "fault_ticket",
+                "site_id TEXT NOT NULL,\n        "
+                "category TEXT NOT NULL,\n        "
+                "severity TEXT NOT NULL,\n        "
+                "summary TEXT NOT NULL,\n        "
+                "reported_on TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "assignee_id TEXT,\n        "
+                "lost_yield_wh INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "maintenance_plan",
+                "site_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "interval_days INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        "
+                "visit_price_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "maintenance_visit",
+                "plan_id TEXT NOT NULL,\n        "
+                "crew_id TEXT,\n        "
+                "scheduled_on TEXT NOT NULL,\n        "
+                "completed_on TEXT,\n        "
+                "outcome TEXT,",
+            ),
         ),
     ),
     (
         11,
         (
-            """
-    CREATE TABLE warranty (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        component TEXT NOT NULL,
-        manufacturer TEXT NOT NULL,
-        serial_number TEXT,
-        starts_on TEXT NOT NULL,
-        expires_on TEXT NOT NULL,
-        cover_limit_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE rma (
-    """
-            + _BASE_COLUMNS
-            + """
-        warranty_id TEXT NOT NULL,
-        fault_summary TEXT NOT NULL,
-        raised_on TEXT NOT NULL,
-        manufacturer_reference TEXT,
-        claim_value_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "warranty",
+                "site_id TEXT NOT NULL,\n        "
+                "component TEXT NOT NULL,\n        "
+                "manufacturer TEXT NOT NULL,\n        "
+                "serial_number TEXT,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "cover_limit_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "rma",
+                "warranty_id TEXT NOT NULL,\n        "
+                "fault_summary TEXT NOT NULL,\n        "
+                "raised_on TEXT NOT NULL,\n        "
+                "manufacturer_reference TEXT,\n        "
+                "claim_value_cents INTEGER NOT NULL,",
+            ),
         ),
     ),
     (
         12,
         (
-            """
-    CREATE TABLE spare_part (
-    """
-            + _BASE_COLUMNS
-            + """
-        sku TEXT NOT NULL,
-        description TEXT NOT NULL,
-        category TEXT NOT NULL,
-        reorder_level INTEGER NOT NULL,
-        unit_cost_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE stock_movement (
-    """
-            + _BASE_COLUMNS
-            + """
-        part_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        quantity_delta INTEGER NOT NULL,
-        moved_on TEXT NOT NULL,
-        site_id TEXT,
-        reference TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "spare_part",
+                "sku TEXT NOT NULL,\n        "
+                "description TEXT NOT NULL,\n        "
+                "category TEXT NOT NULL,\n        "
+                "reorder_level INTEGER NOT NULL,\n        "
+                "unit_cost_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "stock_movement",
+                "part_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "quantity_delta INTEGER NOT NULL,\n        "
+                "moved_on TEXT NOT NULL,\n        "
+                "site_id TEXT,\n        "
+                "reference TEXT,",
+            ),
         ),
     ),
     (
         13,
         (
-            """
-    CREATE TABLE milestone (
-    """
-            + _BASE_COLUMNS
-            + """
-        project_id TEXT NOT NULL,
-        label TEXT NOT NULL,
-        share_bp INTEGER NOT NULL,
-        amount_cents INTEGER NOT NULL,
-        due_on TEXT NOT NULL,
-        trigger TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE invoice (
-    """
-            + _BASE_COLUMNS
-            + """
-        customer_id TEXT NOT NULL,
-        milestone_id TEXT,
-        number TEXT NOT NULL,
-        subtotal_cents INTEGER NOT NULL,
-        tax_bp INTEGER NOT NULL,
-        total_cents INTEGER NOT NULL,
-        issued_on TEXT NOT NULL,
-        due_on TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE payment (
-    """
-            + _BASE_COLUMNS
-            + """
-        invoice_id TEXT NOT NULL,
-        amount_cents INTEGER NOT NULL,
-        received_on TEXT NOT NULL,
-        method TEXT NOT NULL,
-        reference TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "milestone",
+                "project_id TEXT NOT NULL,\n        "
+                "label TEXT NOT NULL,\n        "
+                "share_bp INTEGER NOT NULL,\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "trigger TEXT NOT NULL,",
+            ),
+            entity_table(
+                "invoice",
+                "customer_id TEXT NOT NULL,\n        "
+                "milestone_id TEXT,\n        "
+                "number TEXT NOT NULL,\n        "
+                "subtotal_cents INTEGER NOT NULL,\n        "
+                "tax_bp INTEGER NOT NULL,\n        "
+                "total_cents INTEGER NOT NULL,\n        "
+                "issued_on TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "payment",
+                "invoice_id TEXT NOT NULL,\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "received_on TEXT NOT NULL,\n        "
+                "method TEXT NOT NULL,\n        "
+                "reference TEXT,",
+            ),
         ),
     ),
     (
         14,
         (
-            """
-    CREATE TABLE document (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT,
-        kind TEXT NOT NULL,
-        title TEXT NOT NULL,
-        storage_ref TEXT NOT NULL,
-        checksum TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE task (
-    """
-            + _BASE_COLUMNS
-            + """
-        title TEXT NOT NULL,
-        site_id TEXT,
-        assignee_id TEXT,
-        due_on TEXT NOT NULL,
-        priority TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE safety_permit (
-    """
-            + _BASE_COLUMNS
-            + """
-        project_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        issued_by_id TEXT NOT NULL,
-        valid_from TEXT NOT NULL,
-        valid_until TEXT NOT NULL,
-        risk_assessment_done INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "document",
+                "site_id TEXT,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "title TEXT NOT NULL,\n        "
+                "storage_ref TEXT NOT NULL,\n        "
+                "checksum TEXT,",
+            ),
+            entity_table(
+                "task",
+                "title TEXT NOT NULL,\n        "
+                "site_id TEXT,\n        "
+                "assignee_id TEXT,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "priority TEXT NOT NULL,",
+            ),
+            entity_table(
+                "safety_permit",
+                "project_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "issued_by_id TEXT NOT NULL,\n        "
+                "valid_from TEXT NOT NULL,\n        "
+                "valid_until TEXT NOT NULL,\n        "
+                "risk_assessment_done INTEGER NOT NULL,",
+            ),
         ),
     ),
     (
         15,
         (
-            """
-    CREATE TABLE installed_asset (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        serial_number TEXT,
-        capacity_w INTEGER NOT NULL,
-        installed_on TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE string_layout (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        panel_model_id TEXT NOT NULL,
-        inverter_model_id TEXT NOT NULL,
-        panels_in_series INTEGER NOT NULL,
-        parallel_strings INTEGER NOT NULL,
-        string_voc_mv INTEGER NOT NULL,
-        array_w INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE monitoring_alert (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        raised_on TEXT NOT NULL,
-        lost_yield_wh INTEGER NOT NULL,
-        fault_ticket_id TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "installed_asset",
+                "site_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "serial_number TEXT,\n        "
+                "capacity_w INTEGER NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "string_layout",
+                "site_id TEXT NOT NULL,\n        "
+                "panel_model_id TEXT NOT NULL,\n        "
+                "inverter_model_id TEXT NOT NULL,\n        "
+                "panels_in_series INTEGER NOT NULL,\n        "
+                "parallel_strings INTEGER NOT NULL,\n        "
+                "string_voc_mv INTEGER NOT NULL,\n        "
+                "array_w INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "monitoring_alert",
+                "site_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "raised_on TEXT NOT NULL,\n        "
+                "lost_yield_wh INTEGER NOT NULL,\n        "
+                "fault_ticket_id TEXT,",
+            ),
         ),
     ),
 ]
