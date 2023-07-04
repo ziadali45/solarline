@@ -4,11 +4,14 @@
 
 ```bash
 solarline --db solarline.db --actor boss health
+solarline --db solarline.db --actor boss metrics
 solarline --db solarline.db --actor boss report diary --as-of 2027-02-01
 solarline --db solarline.db --actor boss report faults --as-of 2027-02-01
 ```
 
 Health must report `status=ok` with schema at the latest version.
+Metrics gauges are Prometheus text; scrape or snapshot them daily
+and watch `solarline_open_fault_tickets` and unpaid invoice cents.
 The diary lists tasks, faults, maintenance, invoices, quotes and
 permits due on or before the date.
 

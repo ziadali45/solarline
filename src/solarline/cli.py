@@ -48,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="create or migrate the database")
     sub.add_parser("health", help="report database and schema health")
+    sub.add_parser("metrics", help="operational gauges, Prometheus text or JSON")
 
     audit_parser = sub.add_parser("audit", help="show the audit trail")
     audit_parser.add_argument("--entity")
@@ -203,6 +204,14 @@ def run(args: argparse.Namespace) -> int:
             return 0
         if args.command == "health":
             _emit(observability.health(store), args.json)
+            return 0
+        if args.command == "metrics":
+            permissions.authorize_read(store, args.actor)
+            values = observability.metrics(store, engine.catalog)
+            if args.json:
+                _emit(values, True)
+            else:
+                print(observability.render_prometheus(values), end="")
             return 0
         if args.command == "audit":
             permissions.authorize_read(store, args.actor)
