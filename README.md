@@ -57,7 +57,7 @@ finance, viewer) then gate creates, updates, transitions and reads.
 
 ```bash
 solarline [--db PATH] [--actor NAME] [--json] <entity> <action> ...
-solarline [--db PATH] [--actor NAME] [--json] init|health|audit
+solarline [--db PATH] [--actor NAME] [--json] init|health|metrics|audit
 ```
 
 Each entity supports `create`, `list`, `show`, `update` and
@@ -85,8 +85,12 @@ Secrets come from the environment only; see `docs/security.md`.
 ## Health and metrics
 
 `solarline health` reports version and schema state as JSON with
-`--json`, suitable for container healthchecks. Logs are structured
-JSON via structlog; Sentry is opt-in through the DSN above.
+`--json`, suitable for container healthchecks. `solarline metrics`
+emits operational gauges (schema version, record counts, open fault
+tickets, unpaid invoices, metered generation) in Prometheus text
+exposition format, or JSON with `--json`; it requires a read seat
+once the staff registry is locked. Logs are structured JSON via
+structlog; Sentry is opt-in through the DSN above.
 
 ## Docker
 

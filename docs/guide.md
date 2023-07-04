@@ -66,6 +66,7 @@ solarline --db $DB --actor boss --json report quote-conversion
 ```bash
 solarline --db $DB --actor boss audit --entity customer
 solarline --db $DB --actor boss health
+solarline --db $DB --actor boss metrics
 ```
 
 ## 8. Accept the quote and open the project
