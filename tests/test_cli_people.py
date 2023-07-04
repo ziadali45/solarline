@@ -1,26 +1,6 @@
 """CLI behaviour: text and JSON answers, exit codes, refusals."""
 
-from collections.abc import Callable
-
-from tests.conftest import as_json
-
-RunCli = Callable[..., tuple[int, str, str]]
-
-
-def seed(run_cli: RunCli) -> None:
-    assert run_cli("init")[0] == 0
-    code, _, _ = run_cli(
-        "staff",
-        "create",
-        "boss",
-        "--full-name",
-        "Boss",
-        "--role",
-        "admin",
-        "--email",
-        "boss@example.com",
-    )
-    assert code == 0
+from tests.conftest import RunCli, as_json, cli_staff
 
 
 def test_init_and_health_json(run_cli: RunCli) -> None:
@@ -37,7 +17,8 @@ def test_init_and_health_json(run_cli: RunCli) -> None:
 
 
 def test_customer_round_trip_text_and_json(run_cli: RunCli) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, out, _ = run_cli(
         "customer",
         "create",
@@ -68,14 +49,16 @@ def test_customer_round_trip_text_and_json(run_cli: RunCli) -> None:
 
 
 def test_missing_record_exit_1(run_cli: RunCli) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, _, err = run_cli("customer", "show", "ghost")
     assert code == 1
     assert "not_found" in err
 
 
 def test_bad_money_exit_2(run_cli: RunCli) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, _, err = run_cli(
         "customer",
         "create",
@@ -94,7 +77,8 @@ def test_bad_money_exit_2(run_cli: RunCli) -> None:
 
 
 def test_mutation_without_actor_exit_2(run_cli: RunCli) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, _, err = run_cli(
         "customer",
         "create",
@@ -114,7 +98,8 @@ def test_mutation_without_actor_exit_2(run_cli: RunCli) -> None:
 
 
 def test_audit_trail_records_mutations(run_cli: RunCli) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
     run_cli(
         "customer",
         "create",
