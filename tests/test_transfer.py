@@ -1,44 +1,15 @@
 """Import/export round trip and partial-failure reporting."""
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 
-from tests.conftest import as_json
-
-RunCli = Callable[..., tuple[int, str, str]]
-
-
-def seed(run_cli: RunCli) -> None:
-    run_cli("init")
-    run_cli(
-        "staff",
-        "create",
-        "boss",
-        "--full-name",
-        "Boss",
-        "--role",
-        "admin",
-        "--email",
-        "boss@example.com",
-    )
-    run_cli(
-        "customer",
-        "create",
-        "acme",
-        "--name",
-        "Acme",
-        "--kind",
-        "commercial",
-        "--email",
-        "a@acme.example",
-        "--credit-limit-cents",
-        "10.00",
-    )
+from tests.conftest import RunCli, as_json, cli_customer, cli_staff
 
 
 def test_export_import_round_trip(run_cli: RunCli, tmp_path: Path) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
+    cli_customer(run_cli, credit="10.00")
     path = str(tmp_path / "customers.json")
     code, out, _ = run_cli("--json", "export", "customer", path)
     assert code == 0
@@ -57,7 +28,9 @@ def test_export_import_round_trip(run_cli: RunCli, tmp_path: Path) -> None:
 
 
 def test_import_partial_failure_exit_1(run_cli: RunCli, tmp_path: Path) -> None:
-    seed(run_cli)
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
+    cli_customer(run_cli, credit="10.00")
     path = tmp_path / "mixed.json"
     path.write_text(
         json.dumps(
