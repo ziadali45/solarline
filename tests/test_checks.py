@@ -1,13 +1,9 @@
 """Reconciliation checks pass clean data and catch planted drift."""
 
-from collections.abc import Callable
-
 from solarline import checks
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import as_json, create, make_quote
-
-RunCli = Callable[..., tuple[int, str, str]]
+from tests.conftest import RunCli, as_json, cli_staff, create, make_quote
 
 
 def test_clean_data_passes(seeded_engine: Engine, store: Store) -> None:
@@ -44,17 +40,7 @@ def test_expired_warranty_caught(seeded_engine: Engine, store: Store) -> None:
 
 def test_check_cli_exit_codes(run_cli: RunCli) -> None:
     run_cli("init")
-    run_cli(
-        "staff",
-        "create",
-        "boss",
-        "--full-name",
-        "Boss",
-        "--role",
-        "admin",
-        "--email",
-        "boss@example.com",
-    )
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, out, _ = run_cli("--json", "check", "--as-of", "2027-01-15")
     assert code == 0
     assert as_json(out)["failures"] == 0  # type: ignore[index]

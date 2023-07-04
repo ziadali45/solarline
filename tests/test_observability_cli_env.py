@@ -2,14 +2,11 @@
 
 import json
 import os
-from collections.abc import Callable
 
 import pytest
 
 from solarline import observability
 from solarline.cli import main
-
-RunCli = Callable[..., tuple[int, str, str]]
 
 
 def test_configure_idempotent() -> None:
