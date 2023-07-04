@@ -221,3 +221,54 @@ def seeded_engine(engine: Engine) -> Engine:
     """Engine with admin, customer and site already registered."""
     seed_site(engine)
     return engine
+
+
+RunCli = Callable[..., tuple[int, str, str]]
+
+
+def cli_staff(run_cli: RunCli, staff_id: str, name: str, role: str) -> None:
+    """Create one staff record through the CLI and require success."""
+    code, _, err = run_cli(
+        "staff",
+        "create",
+        staff_id,
+        "--full-name",
+        name,
+        "--role",
+        role,
+        "--email",
+        f"{staff_id}@example.com",
+    )
+    assert code == 0, err
+
+
+def cli_customer(run_cli: RunCli, email: str = "a@acme.example", credit: str = "0") -> None:
+    """Create the standard Acme customer through the CLI."""
+    code, _, err = run_cli(
+        "customer",
+        "create",
+        "acme",
+        "--name",
+        "Acme",
+        "--kind",
+        "commercial",
+        "--email",
+        email,
+        "--credit-limit-cents",
+        credit,
+    )
+    assert code == 0, err
+
+
+def bootstrap_cli(run_cli: RunCli, credit: str = "50000.00") -> None:
+    """Admin plus Acme customer: the base most CLI tests stand on."""
+    cli_staff(run_cli, "boss", "Boss", "admin")
+    cli_customer(run_cli, email="ops@acme.example", credit=credit)
+
+
+def seed_cli(run_cli: RunCli, credit: str = "0") -> None:
+    """Init, admin, viewer and Acme customer for seat-sensitive tests."""
+    assert run_cli("init")[0] == 0
+    cli_staff(run_cli, "boss", "Boss", "admin")
+    cli_staff(run_cli, "vic", "Vic", "viewer")
+    cli_customer(run_cli, credit=credit)

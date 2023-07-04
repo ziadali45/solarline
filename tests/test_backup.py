@@ -5,52 +5,13 @@ import stat
 from collections.abc import Callable
 from pathlib import Path
 
-from tests.conftest import as_json
+from tests.conftest import as_json, seed_cli
 
 RunCli = Callable[..., tuple[int, str, str]]
 
 
-def seed(run_cli: RunCli) -> None:
-    run_cli("init")
-    run_cli(
-        "staff",
-        "create",
-        "boss",
-        "--full-name",
-        "Boss",
-        "--role",
-        "admin",
-        "--email",
-        "boss@example.com",
-    )
-    run_cli(
-        "staff",
-        "create",
-        "vic",
-        "--full-name",
-        "Vic",
-        "--role",
-        "viewer",
-        "--email",
-        "vic@example.com",
-    )
-    run_cli(
-        "customer",
-        "create",
-        "acme",
-        "--name",
-        "Acme",
-        "--kind",
-        "commercial",
-        "--email",
-        "a@acme.example",
-        "--credit-limit-cents",
-        "0",
-    )
-
-
 def test_backup_restore_round_trip(run_cli: RunCli, tmp_path: Path) -> None:
-    seed(run_cli)
+    seed_cli(run_cli)
     dest = str(tmp_path / "backup.db")
     code, out, _ = run_cli("--json", "backup", dest)
     assert code == 0
@@ -67,7 +28,7 @@ def test_backup_restore_round_trip(run_cli: RunCli, tmp_path: Path) -> None:
 
 
 def test_viewer_cannot_backup_or_restore(run_cli: RunCli, tmp_path: Path) -> None:
-    seed(run_cli)
+    seed_cli(run_cli)
     dest = str(tmp_path / "backup.db")
     assert run_cli("backup", dest)[0] == 0
     code, _, err = run_cli("backup", str(tmp_path / "v.db"), actor="vic")
@@ -81,7 +42,7 @@ def test_viewer_cannot_backup_or_restore(run_cli: RunCli, tmp_path: Path) -> Non
 
 
 def test_restore_missing_or_corrupt_refused(run_cli: RunCli, tmp_path: Path) -> None:
-    seed(run_cli)
+    seed_cli(run_cli)
     code, _, _ = run_cli("restore", str(tmp_path / "nope.db"))
     assert code == 2
     corrupt = tmp_path / "corrupt.db"
