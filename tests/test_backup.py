@@ -2,12 +2,9 @@
 
 import os
 import stat
-from collections.abc import Callable
 from pathlib import Path
 
-from tests.conftest import as_json, seed_cli
-
-RunCli = Callable[..., tuple[int, str, str]]
+from tests.conftest import RunCli, as_json, seed_cli
 
 
 def test_backup_restore_round_trip(run_cli: RunCli, tmp_path: Path) -> None:

@@ -1,13 +1,9 @@
 """Reporting books over seeded operational data."""
 
-from collections.abc import Callable
-
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import as_json, create, make_project, make_quote, seed_site
-
-RunCli = Callable[..., tuple[int, str, str]]
+from tests.conftest import RunCli, as_json, create, make_project, make_quote, seed_site
 
 
 def seeded(engine: Engine) -> None:
