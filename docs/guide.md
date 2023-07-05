@@ -173,3 +173,15 @@ solarline --db $DB --actor boss report assets
 Diagnostics report integrity, schema status, backlog counts and
 record totals in one bundle for support calls. The sweeps move
 overdue invoices and expired warranties/permits with audit rows.
+
+## 16. Service contract and SLA credit
+
+```bash
+solarline --db $DB --actor boss service_contract create sc1 --customer-id acme --site-id site1 --tier premium --annual-fee-cents 2400.00 --starts-on 2027-03-01 --ends-on 2028-02-29 --response-hours 24 --availability-target-bp 9900 --included-visits 2 --auto-renew true
+solarline --db $DB --actor boss service_contract transition sc1 --to active
+solarline --db $DB --actor boss sla_credit create sla1 --contract-id sc1 --period-start 2027-03-01 --period-end 2027-03-31 --measured-availability-bp 9750 --target-availability-bp 9900 --credit-cents 60.00 --reason "Inverter outage"
+solarline --db $DB --actor boss report contracts --as-of 2027-04-01
+```
+
+Credits price an availability shortfall explicitly; they are never
+netted against the fee without an approved credit record.

@@ -233,6 +233,7 @@ REPORTS = (
     "export",
     "maintenance",
     "assets",
+    "contracts",
 )
 
 
@@ -263,6 +264,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return maintenance_book(store, as_of)
     if name == "assets":
         return asset_book(store)
+    if name == "contracts":
+        return contract_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
@@ -334,3 +337,39 @@ def asset_book(store: Store) -> Book:
         "FROM monitoring_alert WHERE state != 'cleared' GROUP BY kind"
     )
     return {"assets": rows, "open_alerts": alerts}
+
+
+def contract_book(store: Store, as_of: str) -> Book:
+    """Service contract exposure: fees, tiers, credits and renewals due."""
+    day = parse_date("as_of", as_of)
+    tiers = store.query(
+        """
+        SELECT tier, COUNT(*) AS contracts,
+               COALESCE(SUM(annual_fee_cents), 0) AS annual_fee_cents,
+               COALESCE(SUM(included_visits), 0) AS included_visits
+        FROM service_contract WHERE state = 'active'
+        GROUP BY tier ORDER BY tier
+        """
+    )
+    credits = store.aggregate(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(credit_cents), 0) AS cents "
+        "FROM sla_credit WHERE state IN ('raised', 'approved')"
+    )
+    expiring = store.query(
+        "SELECT id, site_id, tier, ends_on FROM service_contract "
+        "WHERE state = 'active' AND ends_on <= ? ORDER BY ends_on",
+        (day,),
+    )
+    guarantees = store.query(
+        "SELECT state, COUNT(*) AS guarantees, "
+        "COALESCE(SUM(cap_cents), 0) AS cap_cents "
+        "FROM performance_guarantee WHERE state != 'cancelled' GROUP BY state"
+    )
+    return {
+        "as_of": day,
+        "active_by_tier": tiers,
+        "open_sla_credits": int(credits.get("n") or 0),
+        "open_sla_credit_cents": int(credits.get("cents") or 0),
+        "expiring_contracts": expiring,
+        "guarantees_by_state": guarantees,
+    }
