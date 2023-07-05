@@ -261,6 +261,58 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "confidence_bp": "9000",
         },
     ),
+    (
+        "service_contract",
+        "sc1",
+        {
+            "customer_id": "acme",
+            "site_id": "site1",
+            "tier": "premium",
+            "annual_fee_cents": "2400.00",
+            "starts_on": "2027-03-01",
+            "ends_on": "2028-02-29",
+            "response_hours": "24",
+            "availability_target_bp": "9900",
+            "included_visits": "2",
+            "auto_renew": "true",
+        },
+    ),
+    (
+        "sla_credit",
+        "sla1",
+        {
+            "contract_id": "sc1",
+            "period_start": "2027-03-01",
+            "period_end": "2027-03-31",
+            "measured_availability_bp": "9750",
+            "target_availability_bp": "9900",
+            "credit_cents": "60.00",
+            "reason": "Inverter outage",
+        },
+    ),
+    (
+        "performance_guarantee",
+        "pg1",
+        {
+            "contract_id": "sc1",
+            "guaranteed_yield_wh": "11000000",
+            "measurement_years": "1",
+            "shortfall_rate_bp": "5000",
+            "cap_cents": "1000.00",
+            "assessed_on": "2028-03-01",
+        },
+    ),
+    (
+        "contract_renewal",
+        "cr1",
+        {
+            "contract_id": "sc1",
+            "offered_on": "2028-01-15",
+            "new_ends_on": "2029-02-28",
+            "new_annual_fee_cents": "2520.00",
+            "uplift_bp": "500",
+        },
+    ),
 ]
 
 
