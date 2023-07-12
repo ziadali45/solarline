@@ -55,4 +55,47 @@ MIGRATIONS_ROUND2: list[Migration] = [
             ),
         ),
     ),
+    (
+        17,
+        (
+            entity_table(
+                "supplier",
+                "name TEXT NOT NULL,\n        "
+                "email TEXT NOT NULL,\n        "
+                "lead_time_days INTEGER NOT NULL,\n        "
+                "on_time_bp INTEGER NOT NULL,\n        "
+                "category TEXT NOT NULL,\n        "
+                "credit_limit_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "purchase_order",
+                "supplier_id TEXT NOT NULL,\n        "
+                "number TEXT NOT NULL,\n        "
+                "ordered_on TEXT NOT NULL,\n        "
+                "expected_on TEXT NOT NULL,\n        "
+                "subtotal_cents INTEGER NOT NULL,\n        "
+                "freight_cents INTEGER NOT NULL,\n        "
+                "total_cents INTEGER NOT NULL,\n        "
+                "terms TEXT NOT NULL,",
+            ),
+            entity_table(
+                "purchase_line",
+                "order_id TEXT NOT NULL,\n        "
+                "part_id TEXT,\n        "
+                "description TEXT NOT NULL,\n        "
+                "quantity INTEGER NOT NULL,\n        "
+                "unit_price_cents INTEGER NOT NULL,\n        "
+                "line_total_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "goods_receipt",
+                "order_id TEXT NOT NULL,\n        "
+                "received_on TEXT NOT NULL,\n        "
+                "received_by_id TEXT NOT NULL,\n        "
+                "units_received INTEGER NOT NULL,\n        "
+                "units_rejected INTEGER NOT NULL,\n        "
+                "delivery_reference TEXT,",
+            ),
+        ),
+    ),
 ]
