@@ -313,6 +313,55 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "uplift_bp": "500",
         },
     ),
+    (
+        "supplier",
+        "sup1",
+        {
+            "name": "Helios Direct",
+            "email": "sales@helios.example",
+            "lead_time_days": "21",
+            "on_time_bp": "9400",
+            "category": "modules",
+            "credit_limit_cents": "50000.00",
+        },
+    ),
+    (
+        "purchase_order",
+        "po1",
+        {
+            "supplier_id": "sup1",
+            "number": "PO-1001",
+            "ordered_on": "2027-02-01",
+            "expected_on": "2027-02-22",
+            "subtotal_cents": "2280.00",
+            "freight_cents": "90.00",
+            "total_cents": "2370.00",
+            "terms": "net_30",
+        },
+    ),
+    (
+        "purchase_line",
+        "pl1",
+        {
+            "order_id": "po1",
+            "part_id": "mc4",
+            "description": "MC4 pairs",
+            "quantity": "50",
+            "unit_price_cents": "3.50",
+            "line_total_cents": "175.00",
+        },
+    ),
+    (
+        "goods_receipt",
+        "gr1",
+        {
+            "order_id": "po1",
+            "received_on": "2027-02-20",
+            "received_by_id": "boss",
+            "units_received": "50",
+            "units_rejected": "0",
+        },
+    ),
 ]
 
 
