@@ -8,7 +8,7 @@ System commands: `init`, `health`, `metrics`, `audit`, `report <name>`,
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement.
 
 ## assignment
 
@@ -128,6 +128,21 @@ States: open, triaged, in_progress, resolved, closed, cancelled.
 | due_on | date | yes |
 | assignee_id | ref:staff | no |
 | lost_yield_wh | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## goods_receipt
+
+States: recorded, verified, disputed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| order_id | ref:purchase_order | yes |
+| received_on | date | yes |
+| received_by_id | ref:staff | yes |
+| units_received | int | yes |
+| units_rejected | int | yes |
+| delivery_reference | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -363,6 +378,38 @@ States: planned, scheduled, installing, commissioning, handover, complete, cance
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## purchase_line
+
+States: ordered, part_received, received, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| order_id | ref:purchase_order | yes |
+| part_id | ref:spare_part | no |
+| description | text | yes |
+| quantity | int | yes |
+| unit_price_cents | cents | yes |
+| line_total_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## purchase_order
+
+States: draft, sent, acknowledged, part_received, received, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| supplier_id | ref:supplier | yes |
+| number | text | yes |
+| ordered_on | date | yes |
+| expected_on | date | yes |
+| subtotal_cents | cents | yes |
+| freight_cents | cents | yes |
+| total_cents | cents | yes |
+| terms | enum:prepaid/net_14/net_30/net_60 | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## quote
 
 States: draft, sent, accepted, declined, expired, cancelled.
@@ -533,6 +580,21 @@ States: draft, checked, installed, superseded, cancelled.
 | array_w | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## supplier
+
+States: prospect, approved, preferred, suspended, closed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| email | text | yes |
+| lead_time_days | int | yes |
+| on_time_bp | bp | yes |
+| category | enum:modules/inverters/batteries/mounting/electrical/general | yes |
+| credit_limit_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## survey
 

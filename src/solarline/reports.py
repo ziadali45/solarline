@@ -234,6 +234,7 @@ REPORTS = (
     "maintenance",
     "assets",
     "contracts",
+    "procurement",
 )
 
 
@@ -266,6 +267,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return asset_book(store)
     if name == "contracts":
         return contract_book(store, as_of)
+    if name == "procurement":
+        return procurement_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
@@ -372,4 +375,44 @@ def contract_book(store: Store, as_of: str) -> Book:
         "open_sla_credit_cents": int(credits.get("cents") or 0),
         "expiring_contracts": expiring,
         "guarantees_by_state": guarantees,
+    }
+
+
+def procurement_book(store: Store, as_of: str) -> Book:
+    """Open purchase orders, supplier exposure and receipt quality."""
+    day = parse_date("as_of", as_of)
+    suppliers = store.query(
+        """
+        SELECT category, COUNT(*) AS suppliers,
+               COALESCE(SUM(credit_limit_cents), 0) AS credit_limit_cents
+        FROM supplier WHERE state IN ('approved', 'preferred')
+        GROUP BY category ORDER BY category
+        """
+    )
+    orders = store.query(
+        """
+        SELECT state, COUNT(*) AS orders,
+               COALESCE(SUM(total_cents), 0) AS total_cents,
+               SUM(CASE WHEN expected_on < ? THEN 1 ELSE 0 END) AS overdue
+        FROM purchase_order
+        WHERE state IN ('sent', 'acknowledged', 'part_received')
+        GROUP BY state ORDER BY state
+        """,
+        (day,),
+    )
+    receipts = store.aggregate(
+        "SELECT COALESCE(SUM(units_received), 0) AS received, "
+        "COALESCE(SUM(units_rejected), 0) AS rejected "
+        "FROM goods_receipt WHERE state = 'verified'"
+    )
+    received = int(receipts.get("received") or 0)
+    rejected = int(receipts.get("rejected") or 0)
+    quality = received * 10000 // (received + rejected) if received + rejected else None
+    return {
+        "as_of": day,
+        "approved_suppliers_by_category": suppliers,
+        "open_orders_by_state": orders,
+        "verified_units_received": received,
+        "verified_units_rejected": rejected,
+        "receipt_quality_bp": quality,
     }
