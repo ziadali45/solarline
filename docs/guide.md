@@ -185,3 +185,14 @@ solarline --db $DB --actor boss report contracts --as-of 2027-04-01
 
 Credits price an availability shortfall explicitly; they are never
 netted against the fee without an approved credit record.
+
+## 17. Procurement
+
+```bash
+solarline --db $DB --actor boss supplier create sup1 --name "Helios Direct" --email sales@helios.example --lead-time-days 21 --on-time-bp 9400 --category modules --credit-limit-cents 50000.00
+solarline --db $DB --actor boss supplier transition sup1 --to approved
+solarline --db $DB --actor boss purchase_order create po1 --supplier-id sup1 --number PO-1001 --ordered-on 2027-02-01 --expected-on 2027-02-22 --subtotal-cents 2280.00 --freight-cents 90.00 --total-cents 2370.00 --terms net_30
+solarline --db $DB --actor boss report procurement --as-of 2027-02-15
+```
+
+Receipt quality is unknown, not zero, until a verified receipt lands.
