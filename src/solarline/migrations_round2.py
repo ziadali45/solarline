@@ -98,4 +98,46 @@ MIGRATIONS_ROUND2: list[Migration] = [
             ),
         ),
     ),
+    (
+        18,
+        (
+            entity_table(
+                "incident_report",
+                "site_id TEXT,\n        "
+                "reported_by_id TEXT NOT NULL,\n        "
+                "occurred_on TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "severity TEXT NOT NULL,\n        "
+                "summary TEXT NOT NULL,\n        "
+                "lost_days INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "training_record",
+                "staff_id TEXT NOT NULL,\n        "
+                "course TEXT NOT NULL,\n        "
+                "completed_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "provider TEXT NOT NULL,\n        "
+                "passed INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "toolbox_talk",
+                "project_id TEXT,\n        "
+                "led_by_id TEXT NOT NULL,\n        "
+                "held_on TEXT NOT NULL,\n        "
+                "topic TEXT NOT NULL,\n        "
+                "attendees INTEGER NOT NULL,\n        "
+                "signoff_complete INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "ppe_item",
+                "staff_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "serial_number TEXT,\n        "
+                "issued_on TEXT NOT NULL,\n        "
+                "inspection_due_on TEXT NOT NULL,\n        "
+                "fit_checked INTEGER NOT NULL,",
+            ),
+        ),
+    ),
 ]
