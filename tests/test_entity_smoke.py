@@ -362,6 +362,54 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "units_rejected": "0",
         },
     ),
+    (
+        "incident_report",
+        "ir1",
+        {
+            "site_id": "site1",
+            "reported_by_id": "boss",
+            "occurred_on": "2027-02-03",
+            "kind": "near_miss",
+            "severity": "minor",
+            "summary": "Dropped tool, no injury",
+            "lost_days": "0",
+        },
+    ),
+    (
+        "training_record",
+        "tr1",
+        {
+            "staff_id": "boss",
+            "course": "working_at_height",
+            "completed_on": "2027-01-10",
+            "expires_on": "2030-01-10",
+            "provider": "HeightSafe",
+            "passed": "true",
+        },
+    ),
+    (
+        "toolbox_talk",
+        "tt1",
+        {
+            "project_id": "pr1",
+            "led_by_id": "boss",
+            "held_on": "2027-02-01",
+            "topic": "Roof edge protection",
+            "attendees": "4",
+            "signoff_complete": "true",
+        },
+    ),
+    (
+        "ppe_item",
+        "ppe1",
+        {
+            "staff_id": "boss",
+            "kind": "harness",
+            "issued_on": "2027-01-15",
+            "inspection_due_on": "2027-07-15",
+            "fit_checked": "true",
+        },
+    ),
 ]
 
 
