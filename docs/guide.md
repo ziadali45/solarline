@@ -196,3 +196,14 @@ solarline --db $DB --actor boss report procurement --as-of 2027-02-15
 ```
 
 Receipt quality is unknown, not zero, until a verified receipt lands.
+
+## 18. Safety records
+
+```bash
+solarline --db $DB --actor boss incident_report create ir1 --site-id site1 --reported-by-id boss --occurred-on 2027-02-03 --kind near_miss --severity minor --summary "Dropped tool, no injury" --lost-days 0
+solarline --db $DB --actor boss training_record create tr1 --staff-id boss --course working_at_height --completed-on 2027-01-10 --expires-on 2030-01-10 --provider HeightSafe --passed true
+solarline --db $DB --actor boss report safety --as-of 2027-02-15
+```
+
+The safety book surfaces open incidents, expiring training and
+overdue PPE inspections at the stated date.
