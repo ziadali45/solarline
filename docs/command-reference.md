@@ -8,7 +8,7 @@ System commands: `init`, `health`, `metrics`, `audit`, `report <name>`,
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety.
 
 ## assignment
 
@@ -161,6 +161,22 @@ States: applied, offered, accepted, energised, suspended, cancelled.
 | connection_fee_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## incident_report
+
+States: reported, investigating, actions_open, closed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | no |
+| reported_by_id | ref:staff | yes |
+| occurred_on | date | yes |
+| kind | enum:injury/near_miss/property_damage/environmental/electrical | yes |
+| severity | enum:minor/major/critical | yes |
+| summary | text | yes |
+| lost_days | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## inspection
 
@@ -358,6 +374,21 @@ States: draft, submitted, approved, rejected, expired, cancelled.
 | submitted_on | date | no |
 | expires_on | date | no |
 | fee_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## ppe_item
+
+States: issued, in_inspection, condemned, returned, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| kind | enum:harness/helmet/gloves/eye_protection/boots/hi_vis | yes |
+| serial_number | text | no |
+| issued_on | date | yes |
+| inspection_due_on | date | yes |
+| fit_checked | bool | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -642,6 +673,36 @@ States: received, validated, applied, rejected.
 | checksum | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## toolbox_talk
+
+States: planned, held, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| project_id | ref:project | no |
+| led_by_id | ref:staff | yes |
+| held_on | date | yes |
+| topic | text | yes |
+| attendees | int | yes |
+| signoff_complete | bool | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## training_record
+
+States: recorded, verified, expired, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| course | enum:working_at_height/electrical_safety/manual_handling/first_aid/asbestos_awareness/battery_handling | yes |
+| completed_on | date | yes |
+| expires_on | date | yes |
+| provider | text | yes |
+| passed | bool | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## warranty
 
