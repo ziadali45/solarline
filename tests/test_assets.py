@@ -2,7 +2,7 @@
 
 from solarline.electrical_math import string_voc_mv
 from solarline.engine import Engine
-from tests.conftest import create, make_inverter, make_panel
+from tests.conftest import create, make_inverter, make_monitoring_alert, make_panel
 
 
 def test_asset_and_alert_flow(seeded_engine: Engine) -> None:
@@ -21,15 +21,7 @@ def test_asset_and_alert_flow(seeded_engine: Engine) -> None:
         seeded_engine.transition("installed_asset", "asset1", "installed", "boss")["state"]
         == "installed"
     )
-    create(
-        seeded_engine,
-        "monitoring_alert",
-        "al1",
-        site_id="site1",
-        kind="offline",
-        raised_on="2027-04-01",
-        lost_yield_wh="42000",
-    )
+    make_monitoring_alert(seeded_engine, "al1", lost_yield_wh="42000")
     seeded_engine.transition("monitoring_alert", "al1", "acknowledged", "boss")
     assert (
         seeded_engine.transition("monitoring_alert", "al1", "cleared", "boss")["state"] == "cleared"

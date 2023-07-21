@@ -272,3 +272,130 @@ def seed_cli(run_cli: RunCli, credit: str = "0") -> None:
     cli_staff(run_cli, "boss", "Boss", "admin")
     cli_staff(run_cli, "vic", "Vic", "viewer")
     cli_customer(run_cli, credit=credit)
+
+
+def _make(
+    engine: Engine, entity: str, record_id: str, defaults: dict[str, str], over: dict[str, str]
+) -> dict[str, object]:
+    return create(engine, entity, record_id, **{**defaults, **over})
+
+
+def make_warranty(engine: Engine, record_id: str = "w1", **over: str) -> dict[str, object]:
+    defaults = {
+        "site_id": "site1",
+        "component": "panel",
+        "manufacturer": "Helios",
+        "starts_on": "2020-01-01",
+        "expires_on": "2025-01-01",
+        "cover_limit_cents": "100.00",
+    }
+    return _make(engine, "warranty", record_id, defaults, over)
+
+
+def make_invoice(engine: Engine, record_id: str = "inv1", **over: str) -> dict[str, object]:
+    defaults = {
+        "customer_id": "acme",
+        "number": "INV-001",
+        "subtotal_cents": "100.00",
+        "tax_bp": "2000",
+        "total_cents": "120.00",
+        "issued_on": "2027-02-12",
+        "due_on": "2027-03-14",
+    }
+    return _make(engine, "invoice", record_id, defaults, over)
+
+
+def make_milestone(engine: Engine, record_id: str = "ms1", **over: str) -> dict[str, object]:
+    defaults = {
+        "project_id": "pr1",
+        "label": "Signing",
+        "share_bp": "3000",
+        "amount_cents": "2700.00",
+        "due_on": "2027-02-01",
+        "trigger": "signing",
+    }
+    return _make(engine, "milestone", record_id, defaults, over)
+
+
+def make_spare_part(engine: Engine, record_id: str = "mc4", **over: str) -> dict[str, object]:
+    defaults = {
+        "sku": "MC4-SET",
+        "description": "MC4 pair",
+        "category": "connector",
+        "reorder_level": "5",
+        "unit_cost_cents": "3.50",
+    }
+    return _make(engine, "spare_part", record_id, defaults, over)
+
+
+def make_stock_movement(engine: Engine, record_id: str = "sm1", **over: str) -> dict[str, object]:
+    defaults = {
+        "part_id": "mc4",
+        "kind": "receipt",
+        "quantity_delta": "50",
+        "moved_on": "2027-04-02",
+    }
+    return _make(engine, "stock_movement", record_id, defaults, over)
+
+
+def make_meter_reading(engine: Engine, record_id: str = "mr1", **over: str) -> dict[str, object]:
+    defaults = {
+        "site_id": "site1",
+        "channel": "generation",
+        "reading_on": "2027-03-15",
+        "energy_wh": "42000",
+        "quality": "measured",
+    }
+    return _make(engine, "meter_reading", record_id, defaults, over)
+
+
+def make_yield_estimate(engine: Engine, record_id: str = "ye1", **over: str) -> dict[str, object]:
+    defaults = {
+        "site_id": "site1",
+        "survey_id": "sv1",
+        "capacity_w": "10000",
+        "specific_yield_wh_per_w": "1500",
+        "system_loss_bp": "1400",
+        "annual_yield_wh": "11610000",
+        "confidence_bp": "9000",
+    }
+    return _make(engine, "yield_estimate", record_id, defaults, over)
+
+
+def make_maintenance_plan(engine: Engine, record_id: str = "mp1", **over: str) -> dict[str, object]:
+    defaults = {
+        "site_id": "site1",
+        "kind": "cleaning",
+        "interval_days": "180",
+        "next_due_on": "2027-09-01",
+        "visit_price_cents": "150.00",
+    }
+    return _make(engine, "maintenance_plan", record_id, defaults, over)
+
+
+def make_fault_ticket(engine: Engine, record_id: str = "ft1", **over: str) -> dict[str, object]:
+    defaults = {
+        "site_id": "site1",
+        "category": "inverter",
+        "severity": "major",
+        "summary": "Offline",
+        "reported_on": "2027-04-01",
+        "due_on": "2027-04-03",
+        "lost_yield_wh": "1000",
+    }
+    return _make(engine, "fault_ticket", record_id, defaults, over)
+
+
+def make_task(engine: Engine, record_id: str = "t1", **over: str) -> dict[str, object]:
+    defaults = {"title": "Chase", "due_on": "2027-01-15", "priority": "normal"}
+    return _make(engine, "task", record_id, defaults, over)
+
+
+def make_monitoring_alert(engine: Engine, record_id: str = "al1", **over: str) -> dict[str, object]:
+    defaults = {
+        "site_id": "site1",
+        "kind": "offline",
+        "raised_on": "2027-04-01",
+        "lost_yield_wh": "1000",
+    }
+    return _make(engine, "monitoring_alert", record_id, defaults, over)
