@@ -3,7 +3,7 @@
 from solarline import checks
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import RunCli, as_json, cli_staff, create, make_quote
+from tests.conftest import RunCli, as_json, cli_staff, make_quote, make_warranty
 
 
 def test_clean_data_passes(seeded_engine: Engine, store: Store) -> None:
@@ -22,17 +22,7 @@ def test_quote_line_drift_caught(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_expired_warranty_caught(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "warranty",
-        "w1",
-        site_id="site1",
-        component="panel",
-        manufacturer="Helios",
-        starts_on="2020-01-01",
-        expires_on="2025-01-01",
-        cover_limit_cents="100.00",
-    )
+    make_warranty(seeded_engine, "w1")
     result = checks.run_checks(store, "2027-01-15")
     failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
     assert "warranty_expired_still_active" in failing
