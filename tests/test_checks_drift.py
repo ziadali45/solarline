@@ -3,7 +3,15 @@
 from solarline import checks
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, make_project, make_quote
+from tests.conftest import (
+    create,
+    make_milestone,
+    make_project,
+    make_quote,
+    make_spare_part,
+    make_stock_movement,
+    make_warranty,
+)
 
 
 def failing_names(store: Store) -> set[str]:
@@ -18,17 +26,7 @@ def test_quote_lines_drift(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_warranty_expired_drift(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "warranty",
-        "w1",
-        site_id="site1",
-        component="panel",
-        manufacturer="Helios",
-        starts_on="2020-01-01",
-        expires_on="2025-01-01",
-        cover_limit_cents="100.00",
-    )
+    make_warranty(seeded_engine, "w1")
     assert "warranty_expired_still_active" in failing_names(store)
 
 
@@ -50,11 +48,9 @@ def test_telemetry_drift_via_sql(seeded_engine: Engine, store: Store) -> None:
 
 def test_milestone_shares_drift(seeded_engine: Engine, store: Store) -> None:
     make_project(seeded_engine)
-    create(
+    make_milestone(
         seeded_engine,
-        "milestone",
         "ms1",
-        project_id="pr1",
         label="A",
         share_bp="6000",
         amount_cents="100.00",
@@ -66,25 +62,8 @@ def test_milestone_shares_drift(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_stock_negative_drift(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "spare_part",
-        "mc4",
-        sku="MC4-SET",
-        description="MC4 pair",
-        category="connector",
-        reorder_level="5",
-        unit_cost_cents="3.50",
-    )
-    create(
-        seeded_engine,
-        "stock_movement",
-        "sm1",
-        part_id="mc4",
-        kind="receipt",
-        quantity_delta="10",
-        moved_on="2027-02-01",
-    )
+    make_spare_part(seeded_engine, "mc4")
+    make_stock_movement(seeded_engine, "sm1", quantity_delta="10", moved_on="2027-02-01")
     store.execute("UPDATE stock_movement SET quantity_delta = -3 WHERE id = 'sm1'")
     assert "stock_balance_non_negative" in failing_names(store)
 
