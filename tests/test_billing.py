@@ -2,16 +2,14 @@
 
 from solarline.engine import Engine
 from solarline.finance_math import quote_total_cents
-from tests.conftest import create, make_project
+from tests.conftest import create, make_milestone, make_project
 
 
 def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    create(
+    make_milestone(
         seeded_engine,
-        "milestone",
         "ms1",
-        project_id="pr1",
         label="Commissioning",
         share_bp="4000",
         amount_cents="4320.00",
