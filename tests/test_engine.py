@@ -6,7 +6,7 @@ from solarline import audit
 from solarline.engine import Engine
 from solarline.errors import InputError, PermissionDeniedError, RefusalError
 from solarline.store import Store
-from tests.conftest import create, make_admin
+from tests.conftest import create, make_admin, make_task
 
 
 def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
@@ -31,8 +31,8 @@ def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
 
 
 def test_list_state_filter_and_bounds(seeded_engine: Engine) -> None:
-    create(seeded_engine, "task", "t1", title="One", due_on="2027-01-15", priority="low")
-    create(seeded_engine, "task", "t2", title="Two", due_on="2027-01-15", priority="low")
+    make_task(seeded_engine, "t1", title="One", priority="low")
+    make_task(seeded_engine, "t2", title="Two", priority="low")
     seeded_engine.transition("task", "t2", "done", "boss")
     assert [r["id"] for r in seeded_engine.list("task", "boss", state="open")] == ["t1"]
     with pytest.raises(InputError):
