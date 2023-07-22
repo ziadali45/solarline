@@ -3,7 +3,7 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import RunCli, as_json, create, make_project, make_quote, seed_site
+from tests.conftest import RunCli, as_json, make_project, make_quote, make_task, seed_site
 
 
 def seeded(engine: Engine) -> None:
@@ -40,7 +40,7 @@ def test_capacity_and_performance(engine: Engine, store: Store) -> None:
 
 def test_diary_collects_due_items(engine: Engine, store: Store) -> None:
     seeded(engine)
-    create(engine, "task", "t1", title="Chase", due_on="2027-01-10", priority="high")
+    make_task(engine, "t1", due_on="2027-01-10", priority="high")
     book = reports.diary(store, "2027-01-15")
     items = book["items"]
     assert isinstance(items, list)

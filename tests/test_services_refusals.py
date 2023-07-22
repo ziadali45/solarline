@@ -5,7 +5,7 @@ import pytest
 from solarline import services, services_design
 from solarline.engine import Engine
 from solarline.errors import NotFoundError, RefusalError
-from tests.conftest import create, make_project, make_quote
+from tests.conftest import make_maintenance_plan, make_project, make_quote
 
 
 def test_accept_quote_requires_sent(seeded_engine: Engine) -> None:
@@ -67,16 +67,7 @@ def test_milestones_sum_to_budget_exactly(seeded_engine: Engine) -> None:
 
 
 def test_schedule_visits_bounds(seeded_engine: Engine) -> None:
-    create(
-        seeded_engine,
-        "maintenance_plan",
-        "mp1",
-        site_id="site1",
-        kind="cleaning",
-        interval_days="180",
-        next_due_on="2027-08-01",
-        visit_price_cents="150.00",
-    )
+    make_maintenance_plan(seeded_engine, "mp1", next_due_on="2027-08-01")
     for bad in (0, 25):
         with pytest.raises(RefusalError):
             services.schedule_maintenance_visits(seeded_engine, "mp1", bad, "boss")
