@@ -109,6 +109,16 @@ CHECKS: tuple[Check, ...] = (
         FROM telemetry_import WHERE rows_accepted > rows_received
         """,
     ),
+    Check(
+        "contract_expired_still_active",
+        "Active service contracts have not passed their end date",
+        """
+        SELECT id AS record_id, ends_on AS expected, ? AS actual
+        FROM service_contract
+        WHERE state = 'active' AND ends_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
