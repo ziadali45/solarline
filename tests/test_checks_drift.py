@@ -73,3 +73,12 @@ def test_clean_books_pass(seeded_engine: Engine, store: Store) -> None:
     assert result["failures"] == 0
     assert all(c["status"] == "pass" for c in result["checks"])
     assert len(result["checks"]) == len(checks.CHECKS)
+
+
+def test_contract_expired_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    seeded_engine.transition("service_contract", "sc1", "active", "boss")
+    seeded_engine.update("service_contract", "sc1", {"ends_on": "2027-01-01"}, "boss")
+    assert "contract_expired_still_active" in failing_names(store)
