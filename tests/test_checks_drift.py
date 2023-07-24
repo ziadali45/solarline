@@ -82,3 +82,19 @@ def test_contract_expired_drift(seeded_engine: Engine, store: Store) -> None:
     seeded_engine.transition("service_contract", "sc1", "active", "boss")
     seeded_engine.update("service_contract", "sc1", {"ends_on": "2027-01-01"}, "boss")
     assert "contract_expired_still_active" in failing_names(store)
+
+
+def test_training_expired_drift(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "training_record",
+        "tr1",
+        staff_id="boss",
+        course="first_aid",
+        completed_on="2024-01-10",
+        expires_on="2027-01-10",
+        provider="MedSafe",
+        passed="true",
+    )
+    seeded_engine.transition("training_record", "tr1", "verified", "boss")
+    assert "training_expired_still_verified" in failing_names(store)
