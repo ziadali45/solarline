@@ -119,6 +119,16 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "training_expired_still_verified",
+        "Verified training has not passed its expiry date",
+        """
+        SELECT id AS record_id, expires_on AS expected, ? AS actual
+        FROM training_record
+        WHERE state = 'verified' AND expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
