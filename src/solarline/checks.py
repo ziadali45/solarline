@@ -129,6 +129,16 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "ppe_inspection_overdue",
+        "Issued PPE has not passed its inspection due date",
+        """
+        SELECT id AS record_id, inspection_due_on AS expected, ? AS actual
+        FROM ppe_item
+        WHERE state = 'issued' AND inspection_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
