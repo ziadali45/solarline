@@ -98,3 +98,17 @@ def test_training_expired_drift(seeded_engine: Engine, store: Store) -> None:
     )
     seeded_engine.transition("training_record", "tr1", "verified", "boss")
     assert "training_expired_still_verified" in failing_names(store)
+
+
+def test_ppe_overdue_drift(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "ppe_item",
+        "ppe1",
+        staff_id="boss",
+        kind="harness",
+        issued_on="2026-07-15",
+        inspection_due_on="2027-01-15",
+        fit_checked="true",
+    )
+    assert "ppe_inspection_overdue" in failing_names(store)
