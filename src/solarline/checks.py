@@ -139,6 +139,19 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "purchase_lines_vs_subtotal",
+        "Purchase lines sum to the order subtotal",
+        """
+        SELECT o.id AS record_id, o.subtotal_cents AS expected,
+               COALESCE(SUM(l.line_total_cents), 0) AS actual
+        FROM purchase_order o
+        LEFT JOIN purchase_line l ON l.order_id = o.id AND l.state != 'cancelled'
+        WHERE o.state IN ('sent', 'acknowledged', 'part_received', 'received')
+        GROUP BY o.id
+        HAVING expected != actual
+        """,
+    ),
 )
 
 
