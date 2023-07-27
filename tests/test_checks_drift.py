@@ -112,3 +112,11 @@ def test_ppe_overdue_drift(seeded_engine: Engine, store: Store) -> None:
         fit_checked="true",
     )
     assert "ppe_inspection_overdue" in failing_names(store)
+
+
+def test_purchase_lines_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_procurement import make_order
+
+    make_order(seeded_engine)
+    seeded_engine.transition("purchase_order", "po1", "sent", "boss")
+    assert "purchase_lines_vs_subtotal" in failing_names(store)
