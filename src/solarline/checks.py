@@ -152,6 +152,17 @@ CHECKS: tuple[Check, ...] = (
         HAVING expected != actual
         """,
     ),
+    Check(
+        "sla_credit_without_shortfall",
+        "SLA credits only price a measured shortfall",
+        """
+        SELECT id AS record_id, target_availability_bp AS expected,
+               measured_availability_bp AS actual
+        FROM sla_credit
+        WHERE state IN ('raised', 'approved', 'applied')
+          AND measured_availability_bp >= target_availability_bp
+        """,
+    ),
 )
 
 
