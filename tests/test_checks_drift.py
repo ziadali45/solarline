@@ -120,3 +120,22 @@ def test_purchase_lines_drift(seeded_engine: Engine, store: Store) -> None:
     make_order(seeded_engine)
     seeded_engine.transition("purchase_order", "po1", "sent", "boss")
     assert "purchase_lines_vs_subtotal" in failing_names(store)
+
+
+def test_sla_credit_without_shortfall_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    create(
+        seeded_engine,
+        "sla_credit",
+        "sla1",
+        contract_id="sc1",
+        period_start="2027-03-01",
+        period_end="2027-03-31",
+        measured_availability_bp="9950",
+        target_availability_bp="9900",
+        credit_cents="60.00",
+        reason="No shortfall",
+    )
+    assert "sla_credit_without_shortfall" in failing_names(store)
