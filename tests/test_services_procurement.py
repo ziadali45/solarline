@@ -5,7 +5,7 @@ import pytest
 from solarline import services_procurement
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create
+from tests.conftest import RunCli, bootstrap_cli, create
 from tests.test_procurement import make_order
 
 
@@ -43,3 +43,18 @@ def test_receive_negative_units_refused(seeded_engine: Engine) -> None:
     _acknowledged(seeded_engine)
     with pytest.raises(RefusalError):
         services_procurement.receive_goods(seeded_engine, "po1", "gr1", "2027-02-20", -1, 0, "boss")
+
+
+def test_receive_goods_cli_missing_order(run_cli: RunCli) -> None:
+    bootstrap_cli(run_cli)
+    code, _, err = run_cli(
+        "receive-goods",
+        "missing",
+        "gr1",
+        "--received-on",
+        "2027-02-20",
+        "--units-received",
+        "1",
+    )
+    assert code == 1
+    assert "not_found" in err
