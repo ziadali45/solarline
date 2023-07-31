@@ -24,6 +24,7 @@ from solarline import (
     reports,
     schema,
     services,
+    services_contracts,
     services_design,
     transfer,
 )
@@ -128,6 +129,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     expire_parser = sub.add_parser("expire", help="expire warranties and permits")
     expire_parser.add_argument("--as-of", required=True)
+
+    renewal_parser = sub.add_parser("accept-renewal", help="accept a contract renewal")
+    renewal_parser.add_argument("renewal_id")
+
+    credit_parser = sub.add_parser("apply-sla-credit", help="apply an approved SLA credit")
+    credit_parser.add_argument("credit_id")
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -317,6 +324,18 @@ def run(args: argparse.Namespace) -> int:
             return 1 if result["failures"] else 0
         if args.command == "expire":
             _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
+            return 0
+        if args.command == "accept-renewal":
+            _emit(
+                services_contracts.accept_renewal(engine, args.renewal_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "apply-sla-credit":
+            _emit(
+                services_contracts.apply_sla_credit(engine, args.credit_id, _actor(args)),
+                args.json,
+            )
             return 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
