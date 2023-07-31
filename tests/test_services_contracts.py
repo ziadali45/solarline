@@ -5,7 +5,7 @@ import pytest
 from solarline import services_contracts
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create
+from tests.conftest import RunCli, bootstrap_cli, create
 from tests.test_contracts import make_contract
 
 
@@ -75,3 +75,13 @@ def test_apply_credit_without_shortfall_refused(seeded_engine: Engine) -> None:
     seeded_engine.transition("sla_credit", "sla1", "approved", "boss")
     with pytest.raises(RefusalError):
         services_contracts.apply_sla_credit(seeded_engine, "sla1", "boss")
+
+
+def test_contract_service_commands_cli(run_cli: RunCli) -> None:
+    bootstrap_cli(run_cli)
+    code, _, err = run_cli("accept-renewal", "missing")
+    assert code == 1
+    assert "not_found" in err
+    code, _, err = run_cli("apply-sla-credit", "missing")
+    assert code == 1
+    assert "not_found" in err
