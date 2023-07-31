@@ -26,6 +26,7 @@ from solarline import (
     services,
     services_contracts,
     services_design,
+    services_procurement,
     transfer,
 )
 from solarline.catalog import build_catalog
@@ -135,6 +136,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     credit_parser = sub.add_parser("apply-sla-credit", help="apply an approved SLA credit")
     credit_parser.add_argument("credit_id")
+
+    receive_parser = sub.add_parser("receive-goods", help="record a verified goods receipt")
+    receive_parser.add_argument("order_id")
+    receive_parser.add_argument("receipt_id")
+    receive_parser.add_argument("--received-on", required=True)
+    receive_parser.add_argument("--units-received", type=int, required=True)
+    receive_parser.add_argument("--units-rejected", type=int, default=0)
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -328,6 +336,20 @@ def run(args: argparse.Namespace) -> int:
         if args.command == "accept-renewal":
             _emit(
                 services_contracts.accept_renewal(engine, args.renewal_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "receive-goods":
+            _emit(
+                services_procurement.receive_goods(
+                    engine,
+                    args.order_id,
+                    args.receipt_id,
+                    args.received_on,
+                    args.units_received,
+                    args.units_rejected,
+                    _actor(args),
+                ),
                 args.json,
             )
             return 0
