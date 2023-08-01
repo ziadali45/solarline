@@ -88,3 +88,17 @@ def test_format_cents_integer_exact() -> None:
     assert validation.format_cents(-550) == "-5.50"
     for cents in (0, 99, 100, 123456789):
         assert validation.parse_cents("amount", validation.format_cents(cents)) == cents
+
+
+def test_require_bp_band() -> None:
+    from solarline.validation import require_bp
+
+    assert require_bp("loss_bp", 10000) == 10000
+    assert require_bp("loss_bp", 0) == 0
+    for bad in (-1, 10001):
+        try:
+            require_bp("loss_bp", bad)
+        except Exception as error:
+            assert getattr(error, "code", "") in ("negative_loss_bp", "bad_value")
+        else:  # pragma: no cover
+            raise AssertionError("out-of-band bp accepted")
