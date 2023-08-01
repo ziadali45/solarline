@@ -11,15 +11,7 @@ a typed error, never silently clamped to a plausible value.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
-
-
-def _require_bp(field: str, value: int) -> int:
-    """A basis-point share must lie between zero and ten thousand."""
-    require_non_negative(field, value)
-    if value > 10000:
-        raise InputError(f"bp_over_10000_{field}", f"{field} must not exceed 10000 bp")
-    return value
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 
 def voltage_drop_mv(length_m: int, current_ma: int, resistance_mohm_per_m: int) -> int:
@@ -165,7 +157,7 @@ def ac_three_phase_drop_mv(
     require_non_negative("length_m", length_m)
     require_non_negative("current_ma", current_ma)
     require_non_negative("resistance_mohm_per_m", resistance_mohm_per_m)
-    _require_bp("power_factor_bp", power_factor_bp)
+    require_bp("power_factor_bp", power_factor_bp)
     numerator = 1732 * length_m * current_ma * resistance_mohm_per_m * power_factor_bp
     return numerator // 10_000_000_000
 

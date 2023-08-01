@@ -9,7 +9,7 @@ negative rather than being clamped to zero.
 from collections.abc import Sequence
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "earth_continuity_limit_milliohms",
@@ -25,13 +25,6 @@ __all__ = [
     "thermography_delta_is_adequate",
     "torque_sample_pass_rate_bp",
 ]
-
-
-def _require_bp(field: str, value: int) -> None:
-    """Refuse a commissioning rate outside the zero-to-total band."""
-    require_non_negative(field, value)
-    if value > 10_000:
-        raise InputError("bad_value", f"{field} must not exceed 10000 bp")
 
 
 def _ratio_bp(
@@ -98,7 +91,7 @@ def polarity_voltage_expectation_mv(
     """
     require_positive("module_count", module_count)
     require_positive("module_voltage_mv", module_voltage_mv)
-    _require_bp("temperature_derate_bp", temperature_derate_bp)
+    require_bp("temperature_derate_bp", temperature_derate_bp)
     series_mv = module_count * module_voltage_mv
     return series_mv * (10_000 - temperature_derate_bp) // 10_000
 
@@ -228,5 +221,5 @@ def retest_interval_days(base_interval_days: int, defect_rate_bp: int) -> int:
     inspected item carried a defect.
     """
     require_positive("base_interval_days", base_interval_days)
-    _require_bp("defect_rate_bp", defect_rate_bp)
+    require_bp("defect_rate_bp", defect_rate_bp)
     return base_interval_days * (10_000 - defect_rate_bp) // 10_000

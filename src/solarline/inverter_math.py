@@ -13,7 +13,7 @@ from itertools import pairwise
 from math import isqrt
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 _EFFICIENCY_CURVE: tuple[tuple[int, int], ...] = (
     (0, 0),
@@ -26,14 +26,6 @@ _EFFICIENCY_CURVE: tuple[tuple[int, int], ...] = (
 )
 
 
-def _require_bp(field: str, value: int) -> int:
-    """A basis-point share for inverter inputs caps at ten thousand."""
-    require_non_negative(field, value)
-    if value > 10000:
-        raise InputError(f"bp_over_10000_{field}", f"{field} must not exceed 10000 bp")
-    return value
-
-
 def clipping_energy_wh(array_w: int, inverter_w: int, hours_x100: int, shape_bp: int) -> int:
     """Energy clipped when array output exceeds the inverter ceiling.
 
@@ -44,7 +36,7 @@ def clipping_energy_wh(array_w: int, inverter_w: int, hours_x100: int, shape_bp:
     require_positive("array_w", array_w)
     require_positive("inverter_w", inverter_w)
     require_non_negative("hours_x100", hours_x100)
-    _require_bp("shape_bp", shape_bp)
+    require_bp("shape_bp", shape_bp)
     excess_w = array_w - inverter_w
     if excess_w <= 0:
         return 0
@@ -96,7 +88,7 @@ def efficiency_at_load_bp(load_bp: int) -> int:
     points efficiency is interpolated with integer floor division;
     the curve peaks at half load and falls toward full load.
     """
-    _require_bp("load_bp", load_bp)
+    require_bp("load_bp", load_bp)
     for (low_load, low_eff), (high_load, high_eff) in pairwise(_EFFICIENCY_CURVE):
         if low_load <= load_bp <= high_load:
             span = high_load - low_load
@@ -176,9 +168,9 @@ def power_factor_correction_kvar_x10(
     """
     require_non_negative("active_kw_x10", active_kw_x10)
     require_positive("current_pf_bp", current_pf_bp)
-    _require_bp("current_pf_bp", current_pf_bp)
+    require_bp("current_pf_bp", current_pf_bp)
     require_positive("target_pf_bp", target_pf_bp)
-    _require_bp("target_pf_bp", target_pf_bp)
+    require_bp("target_pf_bp", target_pf_bp)
     if target_pf_bp < current_pf_bp:
         raise InputError("target_pf_below_current", "target power factor is below current")
 
