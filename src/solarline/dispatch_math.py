@@ -14,14 +14,7 @@ over the lifetime discharged energy the rating promises.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
-
-
-def _require_bp(field: str, value: int) -> int:
-    """Refuse a basis-point share outside the whole it describes."""
-    if not 0 <= value <= 10000:
-        raise InputError("bad_value", f"{field} must be between 0 and 10000")
-    return value
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 
 def _require_stored_within_capacity(stored_wh: int, capacity_wh: int) -> None:
@@ -51,7 +44,7 @@ def discharge_to_load_wh(load_wh: int, available_wh: int, max_discharge_wh: int)
 def reserve_floor_wh(capacity_wh: int, reserve_bp: int) -> int:
     """Energy held back from everyday use for outage cover."""
     require_positive("capacity_wh", capacity_wh)
-    _require_bp("reserve_bp", reserve_bp)
+    require_bp("reserve_bp", reserve_bp)
     return capacity_wh * reserve_bp // 10000
 
 
@@ -149,8 +142,8 @@ def autonomy_with_degradation_hours_x10(
 ) -> int | None:
     """Outage cover from an aged battery keeping its reserve intact."""
     require_positive("capacity_wh", capacity_wh)
-    _require_bp("degradation_bp", degradation_bp)
-    _require_bp("reserve_bp", reserve_bp)
+    require_bp("degradation_bp", degradation_bp)
+    require_bp("reserve_bp", reserve_bp)
     require_non_negative("load_w", load_w)
     degraded_capacity = capacity_wh * (10000 - degradation_bp) // 10000
     usable = (
@@ -164,14 +157,14 @@ def autonomy_with_degradation_hours_x10(
 def round_trip_loss_wh(charged_wh: int, efficiency_bp: int) -> int:
     """Energy conversion losses keep from a charge-discharge cycle."""
     require_non_negative("charged_wh", charged_wh)
-    _require_bp("efficiency_bp", efficiency_bp)
+    require_bp("efficiency_bp", efficiency_bp)
     return charged_wh * (10000 - efficiency_bp) // 10000
 
 
 def round_trip_output_wh(charged_wh: int, efficiency_bp: int) -> int:
     """Energy a full cycle hands back from what was put in."""
     require_non_negative("charged_wh", charged_wh)
-    _require_bp("efficiency_bp", efficiency_bp)
+    require_bp("efficiency_bp", efficiency_bp)
     return charged_wh * efficiency_bp // 10000
 
 

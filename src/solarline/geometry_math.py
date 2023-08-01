@@ -16,20 +16,13 @@ out-of-range angles and impossible layouts raise ``InputError``.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 
 def _require_degrees(field: str, value: int, maximum: int) -> int:
     """Refuse an angle outside the closed range its caller allows."""
     if not 0 <= value <= maximum:
         raise InputError("bad_value", f"{field} must be between 0 and {maximum}")
-    return value
-
-
-def _require_bp(field: str, value: int) -> int:
-    """Refuse a basis-point share outside the whole it describes."""
-    if not 0 <= value <= 10000:
-        raise InputError("bad_value", f"{field} must be between 0 and 10000")
     return value
 
 
@@ -146,7 +139,7 @@ def parapet_shading_loss_bp(
 def horizon_obstruction_loss_bp(obstruction_angle_deg: int, azimuth_span_bp: int) -> int:
     """Sky blocked by a horizon feature across part of the compass."""
     _require_degrees("obstruction_angle_deg", obstruction_angle_deg, 90)
-    _require_bp("azimuth_span_bp", azimuth_span_bp)
+    require_bp("azimuth_span_bp", azimuth_span_bp)
     return obstruction_angle_deg * azimuth_span_bp // 90
 
 
@@ -168,16 +161,16 @@ def tracker_rotation_gain_bp(rotation_range_deg: int) -> int:
 
 def bifacial_gain_bp(bifaciality_bp: int, rear_irradiance_bp: int) -> int:
     """Rear-face contribution scaled by how responsive that face is."""
-    _require_bp("bifaciality_bp", bifaciality_bp)
-    _require_bp("rear_irradiance_bp", rear_irradiance_bp)
+    require_bp("bifaciality_bp", bifaciality_bp)
+    require_bp("rear_irradiance_bp", rear_irradiance_bp)
     return bifaciality_bp * rear_irradiance_bp // 10000
 
 
 def albedo_contribution_bp(albedo_bp: int, ground_view_factor_bp: int, bifaciality_bp: int) -> int:
     """Ground-reflected light reaching and converting on the rear face."""
-    _require_bp("albedo_bp", albedo_bp)
-    _require_bp("ground_view_factor_bp", ground_view_factor_bp)
-    _require_bp("bifaciality_bp", bifaciality_bp)
+    require_bp("albedo_bp", albedo_bp)
+    require_bp("ground_view_factor_bp", ground_view_factor_bp)
+    require_bp("bifaciality_bp", bifaciality_bp)
     return albedo_bp * ground_view_factor_bp * bifaciality_bp // 100_000_000
 
 

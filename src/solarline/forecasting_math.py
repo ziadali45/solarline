@@ -6,7 +6,7 @@ absent denominator returns ``None`` instead of an invented figure.
 """
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "capacity_factor_bp",
@@ -22,13 +22,6 @@ __all__ = [
     "seasonal_index_bp",
     "specific_yield_wh_per_kw",
 ]
-
-
-def _require_bp(value: int, field: str) -> None:
-    """Refuse a basis-point figure outside the zero-to-total band."""
-    require_non_negative(field, value)
-    if value > 10_000:
-        raise InputError("bad_value", f"{field} must not exceed 10000 bp")
 
 
 def _signed_ratio_bp(numerator: int, denominator: int) -> int:
@@ -51,7 +44,7 @@ def expected_yield_wh(
     """
     require_positive("capacity_w", capacity_w)
     require_non_negative("irradiance_wh_per_m2", irradiance_wh_per_m2)
-    _require_bp(performance_ratio_bp, "performance_ratio_bp")
+    require_bp("performance_ratio_bp", performance_ratio_bp)
     return capacity_w * irradiance_wh_per_m2 * performance_ratio_bp // 10_000_000
 
 
@@ -75,7 +68,7 @@ def p90_yield_wh(p50_wh: int, haircut_bp: int) -> int:
     ten, which this haircut approximates from the P50 estimate.
     """
     require_non_negative("p50_wh", p50_wh)
-    _require_bp(haircut_bp, "haircut_bp")
+    require_bp("haircut_bp", haircut_bp)
     return p50_wh * (10_000 - haircut_bp) // 10_000
 
 
@@ -103,8 +96,8 @@ def cloud_cover_derated_yield_wh(
     so thin broken cloud costs far less than a solid overcast deck.
     """
     require_non_negative("clear_sky_yield_wh", clear_sky_yield_wh)
-    _require_bp(cloud_cover_bp, "cloud_cover_bp")
-    _require_bp(cloud_attenuation_bp, "cloud_attenuation_bp")
+    require_bp("cloud_cover_bp", cloud_cover_bp)
+    require_bp("cloud_attenuation_bp", cloud_attenuation_bp)
     loss_bp = cloud_cover_bp * cloud_attenuation_bp // 10_000
     return clear_sky_yield_wh * (10_000 - loss_bp) // 10_000
 

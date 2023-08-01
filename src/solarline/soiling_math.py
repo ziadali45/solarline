@@ -8,7 +8,7 @@ is stated in its docstring; nothing is silently clamped to fit a range.
 from math import isqrt
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "bird_fouling_hotspot_loss_bp",
@@ -31,13 +31,6 @@ def _ceil_div(numerator: int, denominator: int) -> int:
     return -(-numerator // denominator)
 
 
-def _require_bp(value: int, field: str, maximum: int = 10_000) -> None:
-    """Refuse a basis-point figure outside its stated admissible band."""
-    require_non_negative(field, value)
-    if value > maximum:
-        raise InputError("bad_value", f"{field} must not exceed {maximum} bp")
-
-
 def soiling_loss_bp(days_since_cleaning: int, dust_rate_bp_per_day: int) -> int:
     """Accumulate dust loss linearly from the last effective cleaning.
 
@@ -45,7 +38,7 @@ def soiling_loss_bp(days_since_cleaning: int, dust_rate_bp_per_day: int) -> int:
     below total output, so a product beyond 10_000 bp is refused.
     """
     require_non_negative("days_since_cleaning", days_since_cleaning)
-    _require_bp(dust_rate_bp_per_day, "dust_rate_bp_per_day", maximum=1_000)
+    require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
     loss_bp = days_since_cleaning * dust_rate_bp_per_day
     if loss_bp > 10_000:
         raise InputError("bad_value", "accumulated soiling loss exceeds 10000 bp")
@@ -63,8 +56,8 @@ def cleaning_recovery_wh(
     the residual film a single pass leaves behind.
     """
     require_non_negative("expected_yield_wh", expected_yield_wh)
-    _require_bp(soiling_loss_bp_value, "soiling_loss_bp_value")
-    _require_bp(recovery_bp, "recovery_bp")
+    require_bp("soiling_loss_bp_value", soiling_loss_bp_value)
+    require_bp("recovery_bp", recovery_bp)
     return expected_yield_wh * soiling_loss_bp_value * recovery_bp // 100_000_000
 
 
@@ -91,7 +84,7 @@ def optimal_cleaning_interval_days(
     day; equating the two gives T as the integer square root below.
     """
     require_positive("daily_yield_value_cents", daily_yield_value_cents)
-    _require_bp(dust_rate_bp_per_day, "dust_rate_bp_per_day", maximum=1_000)
+    require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
     require_positive("dust_rate_bp_per_day", dust_rate_bp_per_day)
     require_positive("cleaning_cost_cents", cleaning_cost_cents)
     interval_days = isqrt(
@@ -113,7 +106,7 @@ def rain_wash_recovery_bp(rainfall_mm_x10: int, current_soiling_loss_bp: int) ->
     The result is basis points of output regained, not a fraction.
     """
     require_non_negative("rainfall_mm_x10", rainfall_mm_x10)
-    _require_bp(current_soiling_loss_bp, "current_soiling_loss_bp")
+    require_bp("current_soiling_loss_bp", current_soiling_loss_bp)
     if rainfall_mm_x10 > 2_000:
         raise InputError("bad_value", "rainfall_mm_x10 must not exceed 2000")
     return current_soiling_loss_bp * rainfall_mm_x10 // (rainfall_mm_x10 + 50)
@@ -125,8 +118,8 @@ def pollen_season_loss_bp(base_loss_bp: int, pollen_factor_bp: int) -> int:
     The factor is an uplift on top of the base loss, so 5_000 bp means
     half again as much loss during the pollen peak.
     """
-    _require_bp(base_loss_bp, "base_loss_bp")
-    _require_bp(pollen_factor_bp, "pollen_factor_bp", maximum=20_000)
+    require_bp("base_loss_bp", base_loss_bp)
+    require_bp("pollen_factor_bp", pollen_factor_bp, maximum=20_000)
     loss_bp = base_loss_bp * (10_000 + pollen_factor_bp) // 10_000
     if loss_bp > 10_000:
         raise InputError("bad_value", "pollen-adjusted loss exceeds 10000 bp")
@@ -145,7 +138,7 @@ def bird_fouling_hotspot_loss_bp(
     """
     require_non_negative("affected_panels", affected_panels)
     require_positive("total_panels", total_panels)
-    _require_bp(hotspot_derate_bp, "hotspot_derate_bp")
+    require_bp("hotspot_derate_bp", hotspot_derate_bp)
     if affected_panels > total_panels:
         raise InputError("bad_value", "affected_panels must not exceed total_panels")
     return affected_panels * hotspot_derate_bp // total_panels
@@ -216,6 +209,6 @@ def residual_soiling_after_cleaning_bp(loss_bp: int, recovery_bp: int) -> int:
     This residual becomes the starting point for the next accumulation
     period instead of assuming a perfectly clean module.
     """
-    _require_bp(loss_bp, "loss_bp")
-    _require_bp(recovery_bp, "recovery_bp")
+    require_bp("loss_bp", loss_bp)
+    require_bp("recovery_bp", recovery_bp)
     return loss_bp * (10_000 - recovery_bp) // 10_000
