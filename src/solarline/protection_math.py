@@ -6,7 +6,7 @@ a physically impossible or out-of-range input raises a typed error instead.
 """
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "arc_fault_energy_joules",
@@ -49,13 +49,6 @@ _STANDARD_BREAKER_SIZES_A = (
 def _ceil_div(numerator: int, denominator: int) -> int:
     """Return the smallest integer not below the exact quotient."""
     return -(-numerator // denominator)
-
-
-def _require_bp(value: int, field: str, maximum: int = 10_000) -> None:
-    """Refuse a basis-point figure outside its stated admissible band."""
-    require_non_negative(field, value)
-    if value > maximum:
-        raise InputError("bad_value", f"{field} must not exceed {maximum} bp")
 
 
 def breaker_size_a(continuous_current_a: int) -> int:
@@ -179,7 +172,7 @@ def polarity_test_expected_voltage_v(
     """
     require_positive("module_count", module_count)
     require_positive("module_voc_v", module_voc_v)
-    _require_bp(temperature_derate_bp, "temperature_derate_bp", maximum=5_000)
+    require_bp("temperature_derate_bp", temperature_derate_bp, maximum=5_000)
     return module_count * module_voc_v * (10_000 - temperature_derate_bp) // 10_000
 
 
@@ -223,7 +216,9 @@ def lightning_risk_index(
     Density is supplied in tenths of a flash per square kilometre per
     year; the index scales linearly in each factor for ranking sites.
     """
-    require_non_negative("ground_flash_density_per_km2_year_x10", ground_flash_density_per_km2_year_x10)
+    require_non_negative(
+        "ground_flash_density_per_km2_year_x10", ground_flash_density_per_km2_year_x10
+    )
     require_positive("exposed_area_m2", exposed_area_m2)
     require_positive("structure_height_m", structure_height_m)
     if ground_flash_density_per_km2_year_x10 > 1_000:

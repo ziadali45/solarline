@@ -8,7 +8,7 @@ unknown -- rather than a fabricated zero or a division failure.
 from collections.abc import Sequence
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "alert_precision_bp",
@@ -24,13 +24,6 @@ __all__ = [
     "monitoring_coverage_bp",
     "repeat_fault_rate_bp",
 ]
-
-
-def _require_bp(value: int, field: str) -> None:
-    """Refuse a basis-point figure outside the zero-to-total band."""
-    require_non_negative(field, value)
-    if value > 10_000:
-        raise InputError("bad_value", f"{field} must not exceed 10000 bp")
 
 
 def _ratio_bp(numerator: int, denominator: int, numerator_field: str) -> int | None:
@@ -56,7 +49,7 @@ def capacity_weighted_uptime_bp(site_capacity_uptime: Sequence[tuple[int, int]])
     capacity_total_w = 0
     for capacity_w, uptime_bp in site_capacity_uptime:
         require_positive("capacity_w", capacity_w)
-        _require_bp(uptime_bp, "uptime_bp")
+        require_bp("uptime_bp", uptime_bp)
         weighted_total += capacity_w * uptime_bp
         capacity_total_w += capacity_w
     return weighted_total // capacity_total_w
@@ -74,7 +67,7 @@ def lost_yield_from_downtime_wh(
     """
     require_positive("capacity_w", capacity_w)
     require_non_negative("downtime_minutes", downtime_minutes)
-    _require_bp(irradiance_factor_bp, "irradiance_factor_bp")
+    require_bp("irradiance_factor_bp", irradiance_factor_bp)
     return capacity_w * downtime_minutes * irradiance_factor_bp // 600_000
 
 
@@ -183,8 +176,8 @@ def contractual_availability_shortfall_bp(actual_bp: int, guaranteed_bp: int) ->
     Beating the guarantee yields zero shortfall: the contract pays
     damages on the deficit only, never a bonus for the surplus.
     """
-    _require_bp(actual_bp, "actual_bp")
-    _require_bp(guaranteed_bp, "guaranteed_bp")
+    require_bp("actual_bp", actual_bp)
+    require_bp("guaranteed_bp", guaranteed_bp)
     if actual_bp >= guaranteed_bp:
         return 0
     return guaranteed_bp - actual_bp
@@ -200,7 +193,7 @@ def liquidated_damages_cents(
     The cap is an explicit contract term applied after the rate, so the
     payable amount stops growing once the ceiling is reached.
     """
-    _require_bp(shortfall_bp, "shortfall_bp")
+    require_bp("shortfall_bp", shortfall_bp)
     require_non_negative("rate_cents_per_bp", rate_cents_per_bp)
     require_non_negative("cap_cents", cap_cents)
     damages_cents = shortfall_bp * rate_cents_per_bp
@@ -216,5 +209,5 @@ def downtime_budget_minutes(period_minutes: int, guaranteed_bp: int) -> int:
     before contractual damages begin to accrue.
     """
     require_positive("period_minutes", period_minutes)
-    _require_bp(guaranteed_bp, "guaranteed_bp")
+    require_bp("guaranteed_bp", guaranteed_bp)
     return period_minutes * (10_000 - guaranteed_bp) // 10_000
