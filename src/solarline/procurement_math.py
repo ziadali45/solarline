@@ -9,7 +9,7 @@ silently and no float ever enters a calculation.
 from math import isqrt
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "bulk_discount_bp_for_quantity",
@@ -27,13 +27,6 @@ __all__ = [
 ]
 
 
-def _require_bp(field: str, value: int) -> None:
-    """Refuse a procurement rate outside the zero-to-total band."""
-    require_non_negative(field, value)
-    if value > 10_000:
-        raise InputError("bad_value", f"{field} must not exceed 10000 bp")
-
-
 def landed_cost_cents(
     unit_price_cents: int,
     quantity_units: int,
@@ -48,7 +41,7 @@ def landed_cost_cents(
     require_non_negative("unit_price_cents", unit_price_cents)
     require_positive("quantity_units", quantity_units)
     require_non_negative("freight_cents", freight_cents)
-    _require_bp("duty_bp", duty_bp)
+    require_bp("duty_bp", duty_bp)
     dutiable_cents = unit_price_cents * quantity_units + freight_cents
     return dutiable_cents + dutiable_cents * duty_bp // 10_000
 
@@ -78,7 +71,7 @@ def lead_time_buffer_days(lead_time_days: int, variability_bp: int) -> int:
     because a part-day of cover still means ordering a day earlier.
     """
     require_non_negative("lead_time_days", lead_time_days)
-    _require_bp("variability_bp", variability_bp)
+    require_bp("variability_bp", variability_bp)
     return -(-lead_time_days * variability_bp // 10_000)
 
 
@@ -132,12 +125,12 @@ def supplier_score_bp(
     The three weights must sum to exactly 10_000 bp; a weighting that
     does not is refused rather than normalised behind the caller's back.
     """
-    _require_bp("quality_bp", quality_bp)
-    _require_bp("delivery_bp", delivery_bp)
-    _require_bp("price_bp", price_bp)
-    _require_bp("quality_weight_bp", quality_weight_bp)
-    _require_bp("delivery_weight_bp", delivery_weight_bp)
-    _require_bp("price_weight_bp", price_weight_bp)
+    require_bp("quality_bp", quality_bp)
+    require_bp("delivery_bp", delivery_bp)
+    require_bp("price_bp", price_bp)
+    require_bp("quality_weight_bp", quality_weight_bp)
+    require_bp("delivery_weight_bp", delivery_weight_bp)
+    require_bp("price_weight_bp", price_weight_bp)
     total_weight_bp = quality_weight_bp + delivery_weight_bp + price_weight_bp
     if total_weight_bp != 10_000:
         raise InputError("bad_value", "supplier weights must sum to 10000 bp")
@@ -224,7 +217,7 @@ def payment_terms_discount_value_cents(
     it earns nothing, and the discount truncates to whole cents.
     """
     require_non_negative("invoice_cents", invoice_cents)
-    _require_bp("discount_bp", discount_bp)
+    require_bp("discount_bp", discount_bp)
     require_non_negative("payment_day", payment_day)
     require_non_negative("discount_deadline_day", discount_deadline_day)
     if payment_day > discount_deadline_day:

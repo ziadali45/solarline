@@ -15,14 +15,7 @@ negative saving under a positive name.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
-
-
-def _require_bp(field: str, value: int) -> int:
-    """Refuse a basis-point share outside the whole it describes."""
-    if not 0 <= value <= 10000:
-        raise InputError("bad_value", f"{field} must be between 0 and 10000")
-    return value
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 
 def _energy_value_cents(energy_wh: int, price_cents_per_kwh: int) -> int:
@@ -150,7 +143,7 @@ def tariff_escalation_year_price_cents(
 ) -> int:
     """Unit price in a later contract year under compounding uplift."""
     require_non_negative("base_price_cents_per_kwh", base_price_cents_per_kwh)
-    _require_bp("escalation_bp", escalation_bp)
+    require_bp("escalation_bp", escalation_bp)
     require_positive("year", year)
     price = base_price_cents_per_kwh
     for _ in range(year - 1):
