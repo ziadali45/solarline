@@ -11,15 +11,7 @@ silently clamped into range.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
-
-
-def _require_bp(field: str, value: int) -> int:
-    """A rate stated in basis points must not exceed the whole."""
-    require_non_negative(field, value)
-    if value > 10000:
-        raise InputError(f"bp_over_10000_{field}", f"{field} must not exceed 10000 bp")
-    return value
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 
 def _require_years(field: str, value: int) -> int:
@@ -42,7 +34,7 @@ def npv_cents(initial_cents: int, cashflows_cents: tuple[int, ...], discount_bp:
         raise InputError("empty_cashflows", "cashflows_cents must not be empty")
     if len(cashflows_cents) > 50:
         raise InputError("cashflows_over_50", "cashflows_cents must hold at most 50 years")
-    _require_bp("discount_bp", discount_bp)
+    require_bp("discount_bp", discount_bp)
     total_cents = -initial_cents
     for year, cashflow_cents in enumerate(cashflows_cents, start=1):
         discounted_cents = cashflow_cents
@@ -122,7 +114,7 @@ def tax_credit_value_cents(eligible_cents: int, credit_bp: int) -> int:
     the claimed credit from exceeding the statutory share by a cent.
     """
     require_non_negative("eligible_cents", eligible_cents)
-    _require_bp("credit_bp", credit_bp)
+    require_bp("credit_bp", credit_bp)
     return eligible_cents * credit_bp // 10000
 
 
@@ -157,7 +149,7 @@ def residual_value_cents(cost_cents: int, decline_bp: int, years: int) -> int:
     of the previous year's value, so the path is exact to the cent.
     """
     require_non_negative("cost_cents", cost_cents)
-    _require_bp("decline_bp", decline_bp)
+    require_bp("decline_bp", decline_bp)
     require_non_negative("years", years)
     if years > 50:
         raise InputError("years_over_50", "years must not exceed 50")
@@ -174,7 +166,7 @@ def insurance_premium_cents(capex_cents: int, premium_bp: int) -> int:
     tax credit which floors; the asymmetry is stated, not accidental.
     """
     require_non_negative("capex_cents", capex_cents)
-    _require_bp("premium_bp", premium_bp)
+    require_bp("premium_bp", premium_bp)
     return -(-capex_cents * premium_bp // 10000)
 
 
@@ -185,7 +177,7 @@ def om_escalation_cents(base_cents: int, escalation_bp: int, years: int) -> int:
     by the escalation rate in basis points through the integer loop.
     """
     require_non_negative("base_cents", base_cents)
-    _require_bp("escalation_bp", escalation_bp)
+    require_bp("escalation_bp", escalation_bp)
     require_non_negative("years", years)
     if years > 50:
         raise InputError("years_over_50", "years must not exceed 50")

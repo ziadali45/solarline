@@ -9,7 +9,7 @@ inputs are refused with :class:`InputError`, never clamped.
 from collections.abc import Sequence
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "aggregated_interval_energy_wh",
@@ -25,13 +25,6 @@ __all__ = [
     "stale_reading_age_minutes",
     "telemetry_gap_minutes",
 ]
-
-
-def _require_bp(field: str, value: int) -> None:
-    """Refuse a basis-point figure outside the zero-to-total band."""
-    require_non_negative(field, value)
-    if value > 10_000:
-        raise InputError("bad_value", f"{field} must not exceed 10000 bp")
 
 
 def _ratio_bp(
@@ -104,7 +97,7 @@ def alarm_threshold_hysteresis(trigger_value: int, hysteresis_bp: int) -> int:
     trigger; the clear level is the trigger scaled down by the bp band.
     """
     require_non_negative("trigger_value", trigger_value)
-    _require_bp("hysteresis_bp", hysteresis_bp)
+    require_bp("hysteresis_bp", hysteresis_bp)
     return trigger_value * (10_000 - hysteresis_bp) // 10_000
 
 
