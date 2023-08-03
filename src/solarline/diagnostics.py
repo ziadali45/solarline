@@ -49,6 +49,24 @@ def backlog(store: Store, as_of: str) -> Book:
         "overdue_invoices": ("SELECT COUNT(*) AS n FROM invoice WHERE state = 'overdue'"),
         "open_alerts": ("SELECT COUNT(*) AS n FROM monitoring_alert WHERE state != 'cleared'"),
         "sent_quotes": "SELECT COUNT(*) AS n FROM quote WHERE state = 'sent'",
+        "active_contracts": ("SELECT COUNT(*) AS n FROM service_contract WHERE state = 'active'"),
+        "expiring_contracts": (
+            "SELECT COUNT(*) AS n FROM service_contract WHERE state = 'active' AND ends_on <= ?"
+        ),
+        "open_sla_credits": (
+            "SELECT COUNT(*) AS n FROM sla_credit WHERE state IN ('raised', 'approved')"
+        ),
+        "open_purchase_orders": (
+            "SELECT COUNT(*) AS n FROM purchase_order "
+            "WHERE state IN ('sent', 'acknowledged', 'part_received')"
+        ),
+        "open_incidents": (
+            "SELECT COUNT(*) AS n FROM incident_report "
+            "WHERE state IN ('reported', 'investigating', 'actions_open')"
+        ),
+        "ppe_overdue": (
+            "SELECT COUNT(*) AS n FROM ppe_item WHERE state = 'issued' AND inspection_due_on < ?"
+        ),
     }
     result: Book = {"as_of": as_of}
     for name, sql in queries.items():
