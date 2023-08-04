@@ -90,6 +90,23 @@ def _project_commissioning_needs_tests(store: Store, entity: Entity, row: Row, a
         )
 
 
+def _contract_dates_ordered(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if str(row["ends_on"]) <= str(row["starts_on"]):
+        raise RefusalError(
+            "contract_dates_unordered",
+            "service contract must end after it starts",
+        )
+
+
+def _purchase_total_matches_parts(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    expected = int(row["subtotal_cents"]) + int(row["freight_cents"])
+    if int(row["total_cents"]) != expected:
+        raise RefusalError(
+            "purchase_total_mismatch",
+            f"purchase total {row['total_cents']} != subtotal+freight {expected}",
+        )
+
+
 def register(catalog: Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
@@ -97,3 +114,5 @@ def register(catalog: Catalog) -> None:
     catalog.on_create("stock_movement", _stock_never_negative)
     catalog.on_create("assignment", _assignment_no_overlap)
     catalog.on_create("milestone", _milestone_shares_within_whole)
+    catalog.on_create("service_contract", _contract_dates_ordered)
+    catalog.on_create("purchase_order", _purchase_total_matches_parts)
