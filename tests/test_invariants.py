@@ -80,3 +80,42 @@ def test_handover_needs_passed_tests(seeded_engine: Engine) -> None:
     with pytest.raises(RefusalError) as caught:
         seeded_engine.transition("project", "pr1", "handover", "boss")
     assert caught.value.code == "commissioning_incomplete"
+
+
+def test_contract_dates_must_be_ordered(seeded_engine: Engine) -> None:
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "service_contract",
+            "scx",
+            customer_id="acme",
+            site_id="site1",
+            tier="standard",
+            annual_fee_cents="100.00",
+            starts_on="2028-03-01",
+            ends_on="2027-03-01",
+            response_hours="48",
+            availability_target_bp="9800",
+            included_visits="1",
+            auto_renew="false",
+        )
+
+
+def test_purchase_total_must_match_parts(seeded_engine: Engine) -> None:
+    from tests.test_procurement import make_supplier
+
+    make_supplier(seeded_engine)
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "purchase_order",
+            "pox",
+            supplier_id="sup1",
+            number="PO-X",
+            ordered_on="2027-02-01",
+            expected_on="2027-02-22",
+            subtotal_cents="100.00",
+            freight_cents="10.00",
+            total_cents="999.00",
+            terms="net_30",
+        )
