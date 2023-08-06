@@ -12,6 +12,7 @@ from typing import Any
 from solarline.engine import Catalog
 from solarline.errors import InputError
 from solarline.reliability_math import age_days, ageing_bucket
+from solarline.reports_ops import crew_book, project_book
 from solarline.store import Row, Store
 from solarline.validation import escape_like, parse_date
 from solarline.yield_math import performance_ratio_bp
@@ -236,6 +237,8 @@ REPORTS = (
     "contracts",
     "procurement",
     "safety",
+    "crews",
+    "projects",
 )
 
 
@@ -272,6 +275,10 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return procurement_book(store, as_of)
     if name == "safety":
         return safety_book(store, as_of)
+    if name == "crews":
+        return crew_book(store, as_of)
+    if name == "projects":
+        return project_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
