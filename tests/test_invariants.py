@@ -119,3 +119,35 @@ def test_purchase_total_must_match_parts(seeded_engine: Engine) -> None:
             total_cents="999.00",
             terms="net_30",
         )
+
+
+def test_training_dates_must_be_ordered(seeded_engine: Engine) -> None:
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "training_record",
+            "trx",
+            staff_id="boss",
+            course="first_aid",
+            completed_on="2027-01-10",
+            expires_on="2026-01-10",
+            provider="MedSafe",
+            passed="true",
+        )
+
+
+def test_renewal_must_extend_contract(seeded_engine: Engine) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "contract_renewal",
+            "crx",
+            contract_id="sc1",
+            offered_on="2027-06-01",
+            new_ends_on="2027-12-31",
+            new_annual_fee_cents="2400.00",
+            uplift_bp="0",
+        )
