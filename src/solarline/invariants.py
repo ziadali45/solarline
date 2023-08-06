@@ -107,6 +107,23 @@ def _purchase_total_matches_parts(store: Store, entity: Entity, row: Row, actor:
         )
 
 
+def _training_expiry_after_completion(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if str(row["expires_on"]) <= str(row["completed_on"]):
+        raise RefusalError(
+            "training_dates_unordered",
+            "training must expire after it was completed",
+        )
+
+
+def _renewal_extends_contract(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    contract = store.fetch("service_contract", str(row["contract_id"]))
+    if contract is not None and str(row["new_ends_on"]) <= str(contract["ends_on"]):
+        raise RefusalError(
+            "renewal_not_extending",
+            "renewal must end after the current contract end",
+        )
+
+
 def register(catalog: Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
@@ -116,3 +133,5 @@ def register(catalog: Catalog) -> None:
     catalog.on_create("milestone", _milestone_shares_within_whole)
     catalog.on_create("service_contract", _contract_dates_ordered)
     catalog.on_create("purchase_order", _purchase_total_matches_parts)
+    catalog.on_create("training_record", _training_expiry_after_completion)
+    catalog.on_create("contract_renewal", _renewal_extends_contract)
