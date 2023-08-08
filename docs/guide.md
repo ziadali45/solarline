@@ -207,3 +207,15 @@ solarline --db $DB --actor boss report safety --as-of 2027-02-15
 
 The safety book surfaces open incidents, expiring training and
 overdue PPE inspections at the stated date.
+
+## 19. Crew, project, contract and procurement books
+
+```bash
+solarline --db $DB --actor boss report crews --as-of 2027-02-15
+solarline --db $DB --actor boss report projects --as-of 2027-02-15
+solarline --db $DB --actor boss report contracts --as-of 2027-02-15
+solarline --db $DB --actor boss report procurement --as-of 2027-02-15
+solarline --db $DB --actor boss report safety --as-of 2027-02-15
+```
+
+Each book aggregates set-based; unknown ratios stay unknown.
