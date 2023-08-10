@@ -44,3 +44,23 @@ def test_project_book_overdue(seeded_engine: Engine, store: Store) -> None:
 def test_ops_books_empty(seeded_engine: Engine, store: Store) -> None:
     assert reports.crew_book(store, "2027-02-01")["crews"] == []
     assert reports.project_book(store, "2027-02-01")["overdue_projects"] == []
+
+
+def test_billing_book_receivables(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_invoice
+
+    make_invoice(seeded_engine)
+    seeded_engine.transition("invoice", "inv1", "issued", "boss")
+    book = reports.billing_book(store, "2027-04-01")
+    assert book["overdue_invoices"] == 1
+    assert book["overdue_cents"] == 12000
+    assert book["received_cents"] == 0
+
+
+def test_metering_book_channels(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_meter_reading
+
+    make_meter_reading(seeded_engine)
+    book = reports.metering_book(store, "2027-03-31")
+    channels = book["by_channel_quality"]
+    assert isinstance(channels, list) and channels[0]["energy_wh"] == 42000
