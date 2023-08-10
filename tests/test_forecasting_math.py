@@ -1,8 +1,6 @@
 """Exact-value and refusal tests for yield forecasting arithmetic."""
 
-import pytest
 
-from solarline.errors import InputError
 from solarline.forecasting_math import (
     capacity_factor_bp,
     cloud_cover_derated_yield_wh,
@@ -17,6 +15,7 @@ from solarline.forecasting_math import (
     seasonal_index_bp,
     specific_yield_wh_per_kw,
 )
+from tests.conftest import refuses
 
 
 def test_expected_yield_from_irradiance_and_performance_ratio() -> None:
@@ -92,33 +91,21 @@ def test_specific_yield_normalises_per_installed_kw() -> None:
 
 
 def test_negative_forecast_inputs_are_refused() -> None:
-    with pytest.raises(InputError):
-        expected_yield_wh(0, 5_000, 8_000)
-    with pytest.raises(InputError):
-        forecast_error_bp(-1, 100_000)
-    with pytest.raises(InputError):
-        ramp_rate_w_per_minute(0, 100, 0)
-    with pytest.raises(InputError):
-        specific_yield_wh_per_kw(1_000, 0)
+    refuses(lambda: expected_yield_wh(0, 5_000, 8_000))
+    refuses(lambda: forecast_error_bp(-1, 100_000))
+    refuses(lambda: ramp_rate_w_per_minute(0, 100, 0))
+    refuses(lambda: specific_yield_wh_per_kw(1_000, 0))
 
 
 def test_out_of_range_forecast_ratios_are_refused() -> None:
-    with pytest.raises(InputError):
-        expected_yield_wh(100_000, 5_000, 10_001)
-    with pytest.raises(InputError):
-        p90_yield_wh(400_000, 10_001)
-    with pytest.raises(InputError):
-        cloud_cover_derated_yield_wh(100_000, 10_001, 8_000)
-    with pytest.raises(InputError):
-        cloud_cover_derated_yield_wh(100_000, 5_000, -1)
+    refuses(lambda: expected_yield_wh(100_000, 5_000, 10_001))
+    refuses(lambda: p90_yield_wh(400_000, 10_001))
+    refuses(lambda: cloud_cover_derated_yield_wh(100_000, 10_001, 8_000))
+    refuses(lambda: cloud_cover_derated_yield_wh(100_000, 5_000, -1))
 
 
 def test_inverted_interval_and_negative_bounds_are_refused() -> None:
-    with pytest.raises(InputError):
-        confidence_interval_width_wh(450_000, 300_000)
-    with pytest.raises(InputError):
-        day_ahead_export_estimate_wh(500_000, -1, 250_000)
-    with pytest.raises(InputError):
-        curtailment_forecast_wh(500_000, 250_000, -1)
-    with pytest.raises(InputError):
-        capacity_factor_bp(400_000, 100_000, -24)
+    refuses(lambda: confidence_interval_width_wh(450_000, 300_000))
+    refuses(lambda: day_ahead_export_estimate_wh(500_000, -1, 250_000))
+    refuses(lambda: curtailment_forecast_wh(500_000, 250_000, -1))
+    refuses(lambda: capacity_factor_bp(400_000, 100_000, -24))

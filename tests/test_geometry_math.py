@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
-from solarline.errors import InputError
 from solarline.geometry_math import (
     albedo_contribution_bp,
     azimuth_deviation_loss_bp,
@@ -26,6 +23,7 @@ from solarline.geometry_math import (
     tilt_deviation_loss_bp,
     tracker_rotation_gain_bp,
 )
+from tests.conftest import refuses
 
 
 def test_tilt_deviation_loss_is_quadratic() -> None:
@@ -129,42 +127,27 @@ def test_inter_row_shading_loss() -> None:
 
 
 def test_angle_ranges_are_refused() -> None:
-    with pytest.raises(InputError):
-        tilt_deviation_loss_bp(91, 30)
-    with pytest.raises(InputError):
-        azimuth_deviation_loss_bp(181)
-    with pytest.raises(InputError):
-        tracker_rotation_gain_bp(61)
-    with pytest.raises(InputError):
-        snow_shedding_angle_adequacy_bp(30, 0)
+    refuses(lambda: tilt_deviation_loss_bp(91, 30))
+    refuses(lambda: azimuth_deviation_loss_bp(181))
+    refuses(lambda: tracker_rotation_gain_bp(61))
+    refuses(lambda: snow_shedding_angle_adequacy_bp(30, 0))
 
 
 def test_shadow_elevation_bounds_are_refused() -> None:
-    with pytest.raises(InputError):
-        shadow_length_mm(1000, 0)
-    with pytest.raises(InputError):
-        shadow_length_mm(1000, 90)
-    with pytest.raises(InputError):
-        shadow_length_mm(-1, 45)
+    refuses(lambda: shadow_length_mm(1000, 0))
+    refuses(lambda: shadow_length_mm(1000, 90))
+    refuses(lambda: shadow_length_mm(-1, 45))
 
 
 def test_negative_and_zero_dimensions_are_refused() -> None:
-    with pytest.raises(InputError):
-        panel_top_height_mm(0, 30)
-    with pytest.raises(InputError):
-        roof_rows_fit(6000, 1700, -1, 500)
-    with pytest.raises(InputError):
-        east_west_split_yield_share_bp(-100, 100)
-    with pytest.raises(InputError):
-        ground_coverage_ratio_bp(1500, 0)
+    refuses(lambda: panel_top_height_mm(0, 30))
+    refuses(lambda: roof_rows_fit(6000, 1700, -1, 500))
+    refuses(lambda: east_west_split_yield_share_bp(-100, 100))
+    refuses(lambda: ground_coverage_ratio_bp(1500, 0))
 
 
 def test_impossible_layouts_and_shares_are_refused() -> None:
-    with pytest.raises(InputError):
-        ground_coverage_ratio_bp(4000, 3000)
-    with pytest.raises(InputError):
-        bifacial_gain_bp(10001, 2000)
-    with pytest.raises(InputError):
-        horizon_obstruction_loss_bp(9, 10001)
-    with pytest.raises(InputError):
-        inter_row_shading_loss_bp(0, 2000, 30, 30)
+    refuses(lambda: ground_coverage_ratio_bp(4000, 3000))
+    refuses(lambda: bifacial_gain_bp(10001, 2000))
+    refuses(lambda: horizon_obstruction_loss_bp(9, 10001))
+    refuses(lambda: inter_row_shading_loss_bp(0, 2000, 30, 30))
