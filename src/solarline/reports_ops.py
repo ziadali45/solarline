@@ -53,3 +53,54 @@ def project_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     return {"as_of": day, "by_state": by_state, "overdue_projects": overdue}
+
+
+def billing_book(store: Store, as_of: str) -> Book:
+    """Receivables: invoiced, received and overdue by customer kind."""
+    day = parse_date("as_of", as_of)
+    by_kind = store.query(
+        """
+        SELECT c.kind, COUNT(i.id) AS invoices,
+               COALESCE(SUM(i.total_cents), 0) AS invoiced_cents
+        FROM customer c
+        LEFT JOIN invoice i ON i.customer_id = c.id AND i.state != 'void'
+        GROUP BY c.kind ORDER BY c.kind
+        """
+    )
+    received = store.aggregate(
+        "SELECT COALESCE(SUM(amount_cents), 0) AS cents FROM payment WHERE state = 'cleared'"
+    )
+    overdue = store.aggregate(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(total_cents), 0) AS cents "
+        "FROM invoice WHERE state IN ('issued', 'part_paid', 'overdue') AND due_on < ?",
+        (day,),
+    )
+    return {
+        "as_of": day,
+        "invoiced_by_customer_kind": by_kind,
+        "received_cents": int(received.get("cents") or 0),
+        "overdue_invoices": int(overdue.get("n") or 0),
+        "overdue_cents": int(overdue.get("cents") or 0),
+    }
+
+
+def metering_book(store: Store, as_of: str) -> Book:
+    """Metered energy by channel and quality at the as-of date."""
+    day = parse_date("as_of", as_of)
+    channels = store.query(
+        """
+        SELECT channel, quality, COUNT(*) AS readings,
+               COALESCE(SUM(energy_wh), 0) AS energy_wh
+        FROM meter_reading
+        WHERE state IN ('recorded', 'verified') AND reading_on <= ?
+        GROUP BY channel, quality ORDER BY channel, quality
+        """,
+        (day,),
+    )
+    imports = store.query(
+        "SELECT state, COUNT(*) AS imports, "
+        "COALESCE(SUM(rows_received), 0) AS rows_received, "
+        "COALESCE(SUM(rows_accepted), 0) AS rows_accepted "
+        "FROM telemetry_import GROUP BY state ORDER BY state"
+    )
+    return {"as_of": day, "by_channel_quality": channels, "telemetry_imports": imports}
