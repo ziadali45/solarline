@@ -399,3 +399,11 @@ def make_monitoring_alert(engine: Engine, record_id: str = "al1", **over: str) -
         "lost_yield_wh": "1000",
     }
     return _make(engine, "monitoring_alert", record_id, defaults, over)
+
+
+def refuses(call: Callable[[], object]) -> None:
+    """Assert a call raises a typed InputError, whatever its code."""
+    from solarline.errors import InputError
+
+    with pytest.raises(InputError):
+        call()

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from solarline.dispatch_math import (
     autonomy_hours_x10,
     autonomy_with_degradation_hours_x10,
@@ -24,7 +22,7 @@ from solarline.dispatch_math import (
     time_to_full_minutes,
     usable_above_reserve_wh,
 )
-from solarline.errors import InputError
+from tests.conftest import refuses
 
 
 def test_charge_from_surplus_takes_tightest_bound() -> None:
@@ -125,42 +123,27 @@ def test_time_to_full_and_unknown() -> None:
 
 
 def test_negative_flows_are_refused() -> None:
-    with pytest.raises(InputError):
-        charge_from_surplus_wh(-1, 3000, 4000)
-    with pytest.raises(InputError):
-        discharge_to_load_wh(5000, -1, 3000)
-    with pytest.raises(InputError):
-        grid_import_after_battery_wh(10000, -1, 3000)
-    with pytest.raises(InputError):
-        export_after_battery_wh(10000, 4000, -1)
+    refuses(lambda: charge_from_surplus_wh(-1, 3000, 4000))
+    refuses(lambda: discharge_to_load_wh(5000, -1, 3000))
+    refuses(lambda: grid_import_after_battery_wh(10000, -1, 3000))
+    refuses(lambda: export_after_battery_wh(10000, 4000, -1))
 
 
 def test_stored_beyond_capacity_is_refused() -> None:
-    with pytest.raises(InputError):
-        state_of_charge_bp(11000, 10000)
-    with pytest.raises(InputError):
-        headroom_wh(11000, 10000)
-    with pytest.raises(InputError):
-        usable_above_reserve_wh(11000, 10000, 2000)
-    with pytest.raises(InputError):
-        state_of_charge_bp(0, 0)
+    refuses(lambda: state_of_charge_bp(11000, 10000))
+    refuses(lambda: headroom_wh(11000, 10000))
+    refuses(lambda: usable_above_reserve_wh(11000, 10000, 2000))
+    refuses(lambda: state_of_charge_bp(0, 0))
 
 
 def test_reserve_beyond_capacity_is_refused() -> None:
-    with pytest.raises(InputError):
-        optimal_reserve_wh(30, 500, 10000)
-    with pytest.raises(InputError):
-        reserve_floor_wh(10000, 10001)
-    with pytest.raises(InputError):
-        reserve_floor_wh(0, 2000)
+    refuses(lambda: optimal_reserve_wh(30, 500, 10000))
+    refuses(lambda: reserve_floor_wh(10000, 10001))
+    refuses(lambda: reserve_floor_wh(0, 2000))
 
 
 def test_share_and_efficiency_bounds_are_refused() -> None:
-    with pytest.raises(InputError):
-        solar_fraction_bp(11000, 10000)
-    with pytest.raises(InputError):
-        round_trip_loss_wh(10000, 10001)
-    with pytest.raises(InputError):
-        equivalent_full_cycles_x100(250000, 0)
-    with pytest.raises(InputError):
-        degradation_cost_cents_per_kwh(500000, 10000, 0)
+    refuses(lambda: solar_fraction_bp(11000, 10000))
+    refuses(lambda: round_trip_loss_wh(10000, 10001))
+    refuses(lambda: equivalent_full_cycles_x100(250000, 0))
+    refuses(lambda: degradation_cost_cents_per_kwh(500000, 10000, 0))

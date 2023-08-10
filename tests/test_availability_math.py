@@ -1,6 +1,5 @@
 """Exact-value and refusal tests for fleet availability arithmetic."""
 
-import pytest
 
 from solarline.availability_math import (
     alert_precision_bp,
@@ -16,7 +15,7 @@ from solarline.availability_math import (
     monitoring_coverage_bp,
     repeat_fault_rate_bp,
 )
-from solarline.errors import InputError
+from tests.conftest import refuses
 
 
 def test_uptime_is_weighted_by_capacity_not_site_count() -> None:
@@ -90,33 +89,21 @@ def test_downtime_budget_converts_guarantee_to_minutes() -> None:
 
 
 def test_empty_fleet_and_bad_site_rows_are_refused() -> None:
-    with pytest.raises(InputError):
-        capacity_weighted_uptime_bp([])
-    with pytest.raises(InputError):
-        capacity_weighted_uptime_bp([(0, 9_000)])
-    with pytest.raises(InputError):
-        capacity_weighted_uptime_bp([(100, 10_001)])
+    refuses(lambda: capacity_weighted_uptime_bp([]))
+    refuses(lambda: capacity_weighted_uptime_bp([(0, 9_000)]))
+    refuses(lambda: capacity_weighted_uptime_bp([(100, 10_001)]))
 
 
 def test_negative_availability_inputs_are_refused() -> None:
-    with pytest.raises(InputError):
-        lost_yield_from_downtime_wh(100_000, -5, 5_000)
-    with pytest.raises(InputError):
-        fault_response_compliance_bp(-1, 10)
-    with pytest.raises(InputError):
-        liquidated_damages_cents(100, -50, 8_000)
-    with pytest.raises(InputError):
-        downtime_budget_minutes(0, 9_900)
+    refuses(lambda: lost_yield_from_downtime_wh(100_000, -5, 5_000))
+    refuses(lambda: fault_response_compliance_bp(-1, 10))
+    refuses(lambda: liquidated_damages_cents(100, -50, 8_000))
+    refuses(lambda: downtime_budget_minutes(0, 9_900))
 
 
 def test_impossible_availability_counts_are_refused() -> None:
-    with pytest.raises(InputError):
-        alert_precision_bp(51, 50)
-    with pytest.raises(InputError):
-        mean_time_to_repair_minutes(30, 0)
-    with pytest.raises(InputError):
-        inverter_availability_excluding_grid_bp(1_000, 600, 500)
-    with pytest.raises(InputError):
-        contractual_availability_shortfall_bp(9_700, 10_001)
-    with pytest.raises(InputError):
-        lost_yield_from_downtime_wh(100_000, 60, 10_001)
+    refuses(lambda: alert_precision_bp(51, 50))
+    refuses(lambda: mean_time_to_repair_minutes(30, 0))
+    refuses(lambda: inverter_availability_excluding_grid_bp(1_000, 600, 500))
+    refuses(lambda: contractual_availability_shortfall_bp(9_700, 10_001))
+    refuses(lambda: lost_yield_from_downtime_wh(100_000, 60, 10_001))
