@@ -1,8 +1,6 @@
 """Exact-value and refusal tests for soiling and cleaning arithmetic."""
 
-import pytest
 
-from solarline.errors import InputError
 from solarline.soiling_math import (
     bird_fouling_hotspot_loss_bp,
     cleaning_cost_per_panel_cents,
@@ -17,6 +15,7 @@ from solarline.soiling_math import (
     residual_soiling_after_cleaning_bp,
     soiling_loss_bp,
 )
+from tests.conftest import refuses
 
 
 def test_soiling_accumulates_linearly_from_clean() -> None:
@@ -89,43 +88,26 @@ def test_residual_soiling_survives_imperfect_cleaning() -> None:
 
 
 def test_negative_soiling_inputs_are_refused() -> None:
-    with pytest.raises(InputError):
-        soiling_loss_bp(-1, 15)
-    with pytest.raises(InputError):
-        cleaning_recovery_wh(-100, 450, 9_000)
-    with pytest.raises(InputError):
-        net_cleaning_benefit_cents(1_000, 20, -1)
-    with pytest.raises(InputError):
-        rain_wash_recovery_bp(-10, 600)
+    refuses(lambda: soiling_loss_bp(-1, 15))
+    refuses(lambda: cleaning_recovery_wh(-100, 450, 9_000))
+    refuses(lambda: net_cleaning_benefit_cents(1_000, 20, -1))
+    refuses(lambda: rain_wash_recovery_bp(-10, 600))
 
 
 def test_out_of_range_soiling_inputs_are_refused() -> None:
-    with pytest.raises(InputError):
-        soiling_loss_bp(101, 100)
-    with pytest.raises(InputError):
-        soiling_loss_bp(10, 1_001)
-    with pytest.raises(InputError):
-        cleaning_recovery_wh(100_000, 450, 10_001)
-    with pytest.raises(InputError):
-        rain_wash_recovery_bp(2_001, 600)
-    with pytest.raises(InputError):
-        pollen_season_loss_bp(9_000, 20_000)
-    with pytest.raises(InputError):
-        bird_fouling_hotspot_loss_bp(101, 100, 8_000)
-    with pytest.raises(InputError):
-        cleaning_frequency_per_year(366)
+    refuses(lambda: soiling_loss_bp(101, 100))
+    refuses(lambda: soiling_loss_bp(10, 1_001))
+    refuses(lambda: cleaning_recovery_wh(100_000, 450, 10_001))
+    refuses(lambda: rain_wash_recovery_bp(2_001, 600))
+    refuses(lambda: pollen_season_loss_bp(9_000, 20_000))
+    refuses(lambda: bird_fouling_hotspot_loss_bp(101, 100, 8_000))
+    refuses(lambda: cleaning_frequency_per_year(366))
 
 
 def test_zero_denominators_and_impossible_crews_are_refused() -> None:
-    with pytest.raises(InputError):
-        cleaning_cost_per_panel_cents(1_000, 0)
-    with pytest.raises(InputError):
-        optimal_cleaning_interval_days(0, 20, 50_000)
-    with pytest.raises(InputError):
-        optimal_cleaning_interval_days(10_000, 0, 50_000)
-    with pytest.raises(InputError):
-        cleaning_water_litres(0, 15)
-    with pytest.raises(InputError):
-        crew_cleaning_productivity_panels_per_day(4, 25, 25)
-    with pytest.raises(InputError):
-        cleaning_frequency_per_year(0)
+    refuses(lambda: cleaning_cost_per_panel_cents(1_000, 0))
+    refuses(lambda: optimal_cleaning_interval_days(0, 20, 50_000))
+    refuses(lambda: optimal_cleaning_interval_days(10_000, 0, 50_000))
+    refuses(lambda: cleaning_water_litres(0, 15))
+    refuses(lambda: crew_cleaning_productivity_panels_per_day(4, 25, 25))
+    refuses(lambda: cleaning_frequency_per_year(0))

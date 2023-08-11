@@ -1,8 +1,6 @@
 """Exact-value and refusal tests for protection sizing arithmetic."""
 
-import pytest
 
-from solarline.errors import InputError
 from solarline.protection_math import (
     arc_fault_energy_joules,
     breaker_size_a,
@@ -17,6 +15,7 @@ from solarline.protection_math import (
     string_fuse_count_needed,
     surge_arrester_rating_margin_bp,
 )
+from tests.conftest import refuses
 
 
 def test_breaker_applies_continuous_factor_then_standard_ladder() -> None:
@@ -96,39 +95,24 @@ def test_lightning_index_scales_with_each_exposure_factor() -> None:
 
 
 def test_zero_and_negative_currents_are_refused() -> None:
-    with pytest.raises(InputError):
-        breaker_size_a(0)
-    with pytest.raises(InputError):
-        conductor_ampacity_margin_bp(0, 10)
-    with pytest.raises(InputError):
-        conductor_ampacity_margin_bp(100, -1)
-    with pytest.raises(InputError):
-        fuse_coordination_ratio_bp(63, 0)
+    refuses(lambda: breaker_size_a(0))
+    refuses(lambda: conductor_ampacity_margin_bp(0, 10))
+    refuses(lambda: conductor_ampacity_margin_bp(100, -1))
+    refuses(lambda: fuse_coordination_ratio_bp(63, 0))
 
 
 def test_out_of_range_protection_inputs_are_refused() -> None:
-    with pytest.raises(InputError):
-        breaker_size_a(505)
-    with pytest.raises(InputError):
-        earth_fault_loop_impedance_limit_milliohms(230, 32, 21)
-    with pytest.raises(InputError):
-        rcd_trip_threshold_adequate(1_001, 500)
-    with pytest.raises(InputError):
-        insulation_resistance_minimum_kiloohms(1_501)
-    with pytest.raises(InputError):
-        polarity_test_expected_voltage_v(20, 40, 5_001)
-    with pytest.raises(InputError):
-        lightning_risk_index(1_001, 100, 10)
-    with pytest.raises(InputError):
-        lightning_risk_index(40, 100, 201)
+    refuses(lambda: breaker_size_a(505))
+    refuses(lambda: earth_fault_loop_impedance_limit_milliohms(230, 32, 21))
+    refuses(lambda: rcd_trip_threshold_adequate(1_001, 500))
+    refuses(lambda: insulation_resistance_minimum_kiloohms(1_501))
+    refuses(lambda: polarity_test_expected_voltage_v(20, 40, 5_001))
+    refuses(lambda: lightning_risk_index(1_001, 100, 10))
+    refuses(lambda: lightning_risk_index(40, 100, 201))
 
 
 def test_negative_voltages_and_durations_are_refused() -> None:
-    with pytest.raises(InputError):
-        surge_arrester_rating_margin_bp(-600, 500)
-    with pytest.raises(InputError):
-        arc_fault_energy_joules(400, 10, 0)
-    with pytest.raises(InputError):
-        combiner_box_loading_bp(-1, 100)
-    with pytest.raises(InputError):
-        string_fuse_count_needed(0, 15, 10)
+    refuses(lambda: surge_arrester_rating_margin_bp(-600, 500))
+    refuses(lambda: arc_fault_energy_joules(400, 10, 0))
+    refuses(lambda: combiner_box_loading_bp(-1, 100))
+    refuses(lambda: string_fuse_count_needed(0, 15, 10))

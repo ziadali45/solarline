@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
-from solarline.errors import InputError
 from solarline.thermal_math import (
     battery_thermal_window_adequacy_bp,
     cable_ampacity_derate_bp,
@@ -22,6 +19,7 @@ from solarline.thermal_math import (
     vmp_at_temperature_mv,
     voc_at_temperature_mv,
 )
+from tests.conftest import refuses
 
 
 def test_cell_temperature_noct_model() -> None:
@@ -111,49 +109,32 @@ def test_thermal_loss_wh() -> None:
 
 
 def test_cell_temperature_inputs_are_refused_out_of_range() -> None:
-    with pytest.raises(InputError):
-        cell_temperature_x10(700, 800, 450)
-    with pytest.raises(InputError):
-        cell_temperature_x10(250, 1501, 450)
-    with pytest.raises(InputError):
-        cell_temperature_x10(250, -1, 450)
-    with pytest.raises(InputError):
-        cell_temperature_x10(250, 800, 299)
+    refuses(lambda: cell_temperature_x10(700, 800, 450))
+    refuses(lambda: cell_temperature_x10(250, 1501, 450))
+    refuses(lambda: cell_temperature_x10(250, -1, 450))
+    refuses(lambda: cell_temperature_x10(250, 800, 299))
 
 
 def test_coefficients_are_refused_out_of_range() -> None:
-    with pytest.raises(InputError):
-        temperature_derate_bp(500, 201)
-    with pytest.raises(InputError):
-        temperature_derate_bp(500, -1)
-    with pytest.raises(InputError):
-        cold_voc_rise_bp(0, 500)
+    refuses(lambda: temperature_derate_bp(500, 201))
+    refuses(lambda: temperature_derate_bp(500, -1))
+    refuses(lambda: cold_voc_rise_bp(0, 500))
 
 
 def test_inverted_windows_are_refused() -> None:
-    with pytest.raises(InputError):
-        inverter_thermal_derate_bp(500, 650, 450)
-    with pytest.raises(InputError):
-        inverter_thermal_derate_bp(500, 450, 450)
-    with pytest.raises(InputError):
-        battery_thermal_window_adequacy_bp(250, 450, 0)
+    refuses(lambda: inverter_thermal_derate_bp(500, 650, 450))
+    refuses(lambda: inverter_thermal_derate_bp(500, 450, 450))
+    refuses(lambda: battery_thermal_window_adequacy_bp(250, 450, 0))
 
 
 def test_non_positive_equipment_values_are_refused() -> None:
-    with pytest.raises(InputError):
-        voc_at_temperature_mv(0, 500, 30)
-    with pytest.raises(InputError):
-        inverter_output_after_thermal_w(0, 550, 450, 650)
-    with pytest.raises(InputError):
-        enclosure_airflow_m3_per_hour(1000, 0)
-    with pytest.raises(InputError):
-        heatsink_rise_x10(50, 0)
+    refuses(lambda: voc_at_temperature_mv(0, 500, 30))
+    refuses(lambda: inverter_output_after_thermal_w(0, 550, 450, 650))
+    refuses(lambda: enclosure_airflow_m3_per_hour(1000, 0))
+    refuses(lambda: heatsink_rise_x10(50, 0))
 
 
 def test_negative_energy_and_duty_are_refused() -> None:
-    with pytest.raises(InputError):
-        freeze_protection_energy_wh(-200, 10, 5000)
-    with pytest.raises(InputError):
-        freeze_protection_energy_wh(200, 10, 10001)
-    with pytest.raises(InputError):
-        thermal_loss_wh(-1, 500, 40)
+    refuses(lambda: freeze_protection_energy_wh(-200, 10, 5000))
+    refuses(lambda: freeze_protection_energy_wh(200, 10, 10001))
+    refuses(lambda: thermal_loss_wh(-1, 500, 40))
