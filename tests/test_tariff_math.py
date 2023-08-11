@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
-from solarline.errors import InputError
 from solarline.tariff_math import (
     battery_arbitrage_margin_cents_per_cycle,
     bill_comparison_saving_bp,
@@ -24,6 +21,7 @@ from solarline.tariff_math import (
     time_of_use_weighted_price_cents_per_kwh,
     total_bill_cents,
 )
+from tests.conftest import refuses
 
 
 def test_import_cost_truncates_sub_cent() -> None:
@@ -118,38 +116,25 @@ def test_generation_shares_and_unknown() -> None:
 
 
 def test_negative_energy_and_prices_are_refused() -> None:
-    with pytest.raises(InputError):
-        import_cost_cents(-1, 30)
-    with pytest.raises(InputError):
-        feed_in_revenue_cents(4000, -8)
-    with pytest.raises(InputError):
-        demand_charge_cents(-7500, 1200)
-    with pytest.raises(InputError):
-        net_metering_balance_wh(5000, -1)
+    refuses(lambda: import_cost_cents(-1, 30))
+    refuses(lambda: feed_in_revenue_cents(4000, -8))
+    refuses(lambda: demand_charge_cents(-7500, 1200))
+    refuses(lambda: net_metering_balance_wh(5000, -1))
 
 
 def test_saving_premise_failure_is_refused() -> None:
-    with pytest.raises(InputError):
-        self_consumption_saving_cents(3000, 8, 30)
+    refuses(lambda: self_consumption_saving_cents(3000, 8, 30))
 
 
 def test_period_and_year_bounds_are_refused() -> None:
-    with pytest.raises(InputError):
-        standing_charge_for_period_cents(1500, 0, 30)
-    with pytest.raises(InputError):
-        standing_charge_for_period_cents(1500, 15, 27)
-    with pytest.raises(InputError):
-        standing_charge_for_period_cents(1500, 15, 32)
-    with pytest.raises(InputError):
-        tariff_escalation_year_price_cents(30, 500, 0)
+    refuses(lambda: standing_charge_for_period_cents(1500, 0, 30))
+    refuses(lambda: standing_charge_for_period_cents(1500, 15, 27))
+    refuses(lambda: standing_charge_for_period_cents(1500, 15, 32))
+    refuses(lambda: tariff_escalation_year_price_cents(30, 500, 0))
 
 
 def test_efficiency_and_share_bounds_are_refused() -> None:
-    with pytest.raises(InputError):
-        battery_arbitrage_margin_cents_per_cycle(10000, 10, 35, 0)
-    with pytest.raises(InputError):
-        battery_arbitrage_margin_cents_per_cycle(0, 10, 35, 9000)
-    with pytest.raises(InputError):
-        self_consumption_rate_bp(11000, 10000)
-    with pytest.raises(InputError):
-        export_share_bp(11000, 10000)
+    refuses(lambda: battery_arbitrage_margin_cents_per_cycle(10000, 10, 35, 0))
+    refuses(lambda: battery_arbitrage_margin_cents_per_cycle(0, 10, 35, 9000))
+    refuses(lambda: self_consumption_rate_bp(11000, 10000))
+    refuses(lambda: export_share_bp(11000, 10000))

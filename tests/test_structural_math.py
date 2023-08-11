@@ -1,8 +1,6 @@
 """Exact-value, boundary and refusal tests for structural arithmetic."""
 
-import pytest
 
-from solarline.errors import InputError
 from solarline.structural_math import (
     anchor_pullout_factor_bp,
     ballast_kg_needed,
@@ -17,24 +15,22 @@ from solarline.structural_math import (
     uplift_margin_bp,
     wind_load_n,
 )
+from tests.conftest import refuses
 
 
 def test_wind_load() -> None:
     assert wind_load_n(100, 500) == 5000
     assert wind_load_n(0, 500) == 0
     assert wind_load_n(100, 0) == 0
-    with pytest.raises(InputError):
-        wind_load_n(-1, 500)
-    with pytest.raises(InputError):
-        wind_load_n(100, -1)
+    refuses(lambda: wind_load_n(-1, 500))
+    refuses(lambda: wind_load_n(100, -1))
 
 
 def test_snow_load_with_slope_factor() -> None:
     assert snow_load_n(100, 400, 7500) == 3000
     assert snow_load_n(100, 400, 10000) == 4000
     assert snow_load_n(100, 400, 0) == 0
-    with pytest.raises(InputError):
-        snow_load_n(100, 400, 10001)
+    refuses(lambda: snow_load_n(100, 400, 10001))
 
 
 def test_ballast_needed() -> None:
@@ -45,12 +41,9 @@ def test_ballast_needed() -> None:
 
 
 def test_ballast_refusals() -> None:
-    with pytest.raises(InputError):
-        ballast_kg_needed(10000, 0, 0)
-    with pytest.raises(InputError):
-        ballast_kg_needed(10000, 0, 20001)
-    with pytest.raises(InputError):
-        ballast_kg_needed(-1, 0, 15000)
+    refuses(lambda: ballast_kg_needed(10000, 0, 0))
+    refuses(lambda: ballast_kg_needed(10000, 0, 20001))
+    refuses(lambda: ballast_kg_needed(-1, 0, 15000))
 
 
 def test_uplift_margin_signed_and_none() -> None:
@@ -58,17 +51,14 @@ def test_uplift_margin_signed_and_none() -> None:
     assert uplift_margin_bp(10000, 10000) == 0
     assert uplift_margin_bp(8000, 10000) == -2000
     assert uplift_margin_bp(100, 0) is None
-    with pytest.raises(InputError):
-        uplift_margin_bp(-1, 10000)
+    refuses(lambda: uplift_margin_bp(-1, 10000))
 
 
 def test_roof_load_per_square_metre() -> None:
     assert roof_load_kg_per_m2_x10(500, 100) == 500
     assert roof_load_kg_per_m2_x10(0, 100) == 0
-    with pytest.raises(InputError):
-        roof_load_kg_per_m2_x10(500, 0)
-    with pytest.raises(InputError):
-        roof_load_kg_per_m2_x10(-1, 100)
+    refuses(lambda: roof_load_kg_per_m2_x10(500, 0))
+    refuses(lambda: roof_load_kg_per_m2_x10(-1, 100))
 
 
 def test_rail_span_deflection_stated_model() -> None:
@@ -77,12 +67,9 @@ def test_rail_span_deflection_stated_model() -> None:
 
 
 def test_rail_span_deflection_refusals() -> None:
-    with pytest.raises(InputError):
-        rail_span_deflection_mm_x10(0, 480, 1_000_000_000)
-    with pytest.raises(InputError):
-        rail_span_deflection_mm_x10(1000, 480, 0)
-    with pytest.raises(InputError):
-        rail_span_deflection_mm_x10(1000, -1, 1_000_000_000)
+    refuses(lambda: rail_span_deflection_mm_x10(0, 480, 1_000_000_000))
+    refuses(lambda: rail_span_deflection_mm_x10(1000, 480, 0))
+    refuses(lambda: rail_span_deflection_mm_x10(1000, -1, 1_000_000_000))
 
 
 def test_anchor_pullout_factor_and_none() -> None:
@@ -90,27 +77,22 @@ def test_anchor_pullout_factor_and_none() -> None:
     assert anchor_pullout_factor_bp(10000, 10000) == 10000
     assert anchor_pullout_factor_bp(5000, 10000) == 5000
     assert anchor_pullout_factor_bp(100, 0) is None
-    with pytest.raises(InputError):
-        anchor_pullout_factor_bp(-1, 10000)
+    refuses(lambda: anchor_pullout_factor_bp(-1, 10000))
 
 
 def test_torque_preload() -> None:
     assert torque_preload_n(100, 10, 2000) == 5000
     assert torque_preload_n(0, 10, 2000) == 0
-    with pytest.raises(InputError):
-        torque_preload_n(100, 0, 2000)
-    with pytest.raises(InputError):
-        torque_preload_n(100, 10, 0)
-    with pytest.raises(InputError):
-        torque_preload_n(100, 10, 10001)
+    refuses(lambda: torque_preload_n(100, 0, 2000))
+    refuses(lambda: torque_preload_n(100, 10, 0))
+    refuses(lambda: torque_preload_n(100, 10, 10001))
 
 
 def test_dead_load_total() -> None:
     assert dead_load_total_n(100, 20, 30) == 1471
     assert dead_load_total_n(0, 0, 0) == 0
     assert dead_load_total_n(100, 0, 0) == 981
-    with pytest.raises(InputError):
-        dead_load_total_n(100, -1, 30)
+    refuses(lambda: dead_load_total_n(100, -1, 30))
 
 
 def test_live_load_combination() -> None:
@@ -119,26 +101,20 @@ def test_live_load_combination() -> None:
 
 
 def test_live_load_combination_refusals() -> None:
-    with pytest.raises(InputError):
-        live_load_combination_n(10000, 5000, 4000, 20001, 16000, 10000)
-    with pytest.raises(InputError):
-        live_load_combination_n(-1, 5000, 4000, 12000, 16000, 10000)
+    refuses(lambda: live_load_combination_n(10000, 5000, 4000, 20001, 16000, 10000))
+    refuses(lambda: live_load_combination_n(-1, 5000, 4000, 12000, 16000, 10000))
 
 
 def test_seismic_coefficient() -> None:
     assert seismic_coefficient_bp(2000, 12500) == 2500
     assert seismic_coefficient_bp(2000, 10000) == 2000
     assert seismic_coefficient_bp(0, 12500) == 0
-    with pytest.raises(InputError):
-        seismic_coefficient_bp(10001, 10000)
-    with pytest.raises(InputError):
-        seismic_coefficient_bp(2000, 0)
+    refuses(lambda: seismic_coefficient_bp(10001, 10000))
+    refuses(lambda: seismic_coefficient_bp(2000, 0))
 
 
 def test_mounting_clamp_count() -> None:
     assert mounting_clamp_count(10, 3) == 66
     assert mounting_clamp_count(1, 1) == 4
-    with pytest.raises(InputError):
-        mounting_clamp_count(0, 3)
-    with pytest.raises(InputError):
-        mounting_clamp_count(10, 0)
+    refuses(lambda: mounting_clamp_count(0, 3))
+    refuses(lambda: mounting_clamp_count(10, 0))
