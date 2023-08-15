@@ -48,7 +48,7 @@ def test_expire_training_sweep(seeded_engine: Engine) -> None:
         seeded_engine,
         "training_record",
         "tr2",
-        staff_id="vera",
+        staff_id="boss",
         course="working_at_height",
         completed_on="2027-01-10",
         expires_on="2028-01-10",
