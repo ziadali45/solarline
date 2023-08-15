@@ -27,6 +27,7 @@ from solarline import (
     services_contracts,
     services_design,
     services_procurement,
+    services_safety,
     transfer,
 )
 from solarline.catalog import build_catalog
@@ -143,6 +144,12 @@ def build_parser() -> argparse.ArgumentParser:
     receive_parser.add_argument("--received-on", required=True)
     receive_parser.add_argument("--units-received", type=int, required=True)
     receive_parser.add_argument("--units-rejected", type=int, default=0)
+
+    close_parser = sub.add_parser("close-incident", help="close an incident with actions done")
+    close_parser.add_argument("incident_id")
+
+    expire_parser = sub.add_parser("expire-training", help="expire lapsed training records")
+    expire_parser.add_argument("--as-of", required=True)
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -336,6 +343,18 @@ def run(args: argparse.Namespace) -> int:
         if args.command == "accept-renewal":
             _emit(
                 services_contracts.accept_renewal(engine, args.renewal_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "close-incident":
+            _emit(
+                services_safety.close_incident(engine, args.incident_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "expire-training":
+            _emit(
+                services_safety.expire_training(engine, args.as_of, _actor(args)),
                 args.json,
             )
             return 0

@@ -60,3 +60,16 @@ def test_expire_training_sweep(seeded_engine: Engine) -> None:
     result = services_safety.expire_training(seeded_engine, "2027-02-01", "boss")
     assert result["expired"] == ["tr1"]
     assert seeded_engine.show("training_record", "tr2", "boss")["state"] == "verified"
+
+
+def test_safety_service_commands_cli(run_cli: object) -> None:
+    from tests.conftest import RunCli, bootstrap_cli
+
+    cli: RunCli = run_cli  # type: ignore[assignment]
+    bootstrap_cli(cli)
+    code, _, err = cli("close-incident", "missing")
+    assert code == 1
+    assert "not_found" in err
+    code, out, _ = cli("--json", "expire-training", "--as-of", "2027-02-01")
+    assert code == 0
+    assert '"count": 0' in out
