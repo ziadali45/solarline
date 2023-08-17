@@ -193,6 +193,32 @@ def diary(store: Store, as_of: str) -> Book:
             "WHERE state = 'approved' AND expires_on IS NOT NULL "
             "AND expires_on <= ?",
         ),
+        (
+            "service_contract",
+            "SELECT id, tier AS label, ends_on AS due_on FROM service_contract "
+            "WHERE state = 'active' AND ends_on <= ?",
+        ),
+        (
+            "training_record",
+            "SELECT id, course AS label, expires_on AS due_on FROM training_record "
+            "WHERE state = 'verified' AND expires_on <= ?",
+        ),
+        (
+            "ppe_item",
+            "SELECT id, kind AS label, inspection_due_on AS due_on FROM ppe_item "
+            "WHERE state = 'issued' AND inspection_due_on <= ?",
+        ),
+        (
+            "purchase_order",
+            "SELECT id, number AS label, expected_on AS due_on FROM purchase_order "
+            "WHERE state IN ('sent', 'acknowledged', 'part_received') "
+            "AND expected_on <= ?",
+        ),
+        (
+            "contract_renewal",
+            "SELECT id, contract_id AS label, offered_on AS due_on "
+            "FROM contract_renewal WHERE state = 'offered' AND offered_on <= ?",
+        ),
     ]
     items: list[Row] = []
     for entity, sql in sources:
