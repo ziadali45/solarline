@@ -73,3 +73,27 @@ def test_ageing_buckets_populated(seeded_engine: Engine, store: Store) -> None:
     seeded_engine.transition("invoice", "inv1", "issued", "boss")
     ageing = reports.ageing_book(store, "2027-03-15")
     assert sum(b["total_cents"] for b in ageing["buckets"].values()) == 1000
+
+
+def test_diary_collects_contract_and_safety_items(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    seeded_engine.transition("service_contract", "sc1", "active", "boss")
+    create(
+        seeded_engine,
+        "training_record",
+        "tr1",
+        staff_id="boss",
+        course="first_aid",
+        completed_on="2026-03-01",
+        expires_on="2027-03-01",
+        provider="MedSafe",
+        passed="true",
+    )
+    seeded_engine.transition("training_record", "tr1", "verified", "boss")
+    book = reports.diary(store, "2028-03-01")
+    items = book["items"]
+    assert isinstance(items, list)
+    kinds = {str(item["entity"]) for item in items}
+    assert {"service_contract", "training_record"} <= kinds
