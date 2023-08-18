@@ -5,6 +5,7 @@ from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
+    create,
     make_fault_ticket,
     make_invoice,
     make_project,
