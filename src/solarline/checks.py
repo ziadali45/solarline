@@ -163,6 +163,20 @@ CHECKS: tuple[Check, ...] = (
           AND measured_availability_bp >= target_availability_bp
         """,
     ),
+    Check(
+        "goods_receipts_exceed_ordered",
+        "Verified receipts never exceed ordered units",
+        """
+        SELECT o.id AS record_id,
+               (SELECT COALESCE(SUM(quantity), 0) FROM purchase_line
+                WHERE order_id = o.id AND state != 'cancelled') AS expected,
+               COALESCE(SUM(g.units_received), 0) AS actual
+        FROM purchase_order o
+        JOIN goods_receipt g ON g.order_id = o.id AND g.state = 'verified'
+        GROUP BY o.id
+        HAVING actual > expected
+        """,
+    ),
 )
 
 
