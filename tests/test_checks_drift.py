@@ -139,3 +139,22 @@ def test_sla_credit_without_shortfall_drift(seeded_engine: Engine, store: Store)
         reason="No shortfall",
     )
     assert "sla_credit_without_shortfall" in failing_names(store)
+
+
+def test_goods_receipts_exceed_ordered_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_procurement import make_order
+
+    make_order(seeded_engine)
+    create(
+        seeded_engine,
+        "goods_receipt",
+        "grx",
+        order_id="po1",
+        received_on="2027-02-20",
+        received_by_id="boss",
+        units_received="99",
+        units_rejected="0",
+    )
+    seeded_engine.transition("goods_receipt", "grx", "verified", "boss")
+    result = checks.run_checks(store, "2027-03-01")
+    assert _status(result, "goods_receipts_exceed_ordered") == "fail"
