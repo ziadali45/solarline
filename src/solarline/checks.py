@@ -189,6 +189,17 @@ CHECKS: tuple[Check, ...] = (
           AND a.starts_on <= b.ends_on AND b.starts_on <= a.ends_on
         """,
     ),
+    Check(
+        "incident_open_stale",
+        "Open incidents are not left stale beyond ninety days",
+        """
+        SELECT id AS record_id, occurred_on AS expected, ? AS actual
+        FROM incident_report
+        WHERE state IN ('reported', 'investigating', 'actions_open')
+          AND occurred_on < date(?, '-90 days')
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
