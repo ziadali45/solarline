@@ -194,3 +194,18 @@ def test_crew_double_booked_drift(seeded_engine: Engine, store: Store) -> None:
     # only an out-of-band edit can produce this state.
     store.execute("UPDATE assignment SET starts_on = '2027-02-03' WHERE id = 'as2'")
     assert "crew_double_booked" in failing_names(store)
+
+
+def test_incident_open_stale_drift(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "incident_report",
+        "ir1",
+        reported_by_id="boss",
+        occurred_on="2027-01-01",
+        kind="near_miss",
+        severity="minor",
+        summary="Dropped tool",
+        lost_days="0",
+    )
+    assert "incident_open_stale" in failing_names(store)
