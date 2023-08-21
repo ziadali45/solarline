@@ -156,5 +156,4 @@ def test_goods_receipts_exceed_ordered_drift(seeded_engine: Engine, store: Store
         units_rejected="0",
     )
     seeded_engine.transition("goods_receipt", "grx", "verified", "boss")
-    result = checks.run_checks(store, "2027-03-01")
-    assert _status(result, "goods_receipts_exceed_ordered") == "fail"
+    assert "goods_receipts_exceed_ordered" in failing_names(store)
