@@ -157,3 +157,37 @@ def test_goods_receipts_exceed_ordered_drift(seeded_engine: Engine, store: Store
     )
     seeded_engine.transition("goods_receipt", "grx", "verified", "boss")
     assert "goods_receipts_exceed_ordered" in failing_names(store)
+
+
+def test_crew_double_booked_drift(seeded_engine: Engine, store: Store) -> None:
+    make_project(seeded_engine)
+    create(
+        seeded_engine,
+        "crew",
+        "crew-a",
+        name="Alpha",
+        lead_id="boss",
+        size="4",
+        specialism="roof",
+    )
+    create(
+        seeded_engine,
+        "assignment",
+        "as1",
+        project_id="pr1",
+        crew_id="crew-a",
+        starts_on="2027-02-01",
+        ends_on="2027-02-05",
+        role="install",
+    )
+    create(
+        seeded_engine,
+        "assignment",
+        "as2",
+        project_id="pr1",
+        crew_id="crew-a",
+        starts_on="2027-02-03",
+        ends_on="2027-02-07",
+        role="install",
+    )
+    assert "crew_double_booked" in failing_names(store)

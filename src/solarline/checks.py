@@ -177,6 +177,18 @@ CHECKS: tuple[Check, ...] = (
         HAVING actual > expected
         """,
     ),
+    Check(
+        "crew_double_booked",
+        "Crews are not booked on overlapping assignments",
+        """
+        SELECT a.crew_id AS record_id, a.id AS expected, b.id AS actual
+        FROM assignment a
+        JOIN assignment b ON b.crew_id = a.crew_id AND b.id > a.id
+        WHERE a.state IN ('booked', 'on_site')
+          AND b.state IN ('booked', 'on_site')
+          AND a.starts_on <= b.ends_on AND b.starts_on <= a.ends_on
+        """,
+    ),
 )
 
 
