@@ -186,8 +186,11 @@ def test_crew_double_booked_drift(seeded_engine: Engine, store: Store) -> None:
         "as2",
         project_id="pr1",
         crew_id="crew-a",
-        starts_on="2027-02-03",
+        starts_on="2027-02-06",
         ends_on="2027-02-07",
         role="install",
     )
+    # Plant drift directly: the create invariant refuses overlaps, so
+    # only an out-of-band edit can produce this state.
+    store.execute("UPDATE assignment SET starts_on = '2027-02-03' WHERE id = 'as2'")
     assert "crew_double_booked" in failing_names(store)
