@@ -132,21 +132,3 @@ def quote_book(store: Store, as_of: str) -> Book:
         "win_rate_bp": (won * 10000 // total) if total else None,
         "expiring_quotes": expiring,
     }
-
-
-def stock_book(store: Store, as_of: str) -> Book:
-    """Spare-part balances and low-stock lines from recorded movements."""
-    day = parse_date("as_of", as_of)
-    balances = store.query(
-        """
-        SELECT p.id AS part_id, p.sku, p.name, p.reorder_level,
-               COALESCE(SUM(m.quantity_delta), 0) AS balance
-        FROM spare_part p
-        LEFT JOIN stock_movement m
-          ON m.part_id = p.id AND m.state IN ('recorded', 'verified')
-        WHERE p.state != 'discontinued'
-        GROUP BY p.id ORDER BY p.sku
-        """
-    )
-    low = [row for row in balances if int(row["balance"]) <= int(row["reorder_level"])]
-    return {"as_of": day, "balances": balances, "low_stock": low}
