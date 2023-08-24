@@ -64,3 +64,19 @@ def test_metering_book_channels(seeded_engine: Engine, store: Store) -> None:
     book = reports.metering_book(store, "2027-03-31")
     channels = book["by_channel_quality"]
     assert isinstance(channels, list) and channels[0]["energy_wh"] == 42000
+
+
+def test_quote_book_win_rate_unknown(seeded_engine: Engine, store: Store) -> None:
+    book = reports.quote_book(store, "2027-02-01")
+    assert book["win_rate_bp"] is None
+    assert book["by_state"] == []
+
+
+def test_stock_book_low_stock(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_spare_part, make_stock_movement
+
+    make_spare_part(seeded_engine)
+    make_stock_movement(seeded_engine)
+    book = reports.stock_book(store, "2027-02-01")
+    balances = book["balances"]
+    assert isinstance(balances, list) and balances[0]["balance"] == 10

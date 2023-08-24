@@ -104,3 +104,49 @@ def metering_book(store: Store, as_of: str) -> Book:
         "FROM telemetry_import GROUP BY state ORDER BY state"
     )
     return {"as_of": day, "by_channel_quality": channels, "telemetry_imports": imports}
+
+
+def quote_book(store: Store, as_of: str) -> Book:
+    """Quote pipeline: counts and value by state, win rate unknown-safe."""
+    day = parse_date("as_of", as_of)
+    by_state = store.query(
+        "SELECT state, COUNT(*) AS quotes, "
+        "COALESCE(SUM(total_cents), 0) AS total_cents "
+        "FROM quote GROUP BY state ORDER BY state"
+    )
+    decided = store.aggregate(
+        "SELECT SUM(CASE WHEN state = 'accepted' THEN 1 ELSE 0 END) AS won, "
+        "SUM(CASE WHEN state IN ('accepted', 'rejected') THEN 1 ELSE 0 END) AS decided "
+        "FROM quote"
+    )
+    won = int(decided.get("won") or 0)
+    total = int(decided.get("decided") or 0)
+    expiring = store.query(
+        "SELECT id, customer_id, valid_until, total_cents FROM quote "
+        "WHERE state = 'sent' AND valid_until <= ? ORDER BY valid_until",
+        (day,),
+    )
+    return {
+        "as_of": day,
+        "by_state": by_state,
+        "win_rate_bp": (won * 10000 // total) if total else None,
+        "expiring_quotes": expiring,
+    }
+
+
+def stock_book(store: Store, as_of: str) -> Book:
+    """Spare-part balances and low-stock lines from recorded movements."""
+    day = parse_date("as_of", as_of)
+    balances = store.query(
+        """
+        SELECT p.id AS part_id, p.sku, p.name, p.reorder_level,
+               COALESCE(SUM(m.quantity_delta), 0) AS balance
+        FROM spare_part p
+        LEFT JOIN stock_movement m
+          ON m.part_id = p.id AND m.state IN ('recorded', 'verified')
+        WHERE p.state != 'discontinued'
+        GROUP BY p.id ORDER BY p.sku
+        """
+    )
+    low = [row for row in balances if int(row["balance"]) <= int(row["reorder_level"])]
+    return {"as_of": day, "balances": balances, "low_stock": low}
