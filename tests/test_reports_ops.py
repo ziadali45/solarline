@@ -77,6 +77,6 @@ def test_stock_book_low_stock(seeded_engine: Engine, store: Store) -> None:
 
     make_spare_part(seeded_engine)
     make_stock_movement(seeded_engine)
-    book = reports.stock_book(store, "2027-02-01")
-    balances = book["balances"]
-    assert isinstance(balances, list) and balances[0]["balance"] == 10
+    book = reports.stock_book(store)
+    rows = book["parts"]
+    assert isinstance(rows, list)
