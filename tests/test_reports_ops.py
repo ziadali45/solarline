@@ -80,3 +80,20 @@ def test_stock_book_low_stock(seeded_engine: Engine, store: Store) -> None:
     book = reports.stock_book(store)
     rows = book["parts"]
     assert isinstance(rows, list)
+
+
+def test_asset_and_warranty_books_empty(seeded_engine: Engine, store: Store) -> None:
+    assets = reports.asset_book(store, "2027-02-01")
+    assert assets["by_kind_state"] == []
+    assert assets["string_modules"] == 0
+    warranties = reports.warranty_book(store, "2027-02-01")
+    assert warranties["expiring"] == []
+
+
+def test_warranty_book_expiring(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_warranty
+
+    make_warranty(seeded_engine, "w1")
+    book = reports.warranty_book(store, "2030-01-01")
+    expiring = book["expiring"]
+    assert isinstance(expiring, list) and expiring[0]["id"] == "w1"
