@@ -219,3 +219,17 @@ solarline --db $DB --actor boss report safety --as-of 2027-02-15
 ```
 
 Each book aggregates set-based; unknown ratios stay unknown.
+
+## 20. Contract, procurement and safety workflows
+
+```bash
+solarline --db $DB --actor boss accept-renewal cr1
+solarline --db $DB --actor boss apply-sla-credit sla1
+solarline --db $DB --actor boss receive-goods po1 gr1 --received-on 2027-02-20 --units-received 10
+solarline --db $DB --actor boss close-incident ir1
+solarline --db $DB --actor boss expire-training --as-of 2027-02-01
+solarline --db $DB --actor boss report quotes --as-of 2027-02-15
+```
+
+Renewals only extend live contracts; SLA credits only price a
+measured shortfall; receipts advance the order by verified coverage.
