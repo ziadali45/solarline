@@ -223,9 +223,16 @@ Each book aggregates set-based; unknown ratios stay unknown.
 ## 20. Contract, procurement and safety workflows
 
 ```bash
+solarline --db $DB --actor boss contract_renewal create cr1 --contract-id sc1 --offered-on 2027-06-01 --new-ends-on 2029-02-28 --new-annual-fee-cents 2520.00 --uplift-bp 500
+solarline --db $DB --actor boss contract_renewal transition cr1 --to offered
 solarline --db $DB --actor boss accept-renewal cr1
+solarline --db $DB --actor boss sla_credit transition sla1 --to approved
 solarline --db $DB --actor boss apply-sla-credit sla1
+solarline --db $DB --actor boss purchase_order transition po1 --to sent
+solarline --db $DB --actor boss purchase_order transition po1 --to acknowledged
 solarline --db $DB --actor boss receive-goods po1 gr1 --received-on 2027-02-20 --units-received 10
+solarline --db $DB --actor boss incident_report transition ir1 --to investigating
+solarline --db $DB --actor boss incident_report transition ir1 --to actions_open
 solarline --db $DB --actor boss close-incident ir1
 solarline --db $DB --actor boss expire-training --as-of 2027-02-01
 solarline --db $DB --actor boss report quotes --as-of 2027-02-15
