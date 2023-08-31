@@ -224,7 +224,6 @@ Each book aggregates set-based; unknown ratios stay unknown.
 
 ```bash
 solarline --db $DB --actor boss contract_renewal create cr1 --contract-id sc1 --offered-on 2027-06-01 --new-ends-on 2029-02-28 --new-annual-fee-cents 2520.00 --uplift-bp 500
-solarline --db $DB --actor boss contract_renewal transition cr1 --to offered
 solarline --db $DB --actor boss accept-renewal cr1
 solarline --db $DB --actor boss sla_credit transition sla1 --to approved
 solarline --db $DB --actor boss apply-sla-credit sla1
