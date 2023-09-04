@@ -210,6 +210,16 @@ CHECKS: tuple[Check, ...] = (
         WHERE r.state = 'offered' AND c.state IN ('expired', 'cancelled')
         """,
     ),
+    Check(
+        "guarantee_period_elapsed_unmeasured",
+        "Elapsed guarantee periods carry a measurement",
+        """
+        SELECT id AS record_id, assessed_on AS expected, ? AS actual
+        FROM performance_guarantee
+        WHERE state IN ('promised', 'measuring') AND assessed_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
