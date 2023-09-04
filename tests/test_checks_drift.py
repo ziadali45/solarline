@@ -228,3 +228,21 @@ def test_renewal_on_expired_contract_drift(seeded_engine: Engine, store: Store) 
     )
     seeded_engine.transition("service_contract", "sc1", "expired", "boss")
     assert "renewal_on_expired_contract" in failing_names(store)
+
+
+def test_guarantee_elapsed_unmeasured_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    create(
+        seeded_engine,
+        "performance_guarantee",
+        "pg1",
+        contract_id="sc1",
+        guaranteed_yield_wh="11000000",
+        measurement_years="1",
+        shortfall_rate_bp="500",
+        cap_cents="1000.00",
+        assessed_on="2027-03-01",
+    )
+    assert "guarantee_period_elapsed_unmeasured" in failing_names(store)
