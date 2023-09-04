@@ -124,6 +124,22 @@ def _renewal_extends_contract(store: Store, entity: Entity, row: Row, actor: str
         )
 
 
+def _incident_lost_days_match_severity(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if row["severity"] == "minor" and int(row["lost_days"]) > 0:
+        raise RefusalError(
+            "incident_severity_mismatch",
+            "minor incidents record no lost days",
+        )
+
+
+def _toolbox_attendees_positive(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if int(row["attendees"]) < 1:
+        raise RefusalError(
+            "toolbox_no_attendees",
+            "a toolbox talk needs at least one attendee",
+        )
+
+
 def register(catalog: Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
@@ -135,3 +151,5 @@ def register(catalog: Catalog) -> None:
     catalog.on_create("purchase_order", _purchase_total_matches_parts)
     catalog.on_create("training_record", _training_expiry_after_completion)
     catalog.on_create("contract_renewal", _renewal_extends_contract)
+    catalog.on_create("incident_report", _incident_lost_days_match_severity)
+    catalog.on_create("toolbox_talk", _toolbox_attendees_positive)
