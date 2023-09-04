@@ -151,3 +151,32 @@ def test_renewal_must_extend_contract(seeded_engine: Engine) -> None:
             new_annual_fee_cents="2400.00",
             uplift_bp="0",
         )
+
+
+def test_minor_incident_records_no_lost_days(seeded_engine: Engine) -> None:
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "incident_report",
+            "irx",
+            reported_by_id="boss",
+            occurred_on="2027-02-03",
+            kind="injury",
+            severity="minor",
+            summary="Sprain",
+            lost_days="2",
+        )
+
+
+def test_toolbox_talk_needs_attendees(seeded_engine: Engine) -> None:
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "toolbox_talk",
+            "ttx",
+            led_by_id="boss",
+            held_on="2027-02-03",
+            topic="Working at height",
+            attendees="0",
+            signoff_complete="false",
+        )
