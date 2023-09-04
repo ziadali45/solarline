@@ -209,3 +209,22 @@ def test_incident_open_stale_drift(seeded_engine: Engine, store: Store) -> None:
         lost_days="0",
     )
     assert "incident_open_stale" in failing_names(store)
+
+
+def test_renewal_on_expired_contract_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    seeded_engine.transition("service_contract", "sc1", "active", "boss")
+    create(
+        seeded_engine,
+        "contract_renewal",
+        "cr1",
+        contract_id="sc1",
+        offered_on="2027-06-01",
+        new_ends_on="2029-02-28",
+        new_annual_fee_cents="2520.00",
+        uplift_bp="500",
+    )
+    seeded_engine.transition("service_contract", "sc1", "expired", "boss")
+    assert "renewal_on_expired_contract" in failing_names(store)

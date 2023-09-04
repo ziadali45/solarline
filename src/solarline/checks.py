@@ -200,6 +200,16 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "renewal_on_expired_contract",
+        "Offered renewals sit on live contracts",
+        """
+        SELECT r.id AS record_id, c.state AS expected, r.state AS actual
+        FROM contract_renewal r
+        JOIN service_contract c ON c.id = r.contract_id
+        WHERE r.state = 'offered' AND c.state IN ('expired', 'cancelled')
+        """,
+    ),
 )
 
 
