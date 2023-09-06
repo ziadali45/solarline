@@ -132,3 +132,22 @@ def quote_book(store: Store, as_of: str) -> Book:
         "win_rate_bp": (won * 10000 // total) if total else None,
         "expiring_quotes": expiring,
     }
+
+
+def maintenance_due_book(store: Store, as_of: str) -> Book:
+    """Maintenance plans due within thirty days of the as-of date."""
+    day = parse_date("as_of", as_of)
+    due = store.query(
+        "SELECT id, site_id, kind, next_due_on, visit_price_cents "
+        "FROM maintenance_plan "
+        "WHERE state = 'active' AND next_due_on <= date(?, '+30 days') "
+        "ORDER BY next_due_on",
+        (day,),
+    )
+    overdue = [row for row in due if str(row["next_due_on"]) < day]
+    return {
+        "as_of": day,
+        "due_within_30_days": due,
+        "overdue": overdue,
+        "due_value_cents": sum(int(row["visit_price_cents"]) for row in due),
+    }
