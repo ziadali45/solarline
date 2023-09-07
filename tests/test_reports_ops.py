@@ -93,7 +93,7 @@ def test_maintenance_due_book_window(seeded_engine: Engine, store: Store) -> Non
     from tests.conftest import make_maintenance_plan
 
     make_maintenance_plan(seeded_engine)
-    book = reports.maintenance_due_book(store, "2027-07-15")
+    book = reports.maintenance_due_book(store, "2027-08-15")
     due = book["due_within_30_days"]
     assert isinstance(due, list) and len(due) == 1
     assert book["overdue"] == []
