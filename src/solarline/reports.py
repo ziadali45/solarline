@@ -15,6 +15,7 @@ from solarline.reliability_math import age_days, ageing_bucket
 from solarline.reports_ops import (
     billing_book,
     crew_book,
+    fault_age_book,
     maintenance_due_book,
     metering_book,
     project_book,
@@ -276,6 +277,7 @@ REPORTS = (
     "metering",
     "quotes",
     "maintenance-due",
+    "fault-age",
 )
 
 
@@ -324,6 +326,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return quote_book(store, as_of)
     if name == "maintenance-due":
         return maintenance_due_book(store, as_of)
+    if name == "fault-age":
+        return fault_age_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
