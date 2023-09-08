@@ -158,7 +158,7 @@ def fault_age_book(store: Store, as_of: str) -> Book:
     day = parse_date("as_of", as_of)
     rows = store.query(
         "SELECT severity, COUNT(*) AS open_faults, "
-        "CAST(julianday(?) - julianday(MIN(raised_on)) AS INTEGER) AS oldest_days "
+        "CAST(julianday(?) - julianday(MIN(reported_on)) AS INTEGER) AS oldest_days "
         "FROM fault_ticket "
         "WHERE state IN ('open', 'triaged', 'in_progress') "
         "GROUP BY severity ORDER BY severity",
