@@ -151,3 +151,17 @@ def maintenance_due_book(store: Store, as_of: str) -> Book:
         "overdue": overdue,
         "due_value_cents": sum(int(row["visit_price_cents"]) for row in due),
     }
+
+
+def fault_age_book(store: Store, as_of: str) -> Book:
+    """Open faults by severity with oldest age in days."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT severity, COUNT(*) AS open_faults, "
+        "CAST(julianday(?) - julianday(MIN(raised_on)) AS INTEGER) AS oldest_days "
+        "FROM fault_ticket "
+        "WHERE state IN ('open', 'triaged', 'in_progress') "
+        "GROUP BY severity ORDER BY severity",
+        (day,),
+    )
+    return {"as_of": day, "by_severity": rows}

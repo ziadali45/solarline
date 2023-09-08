@@ -97,3 +97,12 @@ def test_maintenance_due_book_window(seeded_engine: Engine, store: Store) -> Non
     due = book["due_within_30_days"]
     assert isinstance(due, list) and len(due) == 1
     assert book["overdue"] == []
+
+
+def test_fault_age_book(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_fault_ticket
+
+    make_fault_ticket(seeded_engine)
+    book = reports.fault_age_book(store, "2027-03-01")
+    rows = book["by_severity"]
+    assert isinstance(rows, list) and rows[0]["open_faults"] == 1
