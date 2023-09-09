@@ -106,3 +106,13 @@ def test_fault_age_book(seeded_engine: Engine, store: Store) -> None:
     book = reports.fault_age_book(store, "2027-03-01")
     rows = book["by_severity"]
     assert isinstance(rows, list) and rows[0]["open_faults"] == 1
+
+
+def test_supplier_book_credit_use(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_procurement import make_supplier
+
+    make_supplier(seeded_engine)
+    seeded_engine.transition("supplier", "sup1", "approved", "boss")
+    book = reports.supplier_book(store, "2027-02-01")
+    rows = book["suppliers"]
+    assert isinstance(rows, list) and rows[0]["credit_used_bp"] == 0
