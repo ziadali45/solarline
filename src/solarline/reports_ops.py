@@ -165,3 +165,25 @@ def fault_age_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     return {"as_of": day, "by_severity": rows}
+
+
+def supplier_book(store: Store, as_of: str) -> Book:
+    """Supplier exposure: approved credit and open order value."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        """
+        SELECT s.id AS supplier_id, s.name, s.category, s.on_time_bp,
+               s.credit_limit_cents,
+               COALESCE(SUM(CASE WHEN o.state IN
+                   ('sent', 'acknowledged', 'part_received')
+                   THEN o.total_cents ELSE 0 END), 0) AS open_order_cents
+        FROM supplier s
+        LEFT JOIN purchase_order o ON o.supplier_id = s.id
+        WHERE s.state = 'approved'
+        GROUP BY s.id ORDER BY s.name
+        """
+    )
+    for row in rows:
+        limit = int(row["credit_limit_cents"])
+        row["credit_used_bp"] = int(row["open_order_cents"]) * 10000 // limit if limit else None
+    return {"as_of": day, "suppliers": rows}
