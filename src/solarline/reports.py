@@ -20,6 +20,7 @@ from solarline.reports_ops import (
     metering_book,
     project_book,
     quote_book,
+    supplier_book,
 )
 from solarline.store import Row, Store
 from solarline.validation import escape_like, parse_date
@@ -278,6 +279,7 @@ REPORTS = (
     "quotes",
     "maintenance-due",
     "fault-age",
+    "suppliers",
 )
 
 
@@ -328,6 +330,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return maintenance_due_book(store, as_of)
     if name == "fault-age":
         return fault_age_book(store, as_of)
+    if name == "suppliers":
+        return supplier_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
