@@ -220,6 +220,19 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "ppe_issued_to_expired_training",
+        "Issued PPE holders hold verified training",
+        """
+        SELECT p.id AS record_id, p.staff_id AS expected, p.state AS actual
+        FROM ppe_item p
+        WHERE p.state = 'issued'
+          AND NOT EXISTS (
+              SELECT 1 FROM training_record t
+              WHERE t.staff_id = p.staff_id AND t.state = 'verified'
+          )
+        """,
+    ),
 )
 
 
