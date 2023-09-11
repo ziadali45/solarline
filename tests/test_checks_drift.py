@@ -246,3 +246,17 @@ def test_guarantee_elapsed_unmeasured_drift(seeded_engine: Engine, store: Store)
         assessed_on="2027-03-01",
     )
     assert "guarantee_period_elapsed_unmeasured" in failing_names(store)
+
+
+def test_ppe_without_verified_training_drift(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "ppe_item",
+        "ppe1",
+        staff_id="boss",
+        kind="harness",
+        issued_on="2027-02-01",
+        inspection_due_on="2027-08-01",
+        fit_checked="true",
+    )
+    assert "ppe_issued_to_expired_training" in failing_names(store)
