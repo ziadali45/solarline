@@ -187,3 +187,20 @@ def supplier_book(store: Store, as_of: str) -> Book:
         limit = int(row["credit_limit_cents"])
         row["credit_used_bp"] = int(row["open_order_cents"]) * 10000 // limit if limit else None
     return {"as_of": day, "suppliers": rows}
+
+
+def contract_expiry_book(store: Store, as_of: str) -> Book:
+    """Active contracts expiring within ninety days, fee at risk."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT id, customer_id, site_id, tier, ends_on, annual_fee_cents "
+        "FROM service_contract "
+        "WHERE state = 'active' AND ends_on <= date(?, '+90 days') "
+        "ORDER BY ends_on",
+        (day,),
+    )
+    return {
+        "as_of": day,
+        "expiring": rows,
+        "fee_at_risk_cents": sum(int(row["annual_fee_cents"]) for row in rows),
+    }

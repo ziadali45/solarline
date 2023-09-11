@@ -116,3 +116,14 @@ def test_supplier_book_credit_use(seeded_engine: Engine, store: Store) -> None:
     book = reports.supplier_book(store, "2027-02-01")
     rows = book["suppliers"]
     assert isinstance(rows, list) and rows[0]["credit_used_bp"] == 0
+
+
+def test_contract_expiry_book(seeded_engine: Engine, store: Store) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    seeded_engine.transition("service_contract", "sc1", "active", "boss")
+    book = reports.contract_expiry_book(store, "2027-12-15")
+    rows = book["expiring"]
+    assert isinstance(rows, list) and len(rows) == 1
+    assert int(book["fee_at_risk_cents"]) > 0
