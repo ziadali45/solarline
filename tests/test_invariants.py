@@ -180,3 +180,39 @@ def test_toolbox_talk_needs_attendees(seeded_engine: Engine) -> None:
             attendees="0",
             signoff_complete="false",
         )
+
+
+def test_empty_goods_receipt_refused(seeded_engine: Engine) -> None:
+    from tests.test_procurement import make_order
+
+    make_order(seeded_engine)
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "goods_receipt",
+            "grx",
+            order_id="po1",
+            received_on="2027-02-20",
+            received_by_id="boss",
+            units_received="0",
+            units_rejected="0",
+        )
+
+
+def test_sla_credit_period_ordered(seeded_engine: Engine) -> None:
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "sla_credit",
+            "slax",
+            contract_id="sc1",
+            period_start="2027-03-31",
+            period_end="2027-03-01",
+            measured_availability_bp="9750",
+            target_availability_bp="9900",
+            credit_cents="60.00",
+            reason="Outage",
+        )
