@@ -140,6 +140,22 @@ def _toolbox_attendees_positive(store: Store, entity: Entity, row: Row, actor: s
         )
 
 
+def _goods_receipt_units_positive(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if int(row["units_received"]) + int(row["units_rejected"]) < 1:
+        raise RefusalError(
+            "empty_receipt",
+            "a goods receipt records at least one unit",
+        )
+
+
+def _sla_credit_period_ordered(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if str(row["period_end"]) < str(row["period_start"]):
+        raise RefusalError(
+            "sla_period_unordered",
+            "SLA credit period must end on or after it starts",
+        )
+
+
 def register(catalog: Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
@@ -153,3 +169,5 @@ def register(catalog: Catalog) -> None:
     catalog.on_create("contract_renewal", _renewal_extends_contract)
     catalog.on_create("incident_report", _incident_lost_days_match_severity)
     catalog.on_create("toolbox_talk", _toolbox_attendees_positive)
+    catalog.on_create("goods_receipt", _goods_receipt_units_positive)
+    catalog.on_create("sla_credit", _sla_credit_period_ordered)
