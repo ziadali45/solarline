@@ -127,3 +127,21 @@ def test_contract_expiry_book(seeded_engine: Engine, store: Store) -> None:
     rows = book["expiring"]
     assert isinstance(rows, list) and len(rows) == 1
     assert int(book["fee_at_risk_cents"]) > 0
+
+
+def test_training_book_expiring(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "training_record",
+        "tr1",
+        staff_id="boss",
+        course="first_aid",
+        completed_on="2026-03-01",
+        expires_on="2027-03-01",
+        provider="MedSafe",
+        passed="true",
+    )
+    seeded_engine.transition("training_record", "tr1", "verified", "boss")
+    book = reports.training_book(store, "2027-02-01")
+    expiring = book["expiring"]
+    assert isinstance(expiring, list) and expiring[0]["id"] == "tr1"

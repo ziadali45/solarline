@@ -204,3 +204,19 @@ def contract_expiry_book(store: Store, as_of: str) -> Book:
         "expiring": rows,
         "fee_at_risk_cents": sum(int(row["annual_fee_cents"]) for row in rows),
     }
+
+
+def training_book(store: Store, as_of: str) -> Book:
+    """Training currency by course: verified, expiring and expired."""
+    day = parse_date("as_of", as_of)
+    by_course = store.query(
+        "SELECT course, state, COUNT(*) AS records "
+        "FROM training_record GROUP BY course, state ORDER BY course, state"
+    )
+    expiring = store.query(
+        "SELECT id, staff_id, course, expires_on FROM training_record "
+        "WHERE state = 'verified' AND expires_on <= date(?, '+60 days') "
+        "ORDER BY expires_on",
+        (day,),
+    )
+    return {"as_of": day, "by_course_state": by_course, "expiring": expiring}
