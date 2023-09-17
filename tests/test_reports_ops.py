@@ -145,3 +145,19 @@ def test_training_book_expiring(seeded_engine: Engine, store: Store) -> None:
     book = reports.training_book(store, "2027-02-01")
     expiring = book["expiring"]
     assert isinstance(expiring, list) and expiring[0]["id"] == "tr1"
+
+
+def test_incident_book_open_count(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "incident_report",
+        "ir1",
+        reported_by_id="boss",
+        occurred_on="2027-02-03",
+        kind="near_miss",
+        severity="minor",
+        summary="Dropped tool",
+        lost_days="0",
+    )
+    book = reports.incident_book(store, "2027-02-15")
+    assert book["open_incidents"] == 1

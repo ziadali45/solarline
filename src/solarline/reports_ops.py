@@ -220,3 +220,23 @@ def training_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     return {"as_of": day, "by_course_state": by_course, "expiring": expiring}
+
+
+def incident_book(store: Store, as_of: str) -> Book:
+    """Incident load by kind and severity, open and closed."""
+    day = parse_date("as_of", as_of)
+    by_kind = store.query(
+        "SELECT kind, severity, state, COUNT(*) AS incidents, "
+        "COALESCE(SUM(lost_days), 0) AS lost_days "
+        "FROM incident_report GROUP BY kind, severity, state "
+        "ORDER BY kind, severity, state"
+    )
+    open_rows = store.aggregate(
+        "SELECT COUNT(*) AS n FROM incident_report "
+        "WHERE state IN ('reported', 'investigating', 'actions_open')"
+    )
+    return {
+        "as_of": day,
+        "by_kind_severity_state": by_kind,
+        "open_incidents": int(open_rows.get("n") or 0),
+    }
