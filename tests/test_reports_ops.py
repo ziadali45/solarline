@@ -171,3 +171,17 @@ def test_alert_book_open_count(seeded_engine: Engine, store: Store) -> None:
     assert book["open_alerts"] == 1
     rows = book["by_kind_state"]
     assert isinstance(rows, list) and rows[0]["lost_yield_wh"] == 42000
+
+
+def test_document_book_filed_count(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "document",
+        "doc1",
+        site_id="site1",
+        kind="contract",
+        title="Signed contract",
+        storage_ref="files/doc1.pdf",
+    )
+    book = reports.document_book(store, "2027-02-01")
+    assert book["filed"] == 1
