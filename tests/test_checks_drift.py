@@ -260,3 +260,11 @@ def test_ppe_without_verified_training_drift(seeded_engine: Engine, store: Store
         fit_checked="true",
     )
     assert "ppe_issued_to_expired_training" in failing_names(store)
+
+
+def test_escalated_alert_without_fault_drift(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_monitoring_alert
+
+    make_monitoring_alert(seeded_engine, "al1")
+    seeded_engine.transition("monitoring_alert", "al1", "escalated", "boss")
+    assert "open_alert_without_fault" in failing_names(store)
