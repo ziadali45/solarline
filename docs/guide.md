@@ -239,3 +239,16 @@ solarline --db $DB --actor boss report quotes --as-of 2027-02-15
 
 Renewals only extend live contracts; SLA credits only price a
 measured shortfall; receipts advance the order by verified coverage.
+
+## 21. Operations books
+
+```bash
+solarline --db $DB --actor boss report maintenance-due --as-of 2027-02-15
+solarline --db $DB --actor boss report fault-age --as-of 2027-02-15
+solarline --db $DB --actor boss report suppliers --as-of 2027-02-15
+solarline --db $DB --actor boss report contract-expiry --as-of 2027-02-15
+solarline --db $DB --actor boss report training --as-of 2027-02-15
+solarline --db $DB --actor boss report incidents --as-of 2027-02-15
+solarline --db $DB --actor boss report billing --as-of 2027-02-15
+solarline --db $DB --actor boss report metering --as-of 2027-02-15
+```
