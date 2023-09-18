@@ -254,3 +254,14 @@ def alert_book(store: Store, as_of: str) -> Book:
         "SELECT COUNT(*) AS n FROM monitoring_alert WHERE state != 'cleared'"
     )
     return {"as_of": day, "by_kind_state": rows, "open_alerts": int(open_rows.get("n") or 0)}
+
+
+def document_book(store: Store, as_of: str) -> Book:
+    """Documents by kind and state, with filed count."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT kind, state, COUNT(*) AS documents "
+        "FROM document GROUP BY kind, state ORDER BY kind, state"
+    )
+    filed = store.aggregate("SELECT COUNT(*) AS n FROM document WHERE state = 'filed'")
+    return {"as_of": day, "by_kind_state": rows, "filed": int(filed.get("n") or 0)}
