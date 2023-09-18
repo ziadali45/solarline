@@ -233,6 +233,15 @@ CHECKS: tuple[Check, ...] = (
           )
         """,
     ),
+    Check(
+        "open_alert_without_fault",
+        "Escalated alerts carry a fault ticket",
+        """
+        SELECT id AS record_id, state AS expected, fault_ticket_id AS actual
+        FROM monitoring_alert
+        WHERE state = 'escalated' AND fault_ticket_id IS NULL
+        """,
+    ),
 )
 
 
