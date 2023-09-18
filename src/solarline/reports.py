@@ -13,6 +13,7 @@ from solarline.engine import Catalog
 from solarline.errors import InputError
 from solarline.reliability_math import age_days, ageing_bucket
 from solarline.reports_ops import (
+    alert_book,
     billing_book,
     contract_expiry_book,
     crew_book,
@@ -286,6 +287,7 @@ REPORTS = (
     "contract-expiry",
     "training",
     "incidents",
+    "alerts",
 )
 
 
@@ -344,6 +346,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return training_book(store, as_of)
     if name == "incidents":
         return incident_book(store, as_of)
+    if name == "alerts":
+        return alert_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
