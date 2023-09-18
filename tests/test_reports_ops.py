@@ -161,3 +161,13 @@ def test_incident_book_open_count(seeded_engine: Engine, store: Store) -> None:
     )
     book = reports.incident_book(store, "2027-02-15")
     assert book["open_incidents"] == 1
+
+
+def test_alert_book_open_count(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_monitoring_alert
+
+    make_monitoring_alert(seeded_engine, "al1", lost_yield_wh="42000")
+    book = reports.alert_book(store, "2027-04-02")
+    assert book["open_alerts"] == 1
+    rows = book["by_kind_state"]
+    assert isinstance(rows, list) and rows[0]["lost_yield_wh"] == 42000
