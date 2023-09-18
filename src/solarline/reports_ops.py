@@ -240,3 +240,17 @@ def incident_book(store: Store, as_of: str) -> Book:
         "by_kind_severity_state": by_kind,
         "open_incidents": int(open_rows.get("n") or 0),
     }
+
+
+def alert_book(store: Store, as_of: str) -> Book:
+    """Monitoring alerts by kind and state with lost yield."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT kind, state, COUNT(*) AS alerts, "
+        "COALESCE(SUM(lost_yield_wh), 0) AS lost_yield_wh "
+        "FROM monitoring_alert GROUP BY kind, state ORDER BY kind, state"
+    )
+    open_rows = store.aggregate(
+        "SELECT COUNT(*) AS n FROM monitoring_alert WHERE state != 'cleared'"
+    )
+    return {"as_of": day, "by_kind_state": rows, "open_alerts": int(open_rows.get("n") or 0)}
