@@ -185,3 +185,11 @@ def test_document_book_filed_count(seeded_engine: Engine, store: Store) -> None:
     )
     book = reports.document_book(store, "2027-02-01")
     assert book["filed"] == 1
+
+
+def test_task_book_overdue(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_task
+
+    make_task(seeded_engine)
+    book = reports.task_book(store, "2027-03-01")
+    assert book["overdue"] == 1
