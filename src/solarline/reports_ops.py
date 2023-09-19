@@ -265,3 +265,18 @@ def document_book(store: Store, as_of: str) -> Book:
     )
     filed = store.aggregate("SELECT COUNT(*) AS n FROM document WHERE state = 'filed'")
     return {"as_of": day, "by_kind_state": rows, "filed": int(filed.get("n") or 0)}
+
+
+def task_book(store: Store, as_of: str) -> Book:
+    """Open tasks by priority with overdue count."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT priority, state, COUNT(*) AS tasks "
+        "FROM task WHERE state IN ('open', 'doing') "
+        "GROUP BY priority, state ORDER BY priority, state"
+    )
+    overdue = store.aggregate(
+        "SELECT COUNT(*) AS n FROM task WHERE state IN ('open', 'doing') AND due_on < ?",
+        (day,),
+    )
+    return {"as_of": day, "by_priority_state": rows, "overdue": int(overdue.get("n") or 0)}
