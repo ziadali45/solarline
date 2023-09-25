@@ -252,3 +252,9 @@ solarline --db $DB --actor boss report incidents --as-of 2027-02-15
 solarline --db $DB --actor boss report billing --as-of 2027-02-15
 solarline --db $DB --actor boss report metering --as-of 2027-02-15
 ```
+
+```bash
+solarline --db $DB --actor boss report alerts --as-of 2027-02-15
+solarline --db $DB --actor boss report documents --as-of 2027-02-15
+solarline --db $DB --actor boss report tasks --as-of 2027-02-15
+```
