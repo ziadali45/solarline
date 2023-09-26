@@ -280,3 +280,20 @@ def task_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     return {"as_of": day, "by_priority_state": rows, "overdue": int(overdue.get("n") or 0)}
+
+
+def permit_book(store: Store, as_of: str) -> Book:
+    """Permits by kind and state with expiring approved count."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT kind, state, COUNT(*) AS permits, "
+        "COALESCE(SUM(fee_cents), 0) AS fee_cents "
+        "FROM permit GROUP BY kind, state ORDER BY kind, state"
+    )
+    expiring = store.aggregate(
+        "SELECT COUNT(*) AS n FROM permit "
+        "WHERE state = 'approved' AND expires_on IS NOT NULL "
+        "AND expires_on <= date(?, '+90 days')",
+        (day,),
+    )
+    return {"as_of": day, "by_kind_state": rows, "expiring": int(expiring.get("n") or 0)}
