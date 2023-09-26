@@ -193,3 +193,20 @@ def test_task_book_overdue(seeded_engine: Engine, store: Store) -> None:
     make_task(seeded_engine)
     book = reports.task_book(store, "2027-03-01")
     assert book["overdue"] == 1
+
+
+def test_permit_book_expiring(seeded_engine: Engine, store: Store) -> None:
+    create(
+        seeded_engine,
+        "permit",
+        "pm1",
+        site_id="site1",
+        kind="building",
+        authority="City Council",
+        fee_cents="250.00",
+        expires_on="2027-04-01",
+    )
+    seeded_engine.transition("permit", "pm1", "submitted", "boss")
+    seeded_engine.transition("permit", "pm1", "approved", "boss")
+    book = reports.permit_book(store, "2027-02-01")
+    assert book["expiring"] == 1
