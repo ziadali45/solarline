@@ -17,6 +17,7 @@ from solarline.reports_ops import (
     billing_book,
     contract_expiry_book,
     crew_book,
+    customer_book,
     document_book,
     fault_age_book,
     incident_book,
@@ -294,6 +295,7 @@ REPORTS = (
     "documents",
     "tasks",
     "permits",
+    "customers",
 )
 
 
@@ -360,6 +362,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return task_book(store, as_of)
     if name == "permits":
         return permit_book(store, as_of)
+    if name == "customers":
+        return customer_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
 
 
