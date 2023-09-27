@@ -297,3 +297,15 @@ def permit_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     return {"as_of": day, "by_kind_state": rows, "expiring": int(expiring.get("n") or 0)}
+
+
+def customer_book(store: Store, as_of: str) -> Book:
+    """Customers by kind and state with credit exposure."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT kind, state, COUNT(*) AS customers, "
+        "COALESCE(SUM(credit_limit_cents), 0) AS credit_limit_cents "
+        "FROM customer GROUP BY kind, state ORDER BY kind, state"
+    )
+    sites = store.aggregate("SELECT COUNT(*) AS n FROM site")
+    return {"as_of": day, "by_kind_state": rows, "sites": int(sites.get("n") or 0)}
