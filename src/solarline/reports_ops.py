@@ -309,3 +309,15 @@ def customer_book(store: Store, as_of: str) -> Book:
     )
     sites = store.aggregate("SELECT COUNT(*) AS n FROM site")
     return {"as_of": day, "by_kind_state": rows, "sites": int(sites.get("n") or 0)}
+
+
+def staff_book(store: Store, as_of: str) -> Book:
+    """Staff by role and state, with verified training holders."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT role, state, COUNT(*) AS staff FROM staff GROUP BY role, state ORDER BY role, state"
+    )
+    trained = store.aggregate(
+        "SELECT COUNT(DISTINCT staff_id) AS n FROM training_record WHERE state = 'verified'"
+    )
+    return {"as_of": day, "by_role_state": rows, "trained_staff": int(trained.get("n") or 0)}
