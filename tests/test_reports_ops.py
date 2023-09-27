@@ -217,3 +217,10 @@ def test_customer_book_sites(seeded_engine: Engine, store: Store) -> None:
     assert book["sites"] == 1
     rows = book["by_kind_state"]
     assert isinstance(rows, list) and rows[0]["customers"] == 1
+
+
+def test_staff_book_roles(seeded_engine: Engine, store: Store) -> None:
+    book = reports.staff_book(store, "2027-02-01")
+    rows = book["by_role_state"]
+    assert isinstance(rows, list) and sum(int(r["staff"]) for r in rows) >= 2
+    assert book["trained_staff"] == 0
