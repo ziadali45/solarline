@@ -210,3 +210,10 @@ def test_permit_book_expiring(seeded_engine: Engine, store: Store) -> None:
     seeded_engine.transition("permit", "pm1", "approved", "boss")
     book = reports.permit_book(store, "2027-02-01")
     assert book["expiring"] == 1
+
+
+def test_customer_book_sites(seeded_engine: Engine, store: Store) -> None:
+    book = reports.customer_book(store, "2027-02-01")
+    assert book["sites"] == 1
+    rows = book["by_kind_state"]
+    assert isinstance(rows, list) and rows[0]["customers"] == 1
