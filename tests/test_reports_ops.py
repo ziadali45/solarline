@@ -224,3 +224,14 @@ def test_staff_book_roles(seeded_engine: Engine, store: Store) -> None:
     rows = book["by_role_state"]
     assert isinstance(rows, list) and sum(int(r["staff"]) for r in rows) >= 1
     assert book["trained_staff"] == 0
+
+
+def test_catalog_book_families(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_panel
+
+    make_panel(seeded_engine)
+    book = reports.catalog_book(store, "2027-02-01")
+    families = book["families"]
+    assert isinstance(families, dict)
+    assert families["panels"]["models"] == 1
+    assert families["batteries"]["models"] == 0
