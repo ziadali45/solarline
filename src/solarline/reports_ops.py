@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline.errors import InputError
 from solarline.reliability_math import age_days, ageing_bucket
 from solarline.store import Store
 from solarline.validation import parse_date
