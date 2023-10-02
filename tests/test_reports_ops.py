@@ -241,3 +241,8 @@ def test_survey_book_structures(seeded_engine: Engine, store: Store) -> None:
     book = reports.survey_book(store, "2027-02-01")
     rows = book["by_structure_state"]
     assert isinstance(rows, list)
+
+
+def test_grid_book_empty(seeded_engine: Engine, store: Store) -> None:
+    book = reports.grid_book(store, "2027-02-01")
+    assert book["by_type_state"] == []
