@@ -11,17 +11,20 @@ from typing import Any
 
 from solarline.engine import Catalog
 from solarline.errors import InputError
-from solarline.reliability_math import age_days, ageing_bucket
 from solarline.reports_ops import (
+    ageing_book,
     alert_book,
+    asset_book,
     billing_book,
     catalog_book,
     contract_expiry_book,
     crew_book,
     customer_book,
     document_book,
+    export_book,
     fault_age_book,
     incident_book,
+    maintenance_book,
     maintenance_due_book,
     metering_book,
     permit_book,
@@ -373,76 +376,6 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
     if name == "catalog":
         return catalog_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
-
-
-def ageing_book(store: Store, as_of: str) -> Book:
-    """Open invoice totals by ageing bucket at the as-of date."""
-    day = parse_date("as_of", as_of)
-    rows = store.query(
-        "SELECT due_on, total_cents FROM invoice WHERE state IN ('issued', 'part_paid', 'overdue')"
-    )
-    buckets: dict[str, dict[str, int]] = {}
-    for row in rows:
-        bucket = ageing_bucket(age_days(str(row["due_on"]), day))
-        entry = buckets.setdefault(bucket, {"invoices": 0, "total_cents": 0})
-        entry["invoices"] += 1
-        entry["total_cents"] += int(row["total_cents"])
-    return {"as_of": day, "buckets": buckets}
-
-
-def export_book(store: Store, export_price_cents_per_kwh: int = 8) -> Book:
-    """Exported energy and its value at a stated feed-in price."""
-    if export_price_cents_per_kwh < 0:
-        raise InputError("bad_value", "export price must not be negative")
-    rows = store.query(
-        """
-        SELECT site_id, COALESCE(SUM(energy_wh), 0) AS export_wh
-        FROM meter_reading
-        WHERE channel = 'export' AND state IN ('recorded', 'verified')
-        GROUP BY site_id ORDER BY site_id
-        """
-    )
-    for row in rows:
-        row["revenue_cents"] = int(row["export_wh"]) * export_price_cents_per_kwh // 1000
-    total_wh = sum(int(row["export_wh"]) for row in rows)
-    return {
-        "export_price_cents_per_kwh": export_price_cents_per_kwh,
-        "sites": rows,
-        "total_export_wh": total_wh,
-        "total_revenue_cents": total_wh * export_price_cents_per_kwh // 1000,
-    }
-
-
-def maintenance_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
-    rows = store.query(
-        """
-        SELECT kind, COUNT(*) AS plans,
-               SUM(CASE WHEN next_due_on <= ? THEN 1 ELSE 0 END) AS due,
-               COALESCE(SUM(visit_price_cents), 0) AS visit_value_cents
-        FROM maintenance_plan WHERE state = 'active'
-        GROUP BY kind ORDER BY kind
-        """,
-        (day,),
-    )
-    visits = store.query("SELECT state, COUNT(*) AS visits FROM maintenance_visit GROUP BY state")
-    return {"as_of": day, "plans_by_kind": rows, "visits_by_state": visits}
-
-
-def asset_book(store: Store) -> Book:
-    rows = store.query(
-        """
-        SELECT kind, state, COUNT(*) AS assets,
-               COALESCE(SUM(capacity_w), 0) AS capacity_w
-        FROM installed_asset GROUP BY kind, state ORDER BY kind, state
-        """
-    )
-    alerts = store.query(
-        "SELECT kind, COUNT(*) AS alerts, "
-        "COALESCE(SUM(lost_yield_wh), 0) AS lost_yield_wh "
-        "FROM monitoring_alert WHERE state != 'cleared' GROUP BY kind"
-    )
-    return {"assets": rows, "open_alerts": alerts}
 
 
 def contract_book(store: Store, as_of: str) -> Book:
