@@ -321,3 +321,32 @@ def staff_book(store: Store, as_of: str) -> Book:
         "SELECT COUNT(DISTINCT staff_id) AS n FROM training_record WHERE state = 'verified'"
     )
     return {"as_of": day, "by_role_state": rows, "trained_staff": int(trained.get("n") or 0)}
+
+
+_CATALOG_QUERIES = {
+    "panels": (
+        "SELECT COUNT(*) AS models, "
+        "COALESCE(MIN(unit_price_cents), 0) AS min_price_cents, "
+        "COALESCE(MAX(unit_price_cents), 0) AS max_price_cents "
+        "FROM panel_model WHERE state IN ('listed', 'preferred')"
+    ),
+    "inverters": (
+        "SELECT COUNT(*) AS models, "
+        "COALESCE(MIN(unit_price_cents), 0) AS min_price_cents, "
+        "COALESCE(MAX(unit_price_cents), 0) AS max_price_cents "
+        "FROM inverter_model WHERE state IN ('listed', 'preferred')"
+    ),
+    "batteries": (
+        "SELECT COUNT(*) AS models, "
+        "COALESCE(MIN(unit_price_cents), 0) AS min_price_cents, "
+        "COALESCE(MAX(unit_price_cents), 0) AS max_price_cents "
+        "FROM battery_model WHERE state IN ('listed', 'preferred')"
+    ),
+}
+
+
+def catalog_book(store: Store, as_of: str) -> Book:
+    """Equipment catalog: listed models by family with price span."""
+    day = parse_date("as_of", as_of)
+    families = {label: store.aggregate(sql) for label, sql in _CATALOG_QUERIES.items()}
+    return {"as_of": day, "families": families}
