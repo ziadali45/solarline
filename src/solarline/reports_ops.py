@@ -433,3 +433,16 @@ def survey_book(store: Store, as_of: str) -> Book:
         "FROM survey GROUP BY structure, state ORDER BY structure, state"
     )
     return {"as_of": day, "by_structure_state": rows}
+
+
+def grid_book(store: Store, as_of: str) -> Book:
+    """Grid connections by type and state, export capacity total."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT connection_type, state, COUNT(*) AS connections, "
+        "COALESCE(SUM(export_limit_w), 0) AS export_limit_w, "
+        "COALESCE(SUM(connection_fee_cents), 0) AS connection_fee_cents "
+        "FROM grid_connection GROUP BY connection_type, state "
+        "ORDER BY connection_type, state"
+    )
+    return {"as_of": day, "by_type_state": rows}
