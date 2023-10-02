@@ -422,3 +422,14 @@ def asset_book(store: Store) -> Book:
         "FROM monitoring_alert WHERE state != 'cleared' GROUP BY kind"
     )
     return {"assets": rows, "open_alerts": alerts}
+
+
+def survey_book(store: Store, as_of: str) -> Book:
+    """Surveys by structure and state, with shading exposure."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT structure, state, COUNT(*) AS surveys, "
+        "COALESCE(AVG(shading_loss_bp), 0) AS avg_shading_loss_bp "
+        "FROM survey GROUP BY structure, state ORDER BY structure, state"
+    )
+    return {"as_of": day, "by_structure_state": rows}

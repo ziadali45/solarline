@@ -235,3 +235,9 @@ def test_catalog_book_families(seeded_engine: Engine, store: Store) -> None:
     assert isinstance(families, dict)
     assert families["panels"]["models"] == 1
     assert families["batteries"]["models"] == 0
+
+
+def test_survey_book_structures(seeded_engine: Engine, store: Store) -> None:
+    book = reports.survey_book(store, "2027-02-01")
+    rows = book["by_structure_state"]
+    assert isinstance(rows, list)
