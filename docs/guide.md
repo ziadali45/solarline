@@ -264,3 +264,9 @@ solarline --db $DB --actor boss report permits --as-of 2027-02-15
 solarline --db $DB --actor boss report customers --as-of 2027-02-15
 solarline --db $DB --actor boss report staff --as-of 2027-02-15
 ```
+
+```bash
+solarline --db $DB --actor boss report catalog --as-of 2027-02-15
+solarline --db $DB --actor boss report surveys --as-of 2027-02-15
+solarline --db $DB --actor boss report grid --as-of 2027-02-15
+```
