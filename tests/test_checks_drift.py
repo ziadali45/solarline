@@ -268,3 +268,10 @@ def test_escalated_alert_without_fault_drift(seeded_engine: Engine, store: Store
     make_monitoring_alert(seeded_engine, "al1")
     seeded_engine.transition("monitoring_alert", "al1", "escalated", "boss")
     assert "open_alert_without_fault" in failing_names(store)
+
+
+def test_project_without_manager_training_drift(seeded_engine: Engine, store: Store) -> None:
+    make_project(seeded_engine)
+    seeded_engine.transition("project", "pr1", "scheduled", "boss")
+    seeded_engine.transition("project", "pr1", "installing", "boss")
+    assert "project_without_manager_training" in failing_names(store)
