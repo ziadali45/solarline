@@ -156,6 +156,24 @@ def _sla_credit_period_ordered(store: Store, entity: Entity, row: Row, actor: st
         )
 
 
+def _purchase_line_total_matches(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    expected = int(row["quantity"]) * int(row["unit_price_cents"])
+    if int(row["line_total_cents"]) != expected:
+        raise RefusalError(
+            "purchase_line_total_mismatch",
+            f"line total {row['line_total_cents']} != quantity*price {expected}",
+        )
+
+
+def _quote_line_total_matches(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    expected = int(row["quantity"]) * int(row["unit_price_cents"])
+    if int(row["line_total_cents"]) != expected:
+        raise RefusalError(
+            "quote_line_total_mismatch",
+            f"line total {row['line_total_cents']} != quantity*price {expected}",
+        )
+
+
 def register(catalog: Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
@@ -171,3 +189,5 @@ def register(catalog: Catalog) -> None:
     catalog.on_create("toolbox_talk", _toolbox_attendees_positive)
     catalog.on_create("goods_receipt", _goods_receipt_units_positive)
     catalog.on_create("sla_credit", _sla_credit_period_ordered)
+    catalog.on_create("purchase_line", _purchase_line_total_matches)
+    catalog.on_create("quote_line", _quote_line_total_matches)
