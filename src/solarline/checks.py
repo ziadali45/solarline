@@ -242,6 +242,19 @@ CHECKS: tuple[Check, ...] = (
         WHERE state = 'escalated' AND fault_ticket_id IS NULL
         """,
     ),
+    Check(
+        "project_without_manager_training",
+        "Installing projects have a trained manager",
+        """
+        SELECT p.id AS record_id, p.manager_id AS expected, p.state AS actual
+        FROM project p
+        WHERE p.state IN ('installing', 'commissioning')
+          AND NOT EXISTS (
+              SELECT 1 FROM training_record t
+              WHERE t.staff_id = p.manager_id AND t.state = 'verified'
+          )
+        """,
+    ),
 )
 
 
