@@ -216,3 +216,38 @@ def test_sla_credit_period_ordered(seeded_engine: Engine) -> None:
             credit_cents="60.00",
             reason="Outage",
         )
+
+
+def test_purchase_line_total_must_match(seeded_engine: Engine) -> None:
+    from tests.test_procurement import make_order
+
+    make_order(seeded_engine)
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "purchase_line",
+            "plx",
+            order_id="po1",
+            description="Panels",
+            quantity="19",
+            unit_price_cents="120.00",
+            line_total_cents="999.00",
+        )
+
+
+def test_quote_line_total_must_match(seeded_engine: Engine) -> None:
+    from tests.conftest import make_quote
+
+    make_quote(seeded_engine)
+    with pytest.raises(RefusalError):
+        create(
+            seeded_engine,
+            "quote_line",
+            "qlx",
+            quote_id="q1",
+            kind="panel",
+            description="Panels",
+            quantity="19",
+            unit_price_cents="120.00",
+            line_total_cents="999.00",
+        )
