@@ -446,3 +446,24 @@ def grid_book(store: Store, as_of: str) -> Book:
         "ORDER BY connection_type, state"
     )
     return {"as_of": day, "by_type_state": rows}
+
+
+def rma_book(store: Store, as_of: str) -> Book:
+    """Returns by warranty component and state, claim value open."""
+    day = parse_date("as_of", as_of)
+    rows = store.query(
+        "SELECT w.component, r.state, COUNT(*) AS returns, "
+        "COALESCE(SUM(r.claim_value_cents), 0) AS claim_value_cents "
+        "FROM rma r JOIN warranty w ON w.id = r.warranty_id "
+        "GROUP BY w.component, r.state ORDER BY w.component, r.state"
+    )
+    open_rows = store.aggregate(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(claim_value_cents), 0) AS cents "
+        "FROM rma WHERE state IN ('raised', 'approved', 'shipped')"
+    )
+    return {
+        "as_of": day,
+        "by_component_state": rows,
+        "open_returns": int(open_rows.get("n") or 0),
+        "open_claim_cents": int(open_rows.get("cents") or 0),
+    }

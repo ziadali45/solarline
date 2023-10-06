@@ -246,3 +246,21 @@ def test_survey_book_structures(seeded_engine: Engine, store: Store) -> None:
 def test_grid_book_empty(seeded_engine: Engine, store: Store) -> None:
     book = reports.grid_book(store, "2027-02-01")
     assert book["by_type_state"] == []
+
+
+def test_rma_book_open_claims(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import make_warranty
+
+    make_warranty(seeded_engine, "w1")
+    create(
+        seeded_engine,
+        "rma",
+        "rma1",
+        warranty_id="w1",
+        fault_summary="Dead string",
+        raised_on="2027-03-01",
+        claim_value_cents="120.00",
+    )
+    book = reports.rma_book(store, "2027-03-02")
+    assert book["open_returns"] == 1
+    assert book["open_claim_cents"] == 12000
