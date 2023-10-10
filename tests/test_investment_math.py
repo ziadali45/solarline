@@ -1,6 +1,5 @@
 """Exact-value, boundary and refusal tests for investment arithmetic."""
 
-
 from solarline.investment_math import (
     break_even_tariff_cents_per_kwh,
     debt_service_coverage_bp,

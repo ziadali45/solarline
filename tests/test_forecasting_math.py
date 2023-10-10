@@ -1,6 +1,5 @@
 """Exact-value and refusal tests for yield forecasting arithmetic."""
 
-
 from solarline.forecasting_math import (
     capacity_factor_bp,
     cloud_cover_derated_yield_wh,

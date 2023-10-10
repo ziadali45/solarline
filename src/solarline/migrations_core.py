@@ -21,7 +21,9 @@ def entity_table(name: str, columns: str) -> str:
     replaced; shipped schema text does not change.
     """
     return (
-        "\n    CREATE TABLE " + name + " (\n    "
+        "\n    CREATE TABLE "
+        + name
+        + " (\n    "
         + _BASE_COLUMNS
         + "\n        "
         + columns
