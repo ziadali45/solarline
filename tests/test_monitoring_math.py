@@ -1,6 +1,5 @@
 """Exact-value tests for monitoring telemetry arithmetic."""
 
-
 from solarline.monitoring_math import (
     aggregated_interval_energy_wh,
     alarm_threshold_hysteresis,

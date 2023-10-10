@@ -1,6 +1,5 @@
 """Exact-value and refusal tests for fleet availability arithmetic."""
 
-
 from solarline.availability_math import (
     alert_precision_bp,
     capacity_weighted_uptime_bp,
