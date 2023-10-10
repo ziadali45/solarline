@@ -1,6 +1,5 @@
 """Exact-value, boundary and refusal tests for cable arithmetic."""
 
-
 from solarline.cable_math import (
     ac_three_phase_drop_mv,
     cable_loss_wh,

@@ -1,6 +1,5 @@
 """Exact-value, boundary and refusal tests for inverter arithmetic."""
 
-
 from solarline.inverter_math import (
     clipping_energy_wh,
     efficiency_at_load_bp,

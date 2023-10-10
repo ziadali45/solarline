@@ -1,6 +1,5 @@
 """Exact-value tests for commissioning test arithmetic."""
 
-
 from solarline.commissioning_math import (
     earth_continuity_limit_milliohms,
     handover_defect_density_bp,
