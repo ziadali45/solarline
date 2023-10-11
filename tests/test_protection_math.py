@@ -1,6 +1,5 @@
 """Exact-value and refusal tests for protection sizing arithmetic."""
 
-
 from solarline.protection_math import (
     arc_fault_energy_joules,
     breaker_size_a,
