@@ -32,6 +32,7 @@ from solarline.reports_ops import (
     project_book,
     quote_book,
     rma_book,
+    safety_book,
     staff_book,
     supplier_book,
     survey_book,
@@ -463,40 +464,4 @@ def procurement_book(store: Store, as_of: str) -> Book:
         "verified_units_received": received,
         "verified_units_rejected": rejected,
         "receipt_quality_bp": quality,
-    }
-
-
-def safety_book(store: Store, as_of: str) -> Book:
-    """Open incidents, expiring training and overdue PPE inspections."""
-    day = parse_date("as_of", as_of)
-    incidents = store.query(
-        """
-        SELECT kind, severity, COUNT(*) AS incidents,
-               COALESCE(SUM(lost_days), 0) AS lost_days
-        FROM incident_report
-        WHERE state IN ('reported', 'investigating', 'actions_open')
-        GROUP BY kind, severity ORDER BY kind, severity
-        """
-    )
-    training = store.aggregate(
-        "SELECT COUNT(*) AS expiring FROM training_record "
-        "WHERE state = 'verified' AND expires_on <= ?",
-        (day,),
-    )
-    ppe = store.aggregate(
-        "SELECT COUNT(*) AS overdue FROM ppe_item "
-        "WHERE state = 'issued' AND inspection_due_on <= ?",
-        (day,),
-    )
-    talks = store.aggregate(
-        "SELECT COUNT(*) AS held, COALESCE(SUM(attendees), 0) AS attendees "
-        "FROM toolbox_talk WHERE state = 'held'"
-    )
-    return {
-        "as_of": day,
-        "open_incidents": incidents,
-        "training_expiring_by": int(training.get("expiring") or 0),
-        "ppe_inspections_overdue": int(ppe.get("overdue") or 0),
-        "toolbox_talks_held": int(talks.get("held") or 0),
-        "toolbox_attendees": int(talks.get("attendees") or 0),
     }
