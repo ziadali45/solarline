@@ -1,6 +1,5 @@
 """Exact-value and refusal tests for soiling and cleaning arithmetic."""
 
-
 from solarline.soiling_math import (
     bird_fouling_hotspot_loss_bp,
     cleaning_cost_per_panel_cents,
