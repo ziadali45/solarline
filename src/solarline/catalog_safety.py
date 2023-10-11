@@ -98,7 +98,7 @@ PPE_ITEM = seated(
     ),
     states=("issued", "in_inspection", "condemned", "returned", "cancelled"),
     transitions={
-        "issued": ("in_inspection", "returned", "condemned"),
+        "issued": ("in_inspection", "returned", "condemned", "cancelled"),
         "in_inspection": ("issued", "condemned"),
         "condemned": (),
         "returned": (),
