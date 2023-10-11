@@ -1,6 +1,5 @@
 """Exact-value, boundary and refusal tests for structural arithmetic."""
 
-
 from solarline.structural_math import (
     anchor_pullout_factor_bp,
     ballast_kg_needed,

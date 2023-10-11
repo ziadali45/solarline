@@ -1,6 +1,5 @@
 """Exact-value tests for procurement and inventory arithmetic."""
 
-
 from solarline.procurement_math import (
     bulk_discount_bp_for_quantity,
     economic_order_quantity_units,

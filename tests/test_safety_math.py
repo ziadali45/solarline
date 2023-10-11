@@ -1,6 +1,5 @@
 """Exact-value tests for site safety arithmetic."""
 
-
 from solarline.safety_math import (
     arc_flash_boundary_mm,
     electrical_safe_distance_mm,
