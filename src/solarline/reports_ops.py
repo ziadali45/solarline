@@ -467,39 +467,3 @@ def rma_book(store: Store, as_of: str) -> Book:
         "open_returns": int(open_rows.get("n") or 0),
         "open_claim_cents": int(open_rows.get("cents") or 0),
     }
-
-
-def safety_book(store: Store, as_of: str) -> Book:
-    """Open incidents, expiring training and overdue PPE inspections."""
-    day = parse_date("as_of", as_of)
-    incidents = store.query(
-        """
-        SELECT kind, severity, COUNT(*) AS incidents,
-               COALESCE(SUM(lost_days), 0) AS lost_days
-        FROM incident_report
-        WHERE state IN ('reported', 'investigating', 'actions_open')
-        GROUP BY kind, severity ORDER BY kind, severity
-        """
-    )
-    training = store.aggregate(
-        "SELECT COUNT(*) AS expiring FROM training_record "
-        "WHERE state = 'verified' AND expires_on <= ?",
-        (day,),
-    )
-    ppe = store.aggregate(
-        "SELECT COUNT(*) AS overdue FROM ppe_item "
-        "WHERE state = 'issued' AND inspection_due_on <= ?",
-        (day,),
-    )
-    talks = store.aggregate(
-        "SELECT COUNT(*) AS held, COALESCE(SUM(attendees), 0) AS attendees "
-        "FROM toolbox_talk WHERE state = 'held'"
-    )
-    return {
-        "as_of": day,
-        "open_incidents": incidents,
-        "training_expiring_by": int(training.get("expiring") or 0),
-        "ppe_inspections_overdue": int(ppe.get("overdue") or 0),
-        "toolbox_talks_held": int(talks.get("held") or 0),
-        "toolbox_attendees": int(talks.get("attendees") or 0),
-    }
