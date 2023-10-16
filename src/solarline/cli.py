@@ -148,8 +148,10 @@ def build_parser() -> argparse.ArgumentParser:
     close_parser = sub.add_parser("close-incident", help="close an incident with actions done")
     close_parser.add_argument("incident_id")
 
-    expire_parser = sub.add_parser("expire-training", help="expire lapsed training records")
-    expire_parser.add_argument("--as-of", required=True)
+    expire_training_parser = sub.add_parser(
+        "expire-training", help="expire lapsed training records"
+    )
+    expire_training_parser.add_argument("--as-of", required=True)
 
     catalog = build_catalog()
     for entity in catalog.entities():
