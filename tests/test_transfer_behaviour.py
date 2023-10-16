@@ -85,3 +85,26 @@ def test_read_import_missing_and_bad_json(seeded_engine: Engine, tmp_path: pathl
     shape.write_text(json.dumps({"nope": 1}))
     with pytest.raises(InputError):
         transfer.read_import(seeded_engine, "customer", str(shape), "boss")
+
+
+def test_import_malformed_cents_fails_one_row(seeded_engine: Engine) -> None:
+    result = transfer.import_records(
+        seeded_engine,
+        "invoice",
+        [
+            {
+                "id": "inv-bad",
+                "customer_id": "acme",
+                "number": "INV-BAD",
+                "issued_on": "2027-02-12",
+                "due_on": "2027-03-14",
+                "subtotal_cents": "not-cents",
+                "tax_bp": "0",
+                "total_cents": "12000",
+            }
+        ],
+        "boss",
+    )
+    assert result["imported"] == []
+    failures = result["failures"]
+    assert isinstance(failures, list) and failures[0]["code"] == "bad_value"
