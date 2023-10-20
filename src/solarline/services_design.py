@@ -139,11 +139,18 @@ def import_telemetry_csv(
             failures.append({"line": index + 1, "code": code})
             continue
         rows.append((day, energy))
+    if not rows:
+        # No period can be stated honestly; refuse rather than
+        # fabricate one. Failures stay visible in the message.
+        raise RefusalError(
+            "no_valid_rows",
+            f"telemetry import has no valid rows ({len(failures)} failed)",
+        )
     with engine.store.transaction():
         if engine.store.fetch("site", site_id) is None:
             raise not_found("site", site_id)
-        first = rows[0][0] if rows else "1970-01-01"
-        last = rows[-1][0] if rows else first
+        first = rows[0][0]
+        last = rows[-1][0]
         engine.create(
             "telemetry_import",
             import_id,

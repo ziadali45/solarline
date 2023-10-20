@@ -49,6 +49,24 @@ def backlog(store: Store, as_of: str) -> Book:
         "overdue_invoices": ("SELECT COUNT(*) AS n FROM invoice WHERE state = 'overdue'"),
         "open_alerts": ("SELECT COUNT(*) AS n FROM monitoring_alert WHERE state != 'cleared'"),
         "sent_quotes": "SELECT COUNT(*) AS n FROM quote WHERE state = 'sent'",
+        "active_contracts": ("SELECT COUNT(*) AS n FROM service_contract WHERE state = 'active'"),
+        "expiring_contracts": (
+            "SELECT COUNT(*) AS n FROM service_contract WHERE state = 'active' AND ends_on <= ?"
+        ),
+        "open_sla_credits": (
+            "SELECT COUNT(*) AS n FROM sla_credit WHERE state IN ('raised', 'approved')"
+        ),
+        "open_purchase_orders": (
+            "SELECT COUNT(*) AS n FROM purchase_order "
+            "WHERE state IN ('sent', 'acknowledged', 'part_received')"
+        ),
+        "open_incidents": (
+            "SELECT COUNT(*) AS n FROM incident_report "
+            "WHERE state IN ('reported', 'investigating', 'actions_open')"
+        ),
+        "ppe_overdue": (
+            "SELECT COUNT(*) AS n FROM ppe_item WHERE state = 'issued' AND inspection_due_on < ?"
+        ),
     }
     result: Book = {"as_of": as_of}
     for name, sql in queries.items():
@@ -67,6 +85,38 @@ def record_counts(store: Store, catalog: Catalog) -> Book:
     return {"counts": counts, "total": sum(counts.values())}
 
 
+def audit_summary(store: Store) -> Book:
+    """Audit trail volume by action and actor, for support calls."""
+    by_action = store.query(
+        "SELECT action, COUNT(*) AS entries FROM audit_log GROUP BY action ORDER BY action"
+    )
+    by_actor = store.query(
+        "SELECT actor, COUNT(*) AS entries FROM audit_log GROUP BY actor ORDER BY actor"
+    )
+    latest = store.aggregate("SELECT COALESCE(MAX(seq), 0) AS seq FROM audit_log")
+    return {
+        "by_action": by_action,
+        "by_actor": by_actor,
+        "latest_seq": int(latest.get("seq") or 0),
+        "entries": sum(int(row["entries"]) for row in by_action),
+    }
+
+
+def storage_summary(store: Store) -> Book:
+    """Database page geometry, reported from SQLite pragmas."""
+    page_size = store.query_one("PRAGMA page_size")
+    page_count = store.query_one("PRAGMA page_count")
+    freelist = store.query_one("PRAGMA freelist_count")
+    size = int(page_size["page_size"]) if page_size else 0
+    count = int(page_count["page_count"]) if page_count else 0
+    return {
+        "page_size_bytes": size,
+        "page_count": count,
+        "database_bytes": size * count,
+        "freelist_pages": int(freelist["freelist_count"]) if freelist else 0,
+    }
+
+
 def diagnose(store: Store, catalog: Catalog, as_of: str) -> Book:
     """One diagnostic bundle for runbooks and support calls."""
     return {
@@ -74,4 +124,6 @@ def diagnose(store: Store, catalog: Catalog, as_of: str) -> Book:
         "schema": schema_status(store),
         "backlog": backlog(store, as_of),
         "records": record_counts(store, catalog),
+        "audit": audit_summary(store),
+        "storage": storage_summary(store),
     }

@@ -90,6 +90,90 @@ def _project_commissioning_needs_tests(store: Store, entity: Entity, row: Row, a
         )
 
 
+def _contract_dates_ordered(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if str(row["ends_on"]) <= str(row["starts_on"]):
+        raise RefusalError(
+            "contract_dates_unordered",
+            "service contract must end after it starts",
+        )
+
+
+def _purchase_total_matches_parts(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    expected = int(row["subtotal_cents"]) + int(row["freight_cents"])
+    if int(row["total_cents"]) != expected:
+        raise RefusalError(
+            "purchase_total_mismatch",
+            f"purchase total {row['total_cents']} != subtotal+freight {expected}",
+        )
+
+
+def _training_expiry_after_completion(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if str(row["expires_on"]) <= str(row["completed_on"]):
+        raise RefusalError(
+            "training_dates_unordered",
+            "training must expire after it was completed",
+        )
+
+
+def _renewal_extends_contract(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    contract = store.fetch("service_contract", str(row["contract_id"]))
+    if contract is not None and str(row["new_ends_on"]) <= str(contract["ends_on"]):
+        raise RefusalError(
+            "renewal_not_extending",
+            "renewal must end after the current contract end",
+        )
+
+
+def _incident_lost_days_match_severity(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if row["severity"] == "minor" and int(row["lost_days"]) > 0:
+        raise RefusalError(
+            "incident_severity_mismatch",
+            "minor incidents record no lost days",
+        )
+
+
+def _toolbox_attendees_positive(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if int(row["attendees"]) < 1:
+        raise RefusalError(
+            "toolbox_no_attendees",
+            "a toolbox talk needs at least one attendee",
+        )
+
+
+def _goods_receipt_units_positive(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if int(row["units_received"]) + int(row["units_rejected"]) < 1:
+        raise RefusalError(
+            "empty_receipt",
+            "a goods receipt records at least one unit",
+        )
+
+
+def _sla_credit_period_ordered(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    if str(row["period_end"]) < str(row["period_start"]):
+        raise RefusalError(
+            "sla_period_unordered",
+            "SLA credit period must end on or after it starts",
+        )
+
+
+def _purchase_line_total_matches(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    expected = int(row["quantity"]) * int(row["unit_price_cents"])
+    if int(row["line_total_cents"]) != expected:
+        raise RefusalError(
+            "purchase_line_total_mismatch",
+            f"line total {row['line_total_cents']} != quantity*price {expected}",
+        )
+
+
+def _quote_line_total_matches(store: Store, entity: Entity, row: Row, actor: str) -> None:
+    expected = int(row["quantity"]) * int(row["unit_price_cents"])
+    if int(row["line_total_cents"]) != expected:
+        raise RefusalError(
+            "quote_line_total_mismatch",
+            f"line total {row['line_total_cents']} != quantity*price {expected}",
+        )
+
+
 def register(catalog: Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
@@ -97,3 +181,13 @@ def register(catalog: Catalog) -> None:
     catalog.on_create("stock_movement", _stock_never_negative)
     catalog.on_create("assignment", _assignment_no_overlap)
     catalog.on_create("milestone", _milestone_shares_within_whole)
+    catalog.on_create("service_contract", _contract_dates_ordered)
+    catalog.on_create("purchase_order", _purchase_total_matches_parts)
+    catalog.on_create("training_record", _training_expiry_after_completion)
+    catalog.on_create("contract_renewal", _renewal_extends_contract)
+    catalog.on_create("incident_report", _incident_lost_days_match_severity)
+    catalog.on_create("toolbox_talk", _toolbox_attendees_positive)
+    catalog.on_create("goods_receipt", _goods_receipt_units_positive)
+    catalog.on_create("sla_credit", _sla_credit_period_ordered)
+    catalog.on_create("purchase_line", _purchase_line_total_matches)
+    catalog.on_create("quote_line", _quote_line_total_matches)

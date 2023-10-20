@@ -3,7 +3,7 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create
+from tests.conftest import make_maintenance_plan, make_meter_reading
 
 
 def test_ageing_buckets(seeded_engine: Engine, store: Store) -> None:
@@ -32,32 +32,14 @@ def test_ageing_buckets(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_export_revenue(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "meter_reading",
-        "mr1",
-        site_id="site1",
-        channel="export",
-        reading_on="2027-03-15",
-        energy_wh="15000000",
-        quality="measured",
-    )
+    make_meter_reading(seeded_engine, "mr1", channel="export", energy_wh="15000000")
     book = reports.export_book(store, 8)
     assert book["total_export_wh"] == 15000000
     assert book["total_revenue_cents"] == 120000
 
 
 def test_maintenance_and_asset_books(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "maintenance_plan",
-        "mp1",
-        site_id="site1",
-        kind="cleaning",
-        interval_days="180",
-        next_due_on="2027-01-01",
-        visit_price_cents="150.00",
-    )
+    make_maintenance_plan(seeded_engine, "mp1", next_due_on="2027-01-01")
     book = reports.maintenance_book(store, "2027-01-15")
     plans = book["plans_by_kind"]
     assert isinstance(plans, list)

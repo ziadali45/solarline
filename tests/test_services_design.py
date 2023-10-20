@@ -1,5 +1,7 @@
 """Quote builder pricing and telemetry CSV import."""
 
+import pytest
+
 from solarline import checks
 from solarline import services_design as services
 from solarline.engine import Engine
@@ -69,3 +71,12 @@ def test_telemetry_csv_import_reports_bad_rows(seeded_engine: Engine) -> None:
     readings = seeded_engine.list("meter_reading", "boss")
     assert sum(int(row["energy_wh"]) for row in readings) == 85000
     assert seeded_engine.show("telemetry_import", "ti1", "boss")["state"] == "applied"
+
+
+def test_import_telemetry_no_valid_rows_refused(seeded_engine: Engine) -> None:
+    from solarline.errors import RefusalError
+
+    with pytest.raises(RefusalError):
+        services.import_telemetry_csv(
+            seeded_engine, "site1", "ti-bad", "date,energy_wh\nbogus,1\n", "boss"
+        )

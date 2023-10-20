@@ -33,4 +33,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e . --group dev
-      - run: pytest --cov=solarline --cov-fail-under=95
+      - run: pytest --cov=solarline --cov-fail-under=98

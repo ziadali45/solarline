@@ -2,44 +2,12 @@
 
 import json
 import pathlib
-from collections.abc import Callable
 
-RunCli = Callable[..., tuple[int, str, str]]
-
-
-def bootstrap(run_cli: RunCli) -> None:
-    for argv in (
-        (
-            "staff",
-            "create",
-            "boss",
-            "--full-name",
-            "Boss",
-            "--role",
-            "admin",
-            "--email",
-            "boss@example.com",
-        ),
-        (
-            "customer",
-            "create",
-            "acme",
-            "--name",
-            "Acme",
-            "--kind",
-            "commercial",
-            "--email",
-            "ops@acme.example",
-            "--credit-limit-cents",
-            "50000.00",
-        ),
-    ):
-        code, _, err = run_cli(*argv)
-        assert code == 0, err
+from tests.conftest import RunCli, bootstrap_cli
 
 
 def test_export_import_round_trip(run_cli: RunCli, tmp_path: pathlib.Path) -> None:
-    bootstrap(run_cli)
+    bootstrap_cli(run_cli)
     path = tmp_path / "customers.json"
     code, out, _ = run_cli("--json", "export", "customer", str(path))
     assert code == 0
@@ -54,7 +22,7 @@ def test_export_import_round_trip(run_cli: RunCli, tmp_path: pathlib.Path) -> No
 
 
 def test_import_partial_exit_1(run_cli: RunCli, tmp_path: pathlib.Path) -> None:
-    bootstrap(run_cli)
+    bootstrap_cli(run_cli)
     path = tmp_path / "bad.json"
     path.write_text(
         json.dumps(
@@ -77,7 +45,7 @@ def test_import_partial_exit_1(run_cli: RunCli, tmp_path: pathlib.Path) -> None:
 
 
 def test_backup_restore_commands(run_cli: RunCli, tmp_path: pathlib.Path) -> None:
-    bootstrap(run_cli)
+    bootstrap_cli(run_cli)
     path = tmp_path / "snap.db"
     code, out, _ = run_cli("--json", "backup", str(path))
     assert code == 0

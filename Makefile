@@ -17,4 +17,4 @@ audit:
 	pip-audit
 
 coverage:
-	pytest --cov=solarline --cov-fail-under=95
+	pytest --cov=solarline --cov-fail-under=98

@@ -2,34 +2,20 @@
 
 from solarline import services
 from solarline.engine import Engine
-from tests.conftest import create, make_survey
+from tests.conftest import (
+    make_invoice,
+    make_meter_reading,
+    make_survey,
+    make_warranty,
+    make_yield_estimate,
+)
 
 
 def test_underperformance_raises_alert(seeded_engine: Engine) -> None:
     make_survey(seeded_engine)
-    create(
-        seeded_engine,
-        "yield_estimate",
-        "ye1",
-        site_id="site1",
-        survey_id="sv1",
-        capacity_w="10000",
-        specific_yield_wh_per_w="1500",
-        system_loss_bp="1400",
-        annual_yield_wh="11610000",
-        confidence_bp="9000",
-    )
+    make_yield_estimate(seeded_engine, "ye1")
     seeded_engine.transition("yield_estimate", "ye1", "issued", "boss")
-    create(
-        seeded_engine,
-        "meter_reading",
-        "mr1",
-        site_id="site1",
-        channel="generation",
-        reading_on="2027-12-31",
-        energy_wh="8000000",
-        quality="measured",
-    )
+    make_meter_reading(seeded_engine, "mr1", reading_on="2027-12-31", energy_wh="8000000")
     result = services.assess_performance(seeded_engine, "site1", "2028-01-15", 8500, "boss")
     assert result["performance_ratio_bp"] == 6890
     assert result["alert_raised"] is True
@@ -46,13 +32,9 @@ def test_performance_unknown_without_estimate(seeded_engine: Engine) -> None:
 
 
 def test_overdue_and_expiry_sweeps(seeded_engine: Engine) -> None:
-    create(
+    make_invoice(
         seeded_engine,
-        "invoice",
         "inv1",
-        customer_id="acme",
-        number="INV-001",
-        subtotal_cents="100.00",
         tax_bp="0",
         total_cents="100.00",
         issued_on="2027-01-01",
@@ -62,16 +44,6 @@ def test_overdue_and_expiry_sweeps(seeded_engine: Engine) -> None:
     moved = services.overdue_invoices(seeded_engine, "2027-02-15", "boss")
     assert [row["id"] for row in moved] == ["inv1"]
     assert seeded_engine.show("invoice", "inv1", "boss")["state"] == "overdue"
-    create(
-        seeded_engine,
-        "warranty",
-        "w1",
-        site_id="site1",
-        component="panel",
-        manufacturer="Helios",
-        starts_on="2020-01-01",
-        expires_on="2025-01-01",
-        cover_limit_cents="100.00",
-    )
+    make_warranty(seeded_engine, "w1")
     expired = services.expire_warranties(seeded_engine, "2027-02-15", "boss")
     assert [row["id"] for row in expired] == ["w1"]

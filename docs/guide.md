@@ -66,6 +66,7 @@ solarline --db $DB --actor boss --json report quote-conversion
 ```bash
 solarline --db $DB --actor boss audit --entity customer
 solarline --db $DB --actor boss health
+solarline --db $DB --actor boss metrics
 ```
 
 ## 8. Accept the quote and open the project
@@ -172,3 +173,104 @@ solarline --db $DB --actor boss report assets
 Diagnostics report integrity, schema status, backlog counts and
 record totals in one bundle for support calls. The sweeps move
 overdue invoices and expired warranties/permits with audit rows.
+
+## 16. Service contract and SLA credit
+
+```bash
+solarline --db $DB --actor boss service_contract create sc1 --customer-id acme --site-id site1 --tier premium --annual-fee-cents 2400.00 --starts-on 2027-03-01 --ends-on 2028-02-29 --response-hours 24 --availability-target-bp 9900 --included-visits 2 --auto-renew true
+solarline --db $DB --actor boss service_contract transition sc1 --to active
+solarline --db $DB --actor boss sla_credit create sla1 --contract-id sc1 --period-start 2027-03-01 --period-end 2027-03-31 --measured-availability-bp 9750 --target-availability-bp 9900 --credit-cents 60.00 --reason "Inverter outage"
+solarline --db $DB --actor boss report contracts --as-of 2027-04-01
+```
+
+Credits price an availability shortfall explicitly; they are never
+netted against the fee without an approved credit record.
+
+## 17. Procurement
+
+```bash
+solarline --db $DB --actor boss supplier create sup1 --name "Helios Direct" --email sales@helios.example --lead-time-days 21 --on-time-bp 9400 --category modules --credit-limit-cents 50000.00
+solarline --db $DB --actor boss supplier transition sup1 --to approved
+solarline --db $DB --actor boss purchase_order create po1 --supplier-id sup1 --number PO-1001 --ordered-on 2027-02-01 --expected-on 2027-02-22 --subtotal-cents 2280.00 --freight-cents 90.00 --total-cents 2370.00 --terms net_30
+solarline --db $DB --actor boss report procurement --as-of 2027-02-15
+```
+
+Receipt quality is unknown, not zero, until a verified receipt lands.
+
+## 18. Safety records
+
+```bash
+solarline --db $DB --actor boss incident_report create ir1 --site-id site1 --reported-by-id boss --occurred-on 2027-02-03 --kind near_miss --severity minor --summary "Dropped tool, no injury" --lost-days 0
+solarline --db $DB --actor boss training_record create tr1 --staff-id boss --course working_at_height --completed-on 2027-01-10 --expires-on 2030-01-10 --provider HeightSafe --passed true
+solarline --db $DB --actor boss report safety --as-of 2027-02-15
+```
+
+The safety book surfaces open incidents, expiring training and
+overdue PPE inspections at the stated date.
+
+## 19. Crew, project, contract and procurement books
+
+```bash
+solarline --db $DB --actor boss report crews --as-of 2027-02-15
+solarline --db $DB --actor boss report projects --as-of 2027-02-15
+solarline --db $DB --actor boss report contracts --as-of 2027-02-15
+solarline --db $DB --actor boss report procurement --as-of 2027-02-15
+solarline --db $DB --actor boss report safety --as-of 2027-02-15
+```
+
+Each book aggregates set-based; unknown ratios stay unknown.
+
+## 20. Contract, procurement and safety workflows
+
+```bash
+solarline --db $DB --actor boss contract_renewal create cr1 --contract-id sc1 --offered-on 2027-06-01 --new-ends-on 2029-02-28 --new-annual-fee-cents 2520.00 --uplift-bp 500
+solarline --db $DB --actor boss accept-renewal cr1
+solarline --db $DB --actor boss sla_credit transition sla1 --to approved
+solarline --db $DB --actor boss apply-sla-credit sla1
+solarline --db $DB --actor boss purchase_order transition po1 --to sent
+solarline --db $DB --actor boss purchase_order transition po1 --to acknowledged
+solarline --db $DB --actor boss receive-goods po1 gr1 --received-on 2027-02-20 --units-received 10
+solarline --db $DB --actor boss incident_report transition ir1 --to investigating
+solarline --db $DB --actor boss incident_report transition ir1 --to actions_open
+solarline --db $DB --actor boss close-incident ir1
+solarline --db $DB --actor boss expire-training --as-of 2027-02-01
+solarline --db $DB --actor boss report quotes --as-of 2027-02-15
+```
+
+Renewals only extend live contracts; SLA credits only price a
+measured shortfall; receipts advance the order by verified coverage.
+
+## 21. Operations books
+
+```bash
+solarline --db $DB --actor boss report maintenance-due --as-of 2027-02-15
+solarline --db $DB --actor boss report fault-age --as-of 2027-02-15
+solarline --db $DB --actor boss report suppliers --as-of 2027-02-15
+solarline --db $DB --actor boss report contract-expiry --as-of 2027-02-15
+solarline --db $DB --actor boss report training --as-of 2027-02-15
+solarline --db $DB --actor boss report incidents --as-of 2027-02-15
+solarline --db $DB --actor boss report billing --as-of 2027-02-15
+solarline --db $DB --actor boss report metering --as-of 2027-02-15
+```
+
+```bash
+solarline --db $DB --actor boss report alerts --as-of 2027-02-15
+solarline --db $DB --actor boss report documents --as-of 2027-02-15
+solarline --db $DB --actor boss report tasks --as-of 2027-02-15
+```
+
+```bash
+solarline --db $DB --actor boss report permits --as-of 2027-02-15
+solarline --db $DB --actor boss report customers --as-of 2027-02-15
+solarline --db $DB --actor boss report staff --as-of 2027-02-15
+```
+
+```bash
+solarline --db $DB --actor boss report catalog --as-of 2027-02-15
+solarline --db $DB --actor boss report surveys --as-of 2027-02-15
+solarline --db $DB --actor boss report grid --as-of 2027-02-15
+```
+
+```bash
+solarline --db $DB --actor boss report returns --as-of 2027-02-15
+```

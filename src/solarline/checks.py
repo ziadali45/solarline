@@ -109,6 +109,152 @@ CHECKS: tuple[Check, ...] = (
         FROM telemetry_import WHERE rows_accepted > rows_received
         """,
     ),
+    Check(
+        "contract_expired_still_active",
+        "Active service contracts have not passed their end date",
+        """
+        SELECT id AS record_id, ends_on AS expected, ? AS actual
+        FROM service_contract
+        WHERE state = 'active' AND ends_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "training_expired_still_verified",
+        "Verified training has not passed its expiry date",
+        """
+        SELECT id AS record_id, expires_on AS expected, ? AS actual
+        FROM training_record
+        WHERE state = 'verified' AND expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "ppe_inspection_overdue",
+        "Issued PPE has not passed its inspection due date",
+        """
+        SELECT id AS record_id, inspection_due_on AS expected, ? AS actual
+        FROM ppe_item
+        WHERE state = 'issued' AND inspection_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "purchase_lines_vs_subtotal",
+        "Purchase lines sum to the order subtotal",
+        """
+        SELECT o.id AS record_id, o.subtotal_cents AS expected,
+               COALESCE(SUM(l.line_total_cents), 0) AS actual
+        FROM purchase_order o
+        LEFT JOIN purchase_line l ON l.order_id = o.id AND l.state != 'cancelled'
+        WHERE o.state IN ('sent', 'acknowledged', 'part_received', 'received')
+        GROUP BY o.id
+        HAVING expected != actual
+        """,
+    ),
+    Check(
+        "sla_credit_without_shortfall",
+        "SLA credits only price a measured shortfall",
+        """
+        SELECT id AS record_id, target_availability_bp AS expected,
+               measured_availability_bp AS actual
+        FROM sla_credit
+        WHERE state IN ('raised', 'approved', 'applied')
+          AND measured_availability_bp >= target_availability_bp
+        """,
+    ),
+    Check(
+        "goods_receipts_exceed_ordered",
+        "Verified receipts never exceed ordered units",
+        """
+        SELECT o.id AS record_id,
+               (SELECT COALESCE(SUM(quantity), 0) FROM purchase_line
+                WHERE order_id = o.id AND state != 'cancelled') AS expected,
+               COALESCE(SUM(g.units_received), 0) AS actual
+        FROM purchase_order o
+        JOIN goods_receipt g ON g.order_id = o.id AND g.state = 'verified'
+        GROUP BY o.id
+        HAVING actual > expected
+        """,
+    ),
+    Check(
+        "crew_double_booked",
+        "Crews are not booked on overlapping assignments",
+        """
+        SELECT a.crew_id AS record_id, a.id AS expected, b.id AS actual
+        FROM assignment a
+        JOIN assignment b ON b.crew_id = a.crew_id AND b.id > a.id
+        WHERE a.state IN ('booked', 'on_site')
+          AND b.state IN ('booked', 'on_site')
+          AND a.starts_on <= b.ends_on AND b.starts_on <= a.ends_on
+        """,
+    ),
+    Check(
+        "incident_open_stale",
+        "Open incidents are not left stale beyond ninety days",
+        """
+        SELECT id AS record_id, occurred_on AS expected, ? AS actual
+        FROM incident_report
+        WHERE state IN ('reported', 'investigating', 'actions_open')
+          AND occurred_on < date(?, '-90 days')
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "renewal_on_expired_contract",
+        "Offered renewals sit on live contracts",
+        """
+        SELECT r.id AS record_id, c.state AS expected, r.state AS actual
+        FROM contract_renewal r
+        JOIN service_contract c ON c.id = r.contract_id
+        WHERE r.state = 'offered' AND c.state IN ('expired', 'cancelled')
+        """,
+    ),
+    Check(
+        "guarantee_period_elapsed_unmeasured",
+        "Elapsed guarantee periods carry a measurement",
+        """
+        SELECT id AS record_id, assessed_on AS expected, ? AS actual
+        FROM performance_guarantee
+        WHERE state IN ('promised', 'measuring') AND assessed_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "ppe_issued_to_expired_training",
+        "Issued PPE holders hold verified training",
+        """
+        SELECT p.id AS record_id, p.staff_id AS expected, p.state AS actual
+        FROM ppe_item p
+        WHERE p.state = 'issued'
+          AND NOT EXISTS (
+              SELECT 1 FROM training_record t
+              WHERE t.staff_id = p.staff_id AND t.state = 'verified'
+          )
+        """,
+    ),
+    Check(
+        "open_alert_without_fault",
+        "Escalated alerts carry a fault ticket",
+        """
+        SELECT id AS record_id, state AS expected, fault_ticket_id AS actual
+        FROM monitoring_alert
+        WHERE state = 'escalated' AND fault_ticket_id IS NULL
+        """,
+    ),
+    Check(
+        "project_without_manager_training",
+        "Installing projects have a trained manager",
+        """
+        SELECT p.id AS record_id, p.manager_id AS expected, p.state AS actual
+        FROM project p
+        WHERE p.state IN ('installing', 'commissioning')
+          AND NOT EXISTS (
+              SELECT 1 FROM training_record t
+              WHERE t.staff_id = p.manager_id AND t.state = 'verified'
+          )
+        """,
+    ),
 )
 
 

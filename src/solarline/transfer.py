@@ -55,12 +55,19 @@ def import_records(
                 if key not in ("id", "state", "created_by", "created_at", "updated_at")
                 and value is not None
             }
-            # Cents round-trip as decimal strings at the boundary.
-            for field in entity.fields:
-                if field.kind == "cents" and field.name in raw:
-                    cents = int(raw[field.name])
-                    raw[field.name] = format_cents(cents)
             try:
+                # Cents round-trip as decimal strings at the boundary;
+                # a malformed value fails this row, not the import.
+                for field in entity.fields:
+                    if field.kind == "cents" and field.name in raw:
+                        try:
+                            cents = int(raw[field.name])
+                        except ValueError:
+                            raise InputError(
+                                "bad_value",
+                                f"{field.name} is not integer cents: {raw[field.name]}",
+                            ) from None
+                        raw[field.name] = format_cents(cents)
                 with engine.store.savepoint(f"import_row_{index}"):
                     engine.create(entity.name, record_id, raw, actor)
                 imported.append(record_id)
