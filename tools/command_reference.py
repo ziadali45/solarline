@@ -20,7 +20,7 @@ def render() -> str:
         "",
         "Global options: `--db PATH`, `--actor NAME`, `--json`.",
         "",
-        "System commands: `init`, `health`, `audit`, `report <name>`,",
+        "System commands: `init`, `health`, `metrics`, `audit`, `report <name>`,",
         "`search <text>`, `backup <path>`, `restore <path>`,",
         "`export <entity> <path>`, `import <entity> <path>`.",
         "",

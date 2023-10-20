@@ -13,6 +13,26 @@ Migration = tuple[int, tuple[str, ...]]
 _BASE_COLUMNS = "id TEXT PRIMARY KEY, state TEXT NOT NULL, "
 _STAMP_COLUMNS = "created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL"
 
+
+def entity_table(name: str, columns: str) -> str:
+    """CREATE TABLE for an entity: base columns, declared, stamps.
+
+    The composed DDL is byte-identical to the literal form it
+    replaced; shipped schema text does not change.
+    """
+    return (
+        "\n    CREATE TABLE "
+        + name
+        + " (\n    "
+        + _BASE_COLUMNS
+        + "\n        "
+        + columns
+        + "\n    "
+        + _STAMP_COLUMNS
+        + ")"
+    )
+
+
 _AUDIT_DDL = (
     """
     CREATE TABLE audit_log (
@@ -34,255 +54,180 @@ MIGRATIONS_CORE: list[Migration] = [
     (
         2,
         (
-            """
-    CREATE TABLE staff (
-    """
-            + _BASE_COLUMNS
-            + """
-        full_name TEXT NOT NULL,
-        role TEXT NOT NULL,
-        email TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE customer (
-    """
-            + _BASE_COLUMNS
-            + """
-        name TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        email TEXT NOT NULL,
-        phone TEXT,
-        credit_limit_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE site (
-    """
-            + _BASE_COLUMNS
-            + """
-        customer_id TEXT NOT NULL,
-        address TEXT NOT NULL,
-        latitude_microdeg INTEGER NOT NULL,
-        longitude_microdeg INTEGER NOT NULL,
-        mounting TEXT NOT NULL,
-        usable_area_m2 INTEGER NOT NULL,
-        grid_region TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "staff",
+                "full_name TEXT NOT NULL,\n        "
+                "role TEXT NOT NULL,\n        "
+                "email TEXT NOT NULL,",
+            ),
+            entity_table(
+                "customer",
+                "name TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "email TEXT NOT NULL,\n        "
+                "phone TEXT,\n        "
+                "credit_limit_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "site",
+                "customer_id TEXT NOT NULL,\n        "
+                "address TEXT NOT NULL,\n        "
+                "latitude_microdeg INTEGER NOT NULL,\n        "
+                "longitude_microdeg INTEGER NOT NULL,\n        "
+                "mounting TEXT NOT NULL,\n        "
+                "usable_area_m2 INTEGER NOT NULL,\n        "
+                "grid_region TEXT NOT NULL,",
+            ),
         ),
     ),
     (
         3,
         (
-            """
-    CREATE TABLE survey (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        surveyor_id TEXT NOT NULL,
-        surveyed_on TEXT NOT NULL,
-        roof_pitch_deg INTEGER NOT NULL,
-        azimuth_deg INTEGER NOT NULL,
-        shading_loss_bp INTEGER NOT NULL,
-        structure TEXT NOT NULL,
-        notes TEXT,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE yield_estimate (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        survey_id TEXT NOT NULL,
-        capacity_w INTEGER NOT NULL,
-        specific_yield_wh_per_w INTEGER NOT NULL,
-        system_loss_bp INTEGER NOT NULL,
-        annual_yield_wh INTEGER NOT NULL,
-        confidence_bp INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "survey",
+                "site_id TEXT NOT NULL,\n        "
+                "surveyor_id TEXT NOT NULL,\n        "
+                "surveyed_on TEXT NOT NULL,\n        "
+                "roof_pitch_deg INTEGER NOT NULL,\n        "
+                "azimuth_deg INTEGER NOT NULL,\n        "
+                "shading_loss_bp INTEGER NOT NULL,\n        "
+                "structure TEXT NOT NULL,\n        "
+                "notes TEXT,",
+            ),
+            entity_table(
+                "yield_estimate",
+                "site_id TEXT NOT NULL,\n        "
+                "survey_id TEXT NOT NULL,\n        "
+                "capacity_w INTEGER NOT NULL,\n        "
+                "specific_yield_wh_per_w INTEGER NOT NULL,\n        "
+                "system_loss_bp INTEGER NOT NULL,\n        "
+                "annual_yield_wh INTEGER NOT NULL,\n        "
+                "confidence_bp INTEGER NOT NULL,",
+            ),
         ),
     ),
     (
         4,
         (
-            """
-    CREATE TABLE panel_model (
-    """
-            + _BASE_COLUMNS
-            + """
-        manufacturer TEXT NOT NULL,
-        model_code TEXT NOT NULL,
-        watt_peak INTEGER NOT NULL,
-        area_cm2 INTEGER NOT NULL,
-        efficiency_bp INTEGER NOT NULL,
-        voc_mv INTEGER NOT NULL,
-        isc_ma INTEGER NOT NULL,
-        unit_price_cents INTEGER NOT NULL,
-        warranty_years INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE inverter_model (
-    """
-            + _BASE_COLUMNS
-            + """
-        manufacturer TEXT NOT NULL,
-        model_code TEXT NOT NULL,
-        rated_w INTEGER NOT NULL,
-        max_dc_v INTEGER NOT NULL,
-        mppt_count INTEGER NOT NULL,
-        peak_efficiency_bp INTEGER NOT NULL,
-        phase TEXT NOT NULL,
-        unit_price_cents INTEGER NOT NULL,
-        warranty_years INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE battery_model (
-    """
-            + _BASE_COLUMNS
-            + """
-        manufacturer TEXT NOT NULL,
-        model_code TEXT NOT NULL,
-        capacity_wh INTEGER NOT NULL,
-        max_discharge_w INTEGER NOT NULL,
-        depth_of_discharge_bp INTEGER NOT NULL,
-        cycle_life INTEGER NOT NULL,
-        chemistry TEXT NOT NULL,
-        unit_price_cents INTEGER NOT NULL,
-        warranty_years INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "panel_model",
+                "manufacturer TEXT NOT NULL,\n        "
+                "model_code TEXT NOT NULL,\n        "
+                "watt_peak INTEGER NOT NULL,\n        "
+                "area_cm2 INTEGER NOT NULL,\n        "
+                "efficiency_bp INTEGER NOT NULL,\n        "
+                "voc_mv INTEGER NOT NULL,\n        "
+                "isc_ma INTEGER NOT NULL,\n        "
+                "unit_price_cents INTEGER NOT NULL,\n        "
+                "warranty_years INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "inverter_model",
+                "manufacturer TEXT NOT NULL,\n        "
+                "model_code TEXT NOT NULL,\n        "
+                "rated_w INTEGER NOT NULL,\n        "
+                "max_dc_v INTEGER NOT NULL,\n        "
+                "mppt_count INTEGER NOT NULL,\n        "
+                "peak_efficiency_bp INTEGER NOT NULL,\n        "
+                "phase TEXT NOT NULL,\n        "
+                "unit_price_cents INTEGER NOT NULL,\n        "
+                "warranty_years INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "battery_model",
+                "manufacturer TEXT NOT NULL,\n        "
+                "model_code TEXT NOT NULL,\n        "
+                "capacity_wh INTEGER NOT NULL,\n        "
+                "max_discharge_w INTEGER NOT NULL,\n        "
+                "depth_of_discharge_bp INTEGER NOT NULL,\n        "
+                "cycle_life INTEGER NOT NULL,\n        "
+                "chemistry TEXT NOT NULL,\n        "
+                "unit_price_cents INTEGER NOT NULL,\n        "
+                "warranty_years INTEGER NOT NULL,",
+            ),
         ),
     ),
     (
         5,
         (
-            """
-    CREATE TABLE quote (
-    """
-            + _BASE_COLUMNS
-            + """
-        customer_id TEXT NOT NULL,
-        site_id TEXT NOT NULL,
-        yield_estimate_id TEXT,
-        capacity_w INTEGER NOT NULL,
-        subtotal_cents INTEGER NOT NULL,
-        discount_bp INTEGER NOT NULL,
-        tax_bp INTEGER NOT NULL,
-        total_cents INTEGER NOT NULL,
-        valid_until TEXT NOT NULL,
-        finance TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE quote_line (
-    """
-            + _BASE_COLUMNS
-            + """
-        quote_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        description TEXT NOT NULL,
-        quantity INTEGER NOT NULL,
-        unit_price_cents INTEGER NOT NULL,
-        line_total_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "quote",
+                "customer_id TEXT NOT NULL,\n        "
+                "site_id TEXT NOT NULL,\n        "
+                "yield_estimate_id TEXT,\n        "
+                "capacity_w INTEGER NOT NULL,\n        "
+                "subtotal_cents INTEGER NOT NULL,\n        "
+                "discount_bp INTEGER NOT NULL,\n        "
+                "tax_bp INTEGER NOT NULL,\n        "
+                "total_cents INTEGER NOT NULL,\n        "
+                "valid_until TEXT NOT NULL,\n        "
+                "finance TEXT NOT NULL,",
+            ),
+            entity_table(
+                "quote_line",
+                "quote_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "description TEXT NOT NULL,\n        "
+                "quantity INTEGER NOT NULL,\n        "
+                "unit_price_cents INTEGER NOT NULL,\n        "
+                "line_total_cents INTEGER NOT NULL,",
+            ),
         ),
     ),
     (
         6,
         (
-            """
-    CREATE TABLE permit (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        authority TEXT NOT NULL,
-        reference TEXT,
-        submitted_on TEXT,
-        expires_on TEXT,
-        fee_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE grid_connection (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        network_operator TEXT NOT NULL,
-        export_limit_w INTEGER NOT NULL,
-        connection_type TEXT NOT NULL,
-        meter_point_id TEXT,
-        energised_on TEXT,
-        connection_fee_cents INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "permit",
+                "site_id TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "authority TEXT NOT NULL,\n        "
+                "reference TEXT,\n        "
+                "submitted_on TEXT,\n        "
+                "expires_on TEXT,\n        "
+                "fee_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "grid_connection",
+                "site_id TEXT NOT NULL,\n        "
+                "network_operator TEXT NOT NULL,\n        "
+                "export_limit_w INTEGER NOT NULL,\n        "
+                "connection_type TEXT NOT NULL,\n        "
+                "meter_point_id TEXT,\n        "
+                "energised_on TEXT,\n        "
+                "connection_fee_cents INTEGER NOT NULL,",
+            ),
         ),
     ),
     (
         7,
         (
-            """
-    CREATE TABLE project (
-    """
-            + _BASE_COLUMNS
-            + """
-        site_id TEXT NOT NULL,
-        quote_id TEXT,
-        manager_id TEXT NOT NULL,
-        capacity_w INTEGER NOT NULL,
-        planned_start TEXT NOT NULL,
-        planned_finish TEXT NOT NULL,
-        budget_cents INTEGER NOT NULL,
-        progress_bp INTEGER NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE crew (
-    """
-            + _BASE_COLUMNS
-            + """
-        name TEXT NOT NULL,
-        lead_id TEXT NOT NULL,
-        size INTEGER NOT NULL,
-        specialism TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
-            """
-    CREATE TABLE assignment (
-    """
-            + _BASE_COLUMNS
-            + """
-        project_id TEXT NOT NULL,
-        crew_id TEXT NOT NULL,
-        starts_on TEXT NOT NULL,
-        ends_on TEXT NOT NULL,
-        role TEXT NOT NULL,
-    """
-            + _STAMP_COLUMNS
-            + ")",
+            entity_table(
+                "project",
+                "site_id TEXT NOT NULL,\n        "
+                "quote_id TEXT,\n        "
+                "manager_id TEXT NOT NULL,\n        "
+                "capacity_w INTEGER NOT NULL,\n        "
+                "planned_start TEXT NOT NULL,\n        "
+                "planned_finish TEXT NOT NULL,\n        "
+                "budget_cents INTEGER NOT NULL,\n        "
+                "progress_bp INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "crew",
+                "name TEXT NOT NULL,\n        "
+                "lead_id TEXT NOT NULL,\n        "
+                "size INTEGER NOT NULL,\n        "
+                "specialism TEXT NOT NULL,",
+            ),
+            entity_table(
+                "assignment",
+                "project_id TEXT NOT NULL,\n        "
+                "crew_id TEXT NOT NULL,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "ends_on TEXT NOT NULL,\n        "
+                "role TEXT NOT NULL,",
+            ),
         ),
     ),
 ]

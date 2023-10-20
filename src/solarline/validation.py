@@ -110,3 +110,11 @@ def require_positive(field: str, value: int) -> int:
     if value <= 0:
         raise InputError(f"non_positive_{field}", f"{field} must be positive")
     return value
+
+
+def require_bp(field: str, value: int, maximum: int = 10000) -> int:
+    """Basis-point figure inside its stated admissible band."""
+    require_non_negative(field, value)
+    if value > maximum:
+        raise InputError("bad_value", f"{field} must not exceed {maximum} bp")
+    return value

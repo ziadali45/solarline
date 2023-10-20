@@ -35,3 +35,38 @@ def test_backlog_counts_open_work(seeded_engine: Engine, store: Store) -> None:
     assert backlog["open_faults"] == 1
     assert backlog["overdue_faults"] == 1
     assert backlog["sent_quotes"] == 0
+
+
+def test_backlog_includes_contracts_and_safety(seeded_engine: Engine, store: Store) -> None:
+    from tests.conftest import create
+    from tests.test_contracts import make_contract
+
+    make_contract(seeded_engine)
+    seeded_engine.transition("service_contract", "sc1", "active", "boss")
+    create(
+        seeded_engine,
+        "incident_report",
+        "ir1",
+        reported_by_id="boss",
+        occurred_on="2027-02-03",
+        kind="near_miss",
+        severity="minor",
+        summary="Dropped tool",
+        lost_days="0",
+    )
+    result = diagnostics.backlog(store, "2028-03-01")
+    assert result["active_contracts"] == 1
+    assert result["expiring_contracts"] == 1
+    assert result["open_incidents"] == 1
+
+
+def test_audit_and_storage_summary(seeded_engine: Engine, store: Store) -> None:
+    audit = diagnostics.audit_summary(store)
+    assert audit["entries"] >= 3
+    assert audit["latest_seq"] >= 3
+    storage = diagnostics.storage_summary(store)
+    assert storage["page_size_bytes"] > 0
+    assert storage["database_bytes"] == storage["page_size_bytes"] * storage["page_count"]
+    bundle = diagnostics.diagnose(store, build_catalog(), "2027-02-01")
+    assert bundle["audit"]["entries"] == audit["entries"]
+    assert bundle["storage"]["database_bytes"] > 0
