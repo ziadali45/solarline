@@ -163,13 +163,14 @@ class Engine:
                 raise ConflictError("duplicate_id", f"{entity.name} {record_id} exists")
             self._check_refs(entity, values)
             self._check_unique(entity, values, exclude_id=None)
+            stamp = audit.now_iso()
             row: Row = {
                 "id": record_id,
                 "state": entity.initial_state,
                 **{f.name: values.get(f.name) for f in entity.fields},
                 "created_by": actor,
-                "created_at": audit.now_iso(),
-                "updated_at": audit.now_iso(),
+                "created_at": stamp,
+                "updated_at": stamp,
             }
             for hook in self.catalog.hooks_for(entity.name):
                 hook(self.store, entity, row, actor)

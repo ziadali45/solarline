@@ -24,7 +24,10 @@ from solarline import (
     reports,
     schema,
     services,
+    services_contracts,
     services_design,
+    services_procurement,
+    services_safety,
     transfer,
 )
 from solarline.catalog import build_catalog
@@ -48,6 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="create or migrate the database")
     sub.add_parser("health", help="report database and schema health")
+    sub.add_parser("metrics", help="operational gauges, Prometheus text or JSON")
 
     audit_parser = sub.add_parser("audit", help="show the audit trail")
     audit_parser.add_argument("--entity")
@@ -128,6 +132,27 @@ def build_parser() -> argparse.ArgumentParser:
     expire_parser = sub.add_parser("expire", help="expire warranties and permits")
     expire_parser.add_argument("--as-of", required=True)
 
+    renewal_parser = sub.add_parser("accept-renewal", help="accept a contract renewal")
+    renewal_parser.add_argument("renewal_id")
+
+    credit_parser = sub.add_parser("apply-sla-credit", help="apply an approved SLA credit")
+    credit_parser.add_argument("credit_id")
+
+    receive_parser = sub.add_parser("receive-goods", help="record a verified goods receipt")
+    receive_parser.add_argument("order_id")
+    receive_parser.add_argument("receipt_id")
+    receive_parser.add_argument("--received-on", required=True)
+    receive_parser.add_argument("--units-received", type=int, required=True)
+    receive_parser.add_argument("--units-rejected", type=int, default=0)
+
+    close_parser = sub.add_parser("close-incident", help="close an incident with actions done")
+    close_parser.add_argument("incident_id")
+
+    expire_training_parser = sub.add_parser(
+        "expire-training", help="expire lapsed training records"
+    )
+    expire_training_parser.add_argument("--as-of", required=True)
+
     catalog = build_catalog()
     for entity in catalog.entities():
         _add_entity_commands(sub, entity)
@@ -203,6 +228,14 @@ def run(args: argparse.Namespace) -> int:
             return 0
         if args.command == "health":
             _emit(observability.health(store), args.json)
+            return 0
+        if args.command == "metrics":
+            permissions.authorize_read(store, args.actor)
+            values = observability.metrics(store, engine.catalog)
+            if args.json:
+                _emit(values, True)
+            else:
+                print(observability.render_prometheus(values), end="")
             return 0
         if args.command == "audit":
             permissions.authorize_read(store, args.actor)
@@ -308,6 +341,44 @@ def run(args: argparse.Namespace) -> int:
             return 1 if result["failures"] else 0
         if args.command == "expire":
             _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
+            return 0
+        if args.command == "accept-renewal":
+            _emit(
+                services_contracts.accept_renewal(engine, args.renewal_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "close-incident":
+            _emit(
+                services_safety.close_incident(engine, args.incident_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "expire-training":
+            _emit(
+                services_safety.expire_training(engine, args.as_of, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "receive-goods":
+            _emit(
+                services_procurement.receive_goods(
+                    engine,
+                    args.order_id,
+                    args.receipt_id,
+                    args.received_on,
+                    args.units_received,
+                    args.units_rejected,
+                    _actor(args),
+                ),
+                args.json,
+            )
+            return 0
+        if args.command == "apply-sla-credit":
+            _emit(
+                services_contracts.apply_sla_credit(engine, args.credit_id, _actor(args)),
+                args.json,
+            )
             return 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":

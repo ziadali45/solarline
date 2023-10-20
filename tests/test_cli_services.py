@@ -2,37 +2,13 @@
 
 import json
 import pathlib
-from collections.abc import Callable
 
-RunCli = Callable[..., tuple[int, str, str]]
+from tests.conftest import RunCli, bootstrap_cli
 
 
 def bootstrap(run_cli: RunCli) -> None:
+    bootstrap_cli(run_cli)
     commands = [
-        (
-            "staff",
-            "create",
-            "boss",
-            "--full-name",
-            "Boss",
-            "--role",
-            "admin",
-            "--email",
-            "boss@example.com",
-        ),
-        (
-            "customer",
-            "create",
-            "acme",
-            "--name",
-            "Acme",
-            "--kind",
-            "commercial",
-            "--email",
-            "ops@acme.example",
-            "--credit-limit-cents",
-            "50000.00",
-        ),
         (
             "site",
             "create",

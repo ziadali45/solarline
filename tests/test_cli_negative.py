@@ -1,50 +1,13 @@
 """CLI refusals: every failure is typed, coded and correctly exited."""
 
-from collections.abc import Callable
-
 import pytest
 
-RunCli = Callable[..., tuple[int, str, str]]
+from tests.conftest import RunCli, seed_cli
 
 
 @pytest.fixture()
 def seeded(run_cli: RunCli) -> RunCli:
-    run_cli("init")
-    run_cli(
-        "staff",
-        "create",
-        "boss",
-        "--full-name",
-        "Boss",
-        "--role",
-        "admin",
-        "--email",
-        "boss@example.com",
-    )
-    run_cli(
-        "staff",
-        "create",
-        "vic",
-        "--full-name",
-        "Vic",
-        "--role",
-        "viewer",
-        "--email",
-        "vic@example.com",
-    )
-    run_cli(
-        "customer",
-        "create",
-        "acme",
-        "--name",
-        "Acme",
-        "--kind",
-        "commercial",
-        "--email",
-        "a@acme.example",
-        "--credit-limit-cents",
-        "0",
-    )
+    seed_cli(run_cli)
     return run_cli
 
 

@@ -33,4 +33,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --locked --group dev
-      - run: uv run pytest --cov=solarline --cov-fail-under=95
+      - run: uv run pytest --cov=solarline --cov-fail-under=98
