@@ -118,3 +118,41 @@ def require_bp(field: str, value: int, maximum: int = 10000) -> int:
     if value > maximum:
         raise InputError("bad_value", f"{field} must not exceed {maximum} bp")
     return value
+
+
+def ratio_bp(
+    numerator_field: str,
+    numerator: int,
+    denominator_field: str,
+    denominator: int,
+) -> int | None:
+    """Share of a total in bp, or unknown when the total is absent.
+
+    A numerator above its total is a contradiction and is refused;
+    an absent total returns ``None`` rather than a fabricated zero.
+    """
+    require_non_negative(numerator_field, numerator)
+    require_non_negative(denominator_field, denominator)
+    if numerator > denominator:
+        raise InputError(
+            "bad_value",
+            f"{numerator_field} must not exceed {denominator_field}",
+        )
+    if denominator == 0:
+        return None
+    return numerator * 10_000 // denominator
+
+
+def ceil_div(numerator: int, denominator: int) -> int:
+    """Smallest integer not below the exact quotient."""
+    return -(-numerator // denominator)
+
+
+def require_range(field: str, value: int, minimum: int, maximum: int) -> int:
+    """Refuse a signed reading outside the band a model covers."""
+    if value < minimum or value > maximum:
+        raise InputError(
+            "bad_value",
+            f"{field} must be between {minimum} and {maximum}",
+        )
+    return value

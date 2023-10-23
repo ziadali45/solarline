@@ -9,7 +9,7 @@ do not replace the site's own risk assessment.
 from math import isqrt
 
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
+from solarline.validation import ratio_bp, require_non_negative, require_positive
 
 __all__ = [
     "arc_flash_boundary_mm",
@@ -25,25 +25,6 @@ __all__ = [
     "rescue_kit_completeness_bp",
     "training_expiry_days_remaining",
 ]
-
-
-def _ratio_bp(
-    numerator_field: str,
-    numerator: int,
-    denominator_field: str,
-    denominator: int,
-) -> int | None:
-    """Form a safety share in bp, unknown when the total is absent."""
-    require_non_negative(numerator_field, numerator)
-    require_non_negative(denominator_field, denominator)
-    if numerator > denominator:
-        raise InputError(
-            "bad_value",
-            f"{numerator_field} must not exceed {denominator_field}",
-        )
-    if denominator == 0:
-        return None
-    return numerator * 10_000 // denominator
 
 
 def fall_clearance_mm(
@@ -153,7 +134,7 @@ def near_miss_ratio_bp(near_misses: int, total_events: int) -> int | None:
     A high share means reporting is catching hazards early; no events
     at all leaves the ratio unknown instead of flattering.
     """
-    return _ratio_bp("near_misses", near_misses, "total_events", total_events)
+    return ratio_bp("near_misses", near_misses, "total_events", total_events)
 
 
 def training_expiry_days_remaining(validity_days: int, days_since_training: int) -> int:
@@ -202,7 +183,7 @@ def rescue_kit_completeness_bp(present_items: int, required_items: int) -> int |
     Counted against the full kit list; an undefined kit returns unknown
     rather than a completeness nobody specified.
     """
-    return _ratio_bp("present_items", present_items, "required_items", required_items)
+    return ratio_bp("present_items", present_items, "required_items", required_items)
 
 
 def heat_stress_work_rest_bp(work_minutes: int, rest_minutes: int) -> int | None:

@@ -8,7 +8,7 @@ unknown -- rather than a fabricated zero or a division failure.
 from collections.abc import Sequence
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "alert_precision_bp",
@@ -24,17 +24,6 @@ __all__ = [
     "monitoring_coverage_bp",
     "repeat_fault_rate_bp",
 ]
-
-
-def _ratio_bp(numerator: int, denominator: int, numerator_field: str) -> int | None:
-    """Form a bp ratio, or report unknown when nothing was observed."""
-    require_non_negative(numerator_field, numerator)
-    require_non_negative("denominator", denominator)
-    if numerator > denominator:
-        raise InputError("bad_value", f"{numerator_field} must not exceed its total")
-    if denominator == 0:
-        return None
-    return numerator * 10_000 // denominator
 
 
 def capacity_weighted_uptime_bp(site_capacity_uptime: Sequence[tuple[int, int]]) -> int:
@@ -80,7 +69,7 @@ def fault_response_compliance_bp(
     With no faults in the period there is nothing to judge, so the
     result is unknown rather than perfect.
     """
-    return _ratio_bp(responses_within_target, total_faults, "responses_within_target")
+    return ratio_bp("responses_within_target", responses_within_target, "total", total_faults)
 
 
 def mean_time_to_repair_minutes(
@@ -110,7 +99,7 @@ def repeat_fault_rate_bp(repeat_faults: int, total_faults: int) -> int | None:
     A rising rate points at root causes being patched rather than fixed,
     even when headline availability still looks acceptable.
     """
-    return _ratio_bp(repeat_faults, total_faults, "repeat_faults")
+    return ratio_bp("repeat_faults", repeat_faults, "total", total_faults)
 
 
 def alert_precision_bp(true_alerts: int, total_alerts: int) -> int | None:
@@ -119,7 +108,7 @@ def alert_precision_bp(true_alerts: int, total_alerts: int) -> int | None:
     Low precision trains operators to ignore the alarm stream, so it is
     tracked separately from how many faults were detected at all.
     """
-    return _ratio_bp(true_alerts, total_alerts, "true_alerts")
+    return ratio_bp("true_alerts", true_alerts, "total", total_alerts)
 
 
 def monitoring_coverage_bp(
@@ -131,7 +120,7 @@ def monitoring_coverage_bp(
     Unmonitored capacity cannot raise alerts, so coverage bounds every
     other availability figure the platform produces.
     """
-    return _ratio_bp(monitored_capacity_w, total_capacity_w, "monitored_capacity_w")
+    return ratio_bp("monitored_capacity_w", monitored_capacity_w, "total", total_capacity_w)
 
 
 def data_completeness_bp(
@@ -143,7 +132,7 @@ def data_completeness_bp(
     Gaps are counted against the reporting schedule, not against the
     intervals that happened to be delivered.
     """
-    return _ratio_bp(received_intervals, expected_intervals, "received_intervals")
+    return ratio_bp("received_intervals", received_intervals, "total", expected_intervals)
 
 
 def inverter_availability_excluding_grid_bp(
