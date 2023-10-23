@@ -9,7 +9,7 @@ negative rather than being clamped to zero.
 from collections.abc import Sequence
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "earth_continuity_limit_milliohms",
@@ -25,25 +25,6 @@ __all__ = [
     "thermography_delta_is_adequate",
     "torque_sample_pass_rate_bp",
 ]
-
-
-def _ratio_bp(
-    numerator_field: str,
-    numerator: int,
-    denominator_field: str,
-    denominator: int,
-) -> int | None:
-    """Form a completion share in bp, unknown when nothing was in scope."""
-    require_non_negative(numerator_field, numerator)
-    require_non_negative(denominator_field, denominator)
-    if numerator > denominator:
-        raise InputError(
-            "bad_value",
-            f"{numerator_field} must not exceed {denominator_field}",
-        )
-    if denominator == 0:
-        return None
-    return numerator * 10_000 // denominator
 
 
 def insulation_test_pass_margin_kohms(measured_kohms: int, minimum_kohms: int) -> int:
@@ -160,7 +141,7 @@ def torque_sample_pass_rate_bp(passed_samples: int, sampled_connections: int) ->
     Sampling nothing leaves the rate unknown, not perfect, so an empty
     torque audit cannot sign off a mounting structure.
     """
-    return _ratio_bp(
+    return ratio_bp(
         "passed_samples",
         passed_samples,
         "sampled_connections",
@@ -174,7 +155,7 @@ def labelling_completeness_bp(labelled_items: int, total_items: int) -> int | No
     Counted against every label the design calls for, including the
     ones on equipment that was awkward to reach.
     """
-    return _ratio_bp("labelled_items", labelled_items, "total_items", total_items)
+    return ratio_bp("labelled_items", labelled_items, "total_items", total_items)
 
 
 def handover_defect_density_bp(defects_found: int, inspected_items: int) -> int | None:
@@ -201,7 +182,7 @@ def punch_list_closure_bp(closed_items: int, total_items: int) -> int | None:
     An empty punch list returns unknown rather than a fabricated full
     closure, keeping a clean handover distinguishable from no list.
     """
-    return _ratio_bp("closed_items", closed_items, "total_items", total_items)
+    return ratio_bp("closed_items", closed_items, "total_items", total_items)
 
 
 def string_test_coverage_bp(tested_strings: int, total_strings: int) -> int | None:
@@ -210,7 +191,7 @@ def string_test_coverage_bp(tested_strings: int, total_strings: int) -> int | No
     Coverage is judged against the as-built string count, so strings
     added late in construction still owe a test record.
     """
-    return _ratio_bp("tested_strings", tested_strings, "total_strings", total_strings)
+    return ratio_bp("tested_strings", tested_strings, "total_strings", total_strings)
 
 
 def retest_interval_days(base_interval_days: int, defect_rate_bp: int) -> int:
