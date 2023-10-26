@@ -407,3 +407,103 @@ def refuses(call: Callable[[], object]) -> None:
 
     with pytest.raises(InputError):
         call()
+
+
+def make_training_record(engine: Engine, record_id: str = "tr1", **over: str) -> dict[str, object]:
+    defaults = {
+        "staff_id": "boss",
+        "course": "first_aid",
+        "completed_on": "2026-03-01",
+        "expires_on": "2027-03-01",
+        "provider": "MedSafe",
+        "passed": "true",
+    }
+    return _make(engine, "training_record", record_id, defaults, over)
+
+
+def make_sla_credit(engine: Engine, record_id: str = "sla1", **over: str) -> dict[str, object]:
+    defaults = {
+        "contract_id": "sc1",
+        "period_start": "2027-03-01",
+        "period_end": "2027-03-31",
+        "measured_availability_bp": "9750",
+        "target_availability_bp": "9900",
+        "credit_cents": "60.00",
+        "reason": "Outage",
+    }
+    return _make(engine, "sla_credit", record_id, defaults, over)
+
+
+def make_incident_report(engine: Engine, record_id: str = "ir1", **over: str) -> dict[str, object]:
+    defaults = {
+        "reported_by_id": "boss",
+        "occurred_on": "2027-02-03",
+        "kind": "near_miss",
+        "severity": "minor",
+        "summary": "Dropped tool",
+        "lost_days": "0",
+    }
+    return _make(engine, "incident_report", record_id, defaults, over)
+
+
+def make_ppe_item(engine: Engine, record_id: str = "ppe1", **over: str) -> dict[str, object]:
+    defaults = {
+        "staff_id": "boss",
+        "kind": "harness",
+        "issued_on": "2026-07-15",
+        "inspection_due_on": "2027-01-15",
+        "fit_checked": "true",
+    }
+    return _make(engine, "ppe_item", record_id, defaults, over)
+
+
+def make_assignment(engine: Engine, record_id: str = "as1", **over: str) -> dict[str, object]:
+    defaults = {
+        "project_id": "pr1",
+        "crew_id": "crew-a",
+        "starts_on": "2027-02-01",
+        "ends_on": "2027-02-05",
+        "role": "install",
+    }
+    return _make(engine, "assignment", record_id, defaults, over)
+
+
+def make_crew(engine: Engine, record_id: str = "crew-a", **over: str) -> dict[str, object]:
+    defaults = {"name": "Alpha", "lead_id": "boss", "size": "4", "specialism": "roof"}
+    return _make(engine, "crew", record_id, defaults, over)
+
+
+def make_contract_renewal(engine: Engine, record_id: str = "cr1", **over: str) -> dict[str, object]:
+    defaults = {
+        "contract_id": "sc1",
+        "offered_on": "2027-06-01",
+        "new_ends_on": "2029-02-28",
+        "new_annual_fee_cents": "2520.00",
+        "uplift_bp": "500",
+    }
+    return _make(engine, "contract_renewal", record_id, defaults, over)
+
+
+def make_performance_guarantee(
+    engine: Engine, record_id: str = "pg1", **over: str
+) -> dict[str, object]:
+    defaults = {
+        "contract_id": "sc1",
+        "guaranteed_yield_wh": "11000000",
+        "measurement_years": "1",
+        "shortfall_rate_bp": "5000",
+        "cap_cents": "1000.00",
+        "assessed_on": "2028-03-01",
+    }
+    return _make(engine, "performance_guarantee", record_id, defaults, over)
+
+
+def make_goods_receipt(engine: Engine, record_id: str = "gr1", **over: str) -> dict[str, object]:
+    defaults = {
+        "order_id": "po1",
+        "received_on": "2027-02-20",
+        "received_by_id": "boss",
+        "units_received": "10",
+        "units_rejected": "0",
+    }
+    return _make(engine, "goods_receipt", record_id, defaults, over)

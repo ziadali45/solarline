@@ -5,12 +5,12 @@ from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
-    create,
     make_fault_ticket,
     make_invoice,
     make_project,
     make_quote,
     make_task,
+    make_training_record,
     make_warranty,
 )
 
@@ -81,17 +81,7 @@ def test_diary_collects_contract_and_safety_items(seeded_engine: Engine, store: 
 
     make_contract(seeded_engine)
     seeded_engine.transition("service_contract", "sc1", "active", "boss")
-    create(
-        seeded_engine,
-        "training_record",
-        "tr1",
-        staff_id="boss",
-        course="first_aid",
-        completed_on="2026-03-01",
-        expires_on="2027-03-01",
-        provider="MedSafe",
-        passed="true",
-    )
+    make_training_record(seeded_engine, "tr1")
     seeded_engine.transition("training_record", "tr1", "verified", "boss")
     book = reports.diary(store, "2028-03-01")
     items = book["items"]
