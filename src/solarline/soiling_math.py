@@ -8,7 +8,7 @@ is stated in its docstring; nothing is silently clamped to fit a range.
 from math import isqrt
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "bird_fouling_hotspot_loss_bp",
@@ -24,11 +24,6 @@ __all__ = [
     "residual_soiling_after_cleaning_bp",
     "soiling_loss_bp",
 ]
-
-
-def _ceil_div(numerator: int, denominator: int) -> int:
-    """Return the smallest integer not below the exact quotient."""
-    return -(-numerator // denominator)
 
 
 def soiling_loss_bp(days_since_cleaning: int, dust_rate_bp_per_day: int) -> int:
@@ -69,7 +64,7 @@ def cleaning_cost_per_panel_cents(total_cost_cents: int, panel_count: int) -> in
     """
     require_non_negative("total_cost_cents", total_cost_cents)
     require_positive("panel_count", panel_count)
-    return _ceil_div(total_cost_cents, panel_count)
+    return ceil_div(total_cost_cents, panel_count)
 
 
 def optimal_cleaning_interval_days(
@@ -154,7 +149,7 @@ def cleaning_water_litres(panel_count: int, litres_per_panel_x10: int) -> int:
     require_positive("litres_per_panel_x10", litres_per_panel_x10)
     if litres_per_panel_x10 > 1_000:
         raise InputError("bad_value", "litres_per_panel_x10 must not exceed 1000")
-    return _ceil_div(panel_count * litres_per_panel_x10, 10)
+    return ceil_div(panel_count * litres_per_panel_x10, 10)
 
 
 def crew_cleaning_productivity_panels_per_day(
@@ -200,7 +195,7 @@ def cleaning_frequency_per_year(interval_days: int) -> int:
     require_positive("interval_days", interval_days)
     if interval_days > 365:
         raise InputError("bad_value", "interval_days must not exceed 365")
-    return _ceil_div(365, interval_days)
+    return ceil_div(365, interval_days)
 
 
 def residual_soiling_after_cleaning_bp(loss_bp: int, recovery_bp: int) -> int:
