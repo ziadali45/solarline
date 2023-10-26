@@ -3,25 +3,14 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import RunCli, bootstrap_cli, create
+from tests.conftest import RunCli, bootstrap_cli, make_sla_credit
 from tests.test_contracts import make_contract
 
 
 def test_contract_book_totals(seeded_engine: Engine, store: Store) -> None:
     make_contract(seeded_engine)
     seeded_engine.transition("service_contract", "sc1", "active", "boss")
-    create(
-        seeded_engine,
-        "sla_credit",
-        "sla1",
-        contract_id="sc1",
-        period_start="2027-03-01",
-        period_end="2027-03-31",
-        measured_availability_bp="9750",
-        target_availability_bp="9900",
-        credit_cents="60.00",
-        reason="Outage",
-    )
+    make_sla_credit(seeded_engine, "sla1")
     book = reports.contract_book(store, "2028-03-01")
     assert book["open_sla_credits"] == 1
     assert book["open_sla_credit_cents"] == 6000
