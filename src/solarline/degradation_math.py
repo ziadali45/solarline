@@ -13,7 +13,13 @@ every result is reproducible by hand from the inputs.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import (
+    ceil_div,
+    require_bp,
+    require_non_negative,
+    require_positive,
+    require_range,
+)
 
 __all__ = [
     "battery_capacity_fade_bp",
@@ -38,21 +44,6 @@ _MAX_CELL_TEMP_C = 120
 # Above the reference temperature the ageing rate roughly doubles for
 # every further ten degrees, expressed here as a linear bp multiplier.
 _ACCELERATION_BP_PER_DEGREE_C = 1_000
-
-
-def _require_range(field: str, value: int, minimum: int, maximum: int) -> int:
-    """Refuse a signed reading outside the band the model covers."""
-    if value < minimum or value > maximum:
-        raise InputError(
-            "bad_value",
-            f"{field} must be between {minimum} and {maximum}",
-        )
-    return value
-
-
-def _ceil_div(numerator: int, denominator: int) -> int:
-    """Divide rounding up, so a threshold year is never understated."""
-    return -(-numerator // denominator)
 
 
 def linear_degradation_bp(annual_rate_bp: int, years: int) -> int:
@@ -103,7 +94,7 @@ def temperature_accelerated_degradation_bp(
 ) -> int:
     """Scale the ageing rate for sustained heat above the reference."""
     require_bp("base_annual_rate_bp", base_annual_rate_bp)
-    _require_range(
+    require_range(
         "mean_cell_temp_c",
         mean_cell_temp_c,
         _MIN_CELL_TEMP_C,
@@ -170,7 +161,7 @@ def end_of_life_year(
         )
     if annual_rate_bp == 0:
         return None
-    years_needed = _ceil_div(end_of_life_degradation_bp, annual_rate_bp)
+    years_needed = ceil_div(end_of_life_degradation_bp, annual_rate_bp)
     return install_year + years_needed
 
 
@@ -191,7 +182,7 @@ def replacement_year(
     if annual_rate_bp == 0:
         return None
     # Strictly below the floor needs one bp past the allowance.
-    years_needed = _ceil_div(degradation_allowed_bp + 1, annual_rate_bp)
+    years_needed = ceil_div(degradation_allowed_bp + 1, annual_rate_bp)
     if years_needed > horizon_years:
         return None
     return install_year + years_needed
