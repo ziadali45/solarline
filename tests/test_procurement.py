@@ -4,7 +4,7 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, PermissionDeniedError
-from tests.conftest import RunCli, bootstrap_cli, create
+from tests.conftest import RunCli, bootstrap_cli, create, make_goods_receipt
 
 
 def make_supplier(engine: Engine) -> None:
@@ -60,16 +60,7 @@ def test_purchase_order_receipt_flow(seeded_engine: Engine) -> None:
     )
     seeded_engine.transition("purchase_order", "po1", "sent", "boss")
     seeded_engine.transition("purchase_order", "po1", "acknowledged", "boss")
-    create(
-        seeded_engine,
-        "goods_receipt",
-        "gr1",
-        order_id="po1",
-        received_on="2027-02-20",
-        received_by_id="boss",
-        units_received="19",
-        units_rejected="0",
-    )
+    make_goods_receipt(seeded_engine, "gr1", units_received="19")
     assert seeded_engine.transition("goods_receipt", "gr1", "verified", "boss")["state"]
     row = seeded_engine.transition("purchase_order", "po1", "received", "boss")
     assert row["total_cents"] == 237000
