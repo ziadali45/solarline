@@ -4,7 +4,7 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, RefusalError
-from tests.conftest import create, make_project
+from tests.conftest import create, make_assignment, make_crew, make_project
 
 
 def test_project_to_handover(seeded_engine: Engine) -> None:
@@ -31,19 +31,8 @@ def test_project_to_handover(seeded_engine: Engine) -> None:
 
 def test_crew_assignment(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    create(
-        seeded_engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof"
-    )
-    row = create(
-        seeded_engine,
-        "assignment",
-        "as1",
-        project_id="pr1",
-        crew_id="crew-a",
-        starts_on="2027-02-01",
-        ends_on="2027-02-05",
-        role="install",
-    )
+    make_crew(seeded_engine, "crew-a")
+    row = make_assignment(seeded_engine, "as1")
     assert row["state"] == "booked"
     seeded_engine.transition("assignment", "as1", "on_site", "boss")
     assert seeded_engine.transition("assignment", "as1", "done", "boss")["state"] == "done"
