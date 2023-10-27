@@ -242,9 +242,11 @@ def cli_staff(run_cli: RunCli, staff_id: str, name: str, role: str) -> None:
     assert code == 0, err
 
 
-def cli_customer(run_cli: RunCli, email: str = "a@acme.example", credit: str = "0") -> None:
-    """Create the standard Acme customer through the CLI."""
-    code, _, err = run_cli(
+def cli_customer_attempt(
+    run_cli: RunCli, credit: str = "0", actor: str | None = "boss", email: str = "a@acme.example"
+) -> tuple[int, str, str]:
+    """Attempt the standard Acme customer creation, returning the answer."""
+    return run_cli(
         "customer",
         "create",
         "acme",
@@ -256,7 +258,13 @@ def cli_customer(run_cli: RunCli, email: str = "a@acme.example", credit: str = "
         email,
         "--credit-limit-cents",
         credit,
+        actor=actor,
     )
+
+
+def cli_customer(run_cli: RunCli, email: str = "a@acme.example", credit: str = "0") -> None:
+    """Create the standard Acme customer through the CLI."""
+    code, _, err = cli_customer_attempt(run_cli, credit=credit, email=email)
     assert code == 0, err
 
 
