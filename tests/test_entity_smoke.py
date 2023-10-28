@@ -8,6 +8,7 @@ from tests.conftest import (
     make_project,
     make_quote,
     make_survey,
+    seed_payload,
 )
 
 SAMPLES: list[tuple[str, str, dict[str, str]]] = [
@@ -27,18 +28,8 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "connection_fee_cents": "10.00",
         },
     ),
-    ("crew", "crew-a", {"name": "Alpha", "lead_id": "boss", "size": "4", "specialism": "roof"}),
-    (
-        "assignment",
-        "as1",
-        {
-            "project_id": "pr1",
-            "crew_id": "crew-a",
-            "starts_on": "2027-02-01",
-            "ends_on": "2027-02-05",
-            "role": "install",
-        },
-    ),
+    ("crew", "crew-a", seed_payload("crew")),
+    ("assignment", "as1", seed_payload("assignment")),
     (
         "commissioning_test",
         "ct1",
@@ -76,54 +67,11 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "rows_accepted": "31",
         },
     ),
-    (
-        "meter_reading",
-        "mr1",
-        {
-            "site_id": "site1",
-            "channel": "generation",
-            "reading_on": "2027-03-15",
-            "energy_wh": "42000",
-            "quality": "measured",
-        },
-    ),
-    (
-        "fault_ticket",
-        "ft1",
-        {
-            "site_id": "site1",
-            "category": "inverter",
-            "severity": "major",
-            "summary": "Offline",
-            "reported_on": "2027-04-01",
-            "due_on": "2027-04-03",
-            "lost_yield_wh": "1000",
-        },
-    ),
-    (
-        "maintenance_plan",
-        "mp1",
-        {
-            "site_id": "site1",
-            "kind": "cleaning",
-            "interval_days": "180",
-            "next_due_on": "2027-09-01",
-            "visit_price_cents": "150.00",
-        },
-    ),
+    ("meter_reading", "mr1", seed_payload("meter_reading")),
+    ("fault_ticket", "ft1", seed_payload("fault_ticket")),
+    ("maintenance_plan", "mp1", seed_payload("maintenance_plan")),
     ("maintenance_visit", "mv1", {"plan_id": "mp1", "scheduled_on": "2027-09-01"}),
-    (
-        "warranty",
-        "w1",
-        {
-            "site_id": "site1",
-            "component": "panel",
-            "manufacturer": "Helios",
-            "starts_on": "2027-02-12",
-            "expires_on": "2052-02-12",
-            "cover_limit_cents": "100.00",
-        },
-    ),
+    ("warranty", "w1", seed_payload("warranty", starts_on="2027-02-12", expires_on="2052-02-12")),
     (
         "rma",
         "rma1",
@@ -134,47 +82,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "claim_value_cents": "100.00",
         },
     ),
-    (
-        "spare_part",
-        "mc4",
-        {
-            "sku": "MC4-SET",
-            "description": "MC4 pair",
-            "category": "connector",
-            "reorder_level": "5",
-            "unit_cost_cents": "3.50",
-        },
-    ),
-    (
-        "stock_movement",
-        "sm1",
-        {"part_id": "mc4", "kind": "receipt", "quantity_delta": "50", "moved_on": "2027-04-02"},
-    ),
-    (
-        "milestone",
-        "ms1",
-        {
-            "project_id": "pr1",
-            "label": "Signing",
-            "share_bp": "3000",
-            "amount_cents": "2700.00",
-            "due_on": "2027-02-01",
-            "trigger": "signing",
-        },
-    ),
-    (
-        "invoice",
-        "inv1",
-        {
-            "customer_id": "acme",
-            "number": "INV-001",
-            "subtotal_cents": "100.00",
-            "tax_bp": "2000",
-            "total_cents": "120.00",
-            "issued_on": "2027-02-12",
-            "due_on": "2027-03-14",
-        },
-    ),
+    ("spare_part", "mc4", seed_payload("spare_part")),
+    ("stock_movement", "sm1", seed_payload("stock_movement")),
+    ("milestone", "ms1", seed_payload("milestone")),
+    ("invoice", "inv1", seed_payload("invoice")),
     (
         "payment",
         "pay1",
@@ -195,7 +106,7 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "storage_ref": "files/contract.pdf",
         },
     ),
-    ("task", "t1", {"title": "Chase", "due_on": "2027-01-15", "priority": "normal"}),
+    ("task", "t1", seed_payload("task")),
     (
         "safety_permit",
         "sp1",
@@ -231,11 +142,7 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "array_w": "9900",
         },
     ),
-    (
-        "monitoring_alert",
-        "al1",
-        {"site_id": "site1", "kind": "offline", "raised_on": "2027-04-01", "lost_yield_wh": "1000"},
-    ),
+    ("monitoring_alert", "al1", seed_payload("monitoring_alert")),
     (
         "quote_line",
         "ql1",
@@ -248,19 +155,7 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "line_total_cents": "2280.00",
         },
     ),
-    (
-        "yield_estimate",
-        "ye1",
-        {
-            "site_id": "site1",
-            "survey_id": "sv1",
-            "capacity_w": "10000",
-            "specific_yield_wh_per_w": "1500",
-            "system_loss_bp": "1400",
-            "annual_yield_wh": "11610000",
-            "confidence_bp": "9000",
-        },
-    ),
+    ("yield_estimate", "ye1", seed_payload("yield_estimate")),
     (
         "service_contract",
         "sc1",
@@ -277,42 +172,9 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "auto_renew": "true",
         },
     ),
-    (
-        "sla_credit",
-        "sla1",
-        {
-            "contract_id": "sc1",
-            "period_start": "2027-03-01",
-            "period_end": "2027-03-31",
-            "measured_availability_bp": "9750",
-            "target_availability_bp": "9900",
-            "credit_cents": "60.00",
-            "reason": "Inverter outage",
-        },
-    ),
-    (
-        "performance_guarantee",
-        "pg1",
-        {
-            "contract_id": "sc1",
-            "guaranteed_yield_wh": "11000000",
-            "measurement_years": "1",
-            "shortfall_rate_bp": "5000",
-            "cap_cents": "1000.00",
-            "assessed_on": "2028-03-01",
-        },
-    ),
-    (
-        "contract_renewal",
-        "cr1",
-        {
-            "contract_id": "sc1",
-            "offered_on": "2028-01-15",
-            "new_ends_on": "2029-02-28",
-            "new_annual_fee_cents": "2520.00",
-            "uplift_bp": "500",
-        },
-    ),
+    ("sla_credit", "sla1", seed_payload("sla_credit", reason="Inverter outage")),
+    ("performance_guarantee", "pg1", seed_payload("performance_guarantee")),
+    ("contract_renewal", "cr1", seed_payload("contract_renewal", offered_on="2028-01-15")),
     (
         "supplier",
         "sup1",
@@ -351,17 +213,7 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "line_total_cents": "175.00",
         },
     ),
-    (
-        "goods_receipt",
-        "gr1",
-        {
-            "order_id": "po1",
-            "received_on": "2027-02-20",
-            "received_by_id": "boss",
-            "units_received": "50",
-            "units_rejected": "0",
-        },
-    ),
+    ("goods_receipt", "gr1", seed_payload("goods_receipt", units_received="50")),
     (
         "incident_report",
         "ir1",
@@ -378,14 +230,13 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     (
         "training_record",
         "tr1",
-        {
-            "staff_id": "boss",
-            "course": "working_at_height",
-            "completed_on": "2027-01-10",
-            "expires_on": "2030-01-10",
-            "provider": "HeightSafe",
-            "passed": "true",
-        },
+        seed_payload(
+            "training_record",
+            course="working_at_height",
+            completed_on="2027-01-10",
+            expires_on="2030-01-10",
+            provider="HeightSafe",
+        ),
     ),
     (
         "toolbox_talk",
@@ -402,13 +253,7 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     (
         "ppe_item",
         "ppe1",
-        {
-            "staff_id": "boss",
-            "kind": "harness",
-            "issued_on": "2027-01-15",
-            "inspection_due_on": "2027-07-15",
-            "fit_checked": "true",
-        },
+        seed_payload("ppe_item", issued_on="2027-01-15", inspection_due_on="2027-07-15"),
     ),
 ]
 
