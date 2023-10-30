@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from solarline import audit, permissions
+from solarline import audit, contracts, permissions
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError, RefusalError
 from solarline.validation import format_cents
@@ -55,6 +55,18 @@ def import_records(
                 if key not in ("id", "state", "created_by", "created_at", "updated_at")
                 and value is not None
             }
+            violations = contracts.validate_record(entity, record)
+            if violations:
+                failures.append(
+                    {
+                        "index": index,
+                        "id": record_id,
+                        "code": "schema_violation",
+                        "message": "; ".join(f"{v['field']}: {v['message']}" for v in violations),
+                        "violations": violations,
+                    }
+                )
+                continue
             try:
                 # Cents round-trip as decimal strings at the boundary;
                 # a malformed value fails this row, not the import.
