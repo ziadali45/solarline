@@ -46,7 +46,7 @@ def test_import_partial_failures_reported(seeded_engine: Engine) -> None:
     assert result["imported"] == ["globex", "initech"]
     assert len(result["failures"]) == 1
     assert result["failures"][0]["id"] == "bad"
-    assert result["failures"][0]["code"] == "bad_value"
+    assert result["failures"][0]["code"] == "schema_violation"
     # Cents round-trip: 100000 cents stays 100000, not 10000000.
     assert seeded_engine.show("customer", "globex", "boss")["credit_limit_cents"] == 100000
 
@@ -107,4 +107,4 @@ def test_import_malformed_cents_fails_one_row(seeded_engine: Engine) -> None:
     )
     assert result["imported"] == []
     failures = result["failures"]
-    assert isinstance(failures, list) and failures[0]["code"] == "bad_value"
+    assert isinstance(failures, list) and failures[0]["code"] == "schema_violation"
