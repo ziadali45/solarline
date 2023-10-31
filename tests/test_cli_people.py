@@ -70,3 +70,12 @@ def test_audit_trail_records_mutations(run_cli: RunCli) -> None:
     assert isinstance(rows, list) and rows
     assert rows[0]["action"] == "create"
     assert rows[0]["actor"] == "boss"
+
+
+def test_healthcheck_alias_matches_health(run_cli: RunCli) -> None:
+    assert run_cli("init")[0] == 0
+    code, out, _ = run_cli("--json", "healthcheck")
+    assert code == 0
+    payload = as_json(out)
+    assert isinstance(payload, dict)
+    assert payload["status"] == "ok"

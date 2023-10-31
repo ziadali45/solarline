@@ -84,8 +84,8 @@ Secrets come from the environment only; see `docs/security.md`.
 
 ## Health and metrics
 
-`solarline health` reports version and schema state as JSON with
-`--json`, suitable for container healthchecks. `solarline metrics`
+`solarline health` (alias `healthcheck`, the container probe) reports
+version and schema state as JSON with `--json`. `solarline metrics`
 emits operational gauges (schema version, record counts, open fault
 tickets, unpaid invoices, metered generation) in Prometheus text
 exposition format, or JSON with `--json`; it requires a read seat
