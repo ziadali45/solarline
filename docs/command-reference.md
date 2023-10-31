@@ -4,7 +4,7 @@ Generated from the entity catalog by `tools/command_reference.py`.
 
 Global options: `--db PATH`, `--actor NAME`, `--json`.
 
-System commands: `init`, `health`, `metrics`, `audit`, `report <name>`,
+System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <name>`,
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 

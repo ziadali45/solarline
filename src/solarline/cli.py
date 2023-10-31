@@ -51,6 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="create or migrate the database")
     sub.add_parser("health", help="report database and schema health")
+    sub.add_parser("healthcheck", help="container healthcheck probe (health alias)")
     sub.add_parser("metrics", help="operational gauges, Prometheus text or JSON")
 
     audit_parser = sub.add_parser("audit", help="show the audit trail")
@@ -226,7 +227,7 @@ def run(args: argparse.Namespace) -> int:
                 args.json,
             )
             return 0
-        if args.command == "health":
+        if args.command in ("health", "healthcheck"):
             _emit(observability.health(store), args.json)
             return 0
         if args.command == "metrics":
