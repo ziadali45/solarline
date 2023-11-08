@@ -1,6 +1,5 @@
 """Vegetation growth, clearance and land-management tests."""
 
-from tests.conftest import refuses
 from solarline.vegetation_math import (
     biomass_yield_kg,
     clearance_margin_mm,
@@ -15,6 +14,7 @@ from solarline.vegetation_math import (
     root_setback_margin_mm,
     vegetation_shading_loss_bp,
 )
+from tests.conftest import refuses
 
 
 def test_growth_timing() -> None:
