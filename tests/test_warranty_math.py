@@ -1,6 +1,5 @@
 """Exact-value tests for warranty cover arithmetic."""
 
-from tests.conftest import refuses
 from solarline.warranty_math import (
     claim_cover_remaining_cents,
     claim_rate_bp,
@@ -15,6 +14,7 @@ from solarline.warranty_math import (
     salvage_value_cents,
     warranty_accrual_cents,
 )
+from tests.conftest import refuses
 
 
 def test_cover_remaining_and_utilisation() -> None:
