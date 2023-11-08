@@ -82,6 +82,8 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
             "claim_value_cents": "100.00",
         },
     ),
+    ("rma_shipment", "ship1", seed_payload("rma_shipment")),
+    ("claim_assessment", "ca1", seed_payload("claim_assessment")),
     ("spare_part", "mc4", seed_payload("spare_part")),
     ("stock_movement", "sm1", seed_payload("stock_movement")),
     ("milestone", "ms1", seed_payload("milestone")),

@@ -42,6 +42,23 @@ States: listed, preferred, discontinued, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## claim_assessment
+
+States: draft, issued, disputed, settled, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| warranty_id | ref:warranty | yes |
+| rma_id | ref:rma | no |
+| assessor_id | ref:staff | yes |
+| assessed_on | date | yes |
+| decision | enum:covered/part_covered/refused | yes |
+| assessed_value_cents | cents | yes |
+| deductible_cents | cents | yes |
+| rationale | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## commissioning_test
 
 States: recorded, passed, failed, retest.
@@ -486,6 +503,23 @@ States: raised, approved, shipped, replaced, rejected, closed.
 | raised_on | date | yes |
 | manufacturer_reference | text | no |
 | claim_value_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## rma_shipment
+
+States: booked, in_transit, delivered, lost, returned.
+
+| Field | Kind | Required |
+|---|---|---|
+| rma_id | ref:rma | yes |
+| direction | enum:outbound/inbound | yes |
+| carrier | text | yes |
+| tracking_reference | text | yes |
+| shipped_on | date | yes |
+| expected_on | date | yes |
+| freight_cents | cents | yes |
+| units | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 

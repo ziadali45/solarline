@@ -430,6 +430,26 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "cap_cents": "1000.00",
         "assessed_on": "2028-03-01",
     },
+    "rma_shipment": {
+        "rma_id": "rma1",
+        "direction": "outbound",
+        "carrier": "FastFreight",
+        "tracking_reference": "FF-100",
+        "shipped_on": "2027-04-05",
+        "expected_on": "2027-04-09",
+        "freight_cents": "45.00",
+        "units": "1",
+    },
+    "claim_assessment": {
+        "warranty_id": "w1",
+        "rma_id": "rma1",
+        "assessor_id": "boss",
+        "assessed_on": "2027-04-03",
+        "decision": "covered",
+        "assessed_value_cents": "100.00",
+        "deductible_cents": "0.00",
+        "rationale": "Manufacturing defect confirmed",
+    },
     "goods_receipt": {
         "order_id": "po1",
         "received_on": "2027-02-20",
@@ -535,3 +555,11 @@ def make_performance_guarantee(
 
 def make_goods_receipt(engine: Engine, record_id: str = "gr1", **over: str) -> dict[str, object]:
     return _make(engine, "goods_receipt", record_id, SEED_DEFAULTS["goods_receipt"], over)
+
+
+def make_rma_shipment(engine: Engine, record_id: str = "ship1", **over: str) -> dict[str, object]:
+    return _make(engine, "rma_shipment", record_id, SEED_DEFAULTS["rma_shipment"], over)
+
+
+def make_claim_assessment(engine: Engine, record_id: str = "ca1", **over: str) -> dict[str, object]:
+    return _make(engine, "claim_assessment", record_id, SEED_DEFAULTS["claim_assessment"], over)
