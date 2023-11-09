@@ -27,6 +27,7 @@ from solarline import (
     services_contracts,
     services_design,
     services_procurement,
+    services_returns,
     services_safety,
     transfer,
 )
@@ -153,6 +154,22 @@ def build_parser() -> argparse.ArgumentParser:
         "expire-training", help="expire lapsed training records"
     )
     expire_training_parser.add_argument("--as-of", required=True)
+
+    approve_rma_parser = sub.add_parser("approve-rma", help="approve RMA on issued assessment")
+    approve_rma_parser.add_argument("rma_id")
+    approve_rma_parser.add_argument("assessment_id")
+
+    ship_rma_parser = sub.add_parser("ship-rma", help="book outbound RMA shipment")
+    ship_rma_parser.add_argument("rma_id")
+    ship_rma_parser.add_argument("shipment_id")
+    ship_rma_parser.add_argument("--carrier", required=True)
+    ship_rma_parser.add_argument("--tracking-reference", required=True)
+    ship_rma_parser.add_argument("--shipped-on", required=True)
+    ship_rma_parser.add_argument("--expected-on", required=True)
+    ship_rma_parser.add_argument("--freight-cents", type=int, required=True)
+
+    settle_parser = sub.add_parser("settle-assessment", help="settle a claim assessment")
+    settle_parser.add_argument("assessment_id")
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -378,6 +395,34 @@ def run(args: argparse.Namespace) -> int:
         if args.command == "apply-sla-credit":
             _emit(
                 services_contracts.apply_sla_credit(engine, args.credit_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "approve-rma":
+            _emit(
+                services_returns.approve_rma(engine, args.rma_id, args.assessment_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "ship-rma":
+            _emit(
+                services_returns.ship_rma(
+                    engine,
+                    args.rma_id,
+                    args.shipment_id,
+                    args.carrier,
+                    args.tracking_reference,
+                    args.shipped_on,
+                    args.expected_on,
+                    args.freight_cents,
+                    _actor(args),
+                ),
+                args.json,
+            )
+            return 0
+        if args.command == "settle-assessment":
+            _emit(
+                services_returns.settle_assessment(engine, args.assessment_id, _actor(args)),
                 args.json,
             )
             return 0
