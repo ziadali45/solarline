@@ -39,6 +39,7 @@ from solarline.reports_ops import (
     task_book,
     training_book,
 )
+from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.store import Row, Store
 from solarline.validation import escape_like, parse_date
 from solarline.yield_math import performance_ratio_bp
@@ -310,6 +311,8 @@ REPORTS = (
     "surveys",
     "grid",
     "returns",
+    "rma-logistics",
+    "claim-decisions",
 )
 
 
@@ -388,4 +391,8 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return grid_book(store, as_of)
     if name == "returns":
         return rma_book(store, as_of)
+    if name == "rma-logistics":
+        return rma_logistics_book(store, as_of)
+    if name == "claim-decisions":
+        return claim_decision_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")

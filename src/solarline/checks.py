@@ -255,6 +255,39 @@ CHECKS: tuple[Check, ...] = (
           )
         """,
     ),
+    Check(
+        "assessment_over_cover_limit",
+        "Assessed value stays within the warranty cover limit",
+        """
+        SELECT a.id AS record_id, w.cover_limit_cents AS expected,
+               a.assessed_value_cents AS actual
+        FROM claim_assessment a
+        JOIN warranty w ON w.id = a.warranty_id
+        WHERE a.state IN ('issued', 'disputed', 'settled')
+          AND a.assessed_value_cents > w.cover_limit_cents
+        """,
+    ),
+    Check(
+        "shipment_delivered_rma_open",
+        "Delivered inbound shipments have replaced or closed RMAs",
+        """
+        SELECT s.id AS record_id, 'replaced' AS expected, r.state AS actual
+        FROM rma_shipment s
+        JOIN rma r ON r.id = s.rma_id
+        WHERE s.direction = 'inbound' AND s.state = 'delivered'
+          AND r.state NOT IN ('replaced', 'closed')
+        """,
+    ),
+    Check(
+        "shipment_overdue_in_transit",
+        "In-transit shipments have not passed their expected date",
+        """
+        SELECT id AS record_id, expected_on AS expected, ? AS actual
+        FROM rma_shipment
+        WHERE state = 'in_transit' AND expected_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
