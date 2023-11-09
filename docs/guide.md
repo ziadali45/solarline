@@ -274,3 +274,14 @@ solarline --db $DB --actor boss report grid --as-of 2027-02-15
 ```bash
 solarline --db $DB --actor boss report returns --as-of 2027-02-15
 ```
+
+## 22. Returns logistics and claim decisions
+
+```bash
+solarline --db $DB --actor boss report rma-logistics --as-of 2027-04-06
+solarline --db $DB --actor boss report claim-decisions --as-of 2027-04-06
+```
+
+An RMA is approved only against an issued covered assessment,
+shipped as a tracked outbound shipment, and settled once the
+replacement has landed; refused assessments close the RMA instead.
