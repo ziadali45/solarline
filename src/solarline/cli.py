@@ -26,6 +26,7 @@ from solarline import (
     services,
     services_contracts,
     services_design,
+    services_dispatch,
     services_procurement,
     services_returns,
     services_safety,
@@ -170,6 +171,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     settle_parser = sub.add_parser("settle-assessment", help="settle a claim assessment")
     settle_parser.add_argument("assessment_id")
+
+    dispatch_parser = sub.add_parser("execute-dispatch", help="execute a dispatch event")
+    dispatch_parser.add_argument("schedule_id")
+    dispatch_parser.add_argument("event_id")
+    dispatch_parser.add_argument("--event-on", required=True)
+    dispatch_parser.add_argument("--direction", required=True)
+    dispatch_parser.add_argument("--energy-wh", type=int, required=True)
+    dispatch_parser.add_argument("--peak-power-w", type=int, required=True)
+    dispatch_parser.add_argument("--starting-soc-bp", type=int, required=True)
+    dispatch_parser.add_argument("--ending-soc-bp", type=int, required=True)
+    dispatch_parser.add_argument("--revenue-cents", type=int, required=True)
+    dispatch_parser.add_argument("--trigger", required=True)
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -423,6 +436,25 @@ def run(args: argparse.Namespace) -> int:
         if args.command == "settle-assessment":
             _emit(
                 services_returns.settle_assessment(engine, args.assessment_id, _actor(args)),
+                args.json,
+            )
+            return 0
+        if args.command == "execute-dispatch":
+            _emit(
+                services_dispatch.execute_dispatch(
+                    engine,
+                    args.schedule_id,
+                    args.event_id,
+                    args.event_on,
+                    args.direction,
+                    args.energy_wh,
+                    args.peak_power_w,
+                    args.starting_soc_bp,
+                    args.ending_soc_bp,
+                    args.revenue_cents,
+                    args.trigger,
+                    _actor(args),
+                ),
                 args.json,
             )
             return 0
