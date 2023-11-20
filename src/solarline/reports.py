@@ -11,6 +11,7 @@ from typing import Any
 
 from solarline.engine import Catalog
 from solarline.errors import InputError
+from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
 from solarline.reports_ops import (
     ageing_book,
@@ -313,6 +314,7 @@ REPORTS = (
     "returns",
     "rma-logistics",
     "claim-decisions",
+    "dispatch",
 )
 
 
@@ -395,4 +397,6 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return rma_logistics_book(store, as_of)
     if name == "claim-decisions":
         return claim_decision_book(store, as_of)
+    if name == "dispatch":
+        return dispatch_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
