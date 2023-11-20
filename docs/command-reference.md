@@ -117,6 +117,42 @@ States: prospect, active, on_hold, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## dispatch_event
+
+States: planned, executed, curtailed, failed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| schedule_id | ref:dispatch_schedule | yes |
+| event_on | date | yes |
+| direction | enum:charge/discharge/reserve_hold | yes |
+| energy_wh | int | yes |
+| peak_power_w | int | yes |
+| starting_soc_bp | bp | yes |
+| ending_soc_bp | bp | yes |
+| revenue_cents | cents | yes |
+| trigger | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## dispatch_schedule
+
+States: draft, active, suspended, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| battery_model_id | ref:battery_model | yes |
+| valid_from | date | yes |
+| valid_until | date | yes |
+| strategy | enum:peak_shaving/arbitrage/reserve/self_consumption | yes |
+| charge_window_start_minute | int | yes |
+| discharge_window_start_minute | int | yes |
+| reserve_floor_bp | bp | yes |
+| max_cycles_per_day | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## document
 
 States: filed, superseded, archived.
