@@ -285,3 +285,13 @@ solarline --db $DB --actor boss report claim-decisions --as-of 2027-04-06
 An RMA is approved only against an issued covered assessment,
 shipped as a tracked outbound shipment, and settled once the
 replacement has landed; refused assessments close the RMA instead.
+
+## 23. Battery dispatch
+
+```bash
+solarline --db $DB --actor boss report dispatch --as-of 2027-04-06
+```
+
+Dispatch executes only against an active schedule inside its
+validity window, above the reserve floor and inside the daily
+cycle budget; breaches are refused, never clipped.

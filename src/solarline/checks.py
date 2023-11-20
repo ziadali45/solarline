@@ -288,6 +288,28 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "dispatch_reserve_floor_breach",
+        "Executed discharges respect the schedule reserve floor",
+        """
+        SELECT e.id AS record_id, s.reserve_floor_bp AS expected,
+               e.ending_soc_bp AS actual
+        FROM dispatch_event e
+        JOIN dispatch_schedule s ON s.id = e.schedule_id
+        WHERE e.state = 'executed' AND e.direction = 'discharge'
+          AND e.ending_soc_bp < s.reserve_floor_bp
+        """,
+    ),
+    Check(
+        "dispatch_schedule_expired_active",
+        "Active dispatch schedules have not passed their validity end",
+        """
+        SELECT id AS record_id, valid_until AS expected, ? AS actual
+        FROM dispatch_schedule
+        WHERE state = 'active' AND valid_until < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
