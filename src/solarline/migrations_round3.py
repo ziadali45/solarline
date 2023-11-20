@@ -40,4 +40,33 @@ MIGRATIONS_ROUND3: list[Migration] = [
             ),
         ),
     ),
+    (
+        20,
+        (
+            entity_table(
+                "dispatch_schedule",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "battery_model_id TEXT NOT NULL REFERENCES battery_model(id),\n        "
+                "valid_from TEXT NOT NULL,\n        "
+                "valid_until TEXT NOT NULL,\n        "
+                "strategy TEXT NOT NULL,\n        "
+                "charge_window_start_minute INTEGER NOT NULL,\n        "
+                "discharge_window_start_minute INTEGER NOT NULL,\n        "
+                "reserve_floor_bp INTEGER NOT NULL,\n        "
+                "max_cycles_per_day INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "dispatch_event",
+                "schedule_id TEXT NOT NULL REFERENCES dispatch_schedule(id),\n        "
+                "event_on TEXT NOT NULL,\n        "
+                "direction TEXT NOT NULL,\n        "
+                "energy_wh INTEGER NOT NULL,\n        "
+                "peak_power_w INTEGER NOT NULL,\n        "
+                "starting_soc_bp INTEGER NOT NULL,\n        "
+                "ending_soc_bp INTEGER NOT NULL,\n        "
+                "revenue_cents INTEGER NOT NULL,\n        "
+                "trigger TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
