@@ -7,6 +7,8 @@ from solarline import (
     catalog_billing,
     catalog_commissioning,
     catalog_contracts,
+    catalog_dispatch,
+    catalog_dispatch,
     catalog_equipment,
     catalog_maintenance,
     catalog_metering,

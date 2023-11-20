@@ -84,6 +84,8 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("rma_shipment", "ship1", seed_payload("rma_shipment")),
     ("claim_assessment", "ca1", seed_payload("claim_assessment")),
+    ("dispatch_schedule", "ds1", seed_payload("dispatch_schedule")),
+    ("dispatch_event", "de1", seed_payload("dispatch_event")),
     ("spare_part", "mc4", seed_payload("spare_part")),
     ("stock_movement", "sm1", seed_payload("stock_movement")),
     ("milestone", "ms1", seed_payload("milestone")),

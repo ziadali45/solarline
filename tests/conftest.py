@@ -450,6 +450,28 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "deductible_cents": "0.00",
         "rationale": "Manufacturing defect confirmed",
     },
+    "dispatch_schedule": {
+        "site_id": "site1",
+        "battery_model_id": "bat10",
+        "valid_from": "2027-04-01",
+        "valid_until": "2027-09-30",
+        "strategy": "peak_shaving",
+        "charge_window_start_minute": "600",
+        "discharge_window_start_minute": "1020",
+        "reserve_floor_bp": "2000",
+        "max_cycles_per_day": "1",
+    },
+    "dispatch_event": {
+        "schedule_id": "ds1",
+        "event_on": "2027-04-02",
+        "direction": "discharge",
+        "energy_wh": "8000",
+        "peak_power_w": "5000",
+        "starting_soc_bp": "9000",
+        "ending_soc_bp": "2000",
+        "revenue_cents": "12.00",
+        "trigger": "evening_peak",
+    },
     "goods_receipt": {
         "order_id": "po1",
         "received_on": "2027-02-20",
@@ -563,3 +585,13 @@ def make_rma_shipment(engine: Engine, record_id: str = "ship1", **over: str) -> 
 
 def make_claim_assessment(engine: Engine, record_id: str = "ca1", **over: str) -> dict[str, object]:
     return _make(engine, "claim_assessment", record_id, SEED_DEFAULTS["claim_assessment"], over)
+
+
+def make_dispatch_schedule(
+    engine: Engine, record_id: str = "ds1", **over: str
+) -> dict[str, object]:
+    return _make(engine, "dispatch_schedule", record_id, SEED_DEFAULTS["dispatch_schedule"], over)
+
+
+def make_dispatch_event(engine: Engine, record_id: str = "de1", **over: str) -> dict[str, object]:
+    return _make(engine, "dispatch_event", record_id, SEED_DEFAULTS["dispatch_event"], over)
