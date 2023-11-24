@@ -295,3 +295,12 @@ solarline --db $DB --actor boss report dispatch --as-of 2027-04-06
 Dispatch executes only against an active schedule inside its
 validity window, above the reserve floor and inside the daily
 cycle budget; breaches are refused, never clipped.
+
+## 24. Customer portal
+
+```bash
+solarline --db $DB --actor boss report portal --as-of 2027-04-06
+```
+
+Exports generate only for customers with active portal access and
+carry a checksum over the exported record ids.

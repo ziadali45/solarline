@@ -310,6 +310,25 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "portal_access_expired_active",
+        "Active portal grants have not passed their expiry date",
+        """
+        SELECT id AS record_id, expires_on AS expected, ? AS actual
+        FROM portal_access
+        WHERE state = 'active' AND expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "portal_export_period_inverted",
+        "Portal export periods end on or after they start",
+        """
+        SELECT id AS record_id, period_start AS expected, period_end AS actual
+        FROM portal_export
+        WHERE period_end < period_start
+        """,
+    ),
 )
 
 
