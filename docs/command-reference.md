@@ -430,6 +430,38 @@ States: draft, submitted, approved, rejected, expired, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## portal_access
+
+States: invited, active, suspended, revoked, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| contact_email | text | yes |
+| scope | enum:site_view/billing/full | yes |
+| granted_on | date | yes |
+| expires_on | date | yes |
+| mfa_enrolled | bool | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## portal_export
+
+States: queued, generated, downloaded, expired, failed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| site_id | ref:site | no |
+| kind | enum:generation/billing/maintenance/documents | yes |
+| period_start | date | yes |
+| period_end | date | yes |
+| row_count | int | yes |
+| checksum | text | yes |
+| generated_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## ppe_item
 
 States: issued, in_inspection, condemned, returned, cancelled.
