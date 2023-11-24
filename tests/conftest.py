@@ -472,6 +472,24 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "revenue_cents": "12.00",
         "trigger": "evening_peak",
     },
+    "portal_access": {
+        "customer_id": "acme",
+        "contact_email": "ops@acme.example",
+        "scope": "full",
+        "granted_on": "2027-04-01",
+        "expires_on": "2028-04-01",
+        "mfa_enrolled": "true",
+    },
+    "portal_export": {
+        "customer_id": "acme",
+        "site_id": "site1",
+        "kind": "generation",
+        "period_start": "2027-03-01",
+        "period_end": "2027-03-31",
+        "row_count": "31",
+        "checksum": "sha256:abc123",
+        "generated_on": "2027-04-02",
+    },
     "goods_receipt": {
         "order_id": "po1",
         "received_on": "2027-02-20",
@@ -595,3 +613,11 @@ def make_dispatch_schedule(
 
 def make_dispatch_event(engine: Engine, record_id: str = "de1", **over: str) -> dict[str, object]:
     return _make(engine, "dispatch_event", record_id, SEED_DEFAULTS["dispatch_event"], over)
+
+
+def make_portal_access(engine: Engine, record_id: str = "pa1", **over: str) -> dict[str, object]:
+    return _make(engine, "portal_access", record_id, SEED_DEFAULTS["portal_access"], over)
+
+
+def make_portal_export(engine: Engine, record_id: str = "pe1", **over: str) -> dict[str, object]:
+    return _make(engine, "portal_export", record_id, SEED_DEFAULTS["portal_export"], over)

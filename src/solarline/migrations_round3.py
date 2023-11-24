@@ -69,4 +69,29 @@ MIGRATIONS_ROUND3: list[Migration] = [
             ),
         ),
     ),
+    (
+        21,
+        (
+            entity_table(
+                "portal_access",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "contact_email TEXT NOT NULL,\n        "
+                "scope TEXT NOT NULL,\n        "
+                "granted_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "mfa_enrolled INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "portal_export",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "site_id TEXT REFERENCES site(id),\n        "
+                "kind TEXT NOT NULL,\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "period_end TEXT NOT NULL,\n        "
+                "row_count INTEGER NOT NULL,\n        "
+                "checksum TEXT NOT NULL,\n        "
+                "generated_on TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
