@@ -40,6 +40,7 @@ from solarline.reports_ops import (
     task_book,
     training_book,
 )
+from solarline.reports_portal import portal_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.store import Row, Store
 from solarline.validation import escape_like, parse_date
@@ -315,6 +316,7 @@ REPORTS = (
     "rma-logistics",
     "claim-decisions",
     "dispatch",
+    "portal",
 )
 
 
@@ -399,4 +401,6 @@ def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
         return claim_decision_book(store, as_of)
     if name == "dispatch":
         return dispatch_book(store, as_of)
+    if name == "portal":
+        return portal_book(store, as_of)
     raise InputError("unknown_report", f"unknown report: {name}")
