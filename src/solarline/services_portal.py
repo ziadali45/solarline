@@ -16,11 +16,15 @@ from solarline.errors import RefusalError
 from solarline.store import Row
 from solarline.validation import parse_date
 
-_KIND_SOURCES = {
-    "generation": ("meter_reading", "reading_on"),
-    "billing": ("invoice", "issued_on"),
-    "maintenance": ("maintenance_visit", "scheduled_on"),
-    "documents": ("document", "substr(created_at, 1, 10)"),
+_KIND_QUERIES = {
+    "generation": ("SELECT id FROM meter_reading WHERE reading_on BETWEEN ? AND ? ORDER BY id"),
+    "billing": "SELECT id FROM invoice WHERE issued_on BETWEEN ? AND ? ORDER BY id",
+    "maintenance": (
+        "SELECT id FROM maintenance_visit WHERE scheduled_on BETWEEN ? AND ? ORDER BY id"
+    ),
+    "documents": (
+        "SELECT id FROM document WHERE substr(created_at, 1, 10) BETWEEN ? AND ? ORDER BY id"
+    ),
 }
 
 
@@ -46,7 +50,7 @@ def generate_export(
     end = parse_date("period_end", period_end)
     if end < start:
         raise RefusalError("period_inverted", f"{end} is before {start}")
-    if kind not in _KIND_SOURCES:
+    if kind not in _KIND_QUERIES:
         raise RefusalError("unknown_export_kind", f"unknown export kind: {kind}")
     with engine.store.transaction():
         access = engine.store.aggregate(
@@ -59,11 +63,7 @@ def generate_export(
                 "no_active_portal_access",
                 f"customer {customer_id} has no active portal access",
             )
-        table, date_column = _KIND_SOURCES[kind]
-        rows = engine.store.query(
-            f"SELECT id FROM {table} WHERE {date_column} BETWEEN ? AND ? ORDER BY id",
-            (start, end),
-        )
+        rows = engine.store.query(_KIND_QUERIES[kind], (start, end))
         checksum = hashlib.sha256(json.dumps([row["id"] for row in rows]).encode()).hexdigest()
         payload: dict[str, str] = {
             "customer_id": customer_id,

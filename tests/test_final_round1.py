@@ -6,8 +6,8 @@ from solarline.schema import latest_version
 
 
 def test_version_and_schema() -> None:
-    assert __version__ == "0.1.0"
-    assert latest_version() == 18
+    assert __version__ == "0.2.0"
+    assert latest_version() == 21
 
 
 def test_catalog_areas_present() -> None:
@@ -47,9 +47,9 @@ def test_catalog_areas_present() -> None:
 
 
 def test_reports_and_checks_declared() -> None:
-    assert len(reports.REPORTS) == 37
-    assert len(checks.CHECKS) == 21
-    assert len({check.name for check in checks.CHECKS}) == 21
+    assert len(reports.REPORTS) == 41
+    assert len(checks.CHECKS) == 28
+    assert len({check.name for check in checks.CHECKS}) == 28
 
 
 def test_every_entity_has_lifecycle_and_seats() -> None:
