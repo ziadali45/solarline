@@ -7,12 +7,7 @@ and durations are whole days.  Signed margins stay signed.
 """
 
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-)
+from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "biomass_yield_kg",
