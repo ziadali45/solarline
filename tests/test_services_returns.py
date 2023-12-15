@@ -5,20 +5,11 @@ import pytest
 from solarline import services_returns
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import RunCli, create, make_claim_assessment, make_warranty
+from tests.conftest import RunCli, make_claim_assessment, seed_warranty_rma
 
 
 def _seed_rma(engine: Engine) -> None:
-    make_warranty(engine, starts_on="2027-02-12", expires_on="2052-02-12")
-    create(
-        engine,
-        "rma",
-        "rma1",
-        warranty_id="w1",
-        fault_summary="Cracked",
-        raised_on="2027-04-01",
-        claim_value_cents="100.00",
-    )
+    seed_warranty_rma(engine)
 
 
 def test_approve_ship_settle_round_trip(seeded_engine: Engine) -> None:

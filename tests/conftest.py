@@ -621,3 +621,30 @@ def make_portal_access(engine: Engine, record_id: str = "pa1", **over: str) -> d
 
 def make_portal_export(engine: Engine, record_id: str = "pe1", **over: str) -> dict[str, object]:
     return _make(engine, "portal_export", record_id, SEED_DEFAULTS["portal_export"], over)
+
+
+def seed_warranty_rma(engine: Engine) -> None:
+    """Warranty w1 with raised RMA rma1, the returns base state."""
+    make_warranty(engine, starts_on="2027-02-12", expires_on="2052-02-12")
+    create(
+        engine,
+        "rma",
+        "rma1",
+        warranty_id="w1",
+        fault_summary="Cracked",
+        raised_on="2027-04-01",
+        claim_value_cents="100.00",
+    )
+
+
+def seed_active_dispatch(engine: Engine) -> None:
+    """Battery model plus active dispatch schedule ds1."""
+    make_battery(engine)
+    make_dispatch_schedule(engine)
+    engine.transition("dispatch_schedule", "ds1", "active", "boss")
+
+
+def seed_active_portal(engine: Engine) -> None:
+    """Active portal access pa1 for the seeded customer."""
+    make_portal_access(engine)
+    engine.transition("portal_access", "pa1", "active", "boss")

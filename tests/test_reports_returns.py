@@ -3,20 +3,11 @@
 from solarline import checks, reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, make_claim_assessment, make_rma_shipment, make_warranty
+from tests.conftest import make_claim_assessment, make_rma_shipment, seed_warranty_rma
 
 
 def _seed(engine: Engine) -> None:
-    make_warranty(engine, starts_on="2027-02-12", expires_on="2052-02-12")
-    create(
-        engine,
-        "rma",
-        "rma1",
-        warranty_id="w1",
-        fault_summary="Cracked",
-        raised_on="2027-04-01",
-        claim_value_cents="100.00",
-    )
+    seed_warranty_rma(engine)
     make_rma_shipment(engine)
     make_claim_assessment(engine)
     engine.transition("claim_assessment", "ca1", "issued", "boss")
