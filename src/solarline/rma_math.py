@@ -7,12 +7,7 @@ rate with no denominator is unknown, never a fabricated zero.
 """
 
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-)
+from solarline.validation import ceil_div, ratio_bp, require_bp, require_non_negative
 
 __all__ = [
     "approval_rate_bp",
