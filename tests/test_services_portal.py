@@ -6,12 +6,11 @@ from solarline import reports, services_portal
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Store
-from tests.conftest import make_meter_reading, make_portal_access
+from tests.conftest import make_meter_reading, seed_active_portal
 
 
 def _active(engine: Engine) -> None:
-    make_portal_access(engine)
-    engine.transition("portal_access", "pa1", "active", "boss")
+    seed_active_portal(engine)
 
 
 def test_generate_export_counts_and_checksums(seeded_engine: Engine) -> None:

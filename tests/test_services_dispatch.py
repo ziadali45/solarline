@@ -6,13 +6,11 @@ from solarline import reports, services_dispatch
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Store
-from tests.conftest import make_battery, make_dispatch_schedule
+from tests.conftest import seed_active_dispatch
 
 
 def _active(engine: Engine) -> None:
-    make_battery(engine)
-    make_dispatch_schedule(engine)
-    engine.transition("dispatch_schedule", "ds1", "active", "boss")
+    seed_active_dispatch(engine)
 
 
 def _execute(engine: Engine, event_id: str = "de1", ending: int = 2000) -> object:
