@@ -19,12 +19,7 @@ from math import isqrt
 
 # Typed refusals and shared exact-integer guards, as elsewhere.
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-)
+from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "anchor_pullout_margin_n",

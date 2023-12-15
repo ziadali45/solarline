@@ -7,12 +7,7 @@ Models are stated per function; unknown denominators return None.
 """
 
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-)
+from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "break_even_days",
