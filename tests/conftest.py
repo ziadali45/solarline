@@ -505,48 +505,47 @@ def seed_payload(entity: str, **over: str) -> dict[str, str]:
     return {**SEED_DEFAULTS[entity], **over}
 
 
-def make_warranty(engine: Engine, record_id: str = "w1", **over: str) -> dict[str, object]:
-    return _make(engine, "warranty", record_id, SEED_DEFAULTS["warranty"], over)
+_SEED_IDS = {
+    "warranty": "w1",
+    "invoice": "inv1",
+    "milestone": "ms1",
+    "spare_part": "mc4",
+    "stock_movement": "sm1",
+    "meter_reading": "mr1",
+    "yield_estimate": "ye1",
+    "maintenance_plan": "mp1",
+    "fault_ticket": "ft1",
+    "task": "t1",
+    "monitoring_alert": "al1",
+    "training_record": "tr1",
+    "sla_credit": "sla1",
+    "incident_report": "ir1",
+    "ppe_item": "ppe1",
+    "assignment": "as1",
+    "crew": "crew-a",
+    "contract_renewal": "cr1",
+    "performance_guarantee": "pg1",
+    "goods_receipt": "gr1",
+    "rma_shipment": "ship1",
+    "claim_assessment": "ca1",
+    "dispatch_schedule": "ds1",
+    "dispatch_event": "de1",
+    "portal_access": "pa1",
+    "portal_export": "pe1",
+}
 
 
-def make_invoice(engine: Engine, record_id: str = "inv1", **over: str) -> dict[str, object]:
-    return _make(engine, "invoice", record_id, SEED_DEFAULTS["invoice"], over)
+def _seed_maker(entity: str) -> Callable[..., dict[str, object]]:
+    """Maker for one seed-registry entity with its standard id."""
+
+    def maker(engine: Engine, record_id: str | None = None, **over: str) -> dict[str, object]:
+        return _make(engine, entity, record_id or _SEED_IDS[entity], SEED_DEFAULTS[entity], over)
+
+    return maker
 
 
-def make_milestone(engine: Engine, record_id: str = "ms1", **over: str) -> dict[str, object]:
-    return _make(engine, "milestone", record_id, SEED_DEFAULTS["milestone"], over)
-
-
-def make_spare_part(engine: Engine, record_id: str = "mc4", **over: str) -> dict[str, object]:
-    return _make(engine, "spare_part", record_id, SEED_DEFAULTS["spare_part"], over)
-
-
-def make_stock_movement(engine: Engine, record_id: str = "sm1", **over: str) -> dict[str, object]:
-    return _make(engine, "stock_movement", record_id, SEED_DEFAULTS["stock_movement"], over)
-
-
-def make_meter_reading(engine: Engine, record_id: str = "mr1", **over: str) -> dict[str, object]:
-    return _make(engine, "meter_reading", record_id, SEED_DEFAULTS["meter_reading"], over)
-
-
-def make_yield_estimate(engine: Engine, record_id: str = "ye1", **over: str) -> dict[str, object]:
-    return _make(engine, "yield_estimate", record_id, SEED_DEFAULTS["yield_estimate"], over)
-
-
-def make_maintenance_plan(engine: Engine, record_id: str = "mp1", **over: str) -> dict[str, object]:
-    return _make(engine, "maintenance_plan", record_id, SEED_DEFAULTS["maintenance_plan"], over)
-
-
-def make_fault_ticket(engine: Engine, record_id: str = "ft1", **over: str) -> dict[str, object]:
-    return _make(engine, "fault_ticket", record_id, SEED_DEFAULTS["fault_ticket"], over)
-
-
-def make_task(engine: Engine, record_id: str = "t1", **over: str) -> dict[str, object]:
-    return _make(engine, "task", record_id, SEED_DEFAULTS["task"], over)
-
-
-def make_monitoring_alert(engine: Engine, record_id: str = "al1", **over: str) -> dict[str, object]:
-    return _make(engine, "monitoring_alert", record_id, SEED_DEFAULTS["monitoring_alert"], over)
+for _entity in SEED_DEFAULTS:
+    globals()[f"make_{_entity}"] = _seed_maker(_entity)
 
 
 def refuses(call: Callable[[], object]) -> None:
@@ -557,75 +556,9 @@ def refuses(call: Callable[[], object]) -> None:
         call()
 
 
-def make_training_record(engine: Engine, record_id: str = "tr1", **over: str) -> dict[str, object]:
-    return _make(engine, "training_record", record_id, SEED_DEFAULTS["training_record"], over)
-
-
-def make_sla_credit(engine: Engine, record_id: str = "sla1", **over: str) -> dict[str, object]:
-    return _make(engine, "sla_credit", record_id, SEED_DEFAULTS["sla_credit"], over)
-
-
-def make_incident_report(engine: Engine, record_id: str = "ir1", **over: str) -> dict[str, object]:
-    return _make(engine, "incident_report", record_id, SEED_DEFAULTS["incident_report"], over)
-
-
-def make_ppe_item(engine: Engine, record_id: str = "ppe1", **over: str) -> dict[str, object]:
-    return _make(engine, "ppe_item", record_id, SEED_DEFAULTS["ppe_item"], over)
-
-
-def make_assignment(engine: Engine, record_id: str = "as1", **over: str) -> dict[str, object]:
-    return _make(engine, "assignment", record_id, SEED_DEFAULTS["assignment"], over)
-
-
-def make_crew(engine: Engine, record_id: str = "crew-a", **over: str) -> dict[str, object]:
-    return _make(engine, "crew", record_id, SEED_DEFAULTS["crew"], over)
-
-
-def make_contract_renewal(engine: Engine, record_id: str = "cr1", **over: str) -> dict[str, object]:
-    return _make(engine, "contract_renewal", record_id, SEED_DEFAULTS["contract_renewal"], over)
-
-
-def make_performance_guarantee(
-    engine: Engine, record_id: str = "pg1", **over: str
-) -> dict[str, object]:
-    return _make(
-        engine, "performance_guarantee", record_id, SEED_DEFAULTS["performance_guarantee"], over
-    )
-
-
-def make_goods_receipt(engine: Engine, record_id: str = "gr1", **over: str) -> dict[str, object]:
-    return _make(engine, "goods_receipt", record_id, SEED_DEFAULTS["goods_receipt"], over)
-
-
-def make_rma_shipment(engine: Engine, record_id: str = "ship1", **over: str) -> dict[str, object]:
-    return _make(engine, "rma_shipment", record_id, SEED_DEFAULTS["rma_shipment"], over)
-
-
-def make_claim_assessment(engine: Engine, record_id: str = "ca1", **over: str) -> dict[str, object]:
-    return _make(engine, "claim_assessment", record_id, SEED_DEFAULTS["claim_assessment"], over)
-
-
-def make_dispatch_schedule(
-    engine: Engine, record_id: str = "ds1", **over: str
-) -> dict[str, object]:
-    return _make(engine, "dispatch_schedule", record_id, SEED_DEFAULTS["dispatch_schedule"], over)
-
-
-def make_dispatch_event(engine: Engine, record_id: str = "de1", **over: str) -> dict[str, object]:
-    return _make(engine, "dispatch_event", record_id, SEED_DEFAULTS["dispatch_event"], over)
-
-
-def make_portal_access(engine: Engine, record_id: str = "pa1", **over: str) -> dict[str, object]:
-    return _make(engine, "portal_access", record_id, SEED_DEFAULTS["portal_access"], over)
-
-
-def make_portal_export(engine: Engine, record_id: str = "pe1", **over: str) -> dict[str, object]:
-    return _make(engine, "portal_export", record_id, SEED_DEFAULTS["portal_export"], over)
-
-
 def seed_warranty_rma(engine: Engine) -> None:
     """Warranty w1 with raised RMA rma1, the returns base state."""
-    make_warranty(engine, starts_on="2027-02-12", expires_on="2052-02-12")
+    _seed_maker("warranty")(engine, starts_on="2027-02-12", expires_on="2052-02-12")
     create(
         engine,
         "rma",
@@ -640,11 +573,11 @@ def seed_warranty_rma(engine: Engine) -> None:
 def seed_active_dispatch(engine: Engine) -> None:
     """Battery model plus active dispatch schedule ds1."""
     make_battery(engine)
-    make_dispatch_schedule(engine)
+    _seed_maker("dispatch_schedule")(engine)
     engine.transition("dispatch_schedule", "ds1", "active", "boss")
 
 
 def seed_active_portal(engine: Engine) -> None:
     """Active portal access pa1 for the seeded customer."""
-    make_portal_access(engine)
+    _seed_maker("portal_access")(engine)
     engine.transition("portal_access", "pa1", "active", "boss")
