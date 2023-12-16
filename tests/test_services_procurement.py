@@ -5,17 +5,15 @@ import pytest
 from solarline import services_procurement
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import RunCli, bootstrap_cli, create
+from tests.conftest import RunCli, bootstrap_cli, make_purchase_line
 from tests.test_procurement import make_order
 
 
 def _acknowledged(engine: Engine) -> None:
     make_order(engine)
-    create(
+    make_purchase_line(
         engine,
-        "purchase_line",
         "pl1",
-        order_id="po1",
         description="Panels",
         quantity="19",
         unit_price_cents="120.00",

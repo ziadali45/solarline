@@ -5,24 +5,13 @@ import pytest
 from solarline import services
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create, make_inverter, make_panel, make_project
+from tests.conftest import make_inverter, make_panel, make_project, make_string_layout
 
 
 def test_string_layout_checked_within_limits(seeded_engine: Engine) -> None:
     make_panel(seeded_engine)
     make_inverter(seeded_engine)
-    create(
-        seeded_engine,
-        "string_layout",
-        "sl1",
-        site_id="site1",
-        panel_model_id="p550",
-        inverter_model_id="inv10",
-        panels_in_series="18",
-        parallel_strings="1",
-        string_voc_mv="896400",
-        array_w="9900",
-    )
+    make_string_layout(seeded_engine, "sl1")
     row = services.check_string_layout(seeded_engine, "sl1", "boss")
     assert row["state"] == "checked"
 
@@ -30,17 +19,8 @@ def test_string_layout_checked_within_limits(seeded_engine: Engine) -> None:
 def test_string_overvoltage_refused(seeded_engine: Engine) -> None:
     make_panel(seeded_engine)
     make_inverter(seeded_engine)
-    create(
-        seeded_engine,
-        "string_layout",
-        "sl1",
-        site_id="site1",
-        panel_model_id="p550",
-        inverter_model_id="inv10",
-        panels_in_series="20",
-        parallel_strings="1",
-        string_voc_mv="996000",
-        array_w="11000",
+    make_string_layout(
+        seeded_engine, "sl1", panels_in_series="20", string_voc_mv="996000", array_w="11000"
     )
     with pytest.raises(RefusalError) as caught:
         services.check_string_layout(seeded_engine, "sl1", "boss")

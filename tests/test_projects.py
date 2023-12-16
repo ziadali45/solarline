@@ -4,23 +4,12 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, RefusalError
-from tests.conftest import create, make_assignment, make_crew, make_project
+from tests.conftest import make_assignment, make_commissioning_test, make_crew, make_project
 
 
 def test_project_to_handover(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    create(
-        seeded_engine,
-        "commissioning_test",
-        "ct1",
-        project_id="pr1",
-        tester_id="boss",
-        kind="polarity",
-        measured_value="1",
-        unit="ok",
-        pass_threshold="1",
-        tested_on="2027-02-10",
-    )
+    make_commissioning_test(seeded_engine, "ct1")
     seeded_engine.transition("commissioning_test", "ct1", "passed", "boss")
     for target in ("scheduled", "installing", "commissioning", "handover", "complete"):
         row = seeded_engine.transition("project", "pr1", target, "boss")

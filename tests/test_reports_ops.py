@@ -4,11 +4,13 @@ from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
-    create,
     make_assignment,
     make_crew,
+    make_document,
     make_incident_report,
+    make_permit,
     make_project,
+    make_rma,
     make_training_record,
 )
 
@@ -144,15 +146,7 @@ def test_alert_book_open_count(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_document_book_filed_count(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "document",
-        "doc1",
-        site_id="site1",
-        kind="contract",
-        title="Signed contract",
-        storage_ref="files/doc1.pdf",
-    )
+    make_document(seeded_engine, "doc1", title="Signed contract", storage_ref="files/doc1.pdf")
     book = reports.document_book(store, "2027-02-01")
     assert book["filed"] == 1
 
@@ -166,15 +160,8 @@ def test_task_book_overdue(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_permit_book_expiring(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "permit",
-        "pm1",
-        site_id="site1",
-        kind="building",
-        authority="City Council",
-        fee_cents="250.00",
-        expires_on="2027-04-01",
+    make_permit(
+        seeded_engine, "pm1", authority="City Council", fee_cents="250.00", expires_on="2027-04-01"
     )
     seeded_engine.transition("permit", "pm1", "submitted", "boss")
     seeded_engine.transition("permit", "pm1", "approved", "boss")
@@ -222,11 +209,9 @@ def test_rma_book_open_claims(seeded_engine: Engine, store: Store) -> None:
     from tests.conftest import make_warranty
 
     make_warranty(seeded_engine, "w1")
-    create(
+    make_rma(
         seeded_engine,
-        "rma",
         "rma1",
-        warranty_id="w1",
         fault_summary="Dead string",
         raised_on="2027-03-01",
         claim_value_cents="120.00",
