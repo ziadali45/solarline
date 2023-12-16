@@ -4,22 +4,16 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError
-from tests.conftest import create, make_incident_report, make_ppe_item, make_training_record
+from tests.conftest import (
+    make_incident_report,
+    make_ppe_item,
+    make_toolbox_talk,
+    make_training_record,
+)
 
 
 def test_incident_investigation_flow(seeded_engine: Engine) -> None:
-    create(
-        seeded_engine,
-        "incident_report",
-        "ir1",
-        site_id="site1",
-        reported_by_id="boss",
-        occurred_on="2027-02-03",
-        kind="near_miss",
-        severity="minor",
-        summary="Dropped tool",
-        lost_days="0",
-    )
+    make_incident_report(seeded_engine, "ir1", site_id="site1")
     seeded_engine.transition("incident_report", "ir1", "investigating", "boss")
     seeded_engine.transition("incident_report", "ir1", "actions_open", "boss")
     assert seeded_engine.transition("incident_report", "ir1", "closed", "boss")["state"]
@@ -42,16 +36,7 @@ def test_training_and_ppe_expiry_fields(seeded_engine: Engine) -> None:
 
 
 def test_toolbox_talk_held(seeded_engine: Engine) -> None:
-    create(
-        seeded_engine,
-        "toolbox_talk",
-        "tt1",
-        led_by_id="boss",
-        held_on="2027-02-01",
-        topic="Roof edge protection",
-        attendees="4",
-        signoff_complete="true",
-    )
+    make_toolbox_talk(seeded_engine, "tt1")
     assert seeded_engine.transition("toolbox_talk", "tt1", "held", "boss")["attendees"] == 4
 
 
