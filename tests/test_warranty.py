@@ -1,7 +1,7 @@
 """Warranty claim and RMA replacement flow."""
 
 from solarline.engine import Engine
-from tests.conftest import create, make_admin, make_customer, make_site
+from tests.conftest import create, make_admin, make_customer, make_rma, make_site
 
 
 def test_rma_replacement_flow(engine: Engine) -> None:
@@ -21,15 +21,7 @@ def test_rma_replacement_flow(engine: Engine) -> None:
         cover_limit_cents="1800.00",
     )
     engine.transition("warranty", "w1", "claim_open", "boss")
-    create(
-        engine,
-        "rma",
-        "rma1",
-        warranty_id="w1",
-        fault_summary="MPPT failure",
-        raised_on="2027-04-01",
-        claim_value_cents="1800.00",
-    )
+    make_rma(engine, "rma1", fault_summary="MPPT failure", claim_value_cents="1800.00")
     for target in ("approved", "shipped", "replaced", "closed"):
         row = engine.transition("rma", "rma1", target, "boss")
     assert row["state"] == "closed"

@@ -4,7 +4,7 @@ from solarline import checks, reports, services, services_design
 from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, make_inverter, make_panel, make_survey
+from tests.conftest import make_inverter, make_maintenance_plan, make_panel, make_survey
 
 
 def test_full_lifecycle(seeded_engine: Engine, store: Store) -> None:
@@ -68,11 +68,9 @@ def test_full_lifecycle(seeded_engine: Engine, store: Store) -> None:
 
 def test_operations_after_handover(seeded_engine: Engine, store: Store) -> None:
     engine = seeded_engine
-    create(
+    make_maintenance_plan(
         engine,
-        "maintenance_plan",
         "mp1",
-        site_id="site1",
         kind="inspection",
         interval_days="365",
         next_due_on="2028-02-12",
