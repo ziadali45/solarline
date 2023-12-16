@@ -23,17 +23,11 @@ from solarline import (
     permissions,
     reports,
     schema,
-    services,
-    services_contracts,
     services_design,
-    services_dispatch,
-    services_procurement,
-    services_returns,
-    services_safety,
     transfer,
 )
 from solarline.catalog import build_catalog
-from solarline.cli_services import add_service_parsers
+from solarline.cli_services import SERVICE_CALLS, add_service_parsers
 from solarline.declarations import Entity
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError
@@ -203,66 +197,10 @@ def run(args: argparse.Namespace) -> int:
             result = checks.run_checks(store, args.as_of)
             _emit(result, args.json)
             return 1 if result["failures"] else 0
-        if args.command == "accept-quote":
-            project = services.accept_quote_to_project(
-                engine,
-                args.quote_id,
-                args.project_id,
-                args.manager_id,
-                args.planned_start,
-                args.planned_finish,
-                _actor(args),
-            )
-            _emit(project, args.json)
-            return 0
-        if args.command == "schedule-visits":
-            visits = services.schedule_maintenance_visits(
-                engine, args.plan_id, args.count, _actor(args)
-            )
-            _emit(visits, args.json)
-            return 0
-        if args.command == "raise-fault":
-            ticket = services.raise_fault_from_alert(
-                engine, args.alert_id, args.ticket_id, args.due_on, _actor(args)
-            )
-            _emit(ticket, args.json)
-            return 0
-        if args.command == "assess-performance":
-            result = services.assess_performance(
-                engine, args.site_id, args.as_of, args.threshold_bp, _actor(args)
-            )
-            _emit(result, args.json)
-            return 0
-        if args.command == "overdue-invoices":
-            _emit(services.overdue_invoices(engine, args.as_of, _actor(args)), args.json)
-            return 0
         if args.command == "diagnose":
             permissions.authorize_read(engine.store, args.actor)
             _emit(
                 diagnostics.diagnose(engine.store, engine.catalog, args.as_of),
-                args.json,
-            )
-            return 0
-        if args.command == "check-string":
-            _emit(services.check_string_layout(engine, args.layout_id, _actor(args)), args.json)
-            return 0
-        if args.command == "build-quote":
-            _emit(
-                services_design.build_quote(
-                    engine,
-                    args.quote_id,
-                    args.customer_id,
-                    args.site_id,
-                    args.panel_model_id,
-                    args.panel_count,
-                    args.inverter_model_id,
-                    args.battery_model_id,
-                    args.labour_cents,
-                    args.discount_bp,
-                    args.tax_bp,
-                    args.valid_until,
-                    _actor(args),
-                ),
                 args.json,
             )
             return 0
@@ -273,94 +211,12 @@ def run(args: argparse.Namespace) -> int:
             )
             _emit(result, args.json)
             return 1 if result["failures"] else 0
-        if args.command == "expire":
-            _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
-            return 0
-        if args.command == "accept-renewal":
-            _emit(
-                services_contracts.accept_renewal(engine, args.renewal_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "close-incident":
-            _emit(
-                services_safety.close_incident(engine, args.incident_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "expire-training":
-            _emit(
-                services_safety.expire_training(engine, args.as_of, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "receive-goods":
-            _emit(
-                services_procurement.receive_goods(
-                    engine,
-                    args.order_id,
-                    args.receipt_id,
-                    args.received_on,
-                    args.units_received,
-                    args.units_rejected,
-                    _actor(args),
-                ),
-                args.json,
-            )
-            return 0
-        if args.command == "apply-sla-credit":
-            _emit(
-                services_contracts.apply_sla_credit(engine, args.credit_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "approve-rma":
-            _emit(
-                services_returns.approve_rma(engine, args.rma_id, args.assessment_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "ship-rma":
-            _emit(
-                services_returns.ship_rma(
-                    engine,
-                    args.rma_id,
-                    args.shipment_id,
-                    args.carrier,
-                    args.tracking_reference,
-                    args.shipped_on,
-                    args.expected_on,
-                    args.freight_cents,
-                    _actor(args),
-                ),
-                args.json,
-            )
-            return 0
-        if args.command == "settle-assessment":
-            _emit(
-                services_returns.settle_assessment(engine, args.assessment_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "execute-dispatch":
-            _emit(
-                services_dispatch.execute_dispatch(
-                    engine,
-                    args.schedule_id,
-                    args.event_id,
-                    args.event_on,
-                    args.direction,
-                    args.energy_wh,
-                    args.peak_power_w,
-                    args.starting_soc_bp,
-                    args.ending_soc_bp,
-                    args.revenue_cents,
-                    args.trigger,
-                    _actor(args),
-                ),
-                args.json,
-            )
-            return 0
+        call = SERVICE_CALLS.get(args.command)
+        if call is not None:
+            function, fields = call
+            result = function(engine, *(getattr(args, field) for field in fields), _actor(args))
+            _emit(result, args.json)
+            return 1 if isinstance(result, dict) and result.get("failures") else 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
             raw = {
