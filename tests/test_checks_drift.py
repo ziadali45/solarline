@@ -4,7 +4,6 @@ from solarline import checks
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
-    create,
     make_assignment,
     make_contract_renewal,
     make_crew,
@@ -18,6 +17,7 @@ from tests.conftest import (
     make_sla_credit,
     make_spare_part,
     make_stock_movement,
+    make_telemetry_import,
     make_training_record,
     make_warranty,
 )
@@ -40,16 +40,8 @@ def test_warranty_expired_drift(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_telemetry_drift_via_sql(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "telemetry_import",
-        "ti1",
-        site_id="site1",
-        source="meter_csv",
-        period_start="2027-03-01",
-        period_end="2027-03-31",
-        rows_received="10",
-        rows_accepted="10",
+    make_telemetry_import(
+        seeded_engine, "ti1", source="meter_csv", rows_received="10", rows_accepted="10"
     )
     store.execute("UPDATE telemetry_import SET rows_accepted = 11 WHERE id = 'ti1'")
     assert "telemetry_rows_accepted_within_received" in failing_names(store)
