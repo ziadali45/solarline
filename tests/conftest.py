@@ -620,14 +620,12 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
     },
     "purchase_line": {
         "order_id": "po1",
-        "part_id": "mc4",
         "description": "MC4 pairs",
         "quantity": "50",
         "unit_price_cents": "3.50",
         "line_total_cents": "175.00",
     },
     "toolbox_talk": {
-        "project_id": "pr1",
         "led_by_id": "boss",
         "held_on": "2027-02-01",
         "topic": "Roof edge protection",
