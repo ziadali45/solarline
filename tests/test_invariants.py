@@ -12,25 +12,22 @@ from tests.conftest import (
     make_incident_report,
     make_invoice,
     make_project,
+    make_purchase_line,
+    make_purchase_order,
+    make_quote_line,
+    make_safety_permit,
     make_sla_credit,
     make_spare_part,
     make_stock_movement,
+    make_toolbox_talk,
     make_training_record,
 )
 
 
 def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    create(
-        seeded_engine,
-        "safety_permit",
-        "sp1",
-        project_id="pr1",
-        kind="electrical_isolation",
-        issued_by_id="boss",
-        valid_from="2027-02-01",
-        valid_until="2027-02-12",
-        risk_assessment_done="false",
+    make_safety_permit(
+        seeded_engine, "sp1", kind="electrical_isolation", risk_assessment_done="false"
     )
     with pytest.raises(RefusalError) as caught:
         seeded_engine.transition("safety_permit", "sp1", "active", "boss")
@@ -116,18 +113,13 @@ def test_purchase_total_must_match_parts(seeded_engine: Engine) -> None:
 
     make_supplier(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
+        make_purchase_order(
             seeded_engine,
-            "purchase_order",
             "pox",
-            supplier_id="sup1",
             number="PO-X",
-            ordered_on="2027-02-01",
-            expected_on="2027-02-22",
             subtotal_cents="100.00",
             freight_cents="10.00",
             total_cents="999.00",
-            terms="net_30",
         )
 
 
@@ -159,11 +151,9 @@ def test_minor_incident_records_no_lost_days(seeded_engine: Engine) -> None:
 
 def test_toolbox_talk_needs_attendees(seeded_engine: Engine) -> None:
     with pytest.raises(RefusalError):
-        create(
+        make_toolbox_talk(
             seeded_engine,
-            "toolbox_talk",
             "ttx",
-            led_by_id="boss",
             held_on="2027-02-03",
             topic="Working at height",
             attendees="0",
@@ -192,11 +182,9 @@ def test_purchase_line_total_must_match(seeded_engine: Engine) -> None:
 
     make_order(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
+        make_purchase_line(
             seeded_engine,
-            "purchase_line",
             "plx",
-            order_id="po1",
             description="Panels",
             quantity="19",
             unit_price_cents="120.00",
@@ -209,14 +197,4 @@ def test_quote_line_total_must_match(seeded_engine: Engine) -> None:
 
     make_quote(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
-            seeded_engine,
-            "quote_line",
-            "qlx",
-            quote_id="q1",
-            kind="panel",
-            description="Panels",
-            quantity="19",
-            unit_price_cents="120.00",
-            line_total_cents="999.00",
-        )
+        make_quote_line(seeded_engine, "qlx", line_total_cents="999.00")
