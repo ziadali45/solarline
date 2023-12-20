@@ -18,9 +18,7 @@ def accept_renewal(engine: Engine, renewal_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
     with engine.store.transaction():
-        renewal = engine.store.fetch("contract_renewal", renewal_id)
-        if renewal is None:
-            raise not_found("contract_renewal", renewal_id)
+        renewal = engine.store.fetch_required("contract_renewal", renewal_id)
         if renewal["state"] != "offered":
             raise RefusalError(
                 "renewal_not_offered",
@@ -52,9 +50,7 @@ def apply_sla_credit(engine: Engine, credit_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
     with engine.store.transaction():
-        credit = engine.store.fetch("sla_credit", credit_id)
-        if credit is None:
-            raise not_found("sla_credit", credit_id)
+        credit = engine.store.fetch_required("sla_credit", credit_id)
         if credit["state"] != "approved":
             raise RefusalError(
                 "credit_not_approved",

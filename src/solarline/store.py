@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from solarline.errors import InputError
+from solarline.errors import InputError, not_found
 
 _IDENT_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -117,6 +117,13 @@ class Store:
     def fetch(self, table: str, record_id: str) -> Row | None:
         check_identifier(table)
         return self.query_one(f"SELECT * FROM {table} WHERE id = ?", (record_id,))
+
+    def fetch_required(self, table: str, record_id: str) -> Row:
+        """Fetch one row or raise the typed not-found error."""
+        row = self.fetch(table, record_id)
+        if row is None:
+            raise not_found(table, record_id)
+        return row
 
     def fetch_many(self, table: str, record_ids: Sequence[str]) -> list[Row]:
         """IN-list via one JSON parameter, never string-built placeholders."""
