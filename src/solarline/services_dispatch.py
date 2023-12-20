@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
+from solarline.errors import RefusalError
 from solarline.store import Row
 from solarline.validation import format_cents, parse_date
 
@@ -33,9 +33,7 @@ def execute_dispatch(
     permissions.authorize(engine.store, actor, "ops.manage")
     day = parse_date("event_on", event_on)
     with engine.store.transaction():
-        schedule = engine.store.fetch("dispatch_schedule", schedule_id)
-        if schedule is None:
-            raise not_found("dispatch_schedule", schedule_id)
+        schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
             raise RefusalError(
                 "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
@@ -88,9 +86,7 @@ def suspend_schedule(engine: Engine, schedule_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
-        schedule = engine.store.fetch("dispatch_schedule", schedule_id)
-        if schedule is None:
-            raise not_found("dispatch_schedule", schedule_id)
+        schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
             raise RefusalError(
                 "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
