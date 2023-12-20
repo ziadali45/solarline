@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
+from solarline.errors import RefusalError
 from solarline.store import Row
 from solarline.validation import parse_date
 
@@ -18,9 +18,7 @@ def close_incident(engine: Engine, incident_id: str, actor: str) -> Row:
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    incident = engine.store.fetch("incident_report", incident_id)
-    if incident is None:
-        raise not_found("incident_report", incident_id)
+    incident = engine.store.fetch_required("incident_report", incident_id)
     if incident["state"] != "actions_open":
         raise RefusalError(
             "incident_not_closable",
