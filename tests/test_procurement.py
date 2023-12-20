@@ -15,10 +15,6 @@ from tests.conftest import (
 )
 
 
-def make_supplier(engine: Engine) -> None:
-    make_supplier(engine, "sup1")
-
-
 def make_order(engine: Engine) -> None:
     make_supplier(engine)
     make_purchase_order(engine, "po1")
