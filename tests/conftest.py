@@ -48,165 +48,15 @@ def run_cli(
     return run
 
 
-def make_admin(engine: Engine, actor: str = "boss") -> None:
-    engine.create(
-        "staff",
-        actor,
-        {"full_name": "Boss", "role": "admin", "email": f"{actor}@example.com"},
-        actor,
-    )
-
-
-def make_customer(engine: Engine, customer_id: str = "acme", actor: str = "boss") -> None:
-    engine.create(
-        "customer",
-        customer_id,
-        {
-            "name": "Acme",
-            "kind": "commercial",
-            "email": f"{customer_id}@example.com",
-            "credit_limit_cents": "50000.00",
-        },
-        actor,
-    )
-
-
-def make_site(engine: Engine, site_id: str = "site1", actor: str = "boss") -> None:
-    engine.create(
-        "site",
-        site_id,
-        {
-            "customer_id": "acme",
-            "address": "1 Solar Way",
-            "latitude_microdeg": "30044000",
-            "longitude_microdeg": "31235700",
-            "mounting": "roof",
-            "usable_area_m2": "400",
-            "grid_region": "north",
-        },
-        actor,
-    )
-
-
 def as_json(text: str) -> object:
     return json.loads(text)
-
-
-def make_survey(engine: Engine, survey_id: str = "sv1", actor: str = "boss") -> None:
-    engine.create(
-        "survey",
-        survey_id,
-        {
-            "site_id": "site1",
-            "surveyor_id": actor,
-            "surveyed_on": "2026-12-20",
-            "roof_pitch_deg": "30",
-            "azimuth_deg": "180",
-            "shading_loss_bp": "1000",
-            "structure": "sound",
-        },
-        actor,
-    )
-
-
-def make_panel(engine: Engine, panel_id: str = "p550", actor: str = "boss") -> None:
-    engine.create(
-        "panel_model",
-        panel_id,
-        {
-            "manufacturer": "Helios",
-            "model_code": "H-550",
-            "watt_peak": "550",
-            "area_cm2": "22700",
-            "efficiency_bp": "2130",
-            "voc_mv": "49800",
-            "isc_ma": "13900",
-            "unit_price_cents": "120.00",
-            "warranty_years": "25",
-        },
-        actor,
-    )
-
-
-def make_inverter(engine: Engine, inverter_id: str = "inv10", actor: str = "boss") -> None:
-    engine.create(
-        "inverter_model",
-        inverter_id,
-        {
-            "manufacturer": "Voltwerk",
-            "model_code": "V-10K",
-            "rated_w": "10000",
-            "max_dc_v": "1000",
-            "mppt_count": "3",
-            "peak_efficiency_bp": "9780",
-            "phase": "three",
-            "unit_price_cents": "1800.00",
-            "warranty_years": "10",
-        },
-        actor,
-    )
-
-
-def make_battery(engine: Engine, battery_id: str = "bat10", actor: str = "boss") -> None:
-    engine.create(
-        "battery_model",
-        battery_id,
-        {
-            "manufacturer": "Storecell",
-            "model_code": "S-10",
-            "capacity_wh": "10240",
-            "max_discharge_w": "5000",
-            "depth_of_discharge_bp": "9000",
-            "cycle_life": "6000",
-            "chemistry": "lfp",
-            "unit_price_cents": "3200.00",
-            "warranty_years": "10",
-        },
-        actor,
-    )
-
-
-def make_quote(engine: Engine, quote_id: str = "q1", actor: str = "boss") -> None:
-    engine.create(
-        "quote",
-        quote_id,
-        {
-            "customer_id": "acme",
-            "site_id": "site1",
-            "capacity_w": "10000",
-            "subtotal_cents": "10000.00",
-            "discount_bp": "1000",
-            "tax_bp": "2000",
-            "total_cents": "10800.00",
-            "valid_until": "2027-01-31",
-            "finance": "cash",
-        },
-        actor,
-    )
-
-
-def make_project(engine: Engine, project_id: str = "pr1", actor: str = "boss") -> None:
-    engine.create(
-        "project",
-        project_id,
-        {
-            "site_id": "site1",
-            "manager_id": actor,
-            "capacity_w": "10000",
-            "planned_start": "2027-02-01",
-            "planned_finish": "2027-02-12",
-            "budget_cents": "9000.00",
-            "progress_bp": "0",
-        },
-        actor,
-    )
 
 
 def seed_site(engine: Engine, actor: str = "boss") -> None:
     """Admin, customer and site: the base most area tests stand on."""
     make_admin(engine, actor)
-    make_customer(engine, actor=actor)
-    make_site(engine, actor=actor)
+    _seed_maker("customer")(engine, actor=actor)
+    _seed_maker("site")(engine, actor=actor)
 
 
 def create(
@@ -283,9 +133,18 @@ def seed_cli(run_cli: RunCli, credit: str = "0") -> None:
 
 
 def _make(
-    engine: Engine, entity: str, record_id: str, defaults: dict[str, str], over: dict[str, str]
+    engine: Engine,
+    entity: str,
+    record_id: str,
+    defaults: dict[str, str],
+    over: dict[str, str],
+    actor: str = "boss",
 ) -> dict[str, object]:
-    return create(engine, entity, record_id, **{**defaults, **over})
+    payload = {
+        key: value.replace("{actor}", actor).replace("{id}", record_id)
+        for key, value in {**defaults, **over}.items()
+    }
+    return create(engine, entity, record_id, actor=actor, **payload)
 
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -632,6 +491,88 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "attendees": "4",
         "signoff_complete": "true",
     },
+    "staff": {
+        "full_name": "Boss",
+        "role": "admin",
+        "email": "{id}@example.com",
+    },
+    "customer": {
+        "name": "Acme",
+        "kind": "commercial",
+        "email": "{id}@example.com",
+        "credit_limit_cents": "50000.00",
+    },
+    "site": {
+        "customer_id": "acme",
+        "address": "1 Solar Way",
+        "latitude_microdeg": "30044000",
+        "longitude_microdeg": "31235700",
+        "mounting": "roof",
+        "usable_area_m2": "400",
+        "grid_region": "north",
+    },
+    "survey": {
+        "site_id": "site1",
+        "surveyor_id": "{actor}",
+        "surveyed_on": "2026-12-20",
+        "roof_pitch_deg": "30",
+        "azimuth_deg": "180",
+        "shading_loss_bp": "1000",
+        "structure": "sound",
+    },
+    "panel_model": {
+        "manufacturer": "Helios",
+        "model_code": "H-550",
+        "watt_peak": "550",
+        "area_cm2": "22700",
+        "efficiency_bp": "2130",
+        "voc_mv": "49800",
+        "isc_ma": "13900",
+        "unit_price_cents": "120.00",
+        "warranty_years": "25",
+    },
+    "inverter_model": {
+        "manufacturer": "Voltwerk",
+        "model_code": "V-10K",
+        "rated_w": "10000",
+        "max_dc_v": "1000",
+        "mppt_count": "3",
+        "peak_efficiency_bp": "9780",
+        "phase": "three",
+        "unit_price_cents": "1800.00",
+        "warranty_years": "10",
+    },
+    "battery_model": {
+        "manufacturer": "Storecell",
+        "model_code": "S-10",
+        "capacity_wh": "10240",
+        "max_discharge_w": "5000",
+        "depth_of_discharge_bp": "9000",
+        "cycle_life": "6000",
+        "chemistry": "lfp",
+        "unit_price_cents": "3200.00",
+        "warranty_years": "10",
+    },
+    "quote": {
+        "customer_id": "acme",
+        "site_id": "site1",
+        "capacity_w": "10000",
+        "subtotal_cents": "10000.00",
+        "discount_bp": "1000",
+        "tax_bp": "2000",
+        "total_cents": "10800.00",
+        "valid_until": "2027-01-31",
+        "finance": "cash",
+    },
+    "project": {
+        "site_id": "site1",
+        "manager_id": "{actor}",
+        "capacity_w": "10000",
+        "planned_start": "2027-02-01",
+        "planned_finish": "2027-02-12",
+        "budget_cents": "9000.00",
+        "progress_bp": "0",
+    },
 }
 
 
@@ -685,6 +626,15 @@ _SEED_IDS = {
     "purchase_order": "po1",
     "purchase_line": "pl1",
     "toolbox_talk": "tt1",
+    "staff": "boss",
+    "customer": "acme",
+    "site": "site1",
+    "survey": "sv1",
+    "panel_model": "p550",
+    "inverter_model": "inv10",
+    "battery_model": "bat10",
+    "quote": "q1",
+    "project": "pr1",
 }
 
 
@@ -699,6 +649,15 @@ def _seed_maker(entity: str) -> Callable[..., dict[str, object]]:
 
 for _entity in SEED_DEFAULTS:
     globals()[f"make_{_entity}"] = _seed_maker(_entity)
+
+make_panel = _seed_maker("panel_model")
+make_inverter = _seed_maker("inverter_model")
+make_battery = _seed_maker("battery_model")
+
+
+def make_admin(engine: Engine, actor: str = "boss") -> None:
+    """Register the first admin staff record under its own name."""
+    _seed_maker("staff")(engine, actor, actor=actor)
 
 
 def refuses(call: Callable[[], object]) -> None:
