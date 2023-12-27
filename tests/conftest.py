@@ -641,8 +641,12 @@ _SEED_IDS = {
 def _seed_maker(entity: str) -> Callable[..., dict[str, object]]:
     """Maker for one seed-registry entity with its standard id."""
 
-    def maker(engine: Engine, record_id: str | None = None, **over: str) -> dict[str, object]:
-        return _make(engine, entity, record_id or _SEED_IDS[entity], SEED_DEFAULTS[entity], over)
+    def maker(
+        engine: Engine, record_id: str | None = None, actor: str = "boss", **over: str
+    ) -> dict[str, object]:
+        return _make(
+            engine, entity, record_id or _SEED_IDS[entity], SEED_DEFAULTS[entity], over, actor
+        )
 
     return maker
 
