@@ -3,7 +3,15 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import RunCli, as_json, make_project, make_quote, make_task, seed_site
+from tests.conftest import (
+    RunCli,
+    as_json,
+    cli_staff,
+    make_project,
+    make_quote,
+    make_task,
+    seed_site,
+)
 
 
 def seeded(engine: Engine) -> None:
@@ -58,17 +66,7 @@ def test_search_literal_and_wildcard_safe(engine: Engine, store: Store) -> None:
 
 def test_report_cli_json(run_cli: RunCli) -> None:
     assert run_cli("init")[0] == 0
-    run_cli(
-        "staff",
-        "create",
-        "boss",
-        "--full-name",
-        "Boss",
-        "--role",
-        "admin",
-        "--email",
-        "boss@example.com",
-    )
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, out, _ = run_cli("--json", "report", "pipeline")
     assert code == 0
     book = as_json(out)

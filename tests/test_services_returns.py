@@ -5,7 +5,7 @@ import pytest
 from solarline import services_returns
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import RunCli, make_claim_assessment, seed_warranty_rma
+from tests.conftest import RunCli, cli_staff, make_claim_assessment, seed_warranty_rma
 
 
 def _seed_rma(engine: Engine) -> None:
@@ -88,20 +88,7 @@ def test_settle_before_replacement_refused(seeded_engine: Engine) -> None:
 
 def test_returns_cli_commands(run_cli: RunCli) -> None:
     assert run_cli("init")[0] == 0
-    assert (
-        run_cli(
-            "staff",
-            "create",
-            "boss",
-            "--full-name",
-            "Boss",
-            "--role",
-            "admin",
-            "--email",
-            "boss@example.com",
-        )[0]
-        == 0
-    )
+    cli_staff(run_cli, "boss", "Boss", "admin")
     code, _, err = run_cli("approve-rma", "ghost", "ca1")
     assert code == 1
     assert "not_found" in err
