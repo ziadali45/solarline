@@ -92,23 +92,23 @@ def cli_staff(run_cli: RunCli, staff_id: str, name: str, role: str) -> None:
     assert code == 0, err
 
 
+def cli_create_attempt(
+    run_cli: RunCli, entity: str, record_id: str, actor: str | None = "boss", **over: str
+) -> tuple[int, str, str]:
+    """Attempt creating the standard seed record through the CLI."""
+    payload = {**SEED_DEFAULTS[entity], **over}
+    argv = [entity, "create", record_id]
+    for field, value in payload.items():
+        argv += ["--" + field.replace("_", "-"), value.replace("{id}", record_id)]
+    return run_cli(*argv, actor=actor)
+
+
 def cli_customer_attempt(
     run_cli: RunCli, credit: str = "0", actor: str | None = "boss", email: str = "a@acme.example"
 ) -> tuple[int, str, str]:
     """Attempt the standard Acme customer creation, returning the answer."""
-    return run_cli(
-        "customer",
-        "create",
-        "acme",
-        "--name",
-        "Acme",
-        "--kind",
-        "commercial",
-        "--email",
-        email,
-        "--credit-limit-cents",
-        credit,
-        actor=actor,
+    return cli_create_attempt(
+        run_cli, "customer", "acme", actor=actor, email=email, credit_limit_cents=credit
     )
 
 
