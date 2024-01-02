@@ -12,14 +12,8 @@ every result is reproducible by hand from the inputs.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "battery_capacity_fade_bp",
@@ -48,8 +42,8 @@ _ACCELERATION_BP_PER_DEGREE_C = 1_000
 
 def linear_degradation_bp(annual_rate_bp: int, years: int) -> int:
     """Accumulate a constant annual rate, capped at total loss."""
-    require_bp("annual_rate_bp", annual_rate_bp)
-    require_non_negative("years", years)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_non_negative("years", years)
     accumulated_bp = annual_rate_bp * years
     if accumulated_bp > _FULL_BP:
         return _FULL_BP
@@ -58,16 +52,16 @@ def linear_degradation_bp(annual_rate_bp: int, years: int) -> int:
 
 def remaining_capacity_bp(annual_rate_bp: int, years: int) -> int:
     """Share of nameplate still available after linear degradation."""
-    require_bp("annual_rate_bp", annual_rate_bp)
-    require_non_negative("years", years)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_non_negative("years", years)
     return _FULL_BP - linear_degradation_bp(annual_rate_bp, years)
 
 
 def remaining_capacity_w(nameplate_w: int, annual_rate_bp: int, years: int) -> int:
     """Watts still available from a nameplate after degradation."""
-    require_positive("nameplate_w", nameplate_w)
-    require_bp("annual_rate_bp", annual_rate_bp)
-    require_non_negative("years", years)
+    validation.require_positive("nameplate_w", nameplate_w)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_non_negative("years", years)
     remaining_bp = remaining_capacity_bp(annual_rate_bp, years)
     return nameplate_w * remaining_bp // _FULL_BP
 
@@ -78,9 +72,9 @@ def warranty_output_floor_met(
     warranty_floor_bp: int,
 ) -> bool:
     """Judge measured output against the warranted share of nameplate."""
-    require_positive("nameplate_w", nameplate_w)
-    require_non_negative("measured_w", measured_w)
-    require_bp("warranty_floor_bp", warranty_floor_bp)
+    validation.require_positive("nameplate_w", nameplate_w)
+    validation.require_non_negative("measured_w", measured_w)
+    validation.require_bp("warranty_floor_bp", warranty_floor_bp)
     if measured_w > nameplate_w:
         raise InputError("bad_value", "measured_w must not exceed nameplate_w")
     # Cross-multiply instead of dividing, so a panel exactly on the
@@ -93,8 +87,8 @@ def temperature_accelerated_degradation_bp(
     mean_cell_temp_c: int,
 ) -> int:
     """Scale the ageing rate for sustained heat above the reference."""
-    require_bp("base_annual_rate_bp", base_annual_rate_bp)
-    require_range(
+    validation.require_bp("base_annual_rate_bp", base_annual_rate_bp)
+    validation.require_range(
         "mean_cell_temp_c",
         mean_cell_temp_c,
         _MIN_CELL_TEMP_C,
@@ -116,9 +110,9 @@ def battery_capacity_fade_bp(
     end_of_life_fade_bp: int,
 ) -> int | None:
     """Fade share earned by cycling, unknown without a cycle rating."""
-    require_non_negative("cycles_completed", cycles_completed)
-    require_non_negative("rated_cycles", rated_cycles)
-    require_bp("end_of_life_fade_bp", end_of_life_fade_bp)
+    validation.require_non_negative("cycles_completed", cycles_completed)
+    validation.require_non_negative("rated_cycles", rated_cycles)
+    validation.require_bp("end_of_life_fade_bp", end_of_life_fade_bp)
     if rated_cycles == 0:
         return None
     fade_bp = cycles_completed * end_of_life_fade_bp // rated_cycles
@@ -134,7 +128,7 @@ def battery_remaining_capacity_wh(
     end_of_life_fade_bp: int,
 ) -> int | None:
     """Usable watt-hours left, unknown without a cycle rating."""
-    require_positive("nameplate_wh", nameplate_wh)
+    validation.require_positive("nameplate_wh", nameplate_wh)
     fade_bp = battery_capacity_fade_bp(
         cycles_completed,
         rated_cycles,
@@ -151,9 +145,9 @@ def end_of_life_year(
     end_of_life_degradation_bp: int,
 ) -> int | None:
     """Year degradation first reaches the end-of-life threshold."""
-    require_positive("install_year", install_year)
-    require_bp("annual_rate_bp", annual_rate_bp)
-    require_bp("end_of_life_degradation_bp", end_of_life_degradation_bp)
+    validation.require_positive("install_year", install_year)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_bp("end_of_life_degradation_bp", end_of_life_degradation_bp)
     if end_of_life_degradation_bp == 0:
         raise InputError(
             "bad_value",
@@ -161,7 +155,7 @@ def end_of_life_year(
         )
     if annual_rate_bp == 0:
         return None
-    years_needed = ceil_div(end_of_life_degradation_bp, annual_rate_bp)
+    years_needed = validation.ceil_div(end_of_life_degradation_bp, annual_rate_bp)
     return install_year + years_needed
 
 
@@ -172,17 +166,17 @@ def replacement_year(
     horizon_years: int,
 ) -> int | None:
     """Year output first falls below the floor, within the horizon."""
-    require_positive("install_year", install_year)
-    require_bp("annual_rate_bp", annual_rate_bp)
-    require_bp("minimum_remaining_bp", minimum_remaining_bp)
-    require_non_negative("horizon_years", horizon_years)
+    validation.require_positive("install_year", install_year)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_bp("minimum_remaining_bp", minimum_remaining_bp)
+    validation.require_non_negative("horizon_years", horizon_years)
     degradation_allowed_bp = _FULL_BP - minimum_remaining_bp
     if degradation_allowed_bp == 0:
         return install_year
     if annual_rate_bp == 0:
         return None
     # Strictly below the floor needs one bp past the allowance.
-    years_needed = ceil_div(degradation_allowed_bp + 1, annual_rate_bp)
+    years_needed = validation.ceil_div(degradation_allowed_bp + 1, annual_rate_bp)
     if years_needed > horizon_years:
         return None
     return install_year + years_needed
@@ -194,9 +188,9 @@ def degradation_adjusted_lifetime_yield_wh(
     years: int,
 ) -> int:
     """Sum yearly yield as each year starts from a degraded panel."""
-    require_non_negative("first_year_yield_wh", first_year_yield_wh)
-    require_bp("annual_rate_bp", annual_rate_bp)
-    require_non_negative("years", years)
+    validation.require_non_negative("first_year_yield_wh", first_year_yield_wh)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_non_negative("years", years)
     total_wh = 0
     for year_index in range(years):
         remaining_bp = remaining_capacity_bp(annual_rate_bp, year_index)
@@ -210,9 +204,9 @@ def light_induced_degradation_bp(
     stabilisation_days: int,
 ) -> int | None:
     """LID accrued so far, unknown without a stabilisation period."""
-    require_bp("stabilised_lid_bp", stabilised_lid_bp)
-    require_non_negative("exposure_days", exposure_days)
-    require_non_negative("stabilisation_days", stabilisation_days)
+    validation.require_bp("stabilised_lid_bp", stabilised_lid_bp)
+    validation.require_non_negative("exposure_days", exposure_days)
+    validation.require_non_negative("stabilisation_days", stabilisation_days)
     if stabilisation_days == 0:
         return None
     counted_days = exposure_days
@@ -223,8 +217,8 @@ def light_induced_degradation_bp(
 
 def first_year_remaining_bp(lid_bp: int, annual_rate_bp: int) -> int:
     """Share left after LID and one year of ordinary degradation."""
-    require_bp("lid_bp", lid_bp)
-    require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_bp("lid_bp", lid_bp)
+    validation.require_bp("annual_rate_bp", annual_rate_bp)
     after_lid_bp = _FULL_BP - lid_bp
     after_year_bp = _FULL_BP - annual_rate_bp
     # The two losses compound on what remains; adding them would
@@ -237,8 +231,8 @@ def degradation_shortfall_bp(
     expected_remaining_bp: int,
 ) -> int:
     """Excess degradation beyond expectation, never negative."""
-    require_bp("measured_remaining_bp", measured_remaining_bp)
-    require_bp("expected_remaining_bp", expected_remaining_bp)
+    validation.require_bp("measured_remaining_bp", measured_remaining_bp)
+    validation.require_bp("expected_remaining_bp", expected_remaining_bp)
     if measured_remaining_bp >= expected_remaining_bp:
         return 0
     return expected_remaining_bp - measured_remaining_bp

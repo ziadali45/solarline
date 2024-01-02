@@ -12,15 +12,8 @@ to a scale, so a projection past the rust scale is refused instead.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "cathodic_protection_current_ma",
@@ -47,7 +40,7 @@ _SALT_CLASS_LIMITS_MG = (5, 20, 60, 300)
 
 def _require_thickness(field: str, value: int) -> int:
     """Refuse a thickness beyond any coating or light section."""
-    return require_range(field, value, 0, _MAX_THICKNESS_UM)
+    return validation.require_range(field, value, 0, _MAX_THICKNESS_UM)
 
 
 def coating_life_remaining_years(coating_um: int, minimum_um: int, loss_um_per_year: int) -> int:
@@ -58,7 +51,7 @@ def coating_life_remaining_years(coating_um: int, minimum_um: int, loss_um_per_y
     """
     _require_thickness("coating_um", coating_um)
     _require_thickness("minimum_um", minimum_um)
-    require_positive("loss_um_per_year", loss_um_per_year)
+    validation.require_positive("loss_um_per_year", loss_um_per_year)
     return (coating_um - minimum_um) // loss_um_per_year
 
 
@@ -70,7 +63,7 @@ def corrosion_rate_um_per_year(initial_um: int, current_um: int, years: int) -> 
     """
     _require_thickness("initial_um", initial_um)
     _require_thickness("current_um", current_um)
-    require_positive("years", years)
+    validation.require_positive("years", years)
     if current_um > initial_um:
         raise InputError("bad_value", "current_um must not exceed initial_um")
     return (initial_um - current_um) // years
@@ -84,9 +77,9 @@ def galvanic_risk_index(
     A small anode feeding a large cathode corrodes fastest, so the
     potential gap is scaled by how much cathode it must supply.
     """
-    require_range("anode_potential_mv", anode_potential_mv, -2_000, 2_000)
-    require_range("cathode_potential_mv", cathode_potential_mv, -2_000, 2_000)
-    require_bp("cathode_area_ratio_bp", cathode_area_ratio_bp, maximum=100_000)
+    validation.require_range("anode_potential_mv", anode_potential_mv, -2_000, 2_000)
+    validation.require_range("cathode_potential_mv", cathode_potential_mv, -2_000, 2_000)
+    validation.require_bp("cathode_area_ratio_bp", cathode_area_ratio_bp, maximum=100_000)
     gap_mv = cathode_potential_mv - anode_potential_mv
     if gap_mv < 0:
         raise InputError("bad_value", "cathode_potential_mv must not be below anode_potential_mv")
@@ -99,7 +92,7 @@ def salt_deposition_class(deposition_mg_per_m2_day: int) -> int:
     The bands separate inland sites from surf-zone sites, which is
     what drives coating specification and washing frequency.
     """
-    require_non_negative("deposition_mg_per_m2_day", deposition_mg_per_m2_day)
+    validation.require_non_negative("deposition_mg_per_m2_day", deposition_mg_per_m2_day)
     for grade, limit in enumerate(_SALT_CLASS_LIMITS_MG):
         if deposition_mg_per_m2_day < limit:
             return grade
@@ -116,8 +109,8 @@ def repaint_interval_years(
     """
     _require_thickness("coating_um", coating_um)
     _require_thickness("target_minimum_um", target_minimum_um)
-    require_positive("loss_um_per_year", loss_um_per_year)
-    require_bp("safety_bp", safety_bp)
+    validation.require_positive("loss_um_per_year", loss_um_per_year)
+    validation.require_bp("safety_bp", safety_bp)
     if coating_um <= target_minimum_um:
         raise InputError(
             "bad_value", "coating_um must exceed target_minimum_um to plan an interval"
@@ -136,7 +129,7 @@ def section_loss_bp(original_um: int, remaining_um: int) -> int | None:
     _require_thickness("remaining_um", remaining_um)
     if remaining_um > original_um:
         raise InputError("bad_value", "remaining_um must not exceed original_um")
-    return ratio_bp("lost_um", original_um - remaining_um, "original_um", original_um)
+    return validation.ratio_bp("lost_um", original_um - remaining_um, "original_um", original_um)
 
 
 def cathodic_protection_current_ma(
@@ -147,9 +140,9 @@ def cathodic_protection_current_ma(
     Intact coating needs almost no current, so demand scales with
     the share of coating that has broken down to bare metal.
     """
-    require_non_negative("protected_area_m2", protected_area_m2)
-    require_range("current_density_ma_per_m2", current_density_ma_per_m2, 0, 500)
-    require_bp("coating_breakdown_bp", coating_breakdown_bp)
+    validation.require_non_negative("protected_area_m2", protected_area_m2)
+    validation.require_range("current_density_ma_per_m2", current_density_ma_per_m2, 0, 500)
+    validation.require_bp("coating_breakdown_bp", coating_breakdown_bp)
     bare_demand = protected_area_m2 * current_density_ma_per_m2
     return bare_demand * coating_breakdown_bp // _FULL_BP
 
@@ -160,9 +153,9 @@ def rust_grade_after_years(initial_grade: int, years: int, progression_bp_per_ye
     Grades run 0 (clean) to 5 (through-rusted).  A projection past
     the top of the scale is refused, not silently pinned to it.
     """
-    require_range("initial_grade", initial_grade, 0, _MAX_RUST_GRADE)
-    require_range("years", years, 0, _MAX_SERVICE_YEARS)
-    require_bp("progression_bp_per_year", progression_bp_per_year)
+    validation.require_range("initial_grade", initial_grade, 0, _MAX_RUST_GRADE)
+    validation.require_range("years", years, 0, _MAX_SERVICE_YEARS)
+    validation.require_bp("progression_bp_per_year", progression_bp_per_year)
     grade = initial_grade + years * progression_bp_per_year // _FULL_BP
     if grade > _MAX_RUST_GRADE:
         raise InputError("bad_value", "projected rust grade exceeds the 0-5 scale")
@@ -177,9 +170,9 @@ def fastener_replacement_count(
     Failures compound on the survivors each year, so the count is
     built year by year rather than as a flat share of the total.
     """
-    require_non_negative("total_fasteners", total_fasteners)
-    require_bp("failure_rate_bp_per_year", failure_rate_bp_per_year)
-    require_range("years", years, 0, _MAX_SERVICE_YEARS)
+    validation.require_non_negative("total_fasteners", total_fasteners)
+    validation.require_bp("failure_rate_bp_per_year", failure_rate_bp_per_year)
+    validation.require_range("years", years, 0, _MAX_SERVICE_YEARS)
     survivors = total_fasteners
     for _year in range(years):
         survivors = survivors * (_FULL_BP - failure_rate_bp_per_year) // _FULL_BP
@@ -194,7 +187,7 @@ def corrosion_allowance_consumed_bp(allowance_um: int, consumed_um: int) -> int 
     """
     _require_thickness("allowance_um", allowance_um)
     _require_thickness("consumed_um", consumed_um)
-    return ratio_bp("consumed_um", consumed_um, "allowance_um", allowance_um)
+    return validation.ratio_bp("consumed_um", consumed_um, "allowance_um", allowance_um)
 
 
 def corrosion_inspection_interval_days(risk_index: int, base_interval_days: int) -> int:
@@ -203,8 +196,8 @@ def corrosion_inspection_interval_days(risk_index: int, base_interval_days: int)
     The interval shrinks hyperbolically: doubling an already high
     risk shortens the gap less than the first rise from baseline.
     """
-    require_range("risk_index", risk_index, 0, 1_000)
-    require_positive("base_interval_days", base_interval_days)
+    validation.require_range("risk_index", risk_index, 0, 1_000)
+    validation.require_positive("base_interval_days", base_interval_days)
     return base_interval_days * 100 // (100 + risk_index)
 
 
@@ -219,9 +212,11 @@ def coating_cost_cents_per_m2(
     Coverage is tenths of a square metre per litre; material per
     coat rounds up, since part-litres are still bought whole.
     """
-    require_non_negative("material_cents_per_litre", material_cents_per_litre)
-    require_positive("coverage_m2_per_litre_x10", coverage_m2_per_litre_x10)
-    require_non_negative("labour_cents_per_m2", labour_cents_per_m2)
-    require_range("coats", coats, 1, 10)
-    material_per_coat = ceil_div(material_cents_per_litre * 10, coverage_m2_per_litre_x10)
+    validation.require_non_negative("material_cents_per_litre", material_cents_per_litre)
+    validation.require_positive("coverage_m2_per_litre_x10", coverage_m2_per_litre_x10)
+    validation.require_non_negative("labour_cents_per_m2", labour_cents_per_m2)
+    validation.require_range("coats", coats, 1, 10)
+    material_per_coat = validation.ceil_div(
+        material_cents_per_litre * 10, coverage_m2_per_litre_x10
+    )
     return coats * material_per_coat + labour_cents_per_m2

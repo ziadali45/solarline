@@ -10,13 +10,7 @@ and out-of-range inputs are refused rather than clamped.
 
 from __future__ import annotations
 
-from solarline.validation import (
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
+from solarline import validation
 
 __all__ = [
     "avoided_curtailment_wh",
@@ -41,7 +35,7 @@ def curtailed_share_bp(curtailed_wh: int, available_wh: int) -> int | None:
     honest denominator; with none recorded the share is unknown.
     Curtailing more than was available is a contradiction.
     """
-    return ratio_bp("curtailed_wh", curtailed_wh, "available_wh", available_wh)
+    return validation.ratio_bp("curtailed_wh", curtailed_wh, "available_wh", available_wh)
 
 
 def compensation_value_cents(
@@ -54,9 +48,9 @@ def compensation_value_cents(
     a settlement statement that prices energy before applying the
     percentage the operator agreed to underwrite.
     """
-    require_non_negative("curtailed_wh", curtailed_wh)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
-    require_bp("compensation_bp", compensation_bp)
+    validation.require_non_negative("curtailed_wh", curtailed_wh)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_bp("compensation_bp", compensation_bp)
     gross_cents = curtailed_wh * price_cents_per_kwh // 1000
     return gross_cents * compensation_bp // 10000
 
@@ -69,8 +63,8 @@ def dispatch_down_hours_x100(curtailed_wh: int, capacity_w: int) -> int | None:
     which compares fairly across sites of different sizes. Unknown
     capacity has no denominator and returns None.
     """
-    require_non_negative("curtailed_wh", curtailed_wh)
-    require_non_negative("capacity_w", capacity_w)
+    validation.require_non_negative("curtailed_wh", curtailed_wh)
+    validation.require_non_negative("capacity_w", capacity_w)
     if capacity_w == 0:
         return None
     return curtailed_wh * 100 // capacity_w
@@ -84,8 +78,8 @@ def negative_price_exposure_cents(exported_wh: int, price_cents_per_kwh: int) ->
     rather than quietly producing a negative cost. The magnitude
     is what the generator effectively paid to keep exporting.
     """
-    require_non_negative("exported_wh", exported_wh)
-    require_range("price_cents_per_kwh", price_cents_per_kwh, -100000, 0)
+    validation.require_non_negative("exported_wh", exported_wh)
+    validation.require_range("price_cents_per_kwh", price_cents_per_kwh, -100000, 0)
     return exported_wh * (-price_cents_per_kwh) // 1000
 
 
@@ -97,9 +91,9 @@ def curtailment_cap_headroom_wh(cap_bp: int, available_wh: int, curtailed_wh: in
     Headroom turns negative once the cap is breached, and that
     overrun stays visible instead of flooring at zero.
     """
-    require_bp("cap_bp", cap_bp)
-    require_non_negative("available_wh", available_wh)
-    require_non_negative("curtailed_wh", curtailed_wh)
+    validation.require_bp("cap_bp", cap_bp)
+    validation.require_non_negative("available_wh", available_wh)
+    validation.require_non_negative("curtailed_wh", curtailed_wh)
     cap_wh = available_wh * cap_bp // 10000
     return cap_wh - curtailed_wh
 
@@ -112,9 +106,9 @@ def deemed_generation_wh(metered_wh: int, curtailed_wh: int, deemed_bp: int) -> 
     share floors before it joins metered energy, so credited
     generation never exceeds what the model supports.
     """
-    require_non_negative("metered_wh", metered_wh)
-    require_non_negative("curtailed_wh", curtailed_wh)
-    require_bp("deemed_bp", deemed_bp)
+    validation.require_non_negative("metered_wh", metered_wh)
+    validation.require_non_negative("curtailed_wh", curtailed_wh)
+    validation.require_bp("deemed_bp", deemed_bp)
     return metered_wh + curtailed_wh * deemed_bp // 10000
 
 
@@ -131,10 +125,10 @@ def grid_constraint_loss_cents(
     however bright the day. At or below the ceiling the loss is
     genuinely zero, which is a result, not a clamp.
     """
-    require_non_negative("available_wh", available_wh)
-    require_non_negative("export_limit_w", export_limit_w)
-    require_positive("hours", hours)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_non_negative("available_wh", available_wh)
+    validation.require_non_negative("export_limit_w", export_limit_w)
+    validation.require_positive("hours", hours)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
     carryable_wh = export_limit_w * hours
     if available_wh <= carryable_wh:
         return 0
@@ -149,10 +143,10 @@ def export_limit_utilisation_bp(exported_wh: int, export_limit_w: int, hours: in
     physical ceiling contradicts the inputs and is refused; a
     zero limit or period leaves utilisation unknown.
     """
-    require_non_negative("export_limit_w", export_limit_w)
-    require_positive("hours", hours)
+    validation.require_non_negative("export_limit_w", export_limit_w)
+    validation.require_positive("hours", hours)
     ceiling_wh = export_limit_w * hours
-    return ratio_bp("exported_wh", exported_wh, "ceiling_wh", ceiling_wh)
+    return validation.ratio_bp("exported_wh", exported_wh, "ceiling_wh", ceiling_wh)
 
 
 def spill_value_cents(spilled_wh: int, reference_price_cents_per_kwh: int, discount_bp: int) -> int:
@@ -163,9 +157,9 @@ def spill_value_cents(spilled_wh: int, reference_price_cents_per_kwh: int, disco
     then the discount share comes off, leaving what the spill
     actually recovered rather than what it might have earned.
     """
-    require_non_negative("spilled_wh", spilled_wh)
-    require_non_negative("reference_price_cents_per_kwh", reference_price_cents_per_kwh)
-    require_bp("discount_bp", discount_bp)
+    validation.require_non_negative("spilled_wh", spilled_wh)
+    validation.require_non_negative("reference_price_cents_per_kwh", reference_price_cents_per_kwh)
+    validation.require_bp("discount_bp", discount_bp)
     gross_cents = spilled_wh * reference_price_cents_per_kwh // 1000
     return gross_cents * (10000 - discount_bp) // 10000
 
@@ -203,10 +197,10 @@ def avoided_curtailment_wh(
     whichever is smaller, curtailed energy or cycling capacity;
     the recovered energy floors on the efficiency share.
     """
-    require_non_negative("curtailed_wh", curtailed_wh)
-    require_non_negative("storage_capacity_wh", storage_capacity_wh)
-    require_bp("round_trip_bp", round_trip_bp)
-    require_non_negative("cycles", cycles)
+    validation.require_non_negative("curtailed_wh", curtailed_wh)
+    validation.require_non_negative("storage_capacity_wh", storage_capacity_wh)
+    validation.require_bp("round_trip_bp", round_trip_bp)
+    validation.require_non_negative("cycles", cycles)
     absorbable_wh = min(curtailed_wh, storage_capacity_wh * cycles)
     return absorbable_wh * round_trip_bp // 10000
 
@@ -219,8 +213,8 @@ def instruction_compliance_bp(instructed_reduction_w: int, achieved_reduction_w:
     inverters has its own cost. No instruction means compliance
     has no denominator and returns None.
     """
-    require_non_negative("instructed_reduction_w", instructed_reduction_w)
-    require_non_negative("achieved_reduction_w", achieved_reduction_w)
+    validation.require_non_negative("instructed_reduction_w", instructed_reduction_w)
+    validation.require_non_negative("achieved_reduction_w", achieved_reduction_w)
     if instructed_reduction_w == 0:
         return None
     return achieved_reduction_w * 10000 // instructed_reduction_w
