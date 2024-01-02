@@ -2,7 +2,7 @@
 
 import json
 
-from tests.conftest import RunCli, bootstrap_cli
+from tests.conftest import RunCli, bootstrap_cli, cli_create_attempt
 
 
 def test_json_show_and_list(run_cli: RunCli) -> None:
@@ -34,18 +34,14 @@ def test_unknown_record_exit_1(run_cli: RunCli) -> None:
 
 def test_bad_value_exit_2(run_cli: RunCli) -> None:
     bootstrap_cli(run_cli)
-    code, _, err = run_cli(
+    code, _, err = cli_create_attempt(
+        run_cli,
         "customer",
-        "create",
         "bad",
-        "--name",
-        "Bad",
-        "--kind",
-        "bogus",
-        "--email",
-        "b@example.com",
-        "--credit-limit-cents",
-        "0",
+        name="Bad",
+        kind="bogus",
+        email="b@example.com",
+        credit_limit_cents="0",
     )
     assert code == 2
     assert "bad_value" in err
