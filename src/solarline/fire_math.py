@@ -15,16 +15,10 @@ with a typed error, never clamped into the model's span.
 
 from __future__ import annotations
 
+from solarline import validation
+
 # Typed refusals and shared exact-integer guards, as elsewhere.
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "arc_fault_energy_wh",
@@ -54,8 +48,8 @@ def vegetation_fuel_load_kg_per_ha(vegetation_height_mm: int, ground_cover_bp: i
     the scaling puts a half-metre sward at 80% cover near four
     tonnes per hectare, the range grass-fire models start from.
     """
-    require_range("vegetation_height_mm", vegetation_height_mm, 0, _MAX_VEGETATION_MM)
-    require_bp("ground_cover_bp", ground_cover_bp)
+    validation.require_range("vegetation_height_mm", vegetation_height_mm, 0, _MAX_VEGETATION_MM)
+    validation.require_bp("ground_cover_bp", ground_cover_bp)
     return vegetation_height_mm * ground_cover_bp // 1_000
 
 
@@ -66,8 +60,8 @@ def fire_break_effectiveness_bp(break_width_mm: int, flame_length_mm: int) -> in
     breaks approach but never claim total effectiveness.  With no
     break and no flame there is nothing to judge, so ``None``.
     """
-    require_non_negative("break_width_mm", break_width_mm)
-    require_non_negative("flame_length_mm", flame_length_mm)
+    validation.require_non_negative("break_width_mm", break_width_mm)
+    validation.require_non_negative("flame_length_mm", flame_length_mm)
     if break_width_mm + flame_length_mm == 0:
         return None
     return _FULL_BP * break_width_mm // (break_width_mm + flame_length_mm)
@@ -82,13 +76,13 @@ def inverter_thermal_runaway_margin_celsius(
     negative means the unit already runs past its threshold and
     the signed figure says by how much, not merely that it does.
     """
-    require_range(
+    validation.require_range(
         "runaway_threshold_celsius",
         runaway_threshold_celsius,
         _MIN_TEMPERATURE_CELSIUS,
         _MAX_TEMPERATURE_CELSIUS,
     )
-    require_range(
+    validation.require_range(
         "operating_celsius",
         operating_celsius,
         _MIN_TEMPERATURE_CELSIUS,
@@ -104,9 +98,9 @@ def arc_fault_energy_wh(voltage_v: int, current_a: int, duration_seconds: int) -
     arc burns and divided by 3_600 it becomes watt-hours, the heat
     load nearby cable insulation and vegetation must survive.
     """
-    require_non_negative("voltage_v", voltage_v)
-    require_non_negative("current_a", current_a)
-    require_non_negative("duration_seconds", duration_seconds)
+    validation.require_non_negative("voltage_v", voltage_v)
+    validation.require_non_negative("current_a", current_a)
+    validation.require_non_negative("duration_seconds", duration_seconds)
     return voltage_v * current_a * duration_seconds // 3_600
 
 
@@ -119,11 +113,11 @@ def suppression_water_volume_litres(
     rate and how long crews sustain it, sizing the tank or tender
     shuttle the site plan has to guarantee.
     """
-    require_non_negative("area_m2", area_m2)
-    require_non_negative(
+    validation.require_non_negative("area_m2", area_m2)
+    validation.require_non_negative(
         "application_litres_per_m2_per_minute", application_litres_per_m2_per_minute
     )
-    require_non_negative("duration_minutes", duration_minutes)
+    validation.require_non_negative("duration_minutes", duration_minutes)
     return area_m2 * application_litres_per_m2_per_minute * duration_minutes
 
 
@@ -136,10 +130,10 @@ def fire_watch_interval_minutes(
     watch halves the revisit interval; partial minutes round up
     because a circuit is not complete until the last metre is seen.
     """
-    require_non_negative("perimeter_m", perimeter_m)
-    require_positive("patrol_speed_m_per_minute", patrol_speed_m_per_minute)
-    require_positive("watchers", watchers)
-    return ceil_div(perimeter_m, patrol_speed_m_per_minute * watchers)
+    validation.require_non_negative("perimeter_m", perimeter_m)
+    validation.require_positive("patrol_speed_m_per_minute", patrol_speed_m_per_minute)
+    validation.require_positive("watchers", watchers)
+    return validation.ceil_div(perimeter_m, patrol_speed_m_per_minute * watchers)
 
 
 def cable_fire_rating_margin_minutes(rated_minutes: int, required_minutes: int) -> int:
@@ -149,8 +143,8 @@ def cable_fire_rating_margin_minutes(rated_minutes: int, required_minutes: int) 
     protects; a negative margin means the cable is expected to
     fail before that window closes, stated in whole minutes.
     """
-    require_non_negative("rated_minutes", rated_minutes)
-    require_non_negative("required_minutes", required_minutes)
+    validation.require_non_negative("rated_minutes", rated_minutes)
+    validation.require_non_negative("required_minutes", required_minutes)
     return rated_minutes - required_minutes
 
 
@@ -163,9 +157,9 @@ def battery_enclosure_vent_area_cm2(
     scales the total up, so a larger rack or a more cautious
     margin both demand proportionally more open vent face.
     """
-    require_non_negative("cell_count", cell_count)
-    require_non_negative("vent_cm2_per_cell", vent_cm2_per_cell)
-    require_bp("safety_margin_bp", safety_margin_bp)
+    validation.require_non_negative("cell_count", cell_count)
+    validation.require_non_negative("vent_cm2_per_cell", vent_cm2_per_cell)
+    validation.require_bp("safety_margin_bp", safety_margin_bp)
     base_area = cell_count * vent_cm2_per_cell
     return base_area * (_FULL_BP + safety_margin_bp) // _FULL_BP
 
@@ -177,7 +171,7 @@ def smoke_detection_coverage_bp(covered_area_m2: int, total_area_m2: int) -> int
     ``None``; claiming more covered area than exists contradicts
     the survey and is refused rather than reported above 100%.
     """
-    return ratio_bp("covered_area_m2", covered_area_m2, "total_area_m2", total_area_m2)
+    return validation.ratio_bp("covered_area_m2", covered_area_m2, "total_area_m2", total_area_m2)
 
 
 def fire_insurance_loading_bp(base_loading_bp: int, fuel_load_kg_per_ha: int) -> int:
@@ -187,8 +181,8 @@ def fire_insurance_loading_bp(base_loading_bp: int, fuel_load_kg_per_ha: int) ->
     point on top of the base loading; a combined loading beyond
     100% is refused as outside the pricing model, not capped.
     """
-    require_bp("base_loading_bp", base_loading_bp)
-    require_non_negative("fuel_load_kg_per_ha", fuel_load_kg_per_ha)
+    validation.require_bp("base_loading_bp", base_loading_bp)
+    validation.require_non_negative("fuel_load_kg_per_ha", fuel_load_kg_per_ha)
     loading = base_loading_bp + fuel_load_kg_per_ha // 10
     if loading > _FULL_BP:
         raise InputError("bad_value", "fire loading must not exceed 10000 bp")
@@ -202,8 +196,8 @@ def defensible_space_width_mm(vegetation_height_mm: int, slope_bp: int) -> int:
     a slope allowance because fire runs uphill faster than it
     spreads on the flat; steeper ground earns a wider clearing.
     """
-    require_range("vegetation_height_mm", vegetation_height_mm, 0, _MAX_VEGETATION_MM)
-    require_bp("slope_bp", slope_bp)
+    validation.require_range("vegetation_height_mm", vegetation_height_mm, 0, _MAX_VEGETATION_MM)
+    validation.require_bp("slope_bp", slope_bp)
     return vegetation_height_mm * 3 + vegetation_height_mm * slope_bp // _FULL_BP
 
 
@@ -216,7 +210,7 @@ def emergency_access_width_margin_mm(
     both sides; a negative margin is the shortfall the layout
     must recover before crews can reach the seat of a fire.
     """
-    require_non_negative("available_width_mm", available_width_mm)
-    require_positive("appliance_width_mm", appliance_width_mm)
-    require_non_negative("clearance_mm_each_side", clearance_mm_each_side)
+    validation.require_non_negative("available_width_mm", available_width_mm)
+    validation.require_positive("appliance_width_mm", appliance_width_mm)
+    validation.require_non_negative("clearance_mm_each_side", clearance_mm_each_side)
     return available_width_mm - appliance_width_mm - 2 * clearance_mm_each_side

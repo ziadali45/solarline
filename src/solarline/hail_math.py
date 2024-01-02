@@ -16,16 +16,10 @@ Out-of-band readings are refused with a typed error, never clamped.
 
 from __future__ import annotations
 
+from solarline import validation
+
 # Typed refusals and shared exact-integer guards, as elsewhere.
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "deductible_after_hail_cents",
@@ -56,8 +50,8 @@ def hail_impact_energy_index(stone_diameter_mm: int, fall_speed_m_per_s: int) ->
     keeps ordinary storms in a readable range without rounding
     small stones away to nothing at realistic speeds.
     """
-    require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
-    require_range("fall_speed_m_per_s", fall_speed_m_per_s, 0, _MAX_FALL_SPEED_M_PER_S)
+    validation.require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
+    validation.require_range("fall_speed_m_per_s", fall_speed_m_per_s, 0, _MAX_FALL_SPEED_M_PER_S)
     return stone_diameter_mm**3 * fall_speed_m_per_s**2 // 1_000
 
 
@@ -68,8 +62,8 @@ def module_hail_rating_margin_bp(rated_diameter_mm: int, stone_diameter_mm: int)
     the rated diameter to spare; negative means the stone exceeds
     the rating by that share, which is reported, not hidden.
     """
-    require_positive("rated_diameter_mm", rated_diameter_mm)
-    require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
+    validation.require_positive("rated_diameter_mm", rated_diameter_mm)
+    validation.require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
     return (rated_diameter_mm - stone_diameter_mm) * _FULL_BP // rated_diameter_mm
 
 
@@ -80,7 +74,7 @@ def hail_loss_bp(damaged_modules: int, total_modules: int) -> int | None:
     answer is ``None``; more damaged modules than exist is a
     contradiction and is refused rather than capped at 100%.
     """
-    return ratio_bp("damaged_modules", damaged_modules, "total_modules", total_modules)
+    return validation.ratio_bp("damaged_modules", damaged_modules, "total_modules", total_modules)
 
 
 def tracker_stow_angle_benefit_bp(stow_angle_degrees: int, max_reduction_bp: int) -> int:
@@ -90,8 +84,10 @@ def tracker_stow_angle_benefit_bp(stow_angle_degrees: int, max_reduction_bp: int
     maximum reduction at vertical, where the module face presents
     the least area to falling stones; flat earns nothing.
     """
-    require_range("stow_angle_degrees", stow_angle_degrees, 0, _MAX_TRACKER_TRAVEL_DEGREES)
-    require_bp("max_reduction_bp", max_reduction_bp)
+    validation.require_range(
+        "stow_angle_degrees", stow_angle_degrees, 0, _MAX_TRACKER_TRAVEL_DEGREES
+    )
+    validation.require_bp("max_reduction_bp", max_reduction_bp)
     return max_reduction_bp * stow_angle_degrees // _MAX_TRACKER_TRAVEL_DEGREES
 
 
@@ -105,9 +101,9 @@ def hail_claim_reserve_cents(
     top; a small expected loss under a large deductible leaves a
     negative reserve, signalling no insurer money is expected.
     """
-    require_non_negative("expected_damage_cents", expected_damage_cents)
-    require_bp("confidence_bp", confidence_bp)
-    require_non_negative("deductible_cents", deductible_cents)
+    validation.require_non_negative("expected_damage_cents", expected_damage_cents)
+    validation.require_bp("confidence_bp", confidence_bp)
+    validation.require_non_negative("deductible_cents", deductible_cents)
     return expected_damage_cents * confidence_bp // _FULL_BP - deductible_cents
 
 
@@ -119,8 +115,8 @@ def panel_crack_probability_proxy_bp(stone_diameter_mm: int, rated_diameter_mm: 
     approaching but never reaching certainty, mirroring how glass
     failure odds saturate rather than step at the test diameter.
     """
-    require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
-    require_positive("rated_diameter_mm", rated_diameter_mm)
+    validation.require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
+    validation.require_positive("rated_diameter_mm", rated_diameter_mm)
     stone_sq = stone_diameter_mm * stone_diameter_mm
     return _FULL_BP * stone_sq // (stone_sq + rated_diameter_mm * rated_diameter_mm)
 
@@ -134,9 +130,9 @@ def hail_netting_cost_benefit_cents(
     its service life exceeds its cost; a negative result says the
     premium-style spend is not recovered and is kept visible.
     """
-    require_non_negative("avoided_damage_cents_per_year", avoided_damage_cents_per_year)
-    require_non_negative("netting_cost_cents", netting_cost_cents)
-    require_positive("service_years", service_years)
+    validation.require_non_negative("avoided_damage_cents_per_year", avoided_damage_cents_per_year)
+    validation.require_non_negative("netting_cost_cents", netting_cost_cents)
+    validation.require_positive("service_years", service_years)
     return avoided_damage_cents_per_year * service_years - netting_cost_cents
 
 
@@ -148,13 +144,13 @@ def storm_return_period_years(storms_observed: int, observation_years: int) -> i
     zero observation years contradict each other and are refused.
     Partial years round up, never understating the interval.
     """
-    require_non_negative("storms_observed", storms_observed)
-    require_non_negative("observation_years", observation_years)
+    validation.require_non_negative("storms_observed", storms_observed)
+    validation.require_non_negative("observation_years", observation_years)
     if storms_observed == 0:
         return None
     if observation_years == 0:
         raise InputError("bad_value", "storms_observed requires observation_years")
-    return ceil_div(observation_years, storms_observed)
+    return validation.ceil_div(observation_years, storms_observed)
 
 
 def deductible_after_hail_cents(insured_value_cents: int, deductible_bp: int) -> int:
@@ -164,8 +160,8 @@ def deductible_after_hail_cents(insured_value_cents: int, deductible_bp: int) ->
     plant carries a larger first loss; the figure is the exact
     share, not capped at any particular claim amount.
     """
-    require_non_negative("insured_value_cents", insured_value_cents)
-    require_bp("deductible_bp", deductible_bp)
+    validation.require_non_negative("insured_value_cents", insured_value_cents)
+    validation.require_bp("deductible_bp", deductible_bp)
     return insured_value_cents * deductible_bp // _FULL_BP
 
 
@@ -176,12 +172,12 @@ def hail_inspection_sample_modules(total_modules: int, sample_bp: int, minimum_s
     below the stated rate, and small arrays still get the minimum
     hands-on check; a minimum above the array size is refused.
     """
-    require_non_negative("total_modules", total_modules)
-    require_bp("sample_bp", sample_bp)
-    require_non_negative("minimum_sample", minimum_sample)
+    validation.require_non_negative("total_modules", total_modules)
+    validation.require_bp("sample_bp", sample_bp)
+    validation.require_non_negative("minimum_sample", minimum_sample)
     if minimum_sample > total_modules:
         raise InputError("bad_value", "minimum_sample must not exceed total_modules")
-    sampled = ceil_div(total_modules * sample_bp, _FULL_BP)
+    sampled = validation.ceil_div(total_modules * sample_bp, _FULL_BP)
     return max(sampled, minimum_sample)
 
 
@@ -194,11 +190,11 @@ def tracker_stow_time_seconds(
     so partial seconds round up; a tracker already stowed needs no
     time however slow its drive, and a stopped drive is refused.
     """
-    require_range(
+    validation.require_range(
         "angle_to_travel_degrees", angle_to_travel_degrees, 0, _MAX_TRACKER_TRAVEL_DEGREES
     )
-    require_positive("slew_rate_degrees_per_minute", slew_rate_degrees_per_minute)
-    return ceil_div(angle_to_travel_degrees * 60, slew_rate_degrees_per_minute)
+    validation.require_positive("slew_rate_degrees_per_minute", slew_rate_degrees_per_minute)
+    return validation.ceil_div(angle_to_travel_degrees * 60, slew_rate_degrees_per_minute)
 
 
 def hail_size_class(stone_diameter_mm: int) -> str:
@@ -208,7 +204,7 @@ def hail_size_class(stone_diameter_mm: int) -> str:
     quarter and golf-ball scale stones, with anything at or beyond
     50 mm called giant because module ratings rarely cover it.
     """
-    require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
+    validation.require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
     if stone_diameter_mm == 0:
         return "none"
     if stone_diameter_mm < 10:
