@@ -10,15 +10,8 @@ and inputs outside a model's band are refused, never clamped.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "availability_guarantee_settlement_cents",
@@ -40,8 +33,8 @@ def ppa_revenue_cents(delivered_wh: int, price_cents_per_kwh: int) -> int:
     """Revenue for metered delivery at the contract price, floored.
 
     Curtailed or deemed energy settles under its own clause, not here."""
-    require_non_negative("delivered_wh", delivered_wh)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_non_negative("delivered_wh", delivered_wh)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
     return delivered_wh * price_cents_per_kwh // 1000
 
 
@@ -52,9 +45,9 @@ def escalated_price_cents_per_kwh(
 
     Year one is the base price; each later year compounds the
     escalation share on the previous floored price."""
-    require_non_negative("base_price_cents_per_kwh", base_price_cents_per_kwh)
-    require_bp("escalation_bp", escalation_bp)
-    require_positive("year", year)
+    validation.require_non_negative("base_price_cents_per_kwh", base_price_cents_per_kwh)
+    validation.require_bp("escalation_bp", escalation_bp)
+    validation.require_positive("year", year)
     if year > 50:
         raise InputError("year_over_50", "year must not exceed 50")
     price = base_price_cents_per_kwh
@@ -73,10 +66,10 @@ def shortfall_ld_cents(
 
     Only the shortfall is priced, and damages stop at the
     negotiated cap; meeting the volume owes nothing."""
-    require_non_negative("contracted_wh", contracted_wh)
-    require_non_negative("delivered_wh", delivered_wh)
-    require_non_negative("ld_rate_cents_per_kwh", ld_rate_cents_per_kwh)
-    require_non_negative("cap_cents", cap_cents)
+    validation.require_non_negative("contracted_wh", contracted_wh)
+    validation.require_non_negative("delivered_wh", delivered_wh)
+    validation.require_non_negative("ld_rate_cents_per_kwh", ld_rate_cents_per_kwh)
+    validation.require_non_negative("cap_cents", cap_cents)
     if delivered_wh >= contracted_wh:
         return 0
     damages = (contracted_wh - delivered_wh) * ld_rate_cents_per_kwh // 1000
@@ -93,10 +86,10 @@ def availability_guarantee_settlement_cents(
 
     The bp shortfall scaled by the penalty multiple (10000 bp
     is one-for-one) sets the share of annual fee rebated."""
-    require_bp("guaranteed_bp", guaranteed_bp)
-    require_bp("actual_bp", actual_bp)
-    require_non_negative("annual_fee_cents", annual_fee_cents)
-    require_bp("penalty_multiple_bp", penalty_multiple_bp, maximum=50000)
+    validation.require_bp("guaranteed_bp", guaranteed_bp)
+    validation.require_bp("actual_bp", actual_bp)
+    validation.require_non_negative("annual_fee_cents", annual_fee_cents)
+    validation.require_bp("penalty_multiple_bp", penalty_multiple_bp, maximum=50000)
     if actual_bp >= guaranteed_bp:
         return 0
     shortfall_bp = guaranteed_bp - actual_bp
@@ -113,10 +106,10 @@ def merchant_tail_value_cents(
 
     Each tail year earns the same energy, discounted one more
     year than the last through a flooring integer loop."""
-    require_non_negative("annual_wh", annual_wh)
-    require_non_negative("merchant_price_cents_per_kwh", merchant_price_cents_per_kwh)
-    require_non_negative("tail_years", tail_years)
-    require_bp("discount_bp", discount_bp)
+    validation.require_non_negative("annual_wh", annual_wh)
+    validation.require_non_negative("merchant_price_cents_per_kwh", merchant_price_cents_per_kwh)
+    validation.require_non_negative("tail_years", tail_years)
+    validation.require_bp("discount_bp", discount_bp)
     if tail_years > 50:
         raise InputError("tail_years_over_50", "tail_years must not exceed 50")
     yearly_cents = annual_wh * merchant_price_cents_per_kwh // 1000
@@ -133,8 +126,8 @@ def ppa_coverage_ratio_bp(contracted_wh: int, expected_generation_wh: int) -> in
 
     Above 10000 bp the plant has over-contracted and must buy
     the difference in; no expected generation returns None."""
-    require_non_negative("contracted_wh", contracted_wh)
-    require_non_negative("expected_generation_wh", expected_generation_wh)
+    validation.require_non_negative("contracted_wh", contracted_wh)
+    validation.require_non_negative("expected_generation_wh", expected_generation_wh)
     if expected_generation_wh == 0:
         return None
     return contracted_wh * 10000 // expected_generation_wh
@@ -150,10 +143,12 @@ def floor_collar_settlement_cents(
 
     Below the floor the offtaker tops up, above the collar the
     generator hands excess back, so settlement is signed."""
-    require_non_negative("delivered_wh", delivered_wh)
-    require_range("market_price_cents_per_kwh", market_price_cents_per_kwh, -100000, 100000)
-    require_non_negative("floor_price_cents_per_kwh", floor_price_cents_per_kwh)
-    require_non_negative("collar_price_cents_per_kwh", collar_price_cents_per_kwh)
+    validation.require_non_negative("delivered_wh", delivered_wh)
+    validation.require_range(
+        "market_price_cents_per_kwh", market_price_cents_per_kwh, -100000, 100000
+    )
+    validation.require_non_negative("floor_price_cents_per_kwh", floor_price_cents_per_kwh)
+    validation.require_non_negative("collar_price_cents_per_kwh", collar_price_cents_per_kwh)
     if floor_price_cents_per_kwh > collar_price_cents_per_kwh:
         raise InputError("floor_over_collar", "floor price must not exceed collar price")
     effective = min(
@@ -170,9 +165,9 @@ def indexation_adjusted_cents(
 
     The base scales by current over base index points and
     floors; a missing base index returns None."""
-    require_non_negative("base_cents", base_cents)
-    require_non_negative("base_index_points", base_index_points)
-    require_positive("current_index_points", current_index_points)
+    validation.require_non_negative("base_cents", base_cents)
+    validation.require_non_negative("base_index_points", base_index_points)
+    validation.require_positive("current_index_points", current_index_points)
     if base_index_points == 0:
         return None
     return base_cents * current_index_points // base_index_points
@@ -183,9 +178,9 @@ def deemed_energy_payment_cents(deemed_wh: int, price_cents_per_kwh: int, deemed
 
     The deemed share applies to energy first, then recognised
     kilowatt-hours are priced; both steps floor."""
-    require_non_negative("deemed_wh", deemed_wh)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
-    require_bp("deemed_bp", deemed_bp)
+    validation.require_non_negative("deemed_wh", deemed_wh)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_bp("deemed_bp", deemed_bp)
     recognised_wh = deemed_wh * deemed_bp // 10000
     return recognised_wh * price_cents_per_kwh // 1000
 
@@ -200,10 +195,10 @@ def termination_amount_cents(
 
     Debt is repaid in full; equity gets the agreed share of
     revenue over the years that will now never run."""
-    require_non_negative("remaining_years", remaining_years)
-    require_non_negative("annual_revenue_cents", annual_revenue_cents)
-    require_bp("termination_bp", termination_bp)
-    require_non_negative("outstanding_debt_cents", outstanding_debt_cents)
+    validation.require_non_negative("remaining_years", remaining_years)
+    validation.require_non_negative("annual_revenue_cents", annual_revenue_cents)
+    validation.require_bp("termination_bp", termination_bp)
+    validation.require_non_negative("outstanding_debt_cents", outstanding_debt_cents)
     if remaining_years > 50:
         raise InputError("remaining_years_over_50", "remaining_years must not exceed 50")
     lost_margin = annual_revenue_cents * remaining_years * termination_bp // 10000
@@ -215,11 +210,11 @@ def credit_support_cents(monthly_revenue_cents: int, cover_months: int, support_
 
     The share of revenue at risk rounds up, because a line a
     cent short of agreed cover is not that cover."""
-    require_non_negative("monthly_revenue_cents", monthly_revenue_cents)
-    require_positive("cover_months", cover_months)
-    require_bp("support_bp", support_bp)
+    validation.require_non_negative("monthly_revenue_cents", monthly_revenue_cents)
+    validation.require_positive("cover_months", cover_months)
+    validation.require_bp("support_bp", support_bp)
     at_risk_cents = monthly_revenue_cents * cover_months
-    return ceil_div(at_risk_cents * support_bp, 10000)
+    return validation.ceil_div(at_risk_cents * support_bp, 10000)
 
 
 def offtaker_concentration_bp(offtaker_wh: int, total_contracted_wh: int) -> int | None:
@@ -227,4 +222,6 @@ def offtaker_concentration_bp(offtaker_wh: int, total_contracted_wh: int) -> int
 
     An offtaker cannot hold more than the total book, and an
     empty book returns None rather than zero."""
-    return ratio_bp("offtaker_wh", offtaker_wh, "total_contracted_wh", total_contracted_wh)
+    return validation.ratio_bp(
+        "offtaker_wh", offtaker_wh, "total_contracted_wh", total_contracted_wh
+    )

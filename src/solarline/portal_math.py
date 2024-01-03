@@ -20,15 +20,8 @@ application layer, not to the arithmetic that feeds its reports.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "account_activation_funnel_bp",
@@ -57,7 +50,7 @@ def export_completeness_bp(exported_rows: int, expected_rows: int) -> int | None
     An export expecting no rows has unknown completeness; more rows
     than expected means the query scope drifted and is refused.
     """
-    return ratio_bp("exported_rows", exported_rows, "expected_rows", expected_rows)
+    return validation.ratio_bp("exported_rows", exported_rows, "expected_rows", expected_rows)
 
 
 def customer_engagement_rate_bp(
@@ -68,9 +61,9 @@ def customer_engagement_rate_bp(
     Counting days rather than logins keeps one keen customer from
     masking a silent majority; no customers or no days is unknown.
     """
-    require_non_negative("customers", customers)
-    require_non_negative("period_days", period_days)
-    return ratio_bp(
+    validation.require_non_negative("customers", customers)
+    validation.require_non_negative("period_days", period_days)
+    return validation.ratio_bp(
         "active_customer_days",
         active_customer_days,
         "offered_customer_days",
@@ -85,9 +78,9 @@ def data_freshness_lag_minutes(current_minute: int, latest_data_minute: int) -> 
     clock -- a skew to fix, not freshness to celebrate -- so the
     sign is kept and only absurd magnitudes are refused.
     """
-    require_non_negative("current_minute", current_minute)
-    require_non_negative("latest_data_minute", latest_data_minute)
-    return require_range(
+    validation.require_non_negative("current_minute", current_minute)
+    validation.require_non_negative("latest_data_minute", latest_data_minute)
+    return validation.require_range(
         "lag_minutes",
         current_minute - latest_data_minute,
         -_MAX_LAG_MINUTES,
@@ -101,7 +94,9 @@ def portal_adoption_bp(portal_accounts: int, eligible_accounts: int) -> int | No
     Eligibility is the denominator because accounts never offered
     access say nothing about whether the portal is wanted.
     """
-    return ratio_bp("portal_accounts", portal_accounts, "eligible_accounts", eligible_accounts)
+    return validation.ratio_bp(
+        "portal_accounts", portal_accounts, "eligible_accounts", eligible_accounts
+    )
 
 
 def download_volume_cost_cents(downloaded_mb: int, free_mb: int, cents_per_gb: int) -> int:
@@ -110,13 +105,13 @@ def download_volume_cost_cents(downloaded_mb: int, free_mb: int, cents_per_gb: i
     Billable megabytes are priced per gigabyte and rounded up, so
     a part-gigabyte is never given away by integer division.
     """
-    require_non_negative("downloaded_mb", downloaded_mb)
-    require_non_negative("free_mb", free_mb)
-    require_positive("cents_per_gb", cents_per_gb)
+    validation.require_non_negative("downloaded_mb", downloaded_mb)
+    validation.require_non_negative("free_mb", free_mb)
+    validation.require_positive("cents_per_gb", cents_per_gb)
     billable_mb = downloaded_mb - free_mb
     if billable_mb <= 0:
         return 0
-    return ceil_div(billable_mb * cents_per_gb, _MB_PER_GB)
+    return validation.ceil_div(billable_mb * cents_per_gb, _MB_PER_GB)
 
 
 def notification_open_rate_bp(opened: int, sent: int, bounced: int) -> int | None:
@@ -125,11 +120,11 @@ def notification_open_rate_bp(opened: int, sent: int, bounced: int) -> int | Non
     Bounces never reached a customer, so they leave the denominator
     rather than counting as disinterest.
     """
-    require_non_negative("sent", sent)
-    require_non_negative("bounced", bounced)
+    validation.require_non_negative("sent", sent)
+    validation.require_non_negative("bounced", bounced)
     if bounced > sent:
         raise InputError("bad_value", "bounced must not exceed sent")
-    return ratio_bp("opened", opened, "delivered", sent - bounced)
+    return validation.ratio_bp("opened", opened, "delivered", sent - bounced)
 
 
 def self_service_deflection_bp(
@@ -140,10 +135,12 @@ def self_service_deflection_bp(
     Abandoned requests stay in the denominator: a customer who
     gave up was not deflected, however quiet the queue looks.
     """
-    require_non_negative("assisted_resolved", assisted_resolved)
-    require_non_negative("abandoned", abandoned)
+    validation.require_non_negative("assisted_resolved", assisted_resolved)
+    validation.require_non_negative("abandoned", abandoned)
     total = self_service_resolved + assisted_resolved + abandoned
-    return ratio_bp("self_service_resolved", self_service_resolved, "total_requests", total)
+    return validation.ratio_bp(
+        "self_service_resolved", self_service_resolved, "total_requests", total
+    )
 
 
 def portal_uptime_bp(total_minutes: int, downtime_minutes: int) -> int | None:
@@ -152,11 +149,13 @@ def portal_uptime_bp(total_minutes: int, downtime_minutes: int) -> int | None:
     Downtime longer than the period is a contradiction; a period
     of no minutes has unknown uptime, not perfect uptime.
     """
-    require_non_negative("total_minutes", total_minutes)
-    require_non_negative("downtime_minutes", downtime_minutes)
+    validation.require_non_negative("total_minutes", total_minutes)
+    validation.require_non_negative("downtime_minutes", downtime_minutes)
     if downtime_minutes > total_minutes:
         raise InputError("bad_value", "downtime_minutes must not exceed total_minutes")
-    return ratio_bp("up_minutes", total_minutes - downtime_minutes, "total_minutes", total_minutes)
+    return validation.ratio_bp(
+        "up_minutes", total_minutes - downtime_minutes, "total_minutes", total_minutes
+    )
 
 
 def account_activation_funnel_bp(invited: int, registered: int, activated: int) -> int | None:
@@ -166,12 +165,12 @@ def account_activation_funnel_bp(invited: int, registered: int, activated: int) 
     rate is activations over invites, with the middle stage kept
     as a consistency check rather than a second headline.
     """
-    require_non_negative("invited", invited)
-    require_non_negative("registered", registered)
-    require_non_negative("activated", activated)
+    validation.require_non_negative("invited", invited)
+    validation.require_non_negative("registered", registered)
+    validation.require_non_negative("activated", activated)
     if registered > invited or activated > registered:
         raise InputError("bad_value", "funnel stages must nest: activated <= registered <= invited")
-    return ratio_bp("activated", activated, "invited", invited)
+    return validation.ratio_bp("activated", activated, "invited", invited)
 
 
 def support_ticket_deflection_value_cents(
@@ -182,9 +181,9 @@ def support_ticket_deflection_value_cents(
     Gross avoided handling cost less what the portal itself cost
     to run; negative means the portal cost more than it saved.
     """
-    require_non_negative("deflected_tickets", deflected_tickets)
-    require_positive("cost_per_ticket_cents", cost_per_ticket_cents)
-    require_non_negative("portal_cost_cents", portal_cost_cents)
+    validation.require_non_negative("deflected_tickets", deflected_tickets)
+    validation.require_positive("cost_per_ticket_cents", cost_per_ticket_cents)
+    validation.require_non_negative("portal_cost_cents", portal_cost_cents)
     return deflected_tickets * cost_per_ticket_cents - portal_cost_cents
 
 
@@ -194,8 +193,8 @@ def export_row_limit_headroom_bp(rows_used: int, row_limit: int) -> int | None:
     Negative headroom is a breached limit and is reported as such
     rather than clamped to zero; no limit and no rows is unknown.
     """
-    require_non_negative("rows_used", rows_used)
-    require_non_negative("row_limit", row_limit)
+    validation.require_non_negative("rows_used", rows_used)
+    validation.require_non_negative("row_limit", row_limit)
     if row_limit == 0:
         if rows_used > 0:
             raise InputError("bad_value", "rows_used given without a row_limit")
@@ -210,9 +209,9 @@ def session_error_rate_bp(error_events: int, sessions: int, tolerated_bp: int) -
     exceeding the tolerated rate is refused to the caller as an
     incident signal rather than quietly reported.
     """
-    require_non_negative("error_events", error_events)
-    require_non_negative("sessions", sessions)
-    require_bp("tolerated_bp", tolerated_bp, maximum=2 * _FULL_BP)
+    validation.require_non_negative("error_events", error_events)
+    validation.require_non_negative("sessions", sessions)
+    validation.require_bp("tolerated_bp", tolerated_bp, maximum=2 * _FULL_BP)
     if sessions == 0:
         if error_events > 0:
             raise InputError("bad_value", "error_events given without sessions")
