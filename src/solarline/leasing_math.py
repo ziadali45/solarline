@@ -10,14 +10,8 @@ keep their sign, and out-of-band inputs are refused, not clamped.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "buyout_price_cents",
@@ -40,8 +34,8 @@ def lease_payment_split_cents(payment_cents: int, principal_bp: int) -> tuple[in
 
     Principal floors and interest takes the remainder, so the
     parts always sum back to the payment exactly."""
-    require_non_negative("payment_cents", payment_cents)
-    require_bp("principal_bp", principal_bp)
+    validation.require_non_negative("payment_cents", payment_cents)
+    validation.require_bp("principal_bp", principal_bp)
     principal_cents = payment_cents * principal_bp // 10000
     return principal_cents, payment_cents - principal_cents
 
@@ -51,9 +45,9 @@ def lease_residual_value_cents(cost_cents: int, term_years: int, useful_life_yea
 
     The residual is the share of useful life the term did not
     consume; a term beyond the life is refused."""
-    require_non_negative("cost_cents", cost_cents)
-    require_non_negative("term_years", term_years)
-    require_positive("useful_life_years", useful_life_years)
+    validation.require_non_negative("cost_cents", cost_cents)
+    validation.require_non_negative("term_years", term_years)
+    validation.require_positive("useful_life_years", useful_life_years)
     if term_years > useful_life_years:
         raise InputError("term_over_life", "term_years must not exceed useful_life_years")
     return cost_cents * (useful_life_years - term_years) // useful_life_years
@@ -64,10 +58,10 @@ def buyout_price_cents(residual_cents: int, buyout_premium_bp: int, arrears_cent
 
     The premium over residual rounds up in the lessor's favour,
     and arrears must clear before title moves."""
-    require_non_negative("residual_cents", residual_cents)
-    require_bp("buyout_premium_bp", buyout_premium_bp)
-    require_non_negative("arrears_cents", arrears_cents)
-    premium_cents = ceil_div(residual_cents * buyout_premium_bp, 10000)
+    validation.require_non_negative("residual_cents", residual_cents)
+    validation.require_bp("buyout_premium_bp", buyout_premium_bp)
+    validation.require_non_negative("arrears_cents", arrears_cents)
+    premium_cents = validation.ceil_div(residual_cents * buyout_premium_bp, 10000)
     return residual_cents + premium_cents + arrears_cents
 
 
@@ -81,10 +75,10 @@ def lease_vs_buy_difference_cents(
 
     Payments discount month by month in a flooring integer
     loop; positive means leasing costs more today."""
-    require_non_negative("monthly_lease_cents", monthly_lease_cents)
-    require_positive("months", months)
-    require_non_negative("buy_price_cents", buy_price_cents)
-    require_bp("monthly_discount_bp", monthly_discount_bp)
+    validation.require_non_negative("monthly_lease_cents", monthly_lease_cents)
+    validation.require_positive("months", months)
+    validation.require_non_negative("buy_price_cents", buy_price_cents)
+    validation.require_bp("monthly_discount_bp", monthly_discount_bp)
     if months > 600:
         raise InputError("months_over_600", "months must not exceed 600")
     present_value_cents = 0
@@ -101,9 +95,9 @@ def escalated_rent_cents(base_monthly_cents: int, escalation_bp: int, year: int)
 
     Year one pays base rent; each anniversary compounds the
     escalation share on the previous floored rent."""
-    require_non_negative("base_monthly_cents", base_monthly_cents)
-    require_bp("escalation_bp", escalation_bp)
-    require_positive("year", year)
+    validation.require_non_negative("base_monthly_cents", base_monthly_cents)
+    validation.require_bp("escalation_bp", escalation_bp)
+    validation.require_positive("year", year)
     if year > 50:
         raise InputError("year_over_50", "year must not exceed 50")
     rent_cents = base_monthly_cents
@@ -117,8 +111,8 @@ def security_deposit_cover_months_x10(deposit_cents: int, monthly_rent_cents: in
 
     Tenths separate a six-week deposit from two full months
     without floats; rent-free terms return None."""
-    require_non_negative("deposit_cents", deposit_cents)
-    require_non_negative("monthly_rent_cents", monthly_rent_cents)
+    validation.require_non_negative("deposit_cents", deposit_cents)
+    validation.require_non_negative("monthly_rent_cents", monthly_rent_cents)
     if monthly_rent_cents == 0:
         return None
     return deposit_cents * 10 // monthly_rent_cents
@@ -134,10 +128,10 @@ def late_fee_cents(
 
     It accrues without compounding on itself and stops at the
     contractual cap that keeps it a fee, not a penalty."""
-    require_non_negative("overdue_cents", overdue_cents)
-    require_bp("late_bp_per_month", late_bp_per_month)
-    require_non_negative("months_overdue", months_overdue)
-    require_non_negative("cap_cents", cap_cents)
+    validation.require_non_negative("overdue_cents", overdue_cents)
+    validation.require_bp("late_bp_per_month", late_bp_per_month)
+    validation.require_non_negative("months_overdue", months_overdue)
+    validation.require_non_negative("cap_cents", cap_cents)
     accrued_cents = overdue_cents * late_bp_per_month * months_overdue // 10000
     return min(accrued_cents, cap_cents)
 
@@ -149,9 +143,9 @@ def insurance_pass_through_cents(
 
     The annual share floors first, then occupied months
     prorate it over twelve."""
-    require_non_negative("annual_premium_cents", annual_premium_cents)
-    require_bp("tenant_share_bp", tenant_share_bp)
-    require_range("months", months, 0, 12)
+    validation.require_non_negative("annual_premium_cents", annual_premium_cents)
+    validation.require_bp("tenant_share_bp", tenant_share_bp)
+    validation.require_range("months", months, 0, 12)
     share_cents = annual_premium_cents * tenant_share_bp // 10000
     return share_cents * months // 12
 
@@ -161,11 +155,11 @@ def roof_rent_per_panel_cents(annual_roof_rent_cents: int, panel_count: int) -> 
 
     Per-panel charges then recover at least the roof rent;
     no panels means no allocation, hence None."""
-    require_non_negative("annual_roof_rent_cents", annual_roof_rent_cents)
-    require_non_negative("panel_count", panel_count)
+    validation.require_non_negative("annual_roof_rent_cents", annual_roof_rent_cents)
+    validation.require_non_negative("panel_count", panel_count)
     if panel_count == 0:
         return None
-    return ceil_div(annual_roof_rent_cents, panel_count)
+    return validation.ceil_div(annual_roof_rent_cents, panel_count)
 
 
 def lease_term_remaining_value_cents(
@@ -175,9 +169,9 @@ def lease_term_remaining_value_cents(
 
     The first year is face value; each later twelve-month
     block discounts one more year through the loop."""
-    require_non_negative("monthly_rent_cents", monthly_rent_cents)
-    require_non_negative("remaining_months", remaining_months)
-    require_bp("annual_discount_bp", annual_discount_bp)
+    validation.require_non_negative("monthly_rent_cents", monthly_rent_cents)
+    validation.require_non_negative("remaining_months", remaining_months)
+    validation.require_bp("annual_discount_bp", annual_discount_bp)
     if remaining_months > 600:
         raise InputError("remaining_months_over_600", "remaining_months must not exceed 600")
     total_cents = 0
@@ -199,10 +193,10 @@ def early_termination_fee_cents(
 
     A good reletting can make the result negative, a credit
     owed back; that sign is kept, not floored."""
-    require_non_negative("monthly_rent_cents", monthly_rent_cents)
-    require_non_negative("remaining_months", remaining_months)
-    require_bp("fee_bp", fee_bp)
-    require_non_negative("reletting_saving_cents", reletting_saving_cents)
+    validation.require_non_negative("monthly_rent_cents", monthly_rent_cents)
+    validation.require_non_negative("remaining_months", remaining_months)
+    validation.require_bp("fee_bp", fee_bp)
+    validation.require_non_negative("reletting_saving_cents", reletting_saving_cents)
     gross_fee_cents = monthly_rent_cents * remaining_months * fee_bp // 10000
     return gross_fee_cents - reletting_saving_cents
 
@@ -217,10 +211,10 @@ def rent_abatement_cents(
 
     The abated share floors, then unusable days prorate over
     the actual month length; excess days are refused."""
-    require_non_negative("monthly_rent_cents", monthly_rent_cents)
-    require_non_negative("abatement_days", abatement_days)
-    require_range("days_in_month", days_in_month, 28, 31)
-    require_bp("abatement_bp", abatement_bp)
+    validation.require_non_negative("monthly_rent_cents", monthly_rent_cents)
+    validation.require_non_negative("abatement_days", abatement_days)
+    validation.require_range("days_in_month", days_in_month, 28, 31)
+    validation.require_bp("abatement_bp", abatement_bp)
     if abatement_days > days_in_month:
         raise InputError(
             "abatement_over_month",

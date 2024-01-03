@@ -20,14 +20,8 @@ whether repowering is worth doing at all.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "capacity_increase_limit_w",
@@ -59,8 +53,8 @@ def repowering_gain_bp(old_capacity_w: int, new_capacity_w: int) -> int | None:
     new one is unknown, while building on nothing is greenfield,
     not repowering, and is refused here.
     """
-    require_non_negative("old_capacity_w", old_capacity_w)
-    require_non_negative("new_capacity_w", new_capacity_w)
+    validation.require_non_negative("old_capacity_w", old_capacity_w)
+    validation.require_non_negative("new_capacity_w", new_capacity_w)
     if old_capacity_w == 0:
         if new_capacity_w > 0:
             raise InputError("bad_value", "new_capacity_w given without an old plant")
@@ -81,11 +75,11 @@ def module_replacement_economics_cents(
     less what the swap costs; a swap that never pays reports
     negative rather than being dressed up as break-even.
     """
-    require_non_negative("old_yield_wh_per_year", old_yield_wh_per_year)
-    require_non_negative("new_yield_wh_per_year", new_yield_wh_per_year)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
-    require_positive("years", years)
-    require_non_negative("replacement_cost_cents", replacement_cost_cents)
+    validation.require_non_negative("old_yield_wh_per_year", old_yield_wh_per_year)
+    validation.require_non_negative("new_yield_wh_per_year", new_yield_wh_per_year)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_positive("years", years)
+    validation.require_non_negative("replacement_cost_cents", replacement_cost_cents)
     uplift_wh = (new_yield_wh_per_year - old_yield_wh_per_year) * years
     return uplift_wh * price_cents_per_kwh // _WH_PER_KWH - replacement_cost_cents
 
@@ -99,10 +93,10 @@ def inverter_upsizing_headroom_w(
     rounds up; negative means the inverter is already undersized
     for the repowered array.
     """
-    require_non_negative("inverter_capacity_w", inverter_capacity_w)
-    require_positive("array_peak_w", array_peak_w)
-    require_bp("headroom_bp", headroom_bp)
-    required_w = ceil_div(array_peak_w * (_FULL_BP + headroom_bp), _FULL_BP)
+    validation.require_non_negative("inverter_capacity_w", inverter_capacity_w)
+    validation.require_positive("array_peak_w", array_peak_w)
+    validation.require_bp("headroom_bp", headroom_bp)
+    required_w = validation.ceil_div(array_peak_w * (_FULL_BP + headroom_bp), _FULL_BP)
     return inverter_capacity_w - required_w
 
 
@@ -114,14 +108,14 @@ def remaining_life_extension_value_cents(
     Annual margin over the extension less the refurbishment that
     buys it; extending a loss-making plant reports negative.
     """
-    require_range(
+    validation.require_range(
         "annual_margin_cents",
         annual_margin_cents,
         -_MAX_ANNUAL_MARGIN_CENTS,
         _MAX_ANNUAL_MARGIN_CENTS,
     )
-    require_positive("extension_years", extension_years)
-    require_non_negative("refurbishment_cost_cents", refurbishment_cost_cents)
+    validation.require_positive("extension_years", extension_years)
+    validation.require_non_negative("refurbishment_cost_cents", refurbishment_cost_cents)
     return annual_margin_cents * extension_years - refurbishment_cost_cents
 
 
@@ -136,9 +130,9 @@ def decommissioning_salvage_cents(
     costs more than the modules fetch the net is negative and
     belongs in the repowering budget as a cost.
     """
-    require_non_negative("module_count", module_count)
-    require_non_negative("salvage_cents_per_module", salvage_cents_per_module)
-    require_non_negative("removal_cost_cents_per_module", removal_cost_cents_per_module)
+    validation.require_non_negative("module_count", module_count)
+    validation.require_non_negative("salvage_cents_per_module", salvage_cents_per_module)
+    validation.require_non_negative("removal_cost_cents_per_module", removal_cost_cents_per_module)
     return module_count * (salvage_cents_per_module - removal_cost_cents_per_module)
 
 
@@ -148,9 +142,9 @@ def repowering_capex_per_w_cents(total_capex_cents: int, new_capacity_w: int) ->
     Judged on the new capacity the money buys, and rounded up so
     a part-cent per watt is never hidden by integer division.
     """
-    require_non_negative("total_capex_cents", total_capex_cents)
-    require_positive("new_capacity_w", new_capacity_w)
-    return ceil_div(total_capex_cents, new_capacity_w)
+    validation.require_non_negative("total_capex_cents", total_capex_cents)
+    validation.require_positive("new_capacity_w", new_capacity_w)
+    return validation.ceil_div(total_capex_cents, new_capacity_w)
 
 
 def yield_uplift_payback_days(capex_cents: int, annual_uplift_value_cents: int) -> int:
@@ -160,9 +154,9 @@ def yield_uplift_payback_days(capex_cents: int, annual_uplift_value_cents: int) 
     result rounds up; no uplift means no payback and is refused
     rather than reported as an infinite or zero wait.
     """
-    require_non_negative("capex_cents", capex_cents)
-    require_positive("annual_uplift_value_cents", annual_uplift_value_cents)
-    return ceil_div(capex_cents * _DAYS_PER_YEAR, annual_uplift_value_cents)
+    validation.require_non_negative("capex_cents", capex_cents)
+    validation.require_positive("annual_uplift_value_cents", annual_uplift_value_cents)
+    return validation.ceil_div(capex_cents * _DAYS_PER_YEAR, annual_uplift_value_cents)
 
 
 def stranded_asset_write_down_cents(
@@ -174,9 +168,9 @@ def stranded_asset_write_down_cents(
     recovers; salvage above that share reports a negative
     write-down, which is a gain and is named as one by its sign.
     """
-    require_non_negative("book_value_cents", book_value_cents)
-    require_bp("unamortised_bp", unamortised_bp)
-    require_non_negative("salvage_value_cents", salvage_value_cents)
+    validation.require_non_negative("book_value_cents", book_value_cents)
+    validation.require_bp("unamortised_bp", unamortised_bp)
+    validation.require_non_negative("salvage_value_cents", salvage_value_cents)
     stranded = book_value_cents * unamortised_bp // _FULL_BP
     return stranded - salvage_value_cents
 
@@ -189,9 +183,9 @@ def permit_amendment_threshold_headroom_w(
     The increase the existing permit tolerates, less the increase
     proposed; negative means an amendment is needed before work.
     """
-    require_positive("old_capacity_w", old_capacity_w)
-    require_non_negative("new_capacity_w", new_capacity_w)
-    require_bp("threshold_bp", threshold_bp)
+    validation.require_positive("old_capacity_w", old_capacity_w)
+    validation.require_non_negative("new_capacity_w", new_capacity_w)
+    validation.require_bp("threshold_bp", threshold_bp)
     allowed_increase_w = old_capacity_w * threshold_bp // _FULL_BP
     return allowed_increase_w - (new_capacity_w - old_capacity_w)
 
@@ -202,11 +196,11 @@ def recycling_cost_cents(module_count: int, grams_per_module: int, cents_per_kg:
     Module mass in grams is priced per kilogram and rounded up,
     so a part-kilogram is never recycled for free on paper.
     """
-    require_non_negative("module_count", module_count)
-    require_positive("grams_per_module", grams_per_module)
-    require_positive("cents_per_kg", cents_per_kg)
+    validation.require_non_negative("module_count", module_count)
+    validation.require_positive("grams_per_module", grams_per_module)
+    validation.require_positive("cents_per_kg", cents_per_kg)
     total_grams = module_count * grams_per_module
-    return ceil_div(total_grams * cents_per_kg, _GRAMS_PER_KG)
+    return validation.ceil_div(total_grams * cents_per_kg, _GRAMS_PER_KG)
 
 
 def repowering_downtime_loss_cents(
@@ -217,9 +211,9 @@ def repowering_downtime_loss_cents(
     Expected daily yield over the downtime days at the energy
     price; the loss is a cost of the project, not a surprise.
     """
-    require_non_negative("daily_yield_wh", daily_yield_wh)
-    require_non_negative("downtime_days", downtime_days)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_non_negative("daily_yield_wh", daily_yield_wh)
+    validation.require_non_negative("downtime_days", downtime_days)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
     lost_wh = daily_yield_wh * downtime_days
     return lost_wh * price_cents_per_kwh // _WH_PER_KWH
 
@@ -233,8 +227,8 @@ def capacity_increase_limit_w(
     share; negative means the proposal exceeds what the
     connection agreement permits.
     """
-    require_positive("existing_capacity_w", existing_capacity_w)
-    require_bp("limit_bp", limit_bp, maximum=2 * _FULL_BP)
-    require_non_negative("proposed_capacity_w", proposed_capacity_w)
+    validation.require_positive("existing_capacity_w", existing_capacity_w)
+    validation.require_bp("limit_bp", limit_bp, maximum=2 * _FULL_BP)
+    validation.require_non_negative("proposed_capacity_w", proposed_capacity_w)
     limit_w = existing_capacity_w * (_FULL_BP + limit_bp) // _FULL_BP
     return limit_w - proposed_capacity_w
