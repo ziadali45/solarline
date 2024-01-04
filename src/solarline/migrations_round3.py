@@ -94,4 +94,31 @@ MIGRATIONS_ROUND3: list[Migration] = [
             ),
         ),
     ),
+    (
+        22,
+        (
+            entity_table(
+                "cleaning_visit",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "crew_id TEXT REFERENCES crew(id),\n        "
+                "scheduled_on TEXT NOT NULL,\n        "
+                "completed_on TEXT,\n        "
+                "method TEXT NOT NULL,\n        "
+                "water_litres INTEGER NOT NULL,\n        "
+                "soiling_before_bp INTEGER NOT NULL,\n        "
+                "soiling_after_bp INTEGER,\n        "
+                "cost_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "vegetation_survey",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "surveyor_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "surveyed_on TEXT NOT NULL,\n        "
+                "max_height_mm INTEGER NOT NULL,\n        "
+                "shading_loss_bp INTEGER NOT NULL,\n        "
+                "action TEXT NOT NULL,\n        "
+                "next_survey_on TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
