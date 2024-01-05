@@ -573,6 +573,23 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "budget_cents": "9000.00",
         "progress_bp": "0",
     },
+    "cleaning_visit": {
+        "site_id": "site1",
+        "scheduled_on": "2027-05-01",
+        "method": "water",
+        "water_litres": "800",
+        "soiling_before_bp": "600",
+        "cost_cents": "180.00",
+    },
+    "vegetation_survey": {
+        "site_id": "site1",
+        "surveyor_id": "boss",
+        "surveyed_on": "2027-05-02",
+        "max_height_mm": "4200",
+        "shading_loss_bp": "350",
+        "action": "trim",
+        "next_survey_on": "2027-11-02",
+    },
 }
 
 
@@ -635,6 +652,8 @@ _SEED_IDS = {
     "battery_model": "bat10",
     "quote": "q1",
     "project": "pr1",
+    "cleaning_visit": "cv1",
+    "vegetation_survey": "vs1",
 }
 
 
