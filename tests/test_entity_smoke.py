@@ -31,6 +31,8 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("dispatch_event", "de1", seed_payload("dispatch_event")),
     ("portal_access", "pa1", seed_payload("portal_access")),
     ("portal_export", "pe1", seed_payload("portal_export")),
+    ("cleaning_visit", "cv1", seed_payload("cleaning_visit")),
+    ("vegetation_survey", "vs1", seed_payload("vegetation_survey")),
     ("spare_part", "mc4", seed_payload("spare_part")),
     ("stock_movement", "sm1", seed_payload("stock_movement")),
     ("milestone", "ms1", seed_payload("milestone")),
