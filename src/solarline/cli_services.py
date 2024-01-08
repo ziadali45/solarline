@@ -9,6 +9,7 @@ from solarline import (
     services_contracts,
     services_design,
     services_dispatch,
+    services_fieldops,
     services_procurement,
     services_returns,
     services_safety,
@@ -68,6 +69,14 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ),
     ),
     "settle-assessment": (services_returns.settle_assessment, ("assessment_id",)),
+    "complete-cleaning": (
+        services_fieldops.complete_cleaning,
+        ("visit_id", "completed_on", "soiling_after_bp"),
+    ),
+    "open-vegetation-action": (
+        services_fieldops.open_vegetation_action,
+        ("survey_id", "task_id", "due_on"),
+    ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -135,6 +144,20 @@ _PARSER_SPECS: dict[
         (),
     ),
     "settle-assessment": ("settle a claim assessment", ("assessment_id",), (), {}, ()),
+    "complete-cleaning": (
+        "complete a cleaning visit with measured recovery",
+        ("visit_id",),
+        ("soiling_after_bp",),
+        {},
+        (),
+    ),
+    "open-vegetation-action": (
+        "open the vegetation follow-up task",
+        ("survey_id", "task_id"),
+        (),
+        {},
+        (),
+    ),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),
