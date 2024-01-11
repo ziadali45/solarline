@@ -329,6 +329,25 @@ CHECKS: tuple[Check, ...] = (
         WHERE period_end < period_start
         """,
     ),
+    Check(
+        "cleaning_completed_without_measure",
+        "Completed cleaning visits carry an after-soiling measure",
+        """
+        SELECT id AS record_id, 'measure' AS expected, 'missing' AS actual
+        FROM cleaning_visit
+        WHERE state IN ('completed', 'verified') AND soiling_after_bp IS NULL
+        """,
+    ),
+    Check(
+        "vegetation_survey_overdue",
+        "Vegetation surveys are renewed before their next survey date",
+        """
+        SELECT id AS record_id, next_survey_on AS expected, ? AS actual
+        FROM vegetation_survey
+        WHERE state IN ('issued', 'action_open') AND next_survey_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
 
 
