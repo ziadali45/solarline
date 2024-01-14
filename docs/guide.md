@@ -304,3 +304,14 @@ solarline --db $DB --actor boss report portal --as-of 2027-04-06
 
 Exports generate only for customers with active portal access and
 carry a checksum over the exported record ids.
+
+## 25. Field operations
+
+```bash
+solarline --db $DB --actor boss report fieldops --as-of 2027-05-10
+```
+
+Cleaning visits complete only with a measured after-soiling figure
+no worse than the before figure; issued vegetation surveys that call
+for trimming or removal open a follow-up task instead of sitting in
+a report.

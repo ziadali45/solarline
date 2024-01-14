@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops.
 
 ## assignment
 
@@ -56,6 +56,24 @@ States: draft, issued, disputed, settled, withdrawn.
 | assessed_value_cents | cents | yes |
 | deductible_cents | cents | yes |
 | rationale | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## cleaning_visit
+
+States: scheduled, in_progress, completed, verified, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| crew_id | ref:crew | no |
+| scheduled_on | date | yes |
+| completed_on | date | no |
+| method | enum:water/dry/robotic | yes |
+| water_litres | int | yes |
+| soiling_before_bp | int | yes |
+| soiling_after_bp | int | no |
+| cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -803,6 +821,22 @@ States: recorded, verified, expired, cancelled.
 | expires_on | date | yes |
 | provider | text | yes |
 | passed | bool | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## vegetation_survey
+
+States: draft, issued, action_open, closed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| surveyor_id | ref:staff | yes |
+| surveyed_on | date | yes |
+| max_height_mm | int | yes |
+| shading_loss_bp | int | yes |
+| action | enum:none/monitor/trim/remove | yes |
+| next_survey_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
