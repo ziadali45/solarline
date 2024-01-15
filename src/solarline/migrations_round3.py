@@ -121,4 +121,26 @@ MIGRATIONS_ROUND3: list[Migration] = [
             ),
         ),
     ),
+    (
+        23,
+        (
+            entity_table(
+                "import_run",
+                "entity_name TEXT NOT NULL,\n        "
+                "source TEXT NOT NULL,\n        "
+                "started_on TEXT NOT NULL,\n        "
+                "rows_received INTEGER NOT NULL,\n        "
+                "rows_imported INTEGER NOT NULL,\n        "
+                "rows_quarantined INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "quarantine_record",
+                "run_id TEXT NOT NULL REFERENCES import_run(id),\n        "
+                "entity_name TEXT NOT NULL,\n        "
+                "record_ref TEXT NOT NULL,\n        "
+                "error_code TEXT NOT NULL,\n        "
+                "detail TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
