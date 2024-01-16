@@ -590,6 +590,21 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "action": "trim",
         "next_survey_on": "2027-11-02",
     },
+    "import_run": {
+        "entity_name": "customer",
+        "source": "crm-export",
+        "started_on": "2027-05-03",
+        "rows_received": "10",
+        "rows_imported": "9",
+        "rows_quarantined": "1",
+    },
+    "quarantine_record": {
+        "run_id": "run1",
+        "entity_name": "customer",
+        "record_ref": "bad1",
+        "error_code": "schema_violation",
+        "detail": "email: not an email",
+    },
 }
 
 
@@ -654,6 +669,8 @@ _SEED_IDS = {
     "project": "pr1",
     "cleaning_visit": "cv1",
     "vegetation_survey": "vs1",
+    "import_run": "run1",
+    "quarantine_record": "qr1",
 }
 
 
