@@ -9,11 +9,11 @@ from solarline.errors import ConflictError, InputError, RefusalError
 from tests.conftest import create
 
 
-def test_catalog_registers_55_entities() -> None:
+def test_catalog_registers_57_entities() -> None:
     catalog = build_catalog()
     names = [entity.name for entity in catalog.entities()]
-    assert len(names) == 55
-    assert len(set(names)) == 55
+    assert len(names) == 57
+    assert len(set(names)) == 57
 
 
 def test_duplicate_registration_refused() -> None:
