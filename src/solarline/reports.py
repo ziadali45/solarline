@@ -11,6 +11,7 @@ from typing import Any
 
 from solarline.engine import Catalog
 from solarline.errors import InputError
+from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
 from solarline.reports_fieldops import fieldops_book
@@ -319,6 +320,7 @@ _BOOKS: dict[str, Any] = {
     "dispatch": lambda store, catalog, as_of: dispatch_book(store, as_of),
     "portal": lambda store, catalog, as_of: portal_book(store, as_of),
     "fieldops": lambda store, catalog, as_of: fieldops_book(store, as_of),
+    "dataops": lambda store, catalog, as_of: dataops_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
