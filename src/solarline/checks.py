@@ -348,6 +348,27 @@ CHECKS: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "import_run_counts_balance",
+        "Finished import runs account for every received row",
+        """
+        SELECT id AS record_id, rows_received AS expected,
+               rows_imported + rows_quarantined AS actual
+        FROM import_run
+        WHERE state IN ('completed', 'partial', 'failed')
+          AND rows_imported + rows_quarantined != rows_received
+        """,
+    ),
+    Check(
+        "quarantine_without_run",
+        "Quarantined rows belong to a recorded import run",
+        """
+        SELECT q.id AS record_id, q.run_id AS expected, 'missing' AS actual
+        FROM quarantine_record q
+        LEFT JOIN import_run r ON r.id = q.run_id
+        WHERE r.id IS NULL
+        """,
+    ),
 )
 
 
