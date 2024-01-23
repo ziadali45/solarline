@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops.
 
 ## assignment
 
@@ -232,6 +232,21 @@ States: applied, offered, accepted, energised, suspended, cancelled.
 | connection_fee_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## import_run
+
+States: running, completed, partial, failed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| entity_name | text | yes |
+| source | text | yes |
+| started_on | date | yes |
+| rows_received | int | yes |
+| rows_imported | int | yes |
+| rows_quarantined | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## incident_report
 
@@ -543,6 +558,20 @@ States: draft, sent, acknowledged, part_received, received, cancelled.
 | terms | enum:prepaid/net_14/net_30/net_60 | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## quarantine_record
+
+States: quarantined, reviewed, replayed, discarded, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| run_id | ref:import_run | yes |
+| entity_name | text | yes |
+| record_ref | text | yes |
+| error_code | text | yes |
+| detail | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## quote
 

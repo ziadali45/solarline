@@ -315,3 +315,13 @@ Cleaning visits complete only with a measured after-soiling figure
 no worse than the before figure; issued vegetation surveys that call
 for trimming or removal open a follow-up task instead of sitting in
 a report.
+
+## 26. Data operations
+
+```bash
+solarline --db $DB --actor boss report dataops --as-of 2027-05-10
+```
+
+Every import records a run with received, imported and quarantined
+counts; rejected rows are quarantined with their error code for
+review instead of vanishing into terminal output.
