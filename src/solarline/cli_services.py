@@ -10,6 +10,7 @@ from solarline import (
     services_design,
     services_dispatch,
     services_fieldops,
+    services_portal,
     services_procurement,
     services_returns,
     services_safety,
@@ -77,6 +78,19 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         services_fieldops.open_vegetation_action,
         ("survey_id", "task_id", "due_on"),
     ),
+    "generate-export": (
+        services_portal.generate_export,
+        (
+            "export_id",
+            "customer_id",
+            "site_id",
+            "kind",
+            "period_start",
+            "period_end",
+            "generated_on",
+        ),
+    ),
+    "expire-portal-access": (services_portal.expire_portal_access, ("as_of",)),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -158,6 +172,14 @@ _PARSER_SPECS: dict[
         {},
         (),
     ),
+    "generate-export": (
+        "generate a customer portal export",
+        ("export_id", "customer_id"),
+        (),
+        {},
+        ("site_id",),
+    ),
+    "expire-portal-access": ("expire lapsed portal grants", (), (), {}, ()),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),
