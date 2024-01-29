@@ -7,7 +7,7 @@ from tests.conftest import seed_payload
 
 
 def _records() -> list[dict[str, object]]:
-    good = {"id": "newco", **seed_payload("customer", email="new@example.com")}
+    good = {"id": "newco", **seed_payload("customer", email="new@example.com", credit_limit_cents="5000000")}
     bad = {"id": "badco", **seed_payload("customer", email="not-an-email")}
     return [good, bad]
 
@@ -29,7 +29,7 @@ def test_import_records_lineage_and_quarantine(seeded_engine: Engine) -> None:
 
 
 def test_import_all_good_completes(seeded_engine: Engine) -> None:
-    records = [{"id": "solo", **seed_payload("customer", email="solo@example.com")}]
+    records = [{"id": "solo", **seed_payload("customer", email="solo@example.com", credit_limit_cents="5000000")}]
     result = transfer.import_records(seeded_engine, "customer", records, "boss")
     run = seeded_engine.show("import_run", result["run_id"], "boss")
     assert run["state"] == "completed"
