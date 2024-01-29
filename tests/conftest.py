@@ -733,3 +733,46 @@ def seed_active_portal(engine: Engine) -> None:
     """Active portal access pa1 for the seeded customer."""
     _seed_maker("portal_access")(engine)
     engine.transition("portal_access", "pa1", "active", "boss")
+
+
+def build_standard_quote(
+    engine: Engine, battery: str | None = "bat10", discount_bp: int = 1000, tax_bp: int = 2000
+) -> dict[str, object]:
+    """Price the standard 19-panel quote q1 from the seeded catalogue."""
+    from solarline import services_design
+
+    return services_design.build_quote(
+        engine,
+        "q1",
+        "acme",
+        "site1",
+        "p550",
+        19,
+        "inv10",
+        battery,
+        592000,
+        discount_bp,
+        tax_bp,
+        "2027-01-31",
+        "boss",
+    )
+
+
+def make_staff_member(engine: Engine, staff_id: str, name: str, role: str) -> None:
+    """Register one non-admin staff record with its standard email."""
+    _seed_maker("staff")(engine, staff_id, full_name=name, role=role)
+
+
+def small_invoice(engine: Engine, due_on: str) -> None:
+    """Issued ten-dollar invoice inv1 for diary and ageing books."""
+    _seed_maker("invoice")(
+        engine,
+        "inv1",
+        number="INV-1",
+        subtotal_cents="10.00",
+        tax_bp="0",
+        total_cents="10.00",
+        issued_on="2027-01-01",
+        due_on=due_on,
+    )
+    engine.transition("invoice", "inv1", "issued", "boss")
