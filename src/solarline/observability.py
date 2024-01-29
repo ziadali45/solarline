@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import contextlib
-import os
 import sys
 from typing import Any
 
 import sentry_sdk
 import structlog
 
-from solarline import __version__, schema
+from solarline import __version__, schema, secrets
 from solarline.store import Store
 
 log = structlog.get_logger("solarline")
@@ -31,7 +30,7 @@ def configure() -> None:
         ],
         logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
     )
-    dsn = os.environ.get("SOLARLINE_SENTRY_DSN")
+    dsn = secrets.sentry_dsn()
     if dsn:
         sentry_sdk.init(dsn=dsn, release=f"solarline@{__version__}")
 
