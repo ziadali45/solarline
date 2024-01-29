@@ -4,7 +4,13 @@ from solarline import checks, reports, services, services_design
 from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import make_inverter, make_maintenance_plan, make_panel, make_survey
+from tests.conftest import (
+    build_standard_quote,
+    make_inverter,
+    make_maintenance_plan,
+    make_panel,
+    make_survey,
+)
 
 
 def test_full_lifecycle(seeded_engine: Engine, store: Store) -> None:
@@ -12,21 +18,7 @@ def test_full_lifecycle(seeded_engine: Engine, store: Store) -> None:
     make_survey(engine)
     make_panel(engine)
     make_inverter(engine)
-    quote = services_design.build_quote(
-        engine,
-        "q1",
-        "acme",
-        "site1",
-        "p550",
-        19,
-        "inv10",
-        None,
-        592000,
-        1000,
-        2000,
-        "2027-01-31",
-        "boss",
-    )
+    quote = build_standard_quote(engine, battery=None)
     assert quote["total_cents"] == 1080000
     engine.transition("quote", "q1", "sent", "boss")
     project = services.accept_quote_to_project(
