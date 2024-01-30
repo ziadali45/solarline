@@ -29,16 +29,20 @@ seat is read-only and cannot restore over the live database.
 - **Import files.** Rows are validated through the same engine path
   with a savepoint per row; failures are reported, never skipped
   silently.
-- **Environment.** Secrets come from the environment only
-  (`SOLARLINE_SENTRY_DSN`). No secret is stored in the database,
-  written to logs, or committed; `.env` files are gitignored and a
-  guard test pins the tracked tree.
+- **Environment.** Secrets come from the environment
+  (`SOLARLINE_SENTRY_DSN`) or from HashiCorp Vault when
+  `SOLARLINE_VAULT_ADDR` is configured; a configured but unreachable
+  Vault is a typed refusal, never a silent fallback. No secret is
+  stored in the database, written to logs, or committed; `.env`
+  files are gitignored and a guard test pins the tracked tree.
 
 ## Secret handling and rotation
 
-The only secret is the optional Sentry DSN. Rotate it by issuing a
-new DSN in Sentry, updating the environment where Solarline runs,
-restarting the process, and revoking the old DSN. There is no
+The only secret is the optional Sentry DSN, resolved from the
+environment or from Vault (`solarline/secrets.py`). Rotate it by
+issuing a new DSN in Sentry, updating the environment or the Vault
+KV entry where Solarline runs, restarting the process, and revoking
+the old DSN. There is no
 fallback secret and no silent degradation: without a DSN, error
 tracking is simply off and structured logs remain.
 
