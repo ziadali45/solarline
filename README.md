@@ -79,6 +79,9 @@ is executed by the test suite against a fresh database.
 | `SOLARLINE_DB` | Default database path |
 | `SOLARLINE_ACTOR` | Default actor name |
 | `SOLARLINE_SENTRY_DSN` | Optional Sentry error tracking DSN |
+| `SOLARLINE_VAULT_ADDR` | Optional HashiCorp Vault address for secrets |
+| `SOLARLINE_VAULT_TOKEN` | Vault token when Vault resolution is used |
+| `SOLARLINE_VAULT_SECRET_PATH` | Vault KV path holding the DSN |
 
 Secrets come from the environment only; see `docs/security.md`.
 
