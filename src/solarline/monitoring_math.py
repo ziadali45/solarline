@@ -1,189 +1,200 @@
-"""Telemetry quality arithmetic for monitored solar PV plants.
+"""Plant monitoring arithmetic: gaps, drift, completeness, alerts.
 
-Ratios are integer basis points (bp, 10_000 bp is 100%), power is watts
-and energy is watt-hours.  A ratio whose denominator is absent returns
-``None`` -- unknown -- rather than a fabricated zero.  Out-of-range
-inputs are refused with :class:`InputError`, never clamped.
+A solar plant is only as well run as its telemetry.  Inverters
+and weather stations report on a fixed interval, and everything
+downstream -- performance guarantees, fault detection, the
+morning report -- quietly assumes those readings arrived, mean
+what they claim, and cross alert thresholds cleanly.  This
+module is the arithmetic that checks those assumptions: how
+much of a period is missing and how much energy that silence
+hides, how far a sensor has drifted from its reference and what
+its readings correct to, how complete a data set is against
+what was expected, and whether an alert should be active given
+where the signal sits inside its hysteresis band.  Transport,
+storage and notification belong to the system calling it.
+
+Units are exact integers throughout.  Power is watts, energy is
+watt-hours, time is whole minutes, counts are whole readings,
+and shares or rates are basis points (bp, where 10_000 bp is
+100%).  Signed results stay signed where the sign carries the
+meaning: a sensor drift below zero reads low, and correcting
+for it raises the reading, so neither is flattened to an
+absolute value.  A completeness share whose denominator is
+absent returns ``None`` -- unknown -- rather than a fabricated
+zero or a flattering 100%, because a period that expected no
+readings says nothing about data quality either way.
+
+Rounding follows the question being asked.  Shares floor, so
+completeness is never overstated by integer division.  The
+energy hidden in a telemetry gap rounds up, because the
+estimate exists to size what might have been missed.  Drift
+floors toward negative infinity, consistently for both signs,
+so a drift series does not change its rounding behaviour as it
+crosses zero.  Impossible combinations -- more readings
+received than the period offered, an interval that does not
+divide the period, a drift of minus 100% -- are refused with a
+typed ``InputError`` carrying a stable code, never clamped
+into a plausible-looking answer.
+
+The functions compose into the usual morning check: gap
+minutes and completeness say whether the data can be trusted,
+the energy gap bounds what the missing intervals hide, drift
+and its correction say whether the surviving readings mean
+what they claim, and the hysteresis state machine turns a
+noisy signal into an alert an operator can act on once.
 """
 
-from collections.abc import Sequence
+from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
 
 __all__ = [
-    "aggregated_interval_energy_wh",
-    "alarm_threshold_hysteresis",
-    "clock_skew_is_adequate",
-    "communications_uptime_bp",
-    "data_logger_buffer_days",
-    "heartbeat_missed_count",
-    "meter_accuracy_error_wh",
-    "outlier_deviation_bp",
-    "sample_completeness_bp",
+    "alert_state",
+    "data_completeness_bp",
+    "drift_corrected_watts",
     "sensor_drift_bp",
-    "stale_reading_age_minutes",
+    "telemetry_energy_gap_wh",
     "telemetry_gap_minutes",
 ]
 
+_FULL_BP = 10_000
+_MINUTES_PER_HOUR = 60
+# A sensor claiming to read more than ten times its reference,
+# or under a tenth of it, is broken, not drifting.
+_MIN_DRIFT_BP = -9_000
+_MAX_DRIFT_BP = 90_000
 
-def telemetry_gap_minutes(expected_interval_minutes: int, intervals_missing: int) -> int:
-    """Length of a telemetry hole counted in whole reporting intervals.
 
-    The schedule defines the gap, so a logger silent for three missed
-    quarter-hour slots has a forty-five minute hole regardless of when
-    the next reading eventually lands.
+def telemetry_gap_minutes(
+    period_minutes: int,
+    interval_minutes: int,
+    readings_received: int,
+) -> int:
+    """Minutes of a period with no telemetry, from the reading count.
+
+    Readings are expected once per interval, so the period
+    offers period / interval slots; every slot without a
+    reading is a gap of one interval, and the total is the
+    missing count times the interval.  An interval that does
+    not divide the period evenly means the schedule and the
+    period were stated inconsistently, and more readings than
+    slots means duplicates or a wrong interval -- both are
+    refused rather than averaged away, because either one
+    invalidates every completeness figure built on the count.
     """
-    require_positive("expected_interval_minutes", expected_interval_minutes)
-    require_non_negative("intervals_missing", intervals_missing)
-    return expected_interval_minutes * intervals_missing
+    validation.require_positive("period_minutes", period_minutes)
+    validation.require_positive("interval_minutes", interval_minutes)
+    validation.require_non_negative("readings_received", readings_received)
+    if period_minutes % interval_minutes != 0:
+        raise InputError("bad_value", "interval_minutes must divide period_minutes evenly")
+    expected_readings = period_minutes // interval_minutes
+    if readings_received > expected_readings:
+        raise InputError("bad_value", "readings_received must not exceed the expected readings")
+    return (expected_readings - readings_received) * interval_minutes
 
 
-def sample_completeness_bp(received_samples: int, expected_samples: int) -> int | None:
-    """Share of scheduled samples that actually arrived at the platform.
+def telemetry_energy_gap_wh(
+    missing_readings: int,
+    interval_minutes: int,
+    average_power_watts: int,
+) -> int:
+    """Energy produced during a telemetry gap, estimated in Wh.
 
-    Extra samples beyond the schedule are refused rather than counted,
-    because they signal a duplicated feed rather than better coverage.
+    The gap hides production, and reports that treat missing
+    intervals as zero generation understate the plant.  This
+    estimate prices the silence at the average power the plant
+    was making around it: missing intervals times interval
+    length times average watts, over the minutes in an hour.
+    It rounds up to the next watt-hour, because the figure
+    exists to bound what the gap might contain, and rounding
+    it down would shrink exactly the uncertainty it reports.
     """
-    return ratio_bp(
-        "received_samples",
-        received_samples,
-        "expected_samples",
-        expected_samples,
+    validation.require_non_negative("missing_readings", missing_readings)
+    validation.require_positive("interval_minutes", interval_minutes)
+    validation.require_non_negative("average_power_watts", average_power_watts)
+    numerator = missing_readings * interval_minutes * average_power_watts
+    return validation.ceil_div(numerator, _MINUTES_PER_HOUR)
+
+
+def data_completeness_bp(readings_received: int, readings_expected: int) -> int | None:
+    """Share of expected readings actually received, in bp.
+
+    Completeness is judged against what the schedule promised,
+    not against the best day the plant ever had, so the
+    denominator is the expected count for the period.  The
+    share floors: 9_999 bp of a guarantee threshold is not
+    10_000 bp, and integer division must not promote it.  A
+    period expecting no readings returns ``None`` -- unknown
+    completeness -- while receiving more than expected is a
+    contradiction in the counts and is refused.
+    """
+    return validation.ratio_bp(
+        "readings_received", readings_received, "readings_expected", readings_expected
     )
 
 
-def sensor_drift_bp(measured_value: int, reference_value: int) -> int | None:
-    """Signed drift of a sensor reading against its reference, in bp.
+def sensor_drift_bp(measured_watts: int, reference_watts: int) -> int:
+    """Signed drift of a sensor against its reference, in bp.
 
-    Positive means the sensor reads high.  The magnitude is truncated
-    toward zero so a small negative drift is not exaggerated by floor
-    division, and a zero reference makes the drift unknown.
+    Drift is the measured value's distance from the reference
+    as bp of the reference: positive reads high, negative
+    reads low, and the sign is the whole point, since the
+    correction runs the other way.  The division floors toward
+    negative infinity for both signs, so a sensor wandering
+    across zero drift is measured with one consistent rule
+    rather than a rounding change at the crossing.  A zero
+    reference is refused: drift against nothing is undefined,
+    not zero.
     """
-    require_non_negative("measured_value", measured_value)
-    require_non_negative("reference_value", reference_value)
-    if reference_value == 0:
-        return None
-    difference = measured_value - reference_value
-    magnitude_bp = abs(difference) * 10_000 // reference_value
-    if difference < 0:
-        return -magnitude_bp
-    return magnitude_bp
+    validation.require_non_negative("measured_watts", measured_watts)
+    validation.require_positive("reference_watts", reference_watts)
+    return (measured_watts - reference_watts) * _FULL_BP // reference_watts
 
 
-def alarm_threshold_hysteresis(trigger_value: int, hysteresis_bp: int) -> int:
-    """Clearing threshold sitting below an alarm trigger by the hysteresis.
+def drift_corrected_watts(measured_watts: int, drift_bp: int) -> int:
+    """A reading corrected back through its sensor's drift, in watts.
 
-    The dead band stops an alarm flapping when a reading hovers on the
-    trigger; the clear level is the trigger scaled down by the bp band.
+    If a sensor reads high by the stated drift, the true value
+    is the reading divided by one plus the drift; a sensor
+    reading low corrects upward by the same formula.  The
+    result floors, so corrected production is never overstated.
+    Drift is bounded to the band a drifting sensor can occupy:
+    at minus 10_000 bp the sensor reads zero whatever the
+    plant does and no correction can recover the truth, and
+    beyond plus 90_000 bp -- ten times the reference -- the
+    device is faulty, not drifted.  Both are refused.
     """
-    require_non_negative("trigger_value", trigger_value)
-    require_bp("hysteresis_bp", hysteresis_bp)
-    return trigger_value * (10_000 - hysteresis_bp) // 10_000
+    validation.require_non_negative("measured_watts", measured_watts)
+    validation.require_range("drift_bp", drift_bp, _MIN_DRIFT_BP, _MAX_DRIFT_BP)
+    return measured_watts * _FULL_BP // (_FULL_BP + drift_bp)
 
 
-def data_logger_buffer_days(buffer_capacity_samples: int, samples_per_day: int) -> int | None:
-    """Whole days a data logger can buffer before its store wraps round.
+def alert_state(
+    value_watts: int,
+    trigger_watts: int,
+    hysteresis_bp: int,
+    was_active: int,
+) -> int:
+    """Whether an alert is active now, with threshold hysteresis.
 
-    Only complete days count, since a partial final day still loses the
-    oldest readings once the ring buffer overwrites them.
+    An alert that triggers and clears at the same value flaps
+    on every passing cloud, so the clear level sits below the
+    trigger by the hysteresis band in bp of the trigger: at or
+    above the trigger the alert activates, at or below the
+    clear level it releases, and between the two it keeps
+    whatever state it had -- which is why the previous state
+    is an input, stated as 1 or 0.  A band of zero is allowed
+    and means a plain threshold; a band above 10_000 bp would
+    put the clear level below zero watts and is refused.
     """
-    require_non_negative("buffer_capacity_samples", buffer_capacity_samples)
-    require_non_negative("samples_per_day", samples_per_day)
-    if samples_per_day == 0:
-        return None
-    return buffer_capacity_samples // samples_per_day
-
-
-def communications_uptime_bp(online_minutes: int, total_minutes: int) -> int | None:
-    """Share of the period the plant communications link was reachable.
-
-    Measured against the whole period, not against attempted polls, so
-    a link that is never tried cannot report perfect uptime.
-    """
-    return ratio_bp("online_minutes", online_minutes, "total_minutes", total_minutes)
-
-
-def stale_reading_age_minutes(now_epoch_minutes: int, last_reading_epoch_minutes: int) -> int:
-    """Age of the freshest reading, refusing timestamps from the future.
-
-    A last-reading time ahead of now means a skewed device clock, which
-    is reported as bad input instead of a negative age.
-    """
-    require_non_negative("now_epoch_minutes", now_epoch_minutes)
-    require_non_negative("last_reading_epoch_minutes", last_reading_epoch_minutes)
-    if last_reading_epoch_minutes > now_epoch_minutes:
-        raise InputError(
-            "bad_value",
-            "last_reading_epoch_minutes must not be after now_epoch_minutes",
-        )
-    return now_epoch_minutes - last_reading_epoch_minutes
-
-
-def outlier_deviation_bp(reading_value: int, median_value: int) -> int | None:
-    """Unsigned distance of a reading from the fleet median, in bp.
-
-    Direction is deliberately discarded: an outlier screen cares how
-    far a string sits from its peers, not which side it fell on.  A
-    zero median leaves the deviation undefined rather than infinite.
-    """
-    require_non_negative("reading_value", reading_value)
-    require_non_negative("median_value", median_value)
-    if median_value == 0:
-        return None
-    return abs(reading_value - median_value) * 10_000 // median_value
-
-
-def aggregated_interval_energy_wh(intervals: Sequence[tuple[int, int]]) -> int:
-    """Energy summed over (power watts, minutes) telemetry intervals.
-
-    Watt-minutes are accumulated exactly and divided by sixty once at
-    the end, so short intervals do not each lose a fractional watt-hour
-    to premature rounding.
-    """
-    if not intervals:
-        raise InputError("bad_value", "intervals must not be empty")
-    watt_minutes = 0
-    for power_w, minutes in intervals:
-        require_non_negative("power_w", power_w)
-        require_non_negative("minutes", minutes)
-        watt_minutes += power_w * minutes
-    return watt_minutes // 60
-
-
-def meter_accuracy_error_wh(measured_wh: int, reference_wh: int) -> int:
-    """Signed metering error against a reference meter, in watt-hours.
-
-    Positive means the revenue meter over-registers.  The sign is kept
-    because a persistent bias in either direction is a billing fault.
-    """
-    require_non_negative("measured_wh", measured_wh)
-    require_non_negative("reference_wh", reference_wh)
-    return measured_wh - reference_wh
-
-
-def clock_skew_is_adequate(
-    device_epoch_seconds: int,
-    reference_epoch_seconds: int,
-    tolerance_seconds: int,
-) -> bool:
-    """Whether a device clock sits within tolerance of the reference.
-
-    The boundary itself passes: skew exactly equal to the tolerance is
-    still adequate for interval alignment.
-    """
-    require_non_negative("device_epoch_seconds", device_epoch_seconds)
-    require_non_negative("reference_epoch_seconds", reference_epoch_seconds)
-    require_non_negative("tolerance_seconds", tolerance_seconds)
-    return abs(device_epoch_seconds - reference_epoch_seconds) <= tolerance_seconds
-
-
-def heartbeat_missed_count(elapsed_seconds: int, heartbeat_interval_seconds: int) -> int:
-    """Whole heartbeat intervals elapsed without a sign of life.
-
-    Only complete intervals count as missed; a device part-way through
-    its current interval is late, not yet missing.
-    """
-    require_non_negative("elapsed_seconds", elapsed_seconds)
-    require_positive("heartbeat_interval_seconds", heartbeat_interval_seconds)
-    return elapsed_seconds // heartbeat_interval_seconds
+    validation.require_non_negative("value_watts", value_watts)
+    validation.require_positive("trigger_watts", trigger_watts)
+    validation.require_bp("hysteresis_bp", hysteresis_bp)
+    validation.require_range("was_active", was_active, 0, 1)
+    clear_watts = trigger_watts * (_FULL_BP - hysteresis_bp) // _FULL_BP
+    if value_watts >= trigger_watts:
+        return 1
+    if value_watts <= clear_watts:
+        return 0
+    return was_active
