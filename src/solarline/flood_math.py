@@ -107,7 +107,7 @@ def flood_return_period_risk_bp(return_period_years: int, horizon_years: int) ->
     )
     validation.require_range("horizon_years", horizon_years, 0, _MAX_HORIZON_YEARS)
     escape_share = (return_period_years - 1) ** horizon_years
-    return _FULL_BP - _FULL_BP * escape_share // return_period_years**horizon_years
+    return int(_FULL_BP - _FULL_BP * escape_share // return_period_years**horizon_years)
 
 
 def cable_trench_water_ingress_litres(
