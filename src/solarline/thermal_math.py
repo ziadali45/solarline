@@ -1,192 +1,204 @@
-"""Thermal arithmetic for photovoltaic modules and power electronics.
+"""Thermal arithmetic for modules, inverters, cables and enclosures.
 
-Temperatures are centi-degrees Celsius (2500 is 25.00 degrees) so a
-temperature coefficient can be applied without floats, irradiance is
-whole watts per square metre, power is whole watts, thermal
-resistance is milli-kelvin per watt and every share or derate is
-basis points, where 10000 bp is the whole.  Areas are square
-millimetres.  Every result is an exact integer reproducible by hand.
-
-Cell temperature follows the NOCT model.  A module's nominal
-operating cell temperature is measured at 800 watts per square metre
-with a 20 degree ambient, and the cell's rise above ambient scales
-linearly with irradiance: at twice the reference irradiance the rise
-doubles, and in darkness the cell sits at ambient.  Power then moves
-against temperature at a stated coefficient in basis points per
-degree -- a typical crystalline module loses about 40 bp (0.40
-percent) of nameplate power per degree above the 25 degree rating
-point and gains symmetrically below it, which this module reports as
-a signed change rather than hiding cold-weather gain.
-
-Heatsink sizing works from the temperature budget.  The rise a
-heatsink may use is the gap between ambient and the hottest case
-temperature allowed; dividing that rise by the dissipated power
-gives the greatest thermal resistance that still keeps the case in
-budget, and a stated heat-flux figure for the chosen fin profile
-turns dissipated power into the surface area that must be provided.
-Both sizing answers come from the same budget equation, so the
-resistance ceiling and the fin area can never disagree.
-
-Nothing is clamped.  A heatsink asked to hold a case at or below
-ambient while dissipating power has no finite size, and that request
-is refused with a typed ``InputError`` instead of returning a
-negative area.  Readings outside the band each model covers, and
-non-integer readings such as ``None``, are refused the same way.
+Temperatures are integer deci-degrees Celsius (250 means 25.0 C), so
+sub-zero ambients stay exact without floats.  Cell temperature uses
+the NOCT model: at 800 W/m2 irradiance and 20 C ambient the cell sits
+at its nominal operating cell temperature, and the rise scales
+linearly with irradiance.  Derates are basis points per degree above
+a stated reference, truncated only at the final integer.  A result
+that would derate past the whole output is refused rather than
+clamped, because it signals a coefficient or temperature the caller
+did not intend.  Airflow uses the standard volumetric heat capacity
+of air, about 1200 joules per cubic metre per kelvin.
 """
 
 from __future__ import annotations
 
-from solarline import validation
 from solarline.errors import InputError
+from solarline.validation import require_non_negative, require_positive
 
-__all__ = [
-    "cell_temperature_centi_c",
-    "derated_power_w",
-    "heatsink_area_mm2",
-    "required_thermal_resistance_milli_k_per_w",
-    "temperature_derate_bp",
-    "temperature_power_change_bp",
-]
-
-# NOCT reference conditions and the nameplate rating point.
-_NOCT_IRRADIANCE_W_M2 = 800
-_NOCT_AMBIENT_CENTI_C = 2000
-_RATING_CENTI_C = 2500
+_REFERENCE_X10 = 250
 
 
-def _require_int(field: str, value: int) -> int:
-    """Refuse ``None``, booleans and other non-integer readings.
-
-    The shared validators compare values directly, so a missing or
-    mistyped reading must become a typed refusal here rather than
-    leaking a ``TypeError`` to the caller.
-    """
-    if type(value) is not int:
-        raise InputError("bad_value", f"{field} must be a whole number")
-    return value
+def _require_temperature(field: str, value_x10: int, maximum_x10: int) -> int:
+    """Refuse a temperature outside the physical range being modelled."""
+    if not -600 <= value_x10 <= maximum_x10:
+        raise InputError("bad_value", f"{field} must be between -600 and {maximum_x10}")
+    return value_x10
 
 
-def _require_temperature(field: str, value: int) -> int:
-    """Refuse a temperature outside the band the thermal models cover."""
-    _require_int(field, value)
-    return validation.require_range(field, value, -4000, 12500)
+def _require_coefficient(field: str, coefficient_bp_per_degree: int) -> int:
+    """Refuse a per-degree coefficient no real device exhibits."""
+    if not 0 <= coefficient_bp_per_degree <= 200:
+        raise InputError("bad_value", f"{field} must be between 0 and 200")
+    return coefficient_bp_per_degree
 
 
-def _temperature_budget_centi_c(ambient_centi_c: int, max_case_centi_c: int) -> int:
-    """Usable rise between ambient and the hottest allowed case.
-
-    A budget of zero or less means no passive heatsink can hold the
-    case in limit while it dissipates power, so the request is
-    refused rather than sized as a negative or infinite sink.
-    """
-    _require_temperature("ambient_centi_c", ambient_centi_c)
-    _require_temperature("max_case_centi_c", max_case_centi_c)
-    budget = max_case_centi_c - ambient_centi_c
-    if budget <= 0:
-        raise InputError(
-            "no_thermal_headroom",
-            "max_case_centi_c must exceed ambient_centi_c",
-        )
-    return budget
-
-
-def cell_temperature_centi_c(ambient_centi_c: int, irradiance_w_m2: int, noct_centi_c: int) -> int:
-    """Cell temperature under stated sun, by the NOCT model.
-
-    The rise above ambient at the 800 watt-per-square-metre NOCT
-    reference is ``noct - 20`` degrees; at any other irradiance the
-    rise scales in proportion, so 400 watts per square metre gives
-    half the reference rise and darkness gives none.  A NOCT at or
-    below the 20 degree reference ambient is refused: such a module
-    would claim to run at or below ambient in full sun.
-    """
-    _require_temperature("ambient_centi_c", ambient_centi_c)
-    _require_int("irradiance_w_m2", irradiance_w_m2)
-    _require_int("noct_centi_c", noct_centi_c)
-    validation.require_range("irradiance_w_m2", irradiance_w_m2, 0, 1500)
-    validation.require_range("noct_centi_c", noct_centi_c, 3000, 7000)
-    reference_rise = noct_centi_c - _NOCT_AMBIENT_CENTI_C
-    rise = reference_rise * irradiance_w_m2 // _NOCT_IRRADIANCE_W_M2
-    return ambient_centi_c + rise
-
-
-def temperature_power_change_bp(cell_centi_c: int, coefficient_bp_per_degree: int) -> int:
-    """Signed power change from the 25 degree rating point, in bp.
-
-    ``coefficient_bp_per_degree`` is the magnitude of the module's
-    temperature coefficient, stated positive: 40 means power moves
-    0.40 percent per degree.  Above the rating point the change is
-    negative (power lost to heat); below it the change is positive
-    (cold modules genuinely produce above nameplate).  The result is
-    refused if it would exceed the whole output in either direction,
-    which marks the stated coefficient or temperature as unusable.
-    """
-    _require_temperature("cell_centi_c", cell_centi_c)
-    _require_int("coefficient_bp_per_degree", coefficient_bp_per_degree)
-    validation.require_bp("coefficient_bp_per_degree", coefficient_bp_per_degree, maximum=500)
-    deviation_centi = cell_centi_c - _RATING_CENTI_C
-    change_bp = -(deviation_centi * coefficient_bp_per_degree // 100)
-    if not -10000 <= change_bp <= 10000:
-        raise InputError("bad_value", "temperature change exceeds the whole output")
-    return change_bp
-
-
-def temperature_derate_bp(cell_centi_c: int, coefficient_bp_per_degree: int) -> int:
-    """Heat derate alone: basis points of nameplate lost to temperature.
-
-    This is the loss side of :func:`temperature_power_change_bp` for
-    yield models that book cold-weather gain separately or not at
-    all.  At or below the rating point the derate is zero by
-    definition -- there is no heat loss to book -- and above it the
-    derate grows at the stated coefficient per degree.
-    """
-    change_bp = temperature_power_change_bp(cell_centi_c, coefficient_bp_per_degree)
-    return -change_bp if change_bp < 0 else 0
-
-
-def derated_power_w(nameplate_w: int, cell_centi_c: int, coefficient_bp_per_degree: int) -> int:
-    """Power a module delivers at a stated cell temperature, in watts.
-
-    The signed temperature change is applied to the nameplate rating,
-    so a cold module may deliver above nameplate and a hot one below
-    it.  The multiplication is exact integer arithmetic; the result
-    is floored to whole watts, never rounded up into power the array
-    has not been shown to produce.
-    """
-    _require_int("nameplate_w", nameplate_w)
-    validation.require_positive("nameplate_w", nameplate_w)
-    change_bp = temperature_power_change_bp(cell_centi_c, coefficient_bp_per_degree)
-    return nameplate_w * (10000 + change_bp) // 10000
-
-
-def required_thermal_resistance_milli_k_per_w(
-    ambient_centi_c: int, max_case_centi_c: int, dissipated_w: int
+def _derate_above_bp(
+    temperature_x10: int, reference_x10: int, coefficient_bp_per_degree: int
 ) -> int:
-    """Greatest heatsink resistance that keeps a case within budget.
-
-    The usable rise (hottest allowed case minus ambient) divided by
-    the dissipated power is the resistance ceiling: choose a sink at
-    or below it.  The result is floored, so a sink bought exactly to
-    the stated figure is never marginally too weak through rounding.
-    """
-    budget_centi_c = _temperature_budget_centi_c(ambient_centi_c, max_case_centi_c)
-    _require_int("dissipated_w", dissipated_w)
-    validation.require_positive("dissipated_w", dissipated_w)
-    # centi-degrees to milli-kelvin: multiply by ten, then per watt.
-    return budget_centi_c * 10 // dissipated_w
+    """Basis points lost per degree of heat above the reference point."""
+    if temperature_x10 <= reference_x10:
+        return 0
+    derate = (temperature_x10 - reference_x10) * coefficient_bp_per_degree // 10
+    if derate > 10000:
+        raise InputError("bad_value", "derate exceeds 10000 bp; check inputs")
+    return derate
 
 
-def heatsink_area_mm2(dissipated_w: int, heat_flux_w_per_m2: int) -> int:
-    """Fin surface area needed to shed stated power at a stated flux.
+def cell_temperature_x10(ambient_x10: int, irradiance_w_m2: int, noct_x10: int) -> int:
+    """Module cell heat under sun, from ambient and the NOCT rating."""
+    _require_temperature("ambient_x10", ambient_x10, 600)
+    if not 0 <= irradiance_w_m2 <= 1500:
+        raise InputError("bad_value", "irradiance_w_m2 must be between 0 and 1500")
+    if not 300 <= noct_x10 <= 600:
+        raise InputError("bad_value", "noct_x10 must be between 300 and 600")
+    return ambient_x10 + irradiance_w_m2 * (noct_x10 - 200) // 800
 
-    ``heat_flux_w_per_m2`` is what the chosen fin profile and airflow
-    can shed per square metre at the design temperature rise, taken
-    from the sink maker's table for that rise.  Area is rounded up
-    to the next whole square millimetre: rounding a heatsink down
-    would specify a sink smaller than the dissipation demands.
-    """
-    _require_int("dissipated_w", dissipated_w)
-    _require_int("heat_flux_w_per_m2", heat_flux_w_per_m2)
-    validation.require_positive("dissipated_w", dissipated_w)
-    validation.require_positive("heat_flux_w_per_m2", heat_flux_w_per_m2)
-    return validation.ceil_div(dissipated_w * 1_000_000, heat_flux_w_per_m2)
+
+def temperature_derate_bp(cell_x10: int, coefficient_bp_per_degree: int) -> int:
+    """Power surrendered to cell heat beyond the 25 C rating point."""
+    _require_temperature("cell_x10", cell_x10, 1200)
+    _require_coefficient("coefficient_bp_per_degree", coefficient_bp_per_degree)
+    return _derate_above_bp(cell_x10, _REFERENCE_X10, coefficient_bp_per_degree)
+
+
+def _voltage_at_temperature_mv(
+    voltage_mv: int, cell_x10: int, coefficient_bp_per_degree: int
+) -> int:
+    """A rated voltage shifted by cell heat or cold from 25 C."""
+    require_positive("voltage_mv", voltage_mv)
+    _require_temperature("cell_x10", cell_x10, 1200)
+    _require_coefficient("coefficient_bp_per_degree", coefficient_bp_per_degree)
+    shift_bp = (cell_x10 - _REFERENCE_X10) * coefficient_bp_per_degree // 10
+    factor_bp = 10000 - shift_bp
+    if factor_bp <= 0:
+        raise InputError("bad_value", "temperature shift would erase the voltage")
+    return voltage_mv * factor_bp // 10000
+
+
+def voc_at_temperature_mv(voc_mv: int, cell_x10: int, coefficient_bp_per_degree: int) -> int:
+    """Open-circuit voltage on a hot roof, for string-length checks."""
+    return _voltage_at_temperature_mv(voc_mv, cell_x10, coefficient_bp_per_degree)
+
+
+def vmp_at_temperature_mv(vmp_mv: int, cell_x10: int, coefficient_bp_per_degree: int) -> int:
+    """Maximum-power voltage on a hot roof, for MPPT window checks."""
+    return _voltage_at_temperature_mv(vmp_mv, cell_x10, coefficient_bp_per_degree)
+
+
+def cold_voc_rise_bp(cell_x10: int, coefficient_bp_per_degree: int) -> int:
+    """Extra open-circuit voltage appearing on a frosty bright morning."""
+    _require_temperature("cell_x10", cell_x10, 1200)
+    _require_coefficient("coefficient_bp_per_degree", coefficient_bp_per_degree)
+    if cell_x10 >= _REFERENCE_X10:
+        return 0
+    return (_REFERENCE_X10 - cell_x10) * coefficient_bp_per_degree // 10
+
+
+def inverter_thermal_derate_bp(
+    ambient_x10: int, derate_start_x10: int, full_derate_x10: int
+) -> int:
+    """Output fraction an inverter sheds as its surroundings heat up."""
+    _require_temperature("ambient_x10", ambient_x10, 900)
+    _require_temperature("derate_start_x10", derate_start_x10, 900)
+    _require_temperature("full_derate_x10", full_derate_x10, 900)
+    if full_derate_x10 <= derate_start_x10:
+        raise InputError("bad_value", "full_derate_x10 must exceed derate_start_x10")
+    if ambient_x10 <= derate_start_x10:
+        return 0
+    if ambient_x10 >= full_derate_x10:
+        return 10000
+    span = full_derate_x10 - derate_start_x10
+    return (ambient_x10 - derate_start_x10) * 10000 // span
+
+
+def inverter_output_after_thermal_w(
+    rated_w: int, ambient_x10: int, derate_start_x10: int, full_derate_x10: int
+) -> int:
+    """Watts still available from a heat-limited inverter."""
+    require_positive("rated_w", rated_w)
+    derate = inverter_thermal_derate_bp(ambient_x10, derate_start_x10, full_derate_x10)
+    return rated_w * (10000 - derate) // 10000
+
+
+def cable_ampacity_derate_bp(
+    ambient_x10: int, reference_x10: int, coefficient_bp_per_degree: int
+) -> int:
+    """Current-carrying capacity surrendered to a hot cable route."""
+    _require_temperature("ambient_x10", ambient_x10, 900)
+    _require_temperature("reference_x10", reference_x10, 900)
+    _require_coefficient("coefficient_bp_per_degree", coefficient_bp_per_degree)
+    return _derate_above_bp(ambient_x10, reference_x10, coefficient_bp_per_degree)
+
+
+def derated_ampacity_ma(
+    base_ampacity_ma: int,
+    ambient_x10: int,
+    reference_x10: int,
+    coefficient_bp_per_degree: int,
+) -> int:
+    """Milliamps a cable may carry once ambient heat is accounted for."""
+    require_positive("base_ampacity_ma", base_ampacity_ma)
+    derate = cable_ampacity_derate_bp(ambient_x10, reference_x10, coefficient_bp_per_degree)
+    return base_ampacity_ma * (10000 - derate) // 10000
+
+
+def battery_thermal_window_adequacy_bp(temperature_x10: int, min_x10: int, max_x10: int) -> int:
+    """How comfortably a battery sits inside its allowed temperature band."""
+    _require_temperature("temperature_x10", temperature_x10, 900)
+    _require_temperature("min_x10", min_x10, 900)
+    _require_temperature("max_x10", max_x10, 900)
+    if max_x10 <= min_x10:
+        raise InputError("bad_value", "max_x10 must exceed min_x10")
+    if min_x10 <= temperature_x10 <= max_x10:
+        return 10000
+    distance = min_x10 - temperature_x10 if temperature_x10 < min_x10 else temperature_x10 - max_x10
+    if distance >= 100:
+        return 0
+    return 10000 - distance * 100
+
+
+def heatsink_rise_x10(power_loss_w: int, thermal_resistance_x100: int) -> int:
+    """Temperature climb across a heatsink shedding stated waste heat."""
+    require_non_negative("power_loss_w", power_loss_w)
+    require_positive("thermal_resistance_x100", thermal_resistance_x100)
+    return power_loss_w * thermal_resistance_x100 // 10
+
+
+def enclosure_airflow_m3_per_hour(power_loss_w: int, allowed_rise_x10: int) -> int:
+    """Ventilation volume holding an enclosure to its allowed rise."""
+    require_non_negative("power_loss_w", power_loss_w)
+    require_positive("allowed_rise_x10", allowed_rise_x10)
+    return power_loss_w * 30 // allowed_rise_x10
+
+
+def freeze_protection_energy_wh(heater_w: int, hours_below_freezing: int, duty_bp: int) -> int:
+    """Energy a trace heater spends keeping equipment above freezing."""
+    require_non_negative("heater_w", heater_w)
+    require_non_negative("hours_below_freezing", hours_below_freezing)
+    if not 0 <= duty_bp <= 10000:
+        raise InputError("bad_value", "duty_bp must be between 0 and 10000")
+    return heater_w * hours_below_freezing * duty_bp // 10000
+
+
+def heatwave_yield_loss_bp(
+    baseline_cell_x10: int, heatwave_cell_x10: int, coefficient_bp_per_degree: int
+) -> int:
+    """Extra derate a heatwave adds beyond the normal operating cell."""
+    _require_temperature("baseline_cell_x10", baseline_cell_x10, 1200)
+    _require_temperature("heatwave_cell_x10", heatwave_cell_x10, 1200)
+    _require_coefficient("coefficient_bp_per_degree", coefficient_bp_per_degree)
+    if heatwave_cell_x10 <= baseline_cell_x10:
+        return 0
+    loss = (heatwave_cell_x10 - baseline_cell_x10) * coefficient_bp_per_degree // 10
+    if loss > 10000:
+        raise InputError("bad_value", "heatwave loss exceeds 10000 bp; check inputs")
+    return loss
+
+
+def thermal_loss_wh(gross_wh: int, cell_x10: int, coefficient_bp_per_degree: int) -> int:
+    """Watt-hours heat takes from a gross yield figure."""
+    require_non_negative("gross_wh", gross_wh)
+    derate = temperature_derate_bp(cell_x10, coefficient_bp_per_degree)
+    return gross_wh * derate // 10000
