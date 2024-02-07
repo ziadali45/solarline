@@ -28,6 +28,7 @@ dev = [
     "mypy>=1.13",
     "pip-audit>=2.7",
     "build>=1.2",
+    "types-jsonschema>=4.26.0.20261224",
 ]
 
 [tool.hatch.build.targets.wheel]
