@@ -1,120 +1,112 @@
-"""Exact-value, boundary and refusal tests for soiling arithmetic."""
+"""Exact-value and refusal tests for soiling and cleaning arithmetic."""
 
-import pytest
-
-from solarline.errors import InputError
 from solarline.soiling_math import (
-    average_soiling_loss_bp,
-    cleaning_cycle_cost_cents,
+    bird_fouling_hotspot_loss_bp,
+    cleaning_cost_per_panel_cents,
+    cleaning_frequency_per_year,
+    cleaning_recovery_wh,
+    cleaning_water_litres,
+    crew_cleaning_productivity_panels_per_day,
+    net_cleaning_benefit_cents,
     optimal_cleaning_interval_days,
-    rain_recovery_bp,
-    soiling_after_rain_bp,
+    pollen_season_loss_bp,
+    rain_wash_recovery_bp,
+    residual_soiling_after_cleaning_bp,
     soiling_loss_bp,
 )
+from tests.conftest import refuses
 
 
-def test_soiling_loss_exact_values() -> None:
-    # Load 75 * 20 = 1500 equals the ceiling, so loss is half of it.
-    assert soiling_loss_bp(75, 20, 1500) == 750
-    # 2000 * 600 / 2600 = 461.53, floored.
-    assert soiling_loss_bp(30, 20, 2000) == 461
+def test_soiling_accumulates_linearly_from_clean() -> None:
+    assert soiling_loss_bp(30, 15) == 450
+    assert soiling_loss_bp(0, 15) == 0
+    assert soiling_loss_bp(100, 100) == 10_000
 
 
-def test_soiling_loss_boundaries() -> None:
-    assert soiling_loss_bp(0, 20, 1500) == 0
-    assert soiling_loss_bp(30, 0, 1500) == 0
-    assert soiling_loss_bp(30, 20, 0) == 0
+def test_cleaning_recovery_credits_only_restored_share() -> None:
+    assert cleaning_recovery_wh(100_000, 450, 9_000) == 4_050
+    assert cleaning_recovery_wh(50_000, 1_000, 10_000) == 5_000
+    assert cleaning_recovery_wh(50_000, 1_000, 0) == 0
 
 
-def test_soiling_loss_approaches_but_never_reaches_ceiling() -> None:
-    assert soiling_loss_bp(365, 20, 1500) == 1244
-    assert soiling_loss_bp(3650, 20, 1500) < 1500
+def test_cost_per_panel_rounds_up_to_whole_cents() -> None:
+    assert cleaning_cost_per_panel_cents(10_001, 100) == 101
+    assert cleaning_cost_per_panel_cents(10_000, 100) == 100
+    assert cleaning_cost_per_panel_cents(0, 10) == 0
 
 
-def test_soiling_loss_grows_with_days() -> None:
-    losses = [soiling_loss_bp(days, 20, 1500) for days in (10, 30, 90)]
-    assert losses == sorted(losses)
-    assert len(set(losses)) == 3
+def test_optimal_interval_balances_loss_and_cleaning_cost() -> None:
+    assert optimal_cleaning_interval_days(10_000, 20, 50_000) == 70
+    assert optimal_cleaning_interval_days(5_000, 10, 25_000) == 100
 
 
-def test_average_loss_exact_values() -> None:
-    # Ramp to 30 * 20 = 600 bp averages 300 bp over the cycle.
-    assert average_soiling_loss_bp(30, 20) == 300
-    assert average_soiling_loss_bp(1, 20) == 10
-    assert average_soiling_loss_bp(30, 0) == 0
+def test_rain_recovery_saturates_with_rainfall() -> None:
+    assert rain_wash_recovery_bp(100, 600) == 400
+    assert rain_wash_recovery_bp(50, 600) == 300
+    assert rain_wash_recovery_bp(0, 600) == 0
 
 
-def test_average_loss_at_model_limit() -> None:
-    # End loss of exactly the whole output is still inside the model.
-    assert average_soiling_loss_bp(500, 20) == 5000
+def test_pollen_uplift_multiplies_base_loss() -> None:
+    assert pollen_season_loss_bp(400, 5_000) == 600
+    assert pollen_season_loss_bp(400, 0) == 400
+    assert pollen_season_loss_bp(0, 20_000) == 0
 
 
-def test_cycle_cost_exact_values() -> None:
-    # Fee 5000 plus 10000 * 300 * 30 / 10000 = 9000 lost yield.
-    assert cleaning_cycle_cost_cents(30, 10000, 20, 5000) == 14000
-    # Fee 5000 plus 10000 * 100 * 10 / 10000 = 1000 lost yield.
-    assert cleaning_cycle_cost_cents(10, 10000, 20, 5000) == 6000
+def test_bird_fouling_is_weighted_by_affected_share() -> None:
+    assert bird_fouling_hotspot_loss_bp(5, 100, 8_000) == 400
+    assert bird_fouling_hotspot_loss_bp(0, 100, 8_000) == 0
+    assert bird_fouling_hotspot_loss_bp(100, 100, 8_000) == 8_000
 
 
-def test_cycle_cost_free_cleaning() -> None:
-    assert cleaning_cycle_cost_cents(10, 10000, 20, 0) == 1000
-    assert cleaning_cycle_cost_cents(10, 0, 20, 5000) == 5000
+def test_water_total_rounds_up_to_whole_litres() -> None:
+    assert cleaning_water_litres(101, 15) == 152
+    assert cleaning_water_litres(100, 20) == 200
 
 
-def test_optimal_interval_exact_value() -> None:
-    # Cost per day is 5000/days + 10*days, minimised at 22 days.
-    assert optimal_cleaning_interval_days(10000, 20, 5000, 365) == 22
+def test_crew_productivity_scales_rate_by_people_and_shift() -> None:
+    assert crew_cleaning_productivity_panels_per_day(4, 25, 8) == 80
+    assert crew_cleaning_productivity_panels_per_day(1, 15, 8) == 12
 
 
-def test_optimal_interval_free_cleaning_cleans_daily() -> None:
-    assert optimal_cleaning_interval_days(10000, 20, 0, 365) == 1
+def test_net_benefit_can_be_negative_when_wash_overpriced() -> None:
+    assert net_cleaning_benefit_cents(500_000, 20, 3_000) == 7_000
+    assert net_cleaning_benefit_cents(100_000, 10, 5_000) == -4_000
+    assert net_cleaning_benefit_cents(0, 20, 0) == 0
 
 
-def test_optimal_interval_expensive_cleaning_waits() -> None:
-    # A costly crew and low yield value push past the search bound.
-    assert optimal_cleaning_interval_days(100, 20, 50000, 365) == 365
-    assert optimal_cleaning_interval_days(10000, 20, 5000, 7) == 7
+def test_cleaning_frequency_counts_partial_final_interval() -> None:
+    assert cleaning_frequency_per_year(30) == 13
+    assert cleaning_frequency_per_year(365) == 1
+    assert cleaning_frequency_per_year(7) == 53
 
 
-def test_rain_residue_exact_values() -> None:
-    # Wash strength 10 * 1000 = 10000 halves the loss.
-    assert soiling_after_rain_bp(1200, 10, 1000) == 600
-    # 1200 * 10000 / 15000 = 800.
-    assert soiling_after_rain_bp(1200, 5, 1000) == 800
+def test_residual_soiling_survives_imperfect_cleaning() -> None:
+    assert residual_soiling_after_cleaning_bp(600, 9_000) == 60
+    assert residual_soiling_after_cleaning_bp(600, 10_000) == 0
+    assert residual_soiling_after_cleaning_bp(600, 0) == 600
 
 
-def test_rain_recovery_sums_with_residue() -> None:
-    assert rain_recovery_bp(1200, 10, 1000) == 600
-    residue = soiling_after_rain_bp(1200, 3, 700)
-    assert rain_recovery_bp(1200, 3, 700) + residue == 1200
+def test_negative_soiling_inputs_are_refused() -> None:
+    refuses(lambda: soiling_loss_bp(-1, 15))
+    refuses(lambda: cleaning_recovery_wh(-100, 450, 9_000))
+    refuses(lambda: net_cleaning_benefit_cents(1_000, 20, -1))
+    refuses(lambda: rain_wash_recovery_bp(-10, 600))
 
 
-def test_rain_boundaries() -> None:
-    assert soiling_after_rain_bp(1200, 0, 1000) == 1200
-    assert rain_recovery_bp(1200, 0, 1000) == 0
-    assert soiling_after_rain_bp(0, 25, 1000) == 0
+def test_out_of_range_soiling_inputs_are_refused() -> None:
+    refuses(lambda: soiling_loss_bp(101, 100))
+    refuses(lambda: soiling_loss_bp(10, 1_001))
+    refuses(lambda: cleaning_recovery_wh(100_000, 450, 10_001))
+    refuses(lambda: rain_wash_recovery_bp(2_001, 600))
+    refuses(lambda: pollen_season_loss_bp(9_000, 20_000))
+    refuses(lambda: bird_fouling_hotspot_loss_bp(101, 100, 8_000))
+    refuses(lambda: cleaning_frequency_per_year(366))
 
 
-@pytest.mark.parametrize(
-    ("call", "code"),
-    [
-        (lambda: soiling_loss_bp(-1, 20, 1500), "negative_days_since_cleaning"),
-        (lambda: soiling_loss_bp(30, -1, 1500), "negative_rate_bp_per_day"),
-        (lambda: soiling_loss_bp(30, 1001, 1500), "bad_value"),
-        (lambda: soiling_loss_bp(30, 20, 10001), "bad_value"),
-        (lambda: soiling_loss_bp(None, 20, 1500), "bad_value"),
-        (lambda: average_soiling_loss_bp(0, 20), "non_positive_interval_days"),
-        (lambda: average_soiling_loss_bp(501, 20), "bad_value"),
-        (lambda: cleaning_cycle_cost_cents(30, -1, 20, 5000), "negative_daily_yield_value_cents"),
-        (lambda: cleaning_cycle_cost_cents(30, 10000, 20, -1), "negative_cleaning_cost_cents"),
-        (lambda: optimal_cleaning_interval_days(10000, 20, 5000, 0), "bad_value"),
-        (lambda: optimal_cleaning_interval_days(10000, 20, None, 365), "bad_value"),
-        (lambda: soiling_after_rain_bp(10001, 10, 1000), "bad_value"),
-        (lambda: soiling_after_rain_bp(1200, -1, 1000), "negative_rainfall_mm"),
-        (lambda: rain_recovery_bp(1200, 10, -1), "negative_wash_bp_per_mm"),
-    ],
-)
-def test_refusals_carry_stable_codes(call, code) -> None:
-    with pytest.raises(InputError) as raised:
-        call()
-    assert raised.value.code == code
+def test_zero_denominators_and_impossible_crews_are_refused() -> None:
+    refuses(lambda: cleaning_cost_per_panel_cents(1_000, 0))
+    refuses(lambda: optimal_cleaning_interval_days(0, 20, 50_000))
+    refuses(lambda: optimal_cleaning_interval_days(10_000, 0, 50_000))
+    refuses(lambda: cleaning_water_litres(0, 15))
+    refuses(lambda: crew_cleaning_productivity_panels_per_day(4, 25, 25))
+    refuses(lambda: cleaning_frequency_per_year(0))
