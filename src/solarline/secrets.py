@@ -14,6 +14,8 @@ from __future__ import annotations
 import os
 from typing import Any, Protocol
 
+import hvac
+
 from solarline.errors import InputError
 
 
@@ -26,8 +28,6 @@ class VaultClient(Protocol):
 
 
 def _vault_client() -> VaultClient:
-    import hvac
-
     client = hvac.Client(
         url=os.environ["SOLARLINE_VAULT_ADDR"],
         token=os.environ.get("SOLARLINE_VAULT_TOKEN"),
