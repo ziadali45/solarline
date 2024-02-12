@@ -37,14 +37,13 @@ class Store:
         self.path = Path(path)
         if self.path.parent != Path(""):
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        existed = self.path.exists()
         self.conn = sqlite3.connect(str(self.path), isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.execute("PRAGMA foreign_keys=ON")
         self.conn.execute("PRAGMA busy_timeout=5000")
-        if not existed:
-            os.chmod(self.path, 0o600)
+        # Tighten pre-existing files too: the database holds the ledger.
+        os.chmod(self.path, 0o600)
         self._depth = 0
 
     def close(self) -> None:

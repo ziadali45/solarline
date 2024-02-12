@@ -72,3 +72,21 @@ def test_expire_access_and_book(seeded_engine: Engine, store: Store) -> None:
     book = reports.run_report(store, seeded_engine.catalog, "portal", "2028-05-01")
     assert book["access_by_scope"][0]["state"] == "expired"
     assert book["download_rate_bp"] is None
+
+
+def test_export_scoped_to_customer(seeded_engine: Engine) -> None:
+    _active(seeded_engine)
+    make_meter_reading(seeded_engine)
+    make_meter_reading(seeded_engine, "mr-other", site_id="site1")
+    export = services_portal.generate_export(
+        seeded_engine,
+        "pe-scoped",
+        "acme",
+        "other-site",
+        "generation",
+        "2027-03-01",
+        "2027-03-31",
+        "2027-04-02",
+        "boss",
+    )
+    assert export["row_count"] == 0
