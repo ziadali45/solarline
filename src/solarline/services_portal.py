@@ -16,14 +16,28 @@ from solarline.errors import RefusalError
 from solarline.store import Row
 from solarline.validation import parse_date
 
+# Export queries are scoped to the requesting customer (and site when
+# given): one customer's export never contains another's record ids.
 _KIND_QUERIES = {
-    "generation": ("SELECT id FROM meter_reading WHERE reading_on BETWEEN ? AND ? ORDER BY id"),
-    "billing": "SELECT id FROM invoice WHERE issued_on BETWEEN ? AND ? ORDER BY id",
+    "generation": (
+        "SELECT m.id FROM meter_reading m JOIN site s ON s.id = m.site_id "
+        "WHERE s.customer_id = ? AND (? IS NULL OR m.site_id = ?) "
+        "AND m.reading_on BETWEEN ? AND ? ORDER BY m.id"
+    ),
+    "billing": (
+        "SELECT id FROM invoice WHERE customer_id = ? AND issued_on BETWEEN ? AND ? ORDER BY id"
+    ),
     "maintenance": (
-        "SELECT id FROM maintenance_visit WHERE scheduled_on BETWEEN ? AND ? ORDER BY id"
+        "SELECT v.id FROM maintenance_visit v "
+        "JOIN maintenance_plan p ON p.id = v.plan_id "
+        "JOIN site s ON s.id = p.site_id "
+        "WHERE s.customer_id = ? AND (? IS NULL OR p.site_id = ?) "
+        "AND v.scheduled_on BETWEEN ? AND ? ORDER BY v.id"
     ),
     "documents": (
-        "SELECT id FROM document WHERE substr(created_at, 1, 10) BETWEEN ? AND ? ORDER BY id"
+        "SELECT d.id FROM document d JOIN site s ON s.id = d.site_id "
+        "WHERE s.customer_id = ? AND (? IS NULL OR d.site_id = ?) "
+        "AND substr(d.created_at, 1, 10) BETWEEN ? AND ? ORDER BY d.id"
     ),
 }
 
@@ -63,7 +77,7 @@ def generate_export(
                 "no_active_portal_access",
                 f"customer {customer_id} has no active portal access",
             )
-        rows = engine.store.query(_KIND_QUERIES[kind], (start, end))
+        rows = engine.store.query(_KIND_QUERIES[kind], (customer_id, site_id, site_id, start, end))
         checksum = hashlib.sha256(json.dumps([row["id"] for row in rows]).encode()).hexdigest()
         payload: dict[str, str] = {
             "customer_id": customer_id,
