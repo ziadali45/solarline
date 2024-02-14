@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.3.0
+
+- Returns logistics with claim assessments, battery dispatch
+  schedules and events, customer portal access and scoped exports,
+  field operations (cleaning visits, vegetation surveys) and data
+  operations (import lineage runs, quarantined rows).
+- JSON Schema data contracts validate import rows before any write;
+  rejected rows are quarantined with their error code.
+- Secret resolution from the environment or HashiCorp Vault with a
+  typed refusal instead of a silent fallback.
+- Reporting books for returns, dispatch, portal, field operations
+  and data operations; reconciliation checks expanded to 32.
+- Conversion round: report and service-command registries, seed
+  payload registry with generated makers, qualified validation
+  guards; duplication blocks 130 to 21, filtered 23.42% to 16.86%.
+
 ## 0.2.0
 
 - Service contracts with SLA credits, performance guarantees and
