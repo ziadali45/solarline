@@ -6,28 +6,14 @@ from solarline import checks
 from solarline import services_design as services
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import make_battery, make_inverter, make_panel
+from tests.conftest import build_standard_quote, make_battery, make_inverter, make_panel
 
 
 def test_build_quote_prices_from_catalogue(seeded_engine: Engine) -> None:
     make_panel(seeded_engine)
     make_inverter(seeded_engine)
     make_battery(seeded_engine)
-    quote = services.build_quote(
-        seeded_engine,
-        "q1",
-        "acme",
-        "site1",
-        "p550",
-        19,
-        "inv10",
-        "bat10",
-        592000,
-        1000,
-        2000,
-        "2027-01-31",
-        "boss",
-    )
+    quote = build_standard_quote(seeded_engine)
     # Panels 2280 + inverter 1800 + battery 3200 + labour 5920 = 13200.
     assert quote["subtotal_cents"] == 1320000
     assert quote["capacity_w"] == 10450
@@ -39,21 +25,7 @@ def test_build_quote_prices_from_catalogue(seeded_engine: Engine) -> None:
 def test_built_quote_passes_reconciliation(seeded_engine: Engine, store: Store) -> None:
     make_panel(seeded_engine)
     make_inverter(seeded_engine)
-    services.build_quote(
-        seeded_engine,
-        "q1",
-        "acme",
-        "site1",
-        "p550",
-        19,
-        "inv10",
-        None,
-        592000,
-        0,
-        0,
-        "2027-01-31",
-        "boss",
-    )
+    build_standard_quote(seeded_engine, battery=None, discount_bp=0, tax_bp=0)
     seeded_engine.transition("quote", "q1", "sent", "boss")
     result = checks.run_checks(store, "2027-01-15")
     assert result["failures"] == 0

@@ -5,21 +5,11 @@ import pytest
 from solarline import services_safety
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create
+from tests.conftest import make_incident_report, make_training_record
 
 
 def _incident(engine: Engine) -> None:
-    create(
-        engine,
-        "incident_report",
-        "ir1",
-        reported_by_id="boss",
-        occurred_on="2027-02-03",
-        kind="near_miss",
-        severity="minor",
-        summary="Dropped tool",
-        lost_days="0",
-    )
+    make_incident_report(engine, "ir1")
 
 
 def test_close_incident_requires_actions_open(seeded_engine: Engine) -> None:
@@ -33,27 +23,13 @@ def test_close_incident_requires_actions_open(seeded_engine: Engine) -> None:
 
 
 def test_expire_training_sweep(seeded_engine: Engine) -> None:
-    create(
+    make_training_record(seeded_engine, "tr1", completed_on="2026-01-10", expires_on="2027-01-10")
+    make_training_record(
         seeded_engine,
-        "training_record",
-        "tr1",
-        staff_id="boss",
-        course="first_aid",
-        completed_on="2026-01-10",
-        expires_on="2027-01-10",
-        provider="MedSafe",
-        passed="true",
-    )
-    create(
-        seeded_engine,
-        "training_record",
         "tr2",
-        staff_id="boss",
         course="working_at_height",
         completed_on="2027-01-10",
         expires_on="2028-01-10",
-        provider="MedSafe",
-        passed="true",
     )
     seeded_engine.transition("training_record", "tr1", "verified", "boss")
     seeded_engine.transition("training_record", "tr2", "verified", "boss")

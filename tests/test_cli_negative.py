@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.conftest import RunCli, seed_cli
+from tests.conftest import RunCli, cli_create_attempt, seed_cli
 
 
 @pytest.fixture()
@@ -18,18 +18,14 @@ def test_unknown_entity_is_argparse_exit(seeded: RunCli) -> None:
 
 
 def test_bad_enum_value_exit_2(seeded: RunCli) -> None:
-    code, _, err = seeded(
+    code, _, err = cli_create_attempt(
+        seeded,
         "customer",
-        "create",
         "x1",
-        "--name",
-        "X",
-        "--kind",
-        "castle",
-        "--email",
-        "x@example.com",
-        "--credit-limit-cents",
-        "0",
+        name="X",
+        kind="castle",
+        email="x@example.com",
+        credit_limit_cents="0",
     )
     assert code == 2
     assert "bad_value" in err
@@ -72,18 +68,8 @@ def test_illegal_transition_exit_1(seeded: RunCli) -> None:
 
 
 def test_duplicate_id_exit_1(seeded: RunCli) -> None:
-    code, _, err = seeded(
-        "customer",
-        "create",
-        "acme",
-        "--name",
-        "Again",
-        "--kind",
-        "commercial",
-        "--email",
-        "again@example.com",
-        "--credit-limit-cents",
-        "0",
+    code, _, err = cli_create_attempt(
+        seeded, "customer", "acme", name="Again", email="again@example.com", credit_limit_cents="0"
     )
     assert code == 1
     assert "duplicate_id" in err
@@ -116,48 +102,8 @@ def test_json_error_shape(seeded: RunCli) -> None:
 
 
 def test_accept_quote_service_command(seeded: RunCli) -> None:
-    seeded(
-        "site",
-        "create",
-        "site1",
-        "--customer-id",
-        "acme",
-        "--address",
-        "1 Solar Way",
-        "--latitude-microdeg",
-        "30044000",
-        "--longitude-microdeg",
-        "31235700",
-        "--mounting",
-        "roof",
-        "--usable-area-m2",
-        "400",
-        "--grid-region",
-        "north",
-    )
-    seeded(
-        "quote",
-        "create",
-        "q1",
-        "--customer-id",
-        "acme",
-        "--site-id",
-        "site1",
-        "--capacity-w",
-        "10000",
-        "--subtotal-cents",
-        "10000.00",
-        "--discount-bp",
-        "0",
-        "--tax-bp",
-        "0",
-        "--total-cents",
-        "10000.00",
-        "--valid-until",
-        "2027-01-31",
-        "--finance",
-        "cash",
-    )
+    cli_create_attempt(seeded, "site", "site1")
+    cli_create_attempt(seeded, "quote", "q1", discount_bp="0", tax_bp="0", total_cents="10000.00")
     code, _, err = seeded(
         "accept-quote",
         "q1",

@@ -14,7 +14,7 @@ weather neither helped nor hurt.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import require_bp, require_non_negative, require_positive, require_range
 
 __all__ = [
     "altitude_irradiance_gain_bp",
@@ -50,19 +50,9 @@ _RAIN_FULL_CLEAN_MM = 10
 _SNOW_FULL_COVER_MM = 40
 
 
-def _require_range(field: str, value: int, minimum: int, maximum: int) -> int:
-    """Refuse a signed reading outside the band the model covers."""
-    if value < minimum or value > maximum:
-        raise InputError(
-            "bad_value",
-            f"{field} must be between {minimum} and {maximum}",
-        )
-    return value
-
-
 def _require_irradiance(field: str, value: int) -> int:
     """Refuse irradiance beyond anything the surface can receive."""
-    return _require_range(field, value, 0, _MAX_IRRADIANCE_W_M2)
+    return require_range(field, value, 0, _MAX_IRRADIANCE_W_M2)
 
 
 def plane_of_array_factor_bp(
@@ -107,14 +97,14 @@ def cell_temperature_c(
     noct_c: int,
 ) -> int:
     """Estimate cell heat from ambient air, sun and the NOCT rating."""
-    _require_range(
+    require_range(
         "ambient_temp_c",
         ambient_temp_c,
         _MIN_AMBIENT_TEMP_C,
         _MAX_AMBIENT_TEMP_C,
     )
     _require_irradiance("irradiance_w_m2", irradiance_w_m2)
-    _require_range("noct_c", noct_c, 30, 60)
+    require_range("noct_c", noct_c, 30, 60)
     # NOCT is defined at 800 W/m2 and 20 C ambient, so the rise above
     # ambient scales from that reference point, not from nameplate sun.
     rise_c = irradiance_w_m2 * (noct_c - 20) // 800
@@ -123,8 +113,8 @@ def cell_temperature_c(
 
 def temperature_derate_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
     """Output lost to heat above the 25 C rating point, never a gain."""
-    _require_range("cell_temp_c", cell_temp_c, _MIN_CELL_TEMP_C, _MAX_CELL_TEMP_C)
-    _require_range(
+    require_range("cell_temp_c", cell_temp_c, _MIN_CELL_TEMP_C, _MAX_CELL_TEMP_C)
+    require_range(
         "temp_coeff_bp_per_c",
         temp_coeff_bp_per_c,
         0,
@@ -141,8 +131,8 @@ def temperature_derate_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
 
 def temperature_factor_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
     """Signed temperature factor, so cold bright days earn their gain."""
-    _require_range("cell_temp_c", cell_temp_c, _MIN_CELL_TEMP_C, _MAX_CELL_TEMP_C)
-    _require_range(
+    require_range("cell_temp_c", cell_temp_c, _MIN_CELL_TEMP_C, _MAX_CELL_TEMP_C)
+    require_range(
         "temp_coeff_bp_per_c",
         temp_coeff_bp_per_c,
         0,
@@ -157,7 +147,7 @@ def temperature_factor_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
 
 def wind_cooling_factor_bp(wind_speed_deci_m_s: int) -> int:
     """Output regained by wind cooling, saturating in strong wind."""
-    _require_range("wind_speed_deci_m_s", wind_speed_deci_m_s, 0, _MAX_WIND_DECI_M_S)
+    require_range("wind_speed_deci_m_s", wind_speed_deci_m_s, 0, _MAX_WIND_DECI_M_S)
     cooling_bp = wind_speed_deci_m_s * 10
     if cooling_bp > _MAX_WIND_COOLING_BP:
         return _MAX_WIND_COOLING_BP
@@ -167,7 +157,7 @@ def wind_cooling_factor_bp(wind_speed_deci_m_s: int) -> int:
 def snow_loss_bp(snow_depth_mm: int, tilt_degrees: int) -> int:
     """Snow cover loss, shed faster as the array tilts toward vertical."""
     require_non_negative("snow_depth_mm", snow_depth_mm)
-    _require_range("tilt_degrees", tilt_degrees, 0, 90)
+    require_range("tilt_degrees", tilt_degrees, 0, 90)
     cover_bp = snow_depth_mm * _FULL_BP // _SNOW_FULL_COVER_MM
     if cover_bp > _FULL_BP:
         cover_bp = _FULL_BP
@@ -195,7 +185,7 @@ def humidity_loss_bp(relative_humidity_bp: int) -> int:
 
 def altitude_irradiance_gain_bp(altitude_m: int) -> int:
     """Thinner-air irradiance gain with height, capped at high sites."""
-    _require_range("altitude_m", altitude_m, 0, _MAX_ALTITUDE_M)
+    require_range("altitude_m", altitude_m, 0, _MAX_ALTITUDE_M)
     gain_bp = altitude_m * 4 // 5
     if gain_bp > _MAX_ALTITUDE_GAIN_BP:
         return _MAX_ALTITUDE_GAIN_BP

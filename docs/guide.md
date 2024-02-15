@@ -274,3 +274,54 @@ solarline --db $DB --actor boss report grid --as-of 2027-02-15
 ```bash
 solarline --db $DB --actor boss report returns --as-of 2027-02-15
 ```
+
+## 22. Returns logistics and claim decisions
+
+```bash
+solarline --db $DB --actor boss report rma-logistics --as-of 2027-04-06
+solarline --db $DB --actor boss report claim-decisions --as-of 2027-04-06
+```
+
+An RMA is approved only against an issued covered assessment,
+shipped as a tracked outbound shipment, and settled once the
+replacement has landed; refused assessments close the RMA instead.
+
+## 23. Battery dispatch
+
+```bash
+solarline --db $DB --actor boss report dispatch --as-of 2027-04-06
+```
+
+Dispatch executes only against an active schedule inside its
+validity window, above the reserve floor and inside the daily
+cycle budget; breaches are refused, never clipped.
+
+## 24. Customer portal
+
+```bash
+solarline --db $DB --actor boss report portal --as-of 2027-04-06
+```
+
+Exports generate only for customers with active portal access and
+carry a checksum over the exported record ids.
+
+## 25. Field operations
+
+```bash
+solarline --db $DB --actor boss report fieldops --as-of 2027-05-10
+```
+
+Cleaning visits complete only with a measured after-soiling figure
+no worse than the before figure; issued vegetation surveys that call
+for trimming or removal open a follow-up task instead of sitting in
+a report.
+
+## 26. Data operations
+
+```bash
+solarline --db $DB --actor boss report dataops --as-of 2027-05-10
+```
+
+Every import records a run with received, imported and quarantined
+counts; rejected rows are quarantined with their error code for
+review instead of vanishing into terminal output.

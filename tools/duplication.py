@@ -13,7 +13,7 @@ import pathlib
 import re
 import sys
 
-CEILING_FILTERED_PCT = 24.5
+CEILING_FILTERED_PCT = 18.0
 CEILING_BLOCKS = 24
 BLOCK = 6
 ROOTS = ("src", "tests", "tools")

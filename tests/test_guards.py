@@ -77,7 +77,8 @@ def test_no_assert_todo_print_or_local_imports_in_src() -> None:
 
 def test_domain_never_reads_environment() -> None:
     for path in SRC.glob("*.py"):
-        if path.name in ("cli.py", "observability.py"):
+        # Boundary modules read the environment; domain code never does.
+        if path.name in ("cli.py", "observability.py", "secrets.py"):
             continue
         assert "os.environ" not in path.read_text(), path.name
 

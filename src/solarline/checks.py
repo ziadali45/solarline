@@ -255,6 +255,120 @@ CHECKS: tuple[Check, ...] = (
           )
         """,
     ),
+    Check(
+        "assessment_over_cover_limit",
+        "Assessed value stays within the warranty cover limit",
+        """
+        SELECT a.id AS record_id, w.cover_limit_cents AS expected,
+               a.assessed_value_cents AS actual
+        FROM claim_assessment a
+        JOIN warranty w ON w.id = a.warranty_id
+        WHERE a.state IN ('issued', 'disputed', 'settled')
+          AND a.assessed_value_cents > w.cover_limit_cents
+        """,
+    ),
+    Check(
+        "shipment_delivered_rma_open",
+        "Delivered inbound shipments have replaced or closed RMAs",
+        """
+        SELECT s.id AS record_id, 'replaced' AS expected, r.state AS actual
+        FROM rma_shipment s
+        JOIN rma r ON r.id = s.rma_id
+        WHERE s.direction = 'inbound' AND s.state = 'delivered'
+          AND r.state NOT IN ('replaced', 'closed')
+        """,
+    ),
+    Check(
+        "shipment_overdue_in_transit",
+        "In-transit shipments have not passed their expected date",
+        """
+        SELECT id AS record_id, expected_on AS expected, ? AS actual
+        FROM rma_shipment
+        WHERE state = 'in_transit' AND expected_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "dispatch_reserve_floor_breach",
+        "Executed discharges respect the schedule reserve floor",
+        """
+        SELECT e.id AS record_id, s.reserve_floor_bp AS expected,
+               e.ending_soc_bp AS actual
+        FROM dispatch_event e
+        JOIN dispatch_schedule s ON s.id = e.schedule_id
+        WHERE e.state = 'executed' AND e.direction = 'discharge'
+          AND e.ending_soc_bp < s.reserve_floor_bp
+        """,
+    ),
+    Check(
+        "dispatch_schedule_expired_active",
+        "Active dispatch schedules have not passed their validity end",
+        """
+        SELECT id AS record_id, valid_until AS expected, ? AS actual
+        FROM dispatch_schedule
+        WHERE state = 'active' AND valid_until < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "portal_access_expired_active",
+        "Active portal grants have not passed their expiry date",
+        """
+        SELECT id AS record_id, expires_on AS expected, ? AS actual
+        FROM portal_access
+        WHERE state = 'active' AND expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "portal_export_period_inverted",
+        "Portal export periods end on or after they start",
+        """
+        SELECT id AS record_id, period_start AS expected, period_end AS actual
+        FROM portal_export
+        WHERE period_end < period_start
+        """,
+    ),
+    Check(
+        "cleaning_completed_without_measure",
+        "Completed cleaning visits carry an after-soiling measure",
+        """
+        SELECT id AS record_id, 'measure' AS expected, 'missing' AS actual
+        FROM cleaning_visit
+        WHERE state IN ('completed', 'verified') AND soiling_after_bp IS NULL
+        """,
+    ),
+    Check(
+        "vegetation_survey_overdue",
+        "Vegetation surveys are renewed before their next survey date",
+        """
+        SELECT id AS record_id, next_survey_on AS expected, ? AS actual
+        FROM vegetation_survey
+        WHERE state IN ('issued', 'action_open') AND next_survey_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "import_run_counts_balance",
+        "Finished import runs account for every received row",
+        """
+        SELECT id AS record_id, rows_received AS expected,
+               rows_imported + rows_quarantined AS actual
+        FROM import_run
+        WHERE state IN ('completed', 'partial', 'failed')
+          AND rows_imported + rows_quarantined != rows_received
+        """,
+    ),
+    Check(
+        "quarantine_without_run",
+        "Quarantined rows belong to a recorded import run",
+        """
+        SELECT q.id AS record_id, q.run_id AS expected, 'missing' AS actual
+        FROM quarantine_record q
+        LEFT JOIN import_run r ON r.id = q.run_id
+        WHERE r.id IS NULL
+        """,
+    ),
 )
 
 

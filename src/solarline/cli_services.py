@@ -1,0 +1,209 @@
+"""Service command parsers: cross-record operations, declared once."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from solarline import (
+    services,
+    services_contracts,
+    services_design,
+    services_dispatch,
+    services_fieldops,
+    services_portal,
+    services_procurement,
+    services_returns,
+    services_safety,
+)
+
+# Service command -> (callable, namespace fields in call order). The actor
+# is appended by the dispatcher; a result dict with failures exits 1.
+SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "accept-quote": (
+        services.accept_quote_to_project,
+        ("quote_id", "project_id", "manager_id", "planned_start", "planned_finish"),
+    ),
+    "schedule-visits": (services.schedule_maintenance_visits, ("plan_id", "count")),
+    "raise-fault": (services.raise_fault_from_alert, ("alert_id", "ticket_id", "due_on")),
+    "assess-performance": (
+        services.assess_performance,
+        ("site_id", "as_of", "threshold_bp"),
+    ),
+    "overdue-invoices": (services.overdue_invoices, ("as_of",)),
+    "check-string": (services.check_string_layout, ("layout_id",)),
+    "build-quote": (
+        services_design.build_quote,
+        (
+            "quote_id",
+            "customer_id",
+            "site_id",
+            "panel_model_id",
+            "panel_count",
+            "inverter_model_id",
+            "battery_model_id",
+            "labour_cents",
+            "discount_bp",
+            "tax_bp",
+            "valid_until",
+        ),
+    ),
+    "expire": (services.expire_warranties, ("as_of",)),
+    "accept-renewal": (services_contracts.accept_renewal, ("renewal_id",)),
+    "close-incident": (services_safety.close_incident, ("incident_id",)),
+    "expire-training": (services_safety.expire_training, ("as_of",)),
+    "receive-goods": (
+        services_procurement.receive_goods,
+        ("order_id", "receipt_id", "received_on", "units_received", "units_rejected"),
+    ),
+    "apply-sla-credit": (services_contracts.apply_sla_credit, ("credit_id",)),
+    "approve-rma": (services_returns.approve_rma, ("rma_id", "assessment_id")),
+    "ship-rma": (
+        services_returns.ship_rma,
+        (
+            "rma_id",
+            "shipment_id",
+            "carrier",
+            "tracking_reference",
+            "shipped_on",
+            "expected_on",
+            "freight_cents",
+        ),
+    ),
+    "settle-assessment": (services_returns.settle_assessment, ("assessment_id",)),
+    "complete-cleaning": (
+        services_fieldops.complete_cleaning,
+        ("visit_id", "completed_on", "soiling_after_bp"),
+    ),
+    "open-vegetation-action": (
+        services_fieldops.open_vegetation_action,
+        ("survey_id", "task_id", "due_on"),
+    ),
+    "generate-export": (
+        services_portal.generate_export,
+        (
+            "export_id",
+            "customer_id",
+            "site_id",
+            "kind",
+            "period_start",
+            "period_end",
+            "generated_on",
+        ),
+    ),
+    "expire-portal-access": (services_portal.expire_portal_access, ("as_of",)),
+    "execute-dispatch": (
+        services_dispatch.execute_dispatch,
+        (
+            "schedule_id",
+            "event_id",
+            "event_on",
+            "direction",
+            "energy_wh",
+            "peak_power_w",
+            "starting_soc_bp",
+            "ending_soc_bp",
+            "revenue_cents",
+            "trigger",
+        ),
+    ),
+}
+
+
+# Fields for service commands dispatched outside SERVICE_CALLS.
+_EXTRA_FIELDS: dict[str, tuple[str, ...]] = {"diagnose": ("as_of",)}
+
+# command -> (help, positional fields, integer fields, defaults, optional fields)
+_PARSER_SPECS: dict[
+    str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
+] = {
+    "accept-quote": ("accept quote, open project", ("quote_id", "project_id"), (), {}, ()),
+    "schedule-visits": ("book maintenance visits", ("plan_id",), ("count",), {"count": 4}, ()),
+    "raise-fault": ("escalate alert to fault ticket", ("alert_id", "ticket_id"), (), {}, ()),
+    "assess-performance": (
+        "assess site yield",
+        ("site_id",),
+        ("threshold_bp",),
+        {"threshold_bp": 8500},
+        (),
+    ),
+    "overdue-invoices": ("sweep overdue invoices", (), (), {}, ()),
+    "diagnose": ("integrity and backlog", (), (), {}, ()),
+    "check-string": ("verify a string layout", ("layout_id",), (), {}, ()),
+    "build-quote": (
+        "price a system from catalogue",
+        ("quote_id",),
+        ("panel_count", "labour_cents", "discount_bp", "tax_bp"),
+        {"discount_bp": 0, "tax_bp": 0},
+        ("battery_model_id",),
+    ),
+    "import-telemetry": ("import meter CSV", ("site_id", "import_id", "path"), (), {}, ()),
+    "expire": ("expire warranties and permits", (), (), {}, ()),
+    "accept-renewal": ("accept a contract renewal", ("renewal_id",), (), {}, ()),
+    "apply-sla-credit": ("apply an approved SLA credit", ("credit_id",), (), {}, ()),
+    "receive-goods": (
+        "record a verified goods receipt",
+        ("order_id", "receipt_id"),
+        ("units_received", "units_rejected"),
+        {"units_rejected": 0},
+        (),
+    ),
+    "close-incident": ("close an incident with actions done", ("incident_id",), (), {}, ()),
+    "expire-training": ("expire lapsed training records", (), (), {}, ()),
+    "approve-rma": ("approve RMA on issued assessment", ("rma_id", "assessment_id"), (), {}, ()),
+    "ship-rma": (
+        "book outbound RMA shipment",
+        ("rma_id", "shipment_id"),
+        ("freight_cents",),
+        {},
+        (),
+    ),
+    "settle-assessment": ("settle a claim assessment", ("assessment_id",), (), {}, ()),
+    "complete-cleaning": (
+        "complete a cleaning visit with measured recovery",
+        ("visit_id",),
+        ("soiling_after_bp",),
+        {},
+        (),
+    ),
+    "open-vegetation-action": (
+        "open the vegetation follow-up task",
+        ("survey_id", "task_id"),
+        (),
+        {},
+        (),
+    ),
+    "generate-export": (
+        "generate a customer portal export",
+        ("export_id", "customer_id"),
+        (),
+        {},
+        ("site_id",),
+    ),
+    "expire-portal-access": ("expire lapsed portal grants", (), (), {}, ()),
+    "execute-dispatch": (
+        "execute a dispatch event",
+        ("schedule_id", "event_id"),
+        ("energy_wh", "peak_power_w", "starting_soc_bp", "ending_soc_bp", "revenue_cents"),
+        {},
+        (),
+    ),
+}
+
+
+def add_service_parsers(sub: Any) -> None:
+    """Register every service command parser on the subparsers action."""
+    for command, (help_text, positional, integers, defaults, optional) in _PARSER_SPECS.items():
+        parser = sub.add_parser(command, help=help_text)
+        fields = SERVICE_CALLS.get(command, (None, positional + _EXTRA_FIELDS.get(command, ())))[1]
+        for field in fields:
+            if field in positional:
+                parser.add_argument(field)
+                continue
+            options: dict[str, Any] = {}
+            if field in integers:
+                options["type"] = int
+            if field in defaults:
+                options["default"] = defaults[field]
+            elif field not in optional:
+                options["required"] = True
+            parser.add_argument("--" + field.replace("_", "-"), **options)

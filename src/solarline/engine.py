@@ -191,9 +191,7 @@ class Engine:
             if name in entity.readonly_fields:
                 raise RefusalError("readonly_field", f"{name} cannot be updated")
         with self.store.transaction():
-            current = self.store.fetch(entity.table, record_id)
-            if current is None:
-                raise not_found(entity.name, record_id)
+            self.store.fetch_required(entity.table, record_id)
             self._check_refs(entity, values)
             self._check_unique(entity, values, exclude_id=record_id)
             values["updated_at"] = audit.now_iso()
@@ -209,9 +207,7 @@ class Engine:
         if target not in entity.states:
             raise InputError("bad_value", f"unknown state {target} for {entity.name}")
         with self.store.transaction():
-            current = self.store.fetch(entity.table, record_id)
-            if current is None:
-                raise not_found(entity.name, record_id)
+            current = self.store.fetch_required(entity.table, record_id)
             state = str(current["state"])
             if target not in entity.allowed_from(state):
                 raise RefusalError(
@@ -236,10 +232,7 @@ class Engine:
     def show(self, entity_name: str, record_id: str, actor: str | None) -> Row:
         entity = self.catalog.get(entity_name)
         permissions.authorize_read(self.store, actor)
-        row = self.store.fetch(entity.table, record_id)
-        if row is None:
-            raise not_found(entity.name, record_id)
-        return row
+        return self.store.fetch_required(entity.table, record_id)
 
     def list(
         self,

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from tests.conftest import RunCli, cli_staff
+from tests.conftest import RunCli, cli_create_attempt, cli_staff
 
 
 def test_unknown_report_exit_2(run_cli: RunCli) -> None:
@@ -26,17 +26,8 @@ def test_bad_date_exit_2(run_cli: RunCli) -> None:
 def test_viewer_write_refused(run_cli: RunCli) -> None:
     cli_staff(run_cli, "boss", "Boss", "admin")
     cli_staff(run_cli, "vera", "Vera", "viewer")
-    code, _, err = run_cli(
-        "task",
-        "create",
-        "t1",
-        "--title",
-        "Nope",
-        "--due-on",
-        "2027-02-01",
-        "--priority",
-        "low",
-        actor="vera",
+    code, _, err = cli_create_attempt(
+        run_cli, "task", "t1", actor="vera", title="Nope", due_on="2027-02-01", priority="low"
     )
     assert code == 1
     assert "permission_denied" in err

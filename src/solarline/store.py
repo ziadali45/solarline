@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from solarline.errors import InputError
+from solarline.errors import InputError, not_found
 
 _IDENT_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -37,14 +37,13 @@ class Store:
         self.path = Path(path)
         if self.path.parent != Path(""):
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        existed = self.path.exists()
         self.conn = sqlite3.connect(str(self.path), isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.execute("PRAGMA foreign_keys=ON")
         self.conn.execute("PRAGMA busy_timeout=5000")
-        if not existed:
-            os.chmod(self.path, 0o600)
+        # Tighten pre-existing files too: the database holds the ledger.
+        os.chmod(self.path, 0o600)
         self._depth = 0
 
     def close(self) -> None:
@@ -117,6 +116,13 @@ class Store:
     def fetch(self, table: str, record_id: str) -> Row | None:
         check_identifier(table)
         return self.query_one(f"SELECT * FROM {table} WHERE id = ?", (record_id,))
+
+    def fetch_required(self, table: str, record_id: str) -> Row:
+        """Fetch one row or raise the typed not-found error."""
+        row = self.fetch(table, record_id)
+        if row is None:
+            raise not_found(table, record_id)
+        return row
 
     def fetch_many(self, table: str, record_ids: Sequence[str]) -> list[Row]:
         """IN-list via one JSON parameter, never string-built placeholders."""
