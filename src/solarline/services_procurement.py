@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
+from solarline.errors import RefusalError
 from solarline.store import Row
 
 
@@ -28,9 +28,7 @@ def receive_goods(
     if units_received < 0 or units_rejected < 0:
         raise RefusalError("bad_value", "units must not be negative")
     with engine.store.transaction():
-        order = engine.store.fetch("purchase_order", order_id)
-        if order is None:
-            raise not_found("purchase_order", order_id)
+        order = engine.store.fetch_required("purchase_order", order_id)
         if order["state"] not in ("acknowledged", "part_received"):
             raise RefusalError(
                 "order_not_receivable",

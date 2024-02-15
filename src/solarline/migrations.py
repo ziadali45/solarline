@@ -5,7 +5,13 @@ from __future__ import annotations
 from solarline.migrations_core import MIGRATIONS_CORE, Migration
 from solarline.migrations_ops import MIGRATIONS_OPS
 from solarline.migrations_round2 import MIGRATIONS_ROUND2
+from solarline.migrations_round3 import MIGRATIONS_ROUND3
 
 __all__ = ["MIGRATIONS", "Migration"]
 
-MIGRATIONS: list[Migration] = [*MIGRATIONS_CORE, *MIGRATIONS_OPS, *MIGRATIONS_ROUND2]
+MIGRATIONS: list[Migration] = [
+    *MIGRATIONS_CORE,
+    *MIGRATIONS_OPS,
+    *MIGRATIONS_ROUND2,
+    *MIGRATIONS_ROUND3,
+]

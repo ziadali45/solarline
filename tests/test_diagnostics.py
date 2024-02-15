@@ -4,7 +4,7 @@ from solarline import diagnostics
 from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create
+from tests.conftest import create, make_incident_report
 
 
 def test_diagnose_bundle(seeded_engine: Engine, store: Store) -> None:
@@ -38,22 +38,11 @@ def test_backlog_counts_open_work(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_backlog_includes_contracts_and_safety(seeded_engine: Engine, store: Store) -> None:
-    from tests.conftest import create
     from tests.test_contracts import make_contract
 
     make_contract(seeded_engine)
     seeded_engine.transition("service_contract", "sc1", "active", "boss")
-    create(
-        seeded_engine,
-        "incident_report",
-        "ir1",
-        reported_by_id="boss",
-        occurred_on="2027-02-03",
-        kind="near_miss",
-        severity="minor",
-        summary="Dropped tool",
-        lost_days="0",
-    )
+    make_incident_report(seeded_engine, "ir1")
     result = diagnostics.backlog(store, "2028-03-01")
     assert result["active_contracts"] == 1
     assert result["expiring_contracts"] == 1

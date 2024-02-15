@@ -1,7 +1,7 @@
 """Fault ticket and maintenance plan/visit flow."""
 
 from solarline.engine import Engine
-from tests.conftest import create, make_fault_ticket, make_maintenance_plan
+from tests.conftest import make_fault_ticket, make_maintenance_plan, make_maintenance_visit
 
 
 def test_fault_resolved_and_reopened(seeded_engine: Engine) -> None:
@@ -20,7 +20,7 @@ def test_fault_resolved_and_reopened(seeded_engine: Engine) -> None:
 
 def test_maintenance_plan_and_visit(seeded_engine: Engine) -> None:
     make_maintenance_plan(seeded_engine, "mp1")
-    create(seeded_engine, "maintenance_visit", "mv1", plan_id="mp1", scheduled_on="2027-09-01")
+    make_maintenance_visit(seeded_engine, "mv1")
     seeded_engine.transition("maintenance_visit", "mv1", "missed", "boss")
     seeded_engine.transition("maintenance_visit", "mv1", "scheduled", "boss")
     row = seeded_engine.transition("maintenance_visit", "mv1", "done", "boss")

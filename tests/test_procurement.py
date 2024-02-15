@@ -4,38 +4,20 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import InputError, PermissionDeniedError
-from tests.conftest import RunCli, bootstrap_cli, create
-
-
-def make_supplier(engine: Engine) -> None:
-    create(
-        engine,
-        "supplier",
-        "sup1",
-        name="Helios Direct",
-        email="sales@helios.example",
-        lead_time_days="21",
-        on_time_bp="9400",
-        category="modules",
-        credit_limit_cents="50000.00",
-    )
+from tests.conftest import (
+    RunCli,
+    bootstrap_cli,
+    create,
+    make_goods_receipt,
+    make_purchase_line,
+    make_purchase_order,
+    make_supplier,
+)
 
 
 def make_order(engine: Engine) -> None:
     make_supplier(engine)
-    create(
-        engine,
-        "purchase_order",
-        "po1",
-        supplier_id="sup1",
-        number="PO-1001",
-        ordered_on="2027-02-01",
-        expected_on="2027-02-22",
-        subtotal_cents="2280.00",
-        freight_cents="90.00",
-        total_cents="2370.00",
-        terms="net_30",
-    )
+    make_purchase_order(engine, "po1")
 
 
 def test_supplier_approval_lifecycle(seeded_engine: Engine) -> None:
@@ -48,11 +30,9 @@ def test_supplier_approval_lifecycle(seeded_engine: Engine) -> None:
 
 def test_purchase_order_receipt_flow(seeded_engine: Engine) -> None:
     make_order(seeded_engine)
-    create(
+    make_purchase_line(
         seeded_engine,
-        "purchase_line",
         "pl1",
-        order_id="po1",
         description="Panels",
         quantity="19",
         unit_price_cents="120.00",
@@ -60,16 +40,7 @@ def test_purchase_order_receipt_flow(seeded_engine: Engine) -> None:
     )
     seeded_engine.transition("purchase_order", "po1", "sent", "boss")
     seeded_engine.transition("purchase_order", "po1", "acknowledged", "boss")
-    create(
-        seeded_engine,
-        "goods_receipt",
-        "gr1",
-        order_id="po1",
-        received_on="2027-02-20",
-        received_by_id="boss",
-        units_received="19",
-        units_rejected="0",
-    )
+    make_goods_receipt(seeded_engine, "gr1", units_received="19")
     assert seeded_engine.transition("goods_receipt", "gr1", "verified", "boss")["state"]
     row = seeded_engine.transition("purchase_order", "po1", "received", "boss")
     assert row["total_cents"] == 237000

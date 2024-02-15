@@ -6,7 +6,7 @@ from solarline import permissions
 from solarline.engine import Engine
 from solarline.errors import PermissionDeniedError
 from solarline.store import Store
-from tests.conftest import create, make_admin
+from tests.conftest import create, make_admin, make_staff_member
 
 
 def test_single_operator_mode_open(engine: Engine, store: Store) -> None:
@@ -55,14 +55,7 @@ def test_viewer_read_only(engine: Engine, store: Store) -> None:
 
 def test_inactive_staff_loses_seat(engine: Engine, store: Store) -> None:
     make_admin(engine)
-    create(
-        engine,
-        "staff",
-        "eng",
-        full_name="Eng",
-        role="engineer",
-        email="eng@example.com",
-    )
+    make_staff_member(engine, "eng", "Eng", "engineer")
     assert permissions.role_of(store, "eng") == "engineer"
     engine.transition("staff", "eng", "suspended", "boss")
     assert permissions.role_of(store, "eng") is None

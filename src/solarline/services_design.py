@@ -38,17 +38,11 @@ def build_quote(
     if labour_cents < 0:
         raise RefusalError("bad_value", "labour_cents must not be negative")
     with engine.store.transaction():
-        panel = engine.store.fetch("panel_model", panel_model_id)
-        if panel is None:
-            raise not_found("panel_model", panel_model_id)
-        inverter = engine.store.fetch("inverter_model", inverter_model_id)
-        if inverter is None:
-            raise not_found("inverter_model", inverter_model_id)
+        panel = engine.store.fetch_required("panel_model", panel_model_id)
+        inverter = engine.store.fetch_required("inverter_model", inverter_model_id)
         battery = None
         if battery_model_id is not None:
-            battery = engine.store.fetch("battery_model", battery_model_id)
-            if battery is None:
-                raise not_found("battery_model", battery_model_id)
+            battery = engine.store.fetch_required("battery_model", battery_model_id)
         capacity_w = panel_count * int(panel["watt_peak"])
         lines: list[tuple[str, str, int, int]] = [
             (
