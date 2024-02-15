@@ -3,30 +3,22 @@
 from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, make_project
+from tests.conftest import (
+    make_assignment,
+    make_crew,
+    make_document,
+    make_incident_report,
+    make_permit,
+    make_project,
+    make_rma,
+    make_training_record,
+)
 
 
 def test_crew_book_load(seeded_engine: Engine, store: Store) -> None:
     make_project(seeded_engine)
-    create(
-        seeded_engine,
-        "crew",
-        "crew-a",
-        name="Alpha",
-        lead_id="boss",
-        size="4",
-        specialism="roof",
-    )
-    create(
-        seeded_engine,
-        "assignment",
-        "as1",
-        project_id="pr1",
-        crew_id="crew-a",
-        starts_on="2027-02-01",
-        ends_on="2027-02-05",
-        role="install",
-    )
+    make_crew(seeded_engine, "crew-a")
+    make_assignment(seeded_engine, "as1")
     book = reports.crew_book(store, "2027-02-01")
     crews = book["crews"]
     assert isinstance(crews, list) and crews[0]["assignments"] == 1
@@ -130,17 +122,7 @@ def test_contract_expiry_book(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_training_book_expiring(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "training_record",
-        "tr1",
-        staff_id="boss",
-        course="first_aid",
-        completed_on="2026-03-01",
-        expires_on="2027-03-01",
-        provider="MedSafe",
-        passed="true",
-    )
+    make_training_record(seeded_engine, "tr1")
     seeded_engine.transition("training_record", "tr1", "verified", "boss")
     book = reports.training_book(store, "2027-02-01")
     expiring = book["expiring"]
@@ -148,17 +130,7 @@ def test_training_book_expiring(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_incident_book_open_count(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "incident_report",
-        "ir1",
-        reported_by_id="boss",
-        occurred_on="2027-02-03",
-        kind="near_miss",
-        severity="minor",
-        summary="Dropped tool",
-        lost_days="0",
-    )
+    make_incident_report(seeded_engine, "ir1")
     book = reports.incident_book(store, "2027-02-15")
     assert book["open_incidents"] == 1
 
@@ -174,15 +146,7 @@ def test_alert_book_open_count(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_document_book_filed_count(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "document",
-        "doc1",
-        site_id="site1",
-        kind="contract",
-        title="Signed contract",
-        storage_ref="files/doc1.pdf",
-    )
+    make_document(seeded_engine, "doc1", title="Signed contract", storage_ref="files/doc1.pdf")
     book = reports.document_book(store, "2027-02-01")
     assert book["filed"] == 1
 
@@ -196,15 +160,8 @@ def test_task_book_overdue(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_permit_book_expiring(seeded_engine: Engine, store: Store) -> None:
-    create(
-        seeded_engine,
-        "permit",
-        "pm1",
-        site_id="site1",
-        kind="building",
-        authority="City Council",
-        fee_cents="250.00",
-        expires_on="2027-04-01",
+    make_permit(
+        seeded_engine, "pm1", authority="City Council", fee_cents="250.00", expires_on="2027-04-01"
     )
     seeded_engine.transition("permit", "pm1", "submitted", "boss")
     seeded_engine.transition("permit", "pm1", "approved", "boss")
@@ -252,11 +209,9 @@ def test_rma_book_open_claims(seeded_engine: Engine, store: Store) -> None:
     from tests.conftest import make_warranty
 
     make_warranty(seeded_engine, "w1")
-    create(
+    make_rma(
         seeded_engine,
-        "rma",
         "rma1",
-        warranty_id="w1",
         fault_summary="Dead string",
         raised_on="2027-03-01",
         claim_value_cents="120.00",

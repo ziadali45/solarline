@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from solarline import audit, permissions
+from solarline import audit, contracts, permissions
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError, RefusalError
 from solarline.validation import format_cents
@@ -39,7 +39,11 @@ def write_export(engine: Engine, entity_name: str, path: str, actor: str | None)
 
 
 def import_records(
-    engine: Engine, entity_name: str, records: list[dict[str, Any]], actor: str
+    engine: Engine,
+    entity_name: str,
+    records: list[dict[str, Any]],
+    actor: str,
+    source: str = "api",
 ) -> dict[str, Any]:
     entity = engine.catalog.get(entity_name)
     actor = audit.require_actor(actor)
@@ -47,6 +51,20 @@ def import_records(
     imported: list[str] = []
     failures: list[dict[str, Any]] = []
     with engine.store.transaction():
+        run_id = f"import-{entity.name}-{engine.store.count_rows('import_run') + 1}"
+        engine.create(
+            "import_run",
+            run_id,
+            {
+                "entity_name": entity.name,
+                "source": source,
+                "started_on": audit.now_iso()[:10],
+                "rows_received": str(len(records)),
+                "rows_imported": "0",
+                "rows_quarantined": "0",
+            },
+            actor,
+        )
         for index, record in enumerate(records):
             record_id = str(record.get("id", ""))
             raw = {
@@ -55,6 +73,18 @@ def import_records(
                 if key not in ("id", "state", "created_by", "created_at", "updated_at")
                 and value is not None
             }
+            violations = contracts.validate_record(entity, record)
+            if violations:
+                failures.append(
+                    {
+                        "index": index,
+                        "id": record_id,
+                        "code": "schema_violation",
+                        "message": "; ".join(f"{v['field']}: {v['message']}" for v in violations),
+                        "violations": violations,
+                    }
+                )
+                continue
             try:
                 # Cents round-trip as decimal strings at the boundary;
                 # a malformed value fails this row, not the import.
@@ -75,7 +105,31 @@ def import_records(
                 failures.append(
                     {"index": index, "id": record_id, "code": error.code, "message": error.message}
                 )
-    return {"entity": entity.name, "imported": imported, "failures": failures}
+        for index, failure in enumerate(failures):
+            engine.create(
+                "quarantine_record",
+                f"{run_id}-q{index + 1}",
+                {
+                    "run_id": run_id,
+                    "entity_name": entity.name,
+                    "record_ref": str(failure["id"] or failure["index"]),
+                    "error_code": str(failure["code"]),
+                    "detail": str(failure["message"])[:500],
+                },
+                actor,
+            )
+        engine.update(
+            "import_run",
+            run_id,
+            {
+                "rows_imported": str(len(imported)),
+                "rows_quarantined": str(len(failures)),
+            },
+            actor,
+        )
+        outcome = "completed" if not failures else "partial" if imported else "failed"
+        engine.transition("import_run", run_id, outcome, actor)
+    return {"entity": entity.name, "run_id": run_id, "imported": imported, "failures": failures}
 
 
 def read_import(engine: Engine, entity_name: str, path: str, actor: str) -> dict[str, Any]:
@@ -89,4 +143,4 @@ def read_import(engine: Engine, entity_name: str, path: str, actor: str) -> dict
     records = payload.get("records") if isinstance(payload, dict) else payload
     if not isinstance(records, list):
         raise InputError("bad_value", "import payload needs a records list")
-    return import_records(engine, entity_name, records, actor)
+    return import_records(engine, entity_name, records, actor, source=path)

@@ -2,7 +2,7 @@
 
 from solarline.engine import Engine
 from solarline.finance_math import quote_total_cents
-from tests.conftest import create, make_milestone, make_project
+from tests.conftest import make_milestone, make_payment, make_project
 
 
 def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
@@ -35,15 +35,7 @@ def test_milestone_to_paid_invoice(seeded_engine: Engine) -> None:
     )
     seeded_engine.transition("milestone", "ms1", "invoiced", "boss")
     seeded_engine.transition("invoice", "inv1", "issued", "boss")
-    create(
-        seeded_engine,
-        "payment",
-        "pay1",
-        invoice_id="inv1",
-        amount_cents="5184.00",
-        received_on="2027-02-20",
-        method="bank_transfer",
-    )
+    make_payment(seeded_engine, "pay1", amount_cents="5184.00", method="bank_transfer")
     seeded_engine.transition("payment", "pay1", "cleared", "boss")
     assert seeded_engine.transition("invoice", "inv1", "paid", "boss")["total_cents"] == 518400
     assert seeded_engine.transition("milestone", "ms1", "paid", "boss")["state"] == "paid"

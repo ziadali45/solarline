@@ -2,20 +2,16 @@
 
 from solarline.electrical_math import string_voc_mv
 from solarline.engine import Engine
-from tests.conftest import create, make_inverter, make_monitoring_alert, make_panel
+from tests.conftest import (
+    make_installed_asset,
+    make_inverter,
+    make_monitoring_alert,
+    make_panel,
+)
 
 
 def test_asset_and_alert_flow(seeded_engine: Engine) -> None:
-    create(
-        seeded_engine,
-        "installed_asset",
-        "asset1",
-        site_id="site1",
-        kind="inverter",
-        serial_number="VW-123",
-        capacity_w="10000",
-        installed_on="2027-02-12",
-    )
+    make_installed_asset(seeded_engine, "asset1", serial_number="VW-123")
     seeded_engine.transition("installed_asset", "asset1", "faulty", "boss")
     assert (
         seeded_engine.transition("installed_asset", "asset1", "installed", "boss")["state"]

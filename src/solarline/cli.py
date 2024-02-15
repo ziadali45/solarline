@@ -23,14 +23,11 @@ from solarline import (
     permissions,
     reports,
     schema,
-    services,
-    services_contracts,
     services_design,
-    services_procurement,
-    services_safety,
     transfer,
 )
 from solarline.catalog import build_catalog
+from solarline.cli_services import SERVICE_CALLS, add_service_parsers
 from solarline.declarations import Entity
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError
@@ -51,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="create or migrate the database")
     sub.add_parser("health", help="report database and schema health")
+    sub.add_parser("healthcheck", help="container healthcheck probe (health alias)")
     sub.add_parser("metrics", help="operational gauges, Prometheus text or JSON")
 
     audit_parser = sub.add_parser("audit", help="show the audit trail")
@@ -81,77 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser = sub.add_parser("check", help="run reconciliation checks")
     check_parser.add_argument("--as-of", default="9999-12-31")
 
-    accept_parser = sub.add_parser("accept-quote", help="accept quote, open project")
-    accept_parser.add_argument("quote_id")
-    accept_parser.add_argument("project_id")
-    accept_parser.add_argument("--manager-id", required=True)
-    accept_parser.add_argument("--planned-start", required=True)
-    accept_parser.add_argument("--planned-finish", required=True)
-
-    visits_parser = sub.add_parser("schedule-visits", help="book maintenance visits")
-    visits_parser.add_argument("plan_id")
-    visits_parser.add_argument("--count", type=int, default=4)
-
-    fault_parser = sub.add_parser("raise-fault", help="escalate alert to fault ticket")
-    fault_parser.add_argument("alert_id")
-    fault_parser.add_argument("ticket_id")
-    fault_parser.add_argument("--due-on", required=True)
-
-    assess_parser = sub.add_parser("assess-performance", help="assess site yield")
-    assess_parser.add_argument("site_id")
-    assess_parser.add_argument("--as-of", required=True)
-    assess_parser.add_argument("--threshold-bp", type=int, default=8500)
-
-    overdue_parser = sub.add_parser("overdue-invoices", help="sweep overdue invoices")
-    overdue_parser.add_argument("--as-of", required=True)
-
-    diagnose_parser = sub.add_parser("diagnose", help="integrity and backlog")
-    diagnose_parser.add_argument("--as-of", required=True)
-
-    string_parser = sub.add_parser("check-string", help="verify a string layout")
-    string_parser.add_argument("layout_id")
-
-    build_parser_cmd = sub.add_parser("build-quote", help="price a system from catalogue")
-    build_parser_cmd.add_argument("quote_id")
-    build_parser_cmd.add_argument("--customer-id", required=True)
-    build_parser_cmd.add_argument("--site-id", required=True)
-    build_parser_cmd.add_argument("--panel-model-id", required=True)
-    build_parser_cmd.add_argument("--panel-count", type=int, required=True)
-    build_parser_cmd.add_argument("--inverter-model-id", required=True)
-    build_parser_cmd.add_argument("--battery-model-id")
-    build_parser_cmd.add_argument("--labour-cents", type=int, required=True)
-    build_parser_cmd.add_argument("--discount-bp", type=int, default=0)
-    build_parser_cmd.add_argument("--tax-bp", type=int, default=0)
-    build_parser_cmd.add_argument("--valid-until", required=True)
-
-    telemetry_parser = sub.add_parser("import-telemetry", help="import meter CSV")
-    telemetry_parser.add_argument("site_id")
-    telemetry_parser.add_argument("import_id")
-    telemetry_parser.add_argument("path")
-
-    expire_parser = sub.add_parser("expire", help="expire warranties and permits")
-    expire_parser.add_argument("--as-of", required=True)
-
-    renewal_parser = sub.add_parser("accept-renewal", help="accept a contract renewal")
-    renewal_parser.add_argument("renewal_id")
-
-    credit_parser = sub.add_parser("apply-sla-credit", help="apply an approved SLA credit")
-    credit_parser.add_argument("credit_id")
-
-    receive_parser = sub.add_parser("receive-goods", help="record a verified goods receipt")
-    receive_parser.add_argument("order_id")
-    receive_parser.add_argument("receipt_id")
-    receive_parser.add_argument("--received-on", required=True)
-    receive_parser.add_argument("--units-received", type=int, required=True)
-    receive_parser.add_argument("--units-rejected", type=int, default=0)
-
-    close_parser = sub.add_parser("close-incident", help="close an incident with actions done")
-    close_parser.add_argument("incident_id")
-
-    expire_training_parser = sub.add_parser(
-        "expire-training", help="expire lapsed training records"
-    )
-    expire_training_parser.add_argument("--as-of", required=True)
+    add_service_parsers(sub)
 
     catalog = build_catalog()
     for entity in catalog.entities():
@@ -226,7 +154,7 @@ def run(args: argparse.Namespace) -> int:
                 args.json,
             )
             return 0
-        if args.command == "health":
+        if args.command in ("health", "healthcheck"):
             _emit(observability.health(store), args.json)
             return 0
         if args.command == "metrics":
@@ -269,66 +197,10 @@ def run(args: argparse.Namespace) -> int:
             result = checks.run_checks(store, args.as_of)
             _emit(result, args.json)
             return 1 if result["failures"] else 0
-        if args.command == "accept-quote":
-            project = services.accept_quote_to_project(
-                engine,
-                args.quote_id,
-                args.project_id,
-                args.manager_id,
-                args.planned_start,
-                args.planned_finish,
-                _actor(args),
-            )
-            _emit(project, args.json)
-            return 0
-        if args.command == "schedule-visits":
-            visits = services.schedule_maintenance_visits(
-                engine, args.plan_id, args.count, _actor(args)
-            )
-            _emit(visits, args.json)
-            return 0
-        if args.command == "raise-fault":
-            ticket = services.raise_fault_from_alert(
-                engine, args.alert_id, args.ticket_id, args.due_on, _actor(args)
-            )
-            _emit(ticket, args.json)
-            return 0
-        if args.command == "assess-performance":
-            result = services.assess_performance(
-                engine, args.site_id, args.as_of, args.threshold_bp, _actor(args)
-            )
-            _emit(result, args.json)
-            return 0
-        if args.command == "overdue-invoices":
-            _emit(services.overdue_invoices(engine, args.as_of, _actor(args)), args.json)
-            return 0
         if args.command == "diagnose":
             permissions.authorize_read(engine.store, args.actor)
             _emit(
                 diagnostics.diagnose(engine.store, engine.catalog, args.as_of),
-                args.json,
-            )
-            return 0
-        if args.command == "check-string":
-            _emit(services.check_string_layout(engine, args.layout_id, _actor(args)), args.json)
-            return 0
-        if args.command == "build-quote":
-            _emit(
-                services_design.build_quote(
-                    engine,
-                    args.quote_id,
-                    args.customer_id,
-                    args.site_id,
-                    args.panel_model_id,
-                    args.panel_count,
-                    args.inverter_model_id,
-                    args.battery_model_id,
-                    args.labour_cents,
-                    args.discount_bp,
-                    args.tax_bp,
-                    args.valid_until,
-                    _actor(args),
-                ),
                 args.json,
             )
             return 0
@@ -339,47 +211,12 @@ def run(args: argparse.Namespace) -> int:
             )
             _emit(result, args.json)
             return 1 if result["failures"] else 0
-        if args.command == "expire":
-            _emit(services.expire_warranties(engine, args.as_of, _actor(args)), args.json)
-            return 0
-        if args.command == "accept-renewal":
-            _emit(
-                services_contracts.accept_renewal(engine, args.renewal_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "close-incident":
-            _emit(
-                services_safety.close_incident(engine, args.incident_id, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "expire-training":
-            _emit(
-                services_safety.expire_training(engine, args.as_of, _actor(args)),
-                args.json,
-            )
-            return 0
-        if args.command == "receive-goods":
-            _emit(
-                services_procurement.receive_goods(
-                    engine,
-                    args.order_id,
-                    args.receipt_id,
-                    args.received_on,
-                    args.units_received,
-                    args.units_rejected,
-                    _actor(args),
-                ),
-                args.json,
-            )
-            return 0
-        if args.command == "apply-sla-credit":
-            _emit(
-                services_contracts.apply_sla_credit(engine, args.credit_id, _actor(args)),
-                args.json,
-            )
-            return 0
+        call = SERVICE_CALLS.get(args.command)
+        if call is not None:
+            function, fields = call
+            result = function(engine, *(getattr(args, field) for field in fields), _actor(args))
+            _emit(result, args.json)
+            return 1 if isinstance(result, dict) and result.get("failures") else 0
         entity = engine.catalog.get(args.command)
         if args.action == "create":
             raw = {

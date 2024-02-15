@@ -31,9 +31,7 @@ def accept_quote_to_project(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
     with engine.store.transaction():
-        quote = engine.store.fetch("quote", quote_id)
-        if quote is None:
-            raise not_found("quote", quote_id)
+        quote = engine.store.fetch_required("quote", quote_id)
         if quote["state"] != "sent":
             raise RefusalError("quote_not_sent", f"quote {quote_id} is {quote['state']}, not sent")
         engine.transition("quote", quote_id, "accepted", actor)
@@ -77,9 +75,7 @@ def generate_milestones(
         )
     created: list[Row] = []
     with engine.store.transaction():
-        project = engine.store.fetch("project", project_id)
-        if project is None:
-            raise not_found("project", project_id)
+        project = engine.store.fetch_required("project", project_id)
         budget = int(project["budget_cents"])
         allocated = 0
         for index, (label, share, due_on, trigger) in enumerate(shares):
@@ -114,9 +110,7 @@ def schedule_maintenance_visits(engine: Engine, plan_id: str, count: int, actor:
         raise RefusalError("bad_value", "count must be between 1 and 24")
     created: list[Row] = []
     with engine.store.transaction():
-        plan = engine.store.fetch("maintenance_plan", plan_id)
-        if plan is None:
-            raise not_found("maintenance_plan", plan_id)
+        plan = engine.store.fetch_required("maintenance_plan", plan_id)
         if plan["state"] != "active":
             raise RefusalError("plan_not_active", f"plan {plan_id} is {plan['state']}")
         due = str(plan["next_due_on"])
@@ -141,9 +135,7 @@ def raise_fault_from_alert(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
-        alert = engine.store.fetch("monitoring_alert", alert_id)
-        if alert is None:
-            raise not_found("monitoring_alert", alert_id)
+        alert = engine.store.fetch_required("monitoring_alert", alert_id)
         if alert["state"] == "cleared":
             raise RefusalError("alert_cleared", f"alert {alert_id} already cleared")
         category = {
@@ -183,9 +175,7 @@ def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "engineering.manage")
     with engine.store.transaction():
-        layout = engine.store.fetch("string_layout", layout_id)
-        if layout is None:
-            raise not_found("string_layout", layout_id)
+        layout = engine.store.fetch_required("string_layout", layout_id)
         panel = engine.store.fetch("panel_model", str(layout["panel_model_id"]))
         inverter = engine.store.fetch("inverter_model", str(layout["inverter_model_id"]))
         if panel is None or inverter is None:
@@ -221,9 +211,7 @@ def invoice_milestone(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
     with engine.store.transaction():
-        milestone = engine.store.fetch("milestone", milestone_id)
-        if milestone is None:
-            raise not_found("milestone", milestone_id)
+        milestone = engine.store.fetch_required("milestone", milestone_id)
         if milestone["state"] != "reached":
             raise RefusalError(
                 "milestone_not_reached",
@@ -268,9 +256,7 @@ def record_payment(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
     with engine.store.transaction():
-        invoice = engine.store.fetch("invoice", invoice_id)
-        if invoice is None:
-            raise not_found("invoice", invoice_id)
+        invoice = engine.store.fetch_required("invoice", invoice_id)
         if invoice["state"] not in ("issued", "part_paid", "overdue"):
             raise RefusalError("invoice_not_open", f"invoice {invoice_id} is {invoice['state']}")
         payment = engine.create(
@@ -317,9 +303,7 @@ def assess_performance(
     if not 0 <= threshold_bp <= 10000:
         raise RefusalError("bad_value", "threshold_bp out of range")
     with engine.store.transaction():
-        site = engine.store.fetch("site", site_id)
-        if site is None:
-            raise not_found("site", site_id)
+        engine.store.fetch_required("site", site_id)
         generation = engine.store.aggregate(
             "SELECT COALESCE(SUM(energy_wh), 0) AS wh FROM meter_reading "
             "WHERE site_id = ? AND channel = 'generation' "

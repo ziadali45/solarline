@@ -4,21 +4,30 @@ import pytest
 
 from solarline.engine import Engine
 from solarline.errors import RefusalError
-from tests.conftest import create, make_invoice, make_project, make_spare_part, make_stock_movement
+from tests.conftest import (
+    create,
+    make_contract_renewal,
+    make_crew,
+    make_goods_receipt,
+    make_incident_report,
+    make_invoice,
+    make_project,
+    make_purchase_line,
+    make_purchase_order,
+    make_quote_line,
+    make_safety_permit,
+    make_sla_credit,
+    make_spare_part,
+    make_stock_movement,
+    make_toolbox_talk,
+    make_training_record,
+)
 
 
 def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    create(
-        seeded_engine,
-        "safety_permit",
-        "sp1",
-        project_id="pr1",
-        kind="electrical_isolation",
-        issued_by_id="boss",
-        valid_from="2027-02-01",
-        valid_until="2027-02-12",
-        risk_assessment_done="false",
+    make_safety_permit(
+        seeded_engine, "sp1", kind="electrical_isolation", risk_assessment_done="false"
     )
     with pytest.raises(RefusalError) as caught:
         seeded_engine.transition("safety_permit", "sp1", "active", "boss")
@@ -34,9 +43,7 @@ def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
 
 def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    create(
-        seeded_engine, "crew", "crew-a", name="Alpha", lead_id="boss", size="4", specialism="roof"
-    )
+    make_crew(seeded_engine, "crew-a")
     payload = {
         "project_id": "pr1",
         "crew_id": "crew-a",
@@ -106,33 +113,20 @@ def test_purchase_total_must_match_parts(seeded_engine: Engine) -> None:
 
     make_supplier(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
+        make_purchase_order(
             seeded_engine,
-            "purchase_order",
             "pox",
-            supplier_id="sup1",
             number="PO-X",
-            ordered_on="2027-02-01",
-            expected_on="2027-02-22",
             subtotal_cents="100.00",
             freight_cents="10.00",
             total_cents="999.00",
-            terms="net_30",
         )
 
 
 def test_training_dates_must_be_ordered(seeded_engine: Engine) -> None:
     with pytest.raises(RefusalError):
-        create(
-            seeded_engine,
-            "training_record",
-            "trx",
-            staff_id="boss",
-            course="first_aid",
-            completed_on="2027-01-10",
-            expires_on="2026-01-10",
-            provider="MedSafe",
-            passed="true",
+        make_training_record(
+            seeded_engine, "trx", completed_on="2027-01-10", expires_on="2026-01-10"
         )
 
 
@@ -141,12 +135,9 @@ def test_renewal_must_extend_contract(seeded_engine: Engine) -> None:
 
     make_contract(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
+        make_contract_renewal(
             seeded_engine,
-            "contract_renewal",
             "crx",
-            contract_id="sc1",
-            offered_on="2027-06-01",
             new_ends_on="2027-12-31",
             new_annual_fee_cents="2400.00",
             uplift_bp="0",
@@ -155,26 +146,14 @@ def test_renewal_must_extend_contract(seeded_engine: Engine) -> None:
 
 def test_minor_incident_records_no_lost_days(seeded_engine: Engine) -> None:
     with pytest.raises(RefusalError):
-        create(
-            seeded_engine,
-            "incident_report",
-            "irx",
-            reported_by_id="boss",
-            occurred_on="2027-02-03",
-            kind="injury",
-            severity="minor",
-            summary="Sprain",
-            lost_days="2",
-        )
+        make_incident_report(seeded_engine, "irx", kind="injury", summary="Sprain", lost_days="2")
 
 
 def test_toolbox_talk_needs_attendees(seeded_engine: Engine) -> None:
     with pytest.raises(RefusalError):
-        create(
+        make_toolbox_talk(
             seeded_engine,
-            "toolbox_talk",
             "ttx",
-            led_by_id="boss",
             held_on="2027-02-03",
             topic="Working at height",
             attendees="0",
@@ -187,16 +166,7 @@ def test_empty_goods_receipt_refused(seeded_engine: Engine) -> None:
 
     make_order(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
-            seeded_engine,
-            "goods_receipt",
-            "grx",
-            order_id="po1",
-            received_on="2027-02-20",
-            received_by_id="boss",
-            units_received="0",
-            units_rejected="0",
-        )
+        make_goods_receipt(seeded_engine, "grx", units_received="0")
 
 
 def test_sla_credit_period_ordered(seeded_engine: Engine) -> None:
@@ -204,18 +174,7 @@ def test_sla_credit_period_ordered(seeded_engine: Engine) -> None:
 
     make_contract(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
-            seeded_engine,
-            "sla_credit",
-            "slax",
-            contract_id="sc1",
-            period_start="2027-03-31",
-            period_end="2027-03-01",
-            measured_availability_bp="9750",
-            target_availability_bp="9900",
-            credit_cents="60.00",
-            reason="Outage",
-        )
+        make_sla_credit(seeded_engine, "slax", period_start="2027-03-31", period_end="2027-03-01")
 
 
 def test_purchase_line_total_must_match(seeded_engine: Engine) -> None:
@@ -223,11 +182,9 @@ def test_purchase_line_total_must_match(seeded_engine: Engine) -> None:
 
     make_order(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
+        make_purchase_line(
             seeded_engine,
-            "purchase_line",
             "plx",
-            order_id="po1",
             description="Panels",
             quantity="19",
             unit_price_cents="120.00",
@@ -240,14 +197,4 @@ def test_quote_line_total_must_match(seeded_engine: Engine) -> None:
 
     make_quote(seeded_engine)
     with pytest.raises(RefusalError):
-        create(
-            seeded_engine,
-            "quote_line",
-            "qlx",
-            quote_id="q1",
-            kind="panel",
-            description="Panels",
-            quantity="19",
-            unit_price_cents="120.00",
-            line_total_cents="999.00",
-        )
+        make_quote_line(seeded_engine, "qlx", line_total_cents="999.00")

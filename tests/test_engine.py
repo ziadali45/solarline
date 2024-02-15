@@ -6,7 +6,7 @@ from solarline import audit
 from solarline.engine import Engine
 from solarline.errors import InputError, PermissionDeniedError, RefusalError
 from solarline.store import Store
-from tests.conftest import create, make_admin, make_task
+from tests.conftest import create, make_admin, make_staff_member, make_task
 
 
 def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
@@ -68,14 +68,7 @@ def test_audit_records_every_mutation(seeded_engine: Engine, store: Store) -> No
 
 def test_seat_enforcement_by_discipline(engine: Engine) -> None:
     make_admin(engine)
-    create(
-        engine,
-        "staff",
-        "eng",
-        full_name="Eng",
-        role="engineer",
-        email="eng@example.com",
-    )
+    make_staff_member(engine, "eng", "Eng", "engineer")
     create(
         engine,
         "staff",

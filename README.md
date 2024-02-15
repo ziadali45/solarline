@@ -79,13 +79,16 @@ is executed by the test suite against a fresh database.
 | `SOLARLINE_DB` | Default database path |
 | `SOLARLINE_ACTOR` | Default actor name |
 | `SOLARLINE_SENTRY_DSN` | Optional Sentry error tracking DSN |
+| `SOLARLINE_VAULT_ADDR` | Optional HashiCorp Vault address for secrets |
+| `SOLARLINE_VAULT_TOKEN` | Vault token when Vault resolution is used |
+| `SOLARLINE_VAULT_SECRET_PATH` | Vault KV path holding the DSN |
 
 Secrets come from the environment only; see `docs/security.md`.
 
 ## Health and metrics
 
-`solarline health` reports version and schema state as JSON with
-`--json`, suitable for container healthchecks. `solarline metrics`
+`solarline health` (alias `healthcheck`, the container probe) reports
+version and schema state as JSON with `--json`. `solarline metrics`
 emits operational gauges (schema version, record counts, open fault
 tickets, unpaid invoices, metered generation) in Prometheus text
 exposition format, or JSON with `--json`; it requires a read seat

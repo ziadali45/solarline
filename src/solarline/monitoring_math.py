@@ -9,7 +9,7 @@ inputs are refused with :class:`InputError`, never clamped.
 from collections.abc import Sequence
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "aggregated_interval_energy_wh",
@@ -25,25 +25,6 @@ __all__ = [
     "stale_reading_age_minutes",
     "telemetry_gap_minutes",
 ]
-
-
-def _ratio_bp(
-    numerator_field: str,
-    numerator: int,
-    denominator_field: str,
-    denominator: int,
-) -> int | None:
-    """Form a bp share of a total, or unknown when the total is absent."""
-    require_non_negative(numerator_field, numerator)
-    require_non_negative(denominator_field, denominator)
-    if numerator > denominator:
-        raise InputError(
-            "bad_value",
-            f"{numerator_field} must not exceed {denominator_field}",
-        )
-    if denominator == 0:
-        return None
-    return numerator * 10_000 // denominator
 
 
 def telemetry_gap_minutes(expected_interval_minutes: int, intervals_missing: int) -> int:
@@ -64,7 +45,7 @@ def sample_completeness_bp(received_samples: int, expected_samples: int) -> int 
     Extra samples beyond the schedule are refused rather than counted,
     because they signal a duplicated feed rather than better coverage.
     """
-    return _ratio_bp(
+    return ratio_bp(
         "received_samples",
         received_samples,
         "expected_samples",
@@ -120,7 +101,7 @@ def communications_uptime_bp(online_minutes: int, total_minutes: int) -> int | N
     Measured against the whole period, not against attempted polls, so
     a link that is never tried cannot report perfect uptime.
     """
-    return _ratio_bp("online_minutes", online_minutes, "total_minutes", total_minutes)
+    return ratio_bp("online_minutes", online_minutes, "total_minutes", total_minutes)
 
 
 def stale_reading_age_minutes(now_epoch_minutes: int, last_reading_epoch_minutes: int) -> int:

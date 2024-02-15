@@ -60,4 +60,4 @@ def test_import_partial_failure_exit_1(run_cli: RunCli, tmp_path: Path) -> None:
     assert result["imported"] == ["good"]  # type: ignore[index]
     failures = result["failures"]  # type: ignore[index]
     assert failures[0]["id"] == "bad"
-    assert failures[0]["code"] == "bad_value"
+    assert failures[0]["code"] == "schema_violation"

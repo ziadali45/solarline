@@ -6,7 +6,7 @@ a physically impossible or out-of-range input raises a typed error instead.
 """
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
 
 __all__ = [
     "arc_fault_energy_joules",
@@ -46,11 +46,6 @@ _STANDARD_BREAKER_SIZES_A = (
 )
 
 
-def _ceil_div(numerator: int, denominator: int) -> int:
-    """Return the smallest integer not below the exact quotient."""
-    return -(-numerator // denominator)
-
-
 def breaker_size_a(continuous_current_a: int) -> int:
     """Pick the smallest standard breaker covering 125% of a continuous load.
 
@@ -58,7 +53,7 @@ def breaker_size_a(continuous_current_a: int) -> int:
     size ladder is consulted, so a load needing 21.25 A lands on 25 A.
     """
     require_positive("continuous_current_a", continuous_current_a)
-    required_a = _ceil_div(continuous_current_a * 125, 100)
+    required_a = ceil_div(continuous_current_a * 125, 100)
     for size_a in _STANDARD_BREAKER_SIZES_A:
         if size_a >= required_a:
             return size_a
