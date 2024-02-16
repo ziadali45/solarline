@@ -13,6 +13,9 @@ from decimal import Decimal, InvalidOperation
 
 from solarline.errors import InputError, bad_value
 
+FULL_BP = 10_000
+"""One hundred percent in basis points; the single home for the scale."""
+
 _CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _INT_RE = re.compile(r"^-?\d+$")
 
@@ -59,7 +62,7 @@ def format_cents(cents: int) -> str:
 def parse_bp(field: str, raw: str) -> int:
     """Basis points: 10000 bp is 100 percent."""
     value = parse_int(field, raw)
-    if not 0 <= value <= 10000:
+    if not 0 <= value <= FULL_BP:
         raise bad_value(field, "basis points must be between 0 and 10000")
     return value
 
@@ -112,7 +115,7 @@ def require_positive(field: str, value: int) -> int:
     return value
 
 
-def require_bp(field: str, value: int, maximum: int = 10000) -> int:
+def require_bp(field: str, value: int, maximum: int = FULL_BP) -> int:
     """Basis-point figure inside its stated admissible band."""
     require_non_negative(field, value)
     if value > maximum:
@@ -140,7 +143,7 @@ def ratio_bp(
         )
     if denominator == 0:
         return None
-    return numerator * 10_000 // denominator
+    return numerator * FULL_BP // denominator
 
 
 def ceil_div(numerator: int, denominator: int) -> int:

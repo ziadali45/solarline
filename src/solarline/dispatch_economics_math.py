@@ -30,7 +30,6 @@ __all__ = [
     "reserve_market_revenue_cents",
 ]
 
-_FULL_BP = 10_000
 _WH_PER_KWH = 1_000
 _W_PER_KW = 1_000
 # Spreads beyond this per kWh describe a broken price feed, not a market.
@@ -89,7 +88,7 @@ def reserve_market_revenue_cents(
     validation.require_positive("days", days)
     validation.require_bp("availability_bp", availability_bp)
     gross = reserve_w * price_cents_per_kw_day * days
-    return gross * availability_bp // (_W_PER_KW * _FULL_BP)
+    return gross * availability_bp // (_W_PER_KW * validation.FULL_BP)
 
 
 def degradation_cost_per_cycle_cents(
@@ -100,7 +99,9 @@ def degradation_cost_per_cycle_cents(
     validation.require_positive("replacement_cost_cents", replacement_cost_cents)
     validation.require_positive("lifetime_cycles", lifetime_cycles)
     validation.require_bp("cycle_depth_bp", cycle_depth_bp)
-    return validation.ceil_div(replacement_cost_cents * cycle_depth_bp, lifetime_cycles * _FULL_BP)
+    return validation.ceil_div(
+        replacement_cost_cents * cycle_depth_bp, lifetime_cycles * validation.FULL_BP
+    )
 
 
 def dispatch_efficiency_net_bp(
@@ -118,7 +119,7 @@ def dispatch_efficiency_net_bp(
         if auxiliary_wh > 0:
             raise InputError("bad_value", "auxiliary_wh given without charged_wh")
         return None
-    return (discharged_wh - auxiliary_wh) * _FULL_BP // charged_wh
+    return (discharged_wh - auxiliary_wh) * validation.FULL_BP // charged_wh
 
 
 def price_spread_capture_bp(
@@ -140,7 +141,7 @@ def price_spread_capture_bp(
         raise InputError("bad_value", "realised spread must not exceed available spread")
     if available_spread_cents_per_kwh == 0:
         return None
-    return realised_spread_cents_per_kwh * _FULL_BP // available_spread_cents_per_kwh
+    return realised_spread_cents_per_kwh * validation.FULL_BP // available_spread_cents_per_kwh
 
 
 def ancillary_service_stacking_cents(
@@ -167,7 +168,7 @@ def battery_wear_reserve_cents(throughput_wh: int, wear_cents_per_kwh: int, rese
     validation.require_bp("reserve_bp", reserve_bp)
     return validation.ceil_div(
         throughput_wh * wear_cents_per_kwh * reserve_bp,
-        _WH_PER_KWH * _FULL_BP,
+        _WH_PER_KWH * validation.FULL_BP,
     )
 
 
@@ -214,4 +215,4 @@ def capacity_accreditation_value_cents(
     validation.require_non_negative("price_cents_per_kw_year", price_cents_per_kw_year)
     validation.require_positive("years", years)
     accredited = nameplate_w * accreditation_bp * price_cents_per_kw_year * years
-    return accredited // (_W_PER_KW * _FULL_BP)
+    return accredited // (_W_PER_KW * validation.FULL_BP)
