@@ -35,7 +35,6 @@ __all__ = [
     "vegetation_fuel_load_kg_per_ha",
 ]
 
-_FULL_BP = 10_000
 _MAX_VEGETATION_MM = 5_000
 _MIN_TEMPERATURE_CELSIUS = -40
 _MAX_TEMPERATURE_CELSIUS = 300
@@ -64,7 +63,7 @@ def fire_break_effectiveness_bp(break_width_mm: int, flame_length_mm: int) -> in
     validation.require_non_negative("flame_length_mm", flame_length_mm)
     if break_width_mm + flame_length_mm == 0:
         return None
-    return _FULL_BP * break_width_mm // (break_width_mm + flame_length_mm)
+    return validation.FULL_BP * break_width_mm // (break_width_mm + flame_length_mm)
 
 
 def inverter_thermal_runaway_margin_celsius(
@@ -161,7 +160,7 @@ def battery_enclosure_vent_area_cm2(
     validation.require_non_negative("vent_cm2_per_cell", vent_cm2_per_cell)
     validation.require_bp("safety_margin_bp", safety_margin_bp)
     base_area = cell_count * vent_cm2_per_cell
-    return base_area * (_FULL_BP + safety_margin_bp) // _FULL_BP
+    return base_area * (validation.FULL_BP + safety_margin_bp) // validation.FULL_BP
 
 
 def smoke_detection_coverage_bp(covered_area_m2: int, total_area_m2: int) -> int | None:
@@ -184,7 +183,7 @@ def fire_insurance_loading_bp(base_loading_bp: int, fuel_load_kg_per_ha: int) ->
     validation.require_bp("base_loading_bp", base_loading_bp)
     validation.require_non_negative("fuel_load_kg_per_ha", fuel_load_kg_per_ha)
     loading = base_loading_bp + fuel_load_kg_per_ha // 10
-    if loading > _FULL_BP:
+    if loading > validation.FULL_BP:
         raise InputError("bad_value", "fire loading must not exceed 10000 bp")
     return loading
 
@@ -198,7 +197,7 @@ def defensible_space_width_mm(vegetation_height_mm: int, slope_bp: int) -> int:
     """
     validation.require_range("vegetation_height_mm", vegetation_height_mm, 0, _MAX_VEGETATION_MM)
     validation.require_bp("slope_bp", slope_bp)
-    return vegetation_height_mm * 3 + vegetation_height_mm * slope_bp // _FULL_BP
+    return vegetation_height_mm * 3 + vegetation_height_mm * slope_bp // validation.FULL_BP
 
 
 def emergency_access_width_margin_mm(

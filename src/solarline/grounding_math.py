@@ -48,7 +48,6 @@ __all__ = [
     "touch_voltage_mv",
 ]
 
-_FULL_BP = 10_000
 # Standard annealed-copper earthing sizes, whole mm2, ascending.
 _STANDARD_SIZES_MM2 = (16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300)
 # Surveyed soils run from wet clay to dry rock; beyond this the
@@ -109,7 +108,7 @@ def parallel_electrodes_resistance_milliohms(
     validation.require_positive("utilisation_bp", utilisation_bp)
     validation.require_bp("utilisation_bp", utilisation_bp)
     effective = electrode_count * utilisation_bp
-    return validation.ceil_div(single_electrode_milliohms * _FULL_BP, effective)
+    return validation.ceil_div(single_electrode_milliohms * validation.FULL_BP, effective)
 
 
 def required_conductor_area_mm2_hundredths(
@@ -179,7 +178,7 @@ def touch_voltage_mv(
     validation.require_positive("earth_resistance_milliohms", earth_resistance_milliohms)
     validation.require_bp("touch_fraction_bp", touch_fraction_bp)
     rise_mv = fault_current_a * earth_resistance_milliohms
-    return validation.ceil_div(rise_mv * touch_fraction_bp, _FULL_BP)
+    return validation.ceil_div(rise_mv * touch_fraction_bp, validation.FULL_BP)
 
 
 def conductor_mass_grams(
