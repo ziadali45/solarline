@@ -31,7 +31,6 @@ __all__ = [
     "warranty_output_floor_met",
 ]
 
-_FULL_BP = 10_000
 _REFERENCE_CELL_TEMP_C = 25
 _MIN_CELL_TEMP_C = -40
 _MAX_CELL_TEMP_C = 120
@@ -45,8 +44,8 @@ def linear_degradation_bp(annual_rate_bp: int, years: int) -> int:
     validation.require_bp("annual_rate_bp", annual_rate_bp)
     validation.require_non_negative("years", years)
     accumulated_bp = annual_rate_bp * years
-    if accumulated_bp > _FULL_BP:
-        return _FULL_BP
+    if accumulated_bp > validation.FULL_BP:
+        return validation.FULL_BP
     return accumulated_bp
 
 
@@ -54,7 +53,7 @@ def remaining_capacity_bp(annual_rate_bp: int, years: int) -> int:
     """Share of nameplate still available after linear degradation."""
     validation.require_bp("annual_rate_bp", annual_rate_bp)
     validation.require_non_negative("years", years)
-    return _FULL_BP - linear_degradation_bp(annual_rate_bp, years)
+    return validation.FULL_BP - linear_degradation_bp(annual_rate_bp, years)
 
 
 def remaining_capacity_w(nameplate_w: int, annual_rate_bp: int, years: int) -> int:
@@ -63,7 +62,7 @@ def remaining_capacity_w(nameplate_w: int, annual_rate_bp: int, years: int) -> i
     validation.require_bp("annual_rate_bp", annual_rate_bp)
     validation.require_non_negative("years", years)
     remaining_bp = remaining_capacity_bp(annual_rate_bp, years)
-    return nameplate_w * remaining_bp // _FULL_BP
+    return nameplate_w * remaining_bp // validation.FULL_BP
 
 
 def warranty_output_floor_met(
@@ -79,7 +78,7 @@ def warranty_output_floor_met(
         raise InputError("bad_value", "measured_w must not exceed nameplate_w")
     # Cross-multiply instead of dividing, so a panel exactly on the
     # floor passes and no rounding can move the boundary.
-    return measured_w * _FULL_BP >= nameplate_w * warranty_floor_bp
+    return measured_w * validation.FULL_BP >= nameplate_w * warranty_floor_bp
 
 
 def temperature_accelerated_degradation_bp(
@@ -97,10 +96,10 @@ def temperature_accelerated_degradation_bp(
     excess_degrees = mean_cell_temp_c - _REFERENCE_CELL_TEMP_C
     if excess_degrees <= 0:
         return base_annual_rate_bp
-    multiplier_bp = _FULL_BP + excess_degrees * _ACCELERATION_BP_PER_DEGREE_C
-    accelerated_bp = base_annual_rate_bp * multiplier_bp // _FULL_BP
-    if accelerated_bp > _FULL_BP:
-        return _FULL_BP
+    multiplier_bp = validation.FULL_BP + excess_degrees * _ACCELERATION_BP_PER_DEGREE_C
+    accelerated_bp = base_annual_rate_bp * multiplier_bp // validation.FULL_BP
+    if accelerated_bp > validation.FULL_BP:
+        return validation.FULL_BP
     return accelerated_bp
 
 
@@ -116,8 +115,8 @@ def battery_capacity_fade_bp(
     if rated_cycles == 0:
         return None
     fade_bp = cycles_completed * end_of_life_fade_bp // rated_cycles
-    if fade_bp > _FULL_BP:
-        return _FULL_BP
+    if fade_bp > validation.FULL_BP:
+        return validation.FULL_BP
     return fade_bp
 
 
@@ -136,7 +135,7 @@ def battery_remaining_capacity_wh(
     )
     if fade_bp is None:
         return None
-    return nameplate_wh * (_FULL_BP - fade_bp) // _FULL_BP
+    return nameplate_wh * (validation.FULL_BP - fade_bp) // validation.FULL_BP
 
 
 def end_of_life_year(
@@ -170,7 +169,7 @@ def replacement_year(
     validation.require_bp("annual_rate_bp", annual_rate_bp)
     validation.require_bp("minimum_remaining_bp", minimum_remaining_bp)
     validation.require_non_negative("horizon_years", horizon_years)
-    degradation_allowed_bp = _FULL_BP - minimum_remaining_bp
+    degradation_allowed_bp = validation.FULL_BP - minimum_remaining_bp
     if degradation_allowed_bp == 0:
         return install_year
     if annual_rate_bp == 0:
@@ -194,7 +193,7 @@ def degradation_adjusted_lifetime_yield_wh(
     total_wh = 0
     for year_index in range(years):
         remaining_bp = remaining_capacity_bp(annual_rate_bp, year_index)
-        total_wh += first_year_yield_wh * remaining_bp // _FULL_BP
+        total_wh += first_year_yield_wh * remaining_bp // validation.FULL_BP
     return total_wh
 
 
@@ -219,11 +218,11 @@ def first_year_remaining_bp(lid_bp: int, annual_rate_bp: int) -> int:
     """Share left after LID and one year of ordinary degradation."""
     validation.require_bp("lid_bp", lid_bp)
     validation.require_bp("annual_rate_bp", annual_rate_bp)
-    after_lid_bp = _FULL_BP - lid_bp
-    after_year_bp = _FULL_BP - annual_rate_bp
+    after_lid_bp = validation.FULL_BP - lid_bp
+    after_year_bp = validation.FULL_BP - annual_rate_bp
     # The two losses compound on what remains; adding them would
     # double-count the overlap and understate first-year output.
-    return after_lid_bp * after_year_bp // _FULL_BP
+    return after_lid_bp * after_year_bp // validation.FULL_BP
 
 
 def degradation_shortfall_bp(

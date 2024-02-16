@@ -13,7 +13,13 @@ that costs more than it saves says so.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
+from solarline.validation import (
+    FULL_BP,
+    ratio_bp,
+    require_bp,
+    require_non_negative,
+    require_positive,
+)
 
 __all__ = [
     "aggregate_ramp_w_per_minute",
@@ -29,8 +35,6 @@ __all__ = [
     "top_site_share_bp",
     "weighted_availability_bp",
 ]
-
-_FULL_BP = 10_000
 
 
 def _require_sites(field: str, values: tuple[int, ...]) -> tuple[int, ...]:
@@ -70,7 +74,7 @@ def portfolio_capacity_factor_bp(
         return None
     if total_energy_wh > ceiling_wh:
         raise InputError("bad_value", "total_energy_wh exceeds flat-out output for the period")
-    return total_energy_wh * _FULL_BP // ceiling_wh
+    return total_energy_wh * FULL_BP // ceiling_wh
 
 
 def site_concentration_hhi_bp(capacities_w: tuple[int, ...]) -> int | None:
@@ -84,7 +88,7 @@ def site_concentration_hhi_bp(capacities_w: tuple[int, ...]) -> int | None:
     if total_w == 0:
         return None
     squared = sum(capacity * capacity for capacity in capacities_w)
-    return squared * _FULL_BP // (total_w * total_w)
+    return squared * FULL_BP // (total_w * total_w)
 
 
 def weighted_availability_bp(
@@ -117,7 +121,7 @@ def diversification_benefit_bp(standalone_risk_bp: int, portfolio_risk_bp: int) 
         if portfolio_risk_bp > 0:
             raise InputError("bad_value", "portfolio_risk_bp given without standalone_risk_bp")
         return None
-    return (standalone_risk_bp - portfolio_risk_bp) * _FULL_BP // standalone_risk_bp
+    return (standalone_risk_bp - portfolio_risk_bp) * FULL_BP // standalone_risk_bp
 
 
 def aggregate_ramp_w_per_minute(
@@ -141,7 +145,7 @@ def coincident_peak_w(site_peaks_w: tuple[int, ...], coincidence_bp: int) -> int
     """
     _require_sites("site_peaks_w", site_peaks_w)
     require_bp("coincidence_bp", coincidence_bp)
-    return sum(site_peaks_w) * coincidence_bp // _FULL_BP
+    return sum(site_peaks_w) * coincidence_bp // FULL_BP
 
 
 def portfolio_yield_variance_proxy_bp(yields_wh: tuple[int, ...]) -> int | None:
@@ -155,7 +159,7 @@ def portfolio_yield_variance_proxy_bp(yields_wh: tuple[int, ...]) -> int | None:
     if mean_wh == 0:
         return None
     squared_deviations = sum((y - mean_wh) * (y - mean_wh) for y in yields_wh)
-    return squared_deviations * _FULL_BP // (len(yields_wh) * mean_wh * mean_wh)
+    return squared_deviations * FULL_BP // (len(yields_wh) * mean_wh * mean_wh)
 
 
 def top_site_share_bp(capacities_w: tuple[int, ...]) -> int | None:
@@ -227,4 +231,4 @@ def benchmark_percentile_rank_bp(site_yield_wh: int, peer_yields_wh: tuple[int, 
     _require_sites("peer_yields_wh", peer_yields_wh)
     below = sum(1 for peer in peer_yields_wh if peer < site_yield_wh)
     tied = sum(1 for peer in peer_yields_wh if peer == site_yield_wh)
-    return (2 * below + tied) * _FULL_BP // (2 * len(peer_yields_wh))
+    return (2 * below + tied) * FULL_BP // (2 * len(peer_yields_wh))
