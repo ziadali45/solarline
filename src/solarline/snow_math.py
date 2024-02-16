@@ -32,7 +32,6 @@ __all__ = [
     "snow_yield_loss_bp",
 ]
 
-_FULL_BP = 10_000
 _MAX_DEPTH_MM = 3_000
 _MIN_DENSITY_KG_M3 = 50
 _MAX_DENSITY_KG_M3 = 600
@@ -97,7 +96,7 @@ def snow_yield_loss_bp(
     )
     if covered_bp is None:
         return None
-    return covered_bp * snow_opacity_bp // _FULL_BP
+    return covered_bp * snow_opacity_bp // validation.FULL_BP
 
 
 def snow_clearing_net_benefit_cents(
@@ -148,7 +147,7 @@ def panel_snow_coverage_bp(snow_depth_mm: int, tilt_degrees: int, frame_lip_mm: 
     _require_tilt(tilt_degrees)
     validation.require_range("frame_lip_mm", frame_lip_mm, 0, 100)
     retained_mm = snow_depth_mm * (90 - tilt_degrees) // 90
-    return retained_mm * _FULL_BP // (retained_mm + _FULL_COVER_DEPTH_MM + frame_lip_mm)
+    return retained_mm * validation.FULL_BP // (retained_mm + _FULL_COVER_DEPTH_MM + frame_lip_mm)
 
 
 def snow_structural_margin_bp(design_load_kg_per_m2: int, actual_load_kg_per_m2: int) -> int | None:
@@ -163,7 +162,11 @@ def snow_structural_margin_bp(design_load_kg_per_m2: int, actual_load_kg_per_m2:
         if actual_load_kg_per_m2 > 0:
             raise InputError("bad_value", "actual_load_kg_per_m2 given without a design load")
         return None
-    return (design_load_kg_per_m2 - actual_load_kg_per_m2) * _FULL_BP // design_load_kg_per_m2
+    return (
+        (design_load_kg_per_m2 - actual_load_kg_per_m2)
+        * validation.FULL_BP
+        // design_load_kg_per_m2
+    )
 
 
 def snow_fence_reduction_bp(fence_height_mm: int, distance_m: int, porosity_bp: int) -> int:
@@ -177,7 +180,7 @@ def snow_fence_reduction_bp(fence_height_mm: int, distance_m: int, porosity_bp: 
     validation.require_bp("porosity_bp", porosity_bp)
     if fence_height_mm == 0:
         return 0
-    shelter_bp = _FULL_BP - porosity_bp // 2
+    shelter_bp = validation.FULL_BP - porosity_bp // 2
     return shelter_bp * fence_height_mm // (fence_height_mm + distance_m * 500)
 
 
@@ -191,7 +194,7 @@ def snow_albedo_gain_bp(ground_albedo_bp: int, bifaciality_bp: int, ground_cover
     validation.require_bp("bifaciality_bp", bifaciality_bp)
     validation.require_bp("ground_coverage_bp", ground_coverage_bp)
     reflected = ground_albedo_bp * bifaciality_bp * ground_coverage_bp
-    return reflected // (4 * _FULL_BP * _FULL_BP)
+    return reflected // (4 * validation.FULL_BP * validation.FULL_BP)
 
 
 def freeze_thaw_damage_index(cycles_per_year: int, years: int, moisture_bp: int) -> int:
@@ -203,7 +206,7 @@ def freeze_thaw_damage_index(cycles_per_year: int, years: int, moisture_bp: int)
     validation.require_range("cycles_per_year", cycles_per_year, 0, 365)
     validation.require_non_negative("years", years)
     validation.require_bp("moisture_bp", moisture_bp)
-    return cycles_per_year * years * moisture_bp // _FULL_BP
+    return cycles_per_year * years * moisture_bp // validation.FULL_BP
 
 
 def snow_removal_crew_size(

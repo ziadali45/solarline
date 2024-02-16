@@ -14,7 +14,13 @@ weather neither helped nor hurt.
 from __future__ import annotations
 
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive, require_range
+from solarline.validation import (
+    FULL_BP,
+    require_bp,
+    require_non_negative,
+    require_positive,
+    require_range,
+)
 
 __all__ = [
     "altitude_irradiance_gain_bp",
@@ -32,7 +38,6 @@ __all__ = [
     "wind_cooling_factor_bp",
 ]
 
-_FULL_BP = 10_000
 _REFERENCE_CELL_TEMP_C = 25
 _STANDARD_IRRADIANCE_W_M2 = 1_000
 _MAX_IRRADIANCE_W_M2 = 2_000
@@ -71,7 +76,7 @@ def plane_of_array_factor_bp(
         return None
     # A well tilted plane can beat the horizontal reading, so the
     # factor is deliberately allowed above 10_000 bp.
-    return plane_irradiance_w_m2 * _FULL_BP // horizontal_irradiance_w_m2
+    return plane_irradiance_w_m2 * FULL_BP // horizontal_irradiance_w_m2
 
 
 def clear_sky_index_bp(
@@ -88,7 +93,7 @@ def clear_sky_index_bp(
                 "measured_irradiance_w_m2 given without clear-sky irradiance",
             )
         return None
-    return measured_irradiance_w_m2 * _FULL_BP // clear_sky_irradiance_w_m2
+    return measured_irradiance_w_m2 * FULL_BP // clear_sky_irradiance_w_m2
 
 
 def cell_temperature_c(
@@ -124,8 +129,8 @@ def temperature_derate_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
     if excess_degrees <= 0:
         return 0
     derate_bp = excess_degrees * temp_coeff_bp_per_c
-    if derate_bp > _FULL_BP:
-        return _FULL_BP
+    if derate_bp > FULL_BP:
+        return FULL_BP
     return derate_bp
 
 
@@ -139,7 +144,7 @@ def temperature_factor_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
         _MAX_TEMP_COEFF_BP_PER_C,
     )
     offset_bp = (cell_temp_c - _REFERENCE_CELL_TEMP_C) * temp_coeff_bp_per_c
-    factor_bp = _FULL_BP - offset_bp
+    factor_bp = FULL_BP - offset_bp
     if factor_bp < 0:
         return 0
     return factor_bp
@@ -158,9 +163,9 @@ def snow_loss_bp(snow_depth_mm: int, tilt_degrees: int) -> int:
     """Snow cover loss, shed faster as the array tilts toward vertical."""
     require_non_negative("snow_depth_mm", snow_depth_mm)
     require_range("tilt_degrees", tilt_degrees, 0, 90)
-    cover_bp = snow_depth_mm * _FULL_BP // _SNOW_FULL_COVER_MM
-    if cover_bp > _FULL_BP:
-        cover_bp = _FULL_BP
+    cover_bp = snow_depth_mm * FULL_BP // _SNOW_FULL_COVER_MM
+    if cover_bp > FULL_BP:
+        cover_bp = FULL_BP
     return cover_bp * (90 - tilt_degrees) // 90
 
 
@@ -168,10 +173,10 @@ def rainfall_cleaning_recovery_bp(rainfall_mm: int, soiling_loss_bp: int) -> int
     """Soiling loss washed away by rain, complete after a soaking fall."""
     require_non_negative("rainfall_mm", rainfall_mm)
     require_bp("soiling_loss_bp", soiling_loss_bp)
-    cleaned_bp = rainfall_mm * _FULL_BP // _RAIN_FULL_CLEAN_MM
-    if cleaned_bp > _FULL_BP:
-        cleaned_bp = _FULL_BP
-    return soiling_loss_bp * cleaned_bp // _FULL_BP
+    cleaned_bp = rainfall_mm * FULL_BP // _RAIN_FULL_CLEAN_MM
+    if cleaned_bp > FULL_BP:
+        cleaned_bp = FULL_BP
+    return soiling_loss_bp * cleaned_bp // FULL_BP
 
 
 def humidity_loss_bp(relative_humidity_bp: int) -> int:
@@ -207,7 +212,7 @@ def seasonal_yield_index_bp(month_yield_wh: int, annual_yield_wh: int) -> int | 
         raise InputError("bad_value", "month_yield_wh must not exceed annual_yield_wh")
     # Twelve average months make the year, so an average month is
     # exactly 10_000 bp and a strong summer month sits above it.
-    return month_yield_wh * 12 * _FULL_BP // annual_yield_wh
+    return month_yield_wh * 12 * FULL_BP // annual_yield_wh
 
 
 def soiling_rain_net_factor_bp(soiling_loss_bp: int, rainfall_mm: int) -> int:
@@ -215,7 +220,7 @@ def soiling_rain_net_factor_bp(soiling_loss_bp: int, rainfall_mm: int) -> int:
     require_bp("soiling_loss_bp", soiling_loss_bp)
     require_non_negative("rainfall_mm", rainfall_mm)
     recovery_bp = rainfall_cleaning_recovery_bp(rainfall_mm, soiling_loss_bp)
-    return _FULL_BP - soiling_loss_bp + recovery_bp
+    return FULL_BP - soiling_loss_bp + recovery_bp
 
 
 def weather_adjusted_output_w(
@@ -230,5 +235,5 @@ def weather_adjusted_output_w(
     require_bp("derate_bp", derate_bp)
     require_bp("soiling_loss_bp", soiling_loss_bp)
     sun_output_w = nameplate_w * irradiance_w_m2 // _STANDARD_IRRADIANCE_W_M2
-    cooled_output_w = sun_output_w * (_FULL_BP - derate_bp) // _FULL_BP
-    return cooled_output_w * (_FULL_BP - soiling_loss_bp) // _FULL_BP
+    cooled_output_w = sun_output_w * (FULL_BP - derate_bp) // FULL_BP
+    return cooled_output_w * (FULL_BP - soiling_loss_bp) // FULL_BP

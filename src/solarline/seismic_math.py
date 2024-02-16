@@ -19,7 +19,13 @@ from math import isqrt
 
 # Typed refusals and shared exact-integer guards, as elsewhere.
 from solarline.errors import InputError
-from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
+from solarline.validation import (
+    FULL_BP,
+    ceil_div,
+    require_bp,
+    require_non_negative,
+    require_positive,
+)
 
 __all__ = [
     "anchor_pullout_margin_n",
@@ -36,7 +42,6 @@ __all__ = [
     "tilt_frame_overturning_margin_nm",
 ]
 
-_FULL_BP = 10_000
 _GRAVITY_CENTI = 981  # 9.81 m/s^2 in hundredths, kept integral.
 _MAX_ACCELERATION_BP = 30_000
 
@@ -93,7 +98,7 @@ def soil_liquefaction_index_bp(saturation_bp: int, loose_soil_bp: int, shaking_b
     require_bp("saturation_bp", saturation_bp)
     require_bp("loose_soil_bp", loose_soil_bp)
     require_bp("shaking_bp", shaking_bp)
-    return saturation_bp * loose_soil_bp // _FULL_BP * shaking_bp // _FULL_BP
+    return saturation_bp * loose_soil_bp // FULL_BP * shaking_bp // FULL_BP
 
 
 def seismic_gap_width_mm(structure_height_mm: int, drift_bp: int) -> int:
@@ -105,7 +110,7 @@ def seismic_gap_width_mm(structure_height_mm: int, drift_bp: int) -> int:
     """
     require_non_negative("structure_height_mm", structure_height_mm)
     require_bp("drift_bp", drift_bp)
-    return 2 * structure_height_mm * drift_bp // _FULL_BP
+    return 2 * structure_height_mm * drift_bp // FULL_BP
 
 
 def combined_wind_seismic_load_n(wind_load_n: int, seismic_load_n: int) -> int:
@@ -143,8 +148,8 @@ def spectral_acceleration_demand_bp(
     """
     require_bp("peak_ground_acceleration_bp", peak_ground_acceleration_bp, _MAX_ACCELERATION_BP)
     require_bp("site_amplification_bp", site_amplification_bp)
-    scaled = peak_ground_acceleration_bp * (_FULL_BP + site_amplification_bp)
-    return scaled // _FULL_BP
+    scaled = peak_ground_acceleration_bp * (FULL_BP + site_amplification_bp)
+    return scaled // FULL_BP
 
 
 def ductility_factor_bp(ultimate_displacement_mm: int, yield_displacement_mm: int) -> int | None:
@@ -162,7 +167,7 @@ def ductility_factor_bp(ultimate_displacement_mm: int, yield_displacement_mm: in
         raise InputError(
             "bad_value", "ultimate_displacement_mm must not be below yield_displacement_mm"
         )
-    return ultimate_displacement_mm * _FULL_BP // yield_displacement_mm
+    return ultimate_displacement_mm * FULL_BP // yield_displacement_mm
 
 
 def inspection_priority_score_bp(damage_bp: int, criticality_bp: int) -> int:
@@ -174,7 +179,7 @@ def inspection_priority_score_bp(damage_bp: int, criticality_bp: int) -> int:
     """
     require_bp("damage_bp", damage_bp)
     require_bp("criticality_bp", criticality_bp)
-    return damage_bp * criticality_bp // _FULL_BP
+    return damage_bp * criticality_bp // FULL_BP
 
 
 def cable_slack_for_movement_mm(span_mm: int, movement_bp: int) -> int:
@@ -186,7 +191,7 @@ def cable_slack_for_movement_mm(span_mm: int, movement_bp: int) -> int:
     """
     require_non_negative("span_mm", span_mm)
     require_bp("movement_bp", movement_bp)
-    return 2 * span_mm * movement_bp // _FULL_BP
+    return 2 * span_mm * movement_bp // FULL_BP
 
 
 def seismic_insurance_deductible_cents(
@@ -201,5 +206,5 @@ def seismic_insurance_deductible_cents(
     require_non_negative("insured_value_cents", insured_value_cents)
     require_bp("deductible_bp", deductible_bp)
     require_non_negative("minimum_deductible_cents", minimum_deductible_cents)
-    percentage_share = insured_value_cents * deductible_bp // _FULL_BP
+    percentage_share = insured_value_cents * deductible_bp // FULL_BP
     return max(percentage_share, minimum_deductible_cents)
