@@ -51,7 +51,7 @@ def import_records(
     imported: list[str] = []
     failures: list[dict[str, Any]] = []
     with engine.store.transaction():
-        run_id = f"import-{entity.name}-{engine.store.count_rows('import_run') + 1}"
+        run_id = f"import-{entity.name}-{engine.store.next_sequence('import_run')}"
         engine.create(
             "import_run",
             run_id,

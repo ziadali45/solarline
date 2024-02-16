@@ -156,6 +156,24 @@ class Store:
         row = self.query_one(sql, params)
         return row if row is not None else {}
 
+    def next_sequence(self, name: str) -> int:
+        """Next monotonic value for a named sequence.
+
+        Must run inside the caller's write transaction: the upsert and
+        the row it identifies commit or roll back together, and the
+        write lock serialises competing allocators.
+        """
+        check_identifier(name)
+        if not self._depth:
+            raise InputError("bad_value", "sequence allocation needs a write transaction")
+        row = self.query_one(
+            "INSERT INTO id_sequence (name, next_value) VALUES (?, 2) "
+            "ON CONFLICT(name) DO UPDATE SET next_value = next_value + 1 "
+            "RETURNING next_value - 1 AS allocated",
+            (name,),
+        )
+        return int(row["allocated"]) if row else 1
+
     def table_exists(self, table: str) -> bool:
         check_identifier(table)
         row = self.query_one(
