@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from solarline import audit, permissions
+from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.declarations import Entity, Field
 from solarline.errors import (
     ConflictError,
@@ -118,9 +119,12 @@ def parse_values(entity: Entity, raw: Mapping[str, str], *, partial: bool) -> di
 class Engine:
     """Record operations bound to one store and catalog."""
 
-    def __init__(self, store: Store, catalog: Catalog) -> None:
+    def __init__(
+        self, store: Store, catalog: Catalog, config: DomainConfig = DEFAULT_CONFIG
+    ) -> None:
         self.store = store
         self.catalog = catalog
+        self.config = config
 
     def _check_refs(self, entity: Entity, values: Mapping[str, Any]) -> None:
         """Batch reference checks: one query per target table."""

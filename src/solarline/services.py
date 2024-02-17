@@ -180,7 +180,11 @@ def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
         inverter = engine.store.fetch("inverter_model", str(layout["inverter_model_id"]))
         if panel is None or inverter is None:
             raise not_found("equipment", layout_id)
-        cold_mv = cold_voc_mv(int(layout["string_voc_mv"]), 27, 20)
+        cold_mv = cold_voc_mv(
+            int(layout["string_voc_mv"]),
+            engine.config.cold_voc_bp_per_degree_c,
+            engine.config.cold_voc_reference_degree_c,
+        )
         limit_mv = int(inverter["max_dc_v"]) * 1000
         if cold_mv > limit_mv:
             raise RefusalError(
@@ -188,10 +192,10 @@ def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
                 f"cold Voc {cold_mv} mV exceeds inverter limit {limit_mv} mV",
             )
         ratio = dc_ac_ratio_bp(int(layout["array_w"]), int(inverter["rated_w"]))
-        if ratio > 15000:
+        if ratio > engine.config.dc_ac_ratio_limit_bp:
             raise RefusalError(
                 "dc_ac_ratio_excessive",
-                f"DC/AC ratio {ratio} bp exceeds 15000 bp bound",
+                f"DC/AC ratio {ratio} bp exceeds {engine.config.dc_ac_ratio_limit_bp} bp bound",
             )
         checked = engine.transition("string_layout", layout_id, "checked", actor)
     return checked
