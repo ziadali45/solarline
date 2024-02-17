@@ -28,6 +28,7 @@ from solarline import (
 )
 from solarline.catalog import build_catalog
 from solarline.cli_services import SERVICE_CALLS, add_service_parsers
+from solarline.config import DomainConfig
 from solarline.declarations import Entity
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError
@@ -147,7 +148,8 @@ def run(args: argparse.Namespace) -> int:
     store = Store(args.db)
     try:
         schema.migrate(store)
-        engine = Engine(store, build_catalog())
+        config = DomainConfig.from_mapping(os.environ)
+        engine = Engine(store, build_catalog(), config)
         if args.command == "init":
             _emit(
                 {"db": args.db, "schema_version": schema.schema_version(store)},
@@ -172,7 +174,7 @@ def run(args: argparse.Namespace) -> int:
             return 0
         if args.command == "report":
             permissions.authorize_read(store, args.actor)
-            book = reports.run_report(store, engine.catalog, args.name, args.as_of)
+            book = reports.run_report(store, engine.catalog, args.name, args.as_of, config)
             _emit(book, args.json)
             return 0
         if args.command == "search":

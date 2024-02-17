@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Catalog
 from solarline.errors import InputError
 from solarline.reports_dataops import dataops_book
@@ -278,56 +279,64 @@ def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
 
 
 _BOOKS: dict[str, Any] = {
-    "pipeline": lambda store, catalog, as_of: pipeline(store, catalog),
-    "quote-conversion": lambda store, catalog, as_of: quote_conversion(store),
-    "capacity": lambda store, catalog, as_of: capacity_book(store),
-    "performance": lambda store, catalog, as_of: performance_book(store),
-    "faults": lambda store, catalog, as_of: fault_book(store, as_of),
-    "warranties": lambda store, catalog, as_of: warranty_book(store, as_of),
-    "stock": lambda store, catalog, as_of: stock_book(store),
-    "invoices": lambda store, catalog, as_of: invoice_book(store, as_of),
-    "diary": lambda store, catalog, as_of: diary(store, as_of),
-    "ageing": lambda store, catalog, as_of: ageing_book(store, as_of),
-    "export": lambda store, catalog, as_of: export_book(store),
-    "maintenance": lambda store, catalog, as_of: maintenance_book(store, as_of),
-    "assets": lambda store, catalog, as_of: asset_book(store),
-    "contracts": lambda store, catalog, as_of: contract_book(store, as_of),
-    "procurement": lambda store, catalog, as_of: procurement_book(store, as_of),
-    "safety": lambda store, catalog, as_of: safety_book(store, as_of),
-    "crews": lambda store, catalog, as_of: crew_book(store, as_of),
-    "projects": lambda store, catalog, as_of: project_book(store, as_of),
-    "billing": lambda store, catalog, as_of: billing_book(store, as_of),
-    "metering": lambda store, catalog, as_of: metering_book(store, as_of),
-    "quotes": lambda store, catalog, as_of: quote_book(store, as_of),
-    "maintenance-due": lambda store, catalog, as_of: maintenance_due_book(store, as_of),
-    "fault-age": lambda store, catalog, as_of: fault_age_book(store, as_of),
-    "suppliers": lambda store, catalog, as_of: supplier_book(store, as_of),
-    "contract-expiry": lambda store, catalog, as_of: contract_expiry_book(store, as_of),
-    "training": lambda store, catalog, as_of: training_book(store, as_of),
-    "incidents": lambda store, catalog, as_of: incident_book(store, as_of),
-    "alerts": lambda store, catalog, as_of: alert_book(store, as_of),
-    "documents": lambda store, catalog, as_of: document_book(store, as_of),
-    "tasks": lambda store, catalog, as_of: task_book(store, as_of),
-    "permits": lambda store, catalog, as_of: permit_book(store, as_of),
-    "customers": lambda store, catalog, as_of: customer_book(store, as_of),
-    "staff": lambda store, catalog, as_of: staff_book(store, as_of),
-    "catalog": lambda store, catalog, as_of: catalog_book(store, as_of),
-    "surveys": lambda store, catalog, as_of: survey_book(store, as_of),
-    "grid": lambda store, catalog, as_of: grid_book(store, as_of),
-    "returns": lambda store, catalog, as_of: rma_book(store, as_of),
-    "rma-logistics": lambda store, catalog, as_of: rma_logistics_book(store, as_of),
-    "claim-decisions": lambda store, catalog, as_of: claim_decision_book(store, as_of),
-    "dispatch": lambda store, catalog, as_of: dispatch_book(store, as_of),
-    "portal": lambda store, catalog, as_of: portal_book(store, as_of),
-    "fieldops": lambda store, catalog, as_of: fieldops_book(store, as_of),
-    "dataops": lambda store, catalog, as_of: dataops_book(store, as_of),
+    "pipeline": lambda store, catalog, as_of, config: pipeline(store, catalog),
+    "quote-conversion": lambda store, catalog, as_of, config: quote_conversion(store),
+    "capacity": lambda store, catalog, as_of, config: capacity_book(store),
+    "performance": lambda store, catalog, as_of, config: performance_book(store),
+    "faults": lambda store, catalog, as_of, config: fault_book(store, as_of),
+    "warranties": lambda store, catalog, as_of, config: warranty_book(store, as_of),
+    "stock": lambda store, catalog, as_of, config: stock_book(store),
+    "invoices": lambda store, catalog, as_of, config: invoice_book(store, as_of),
+    "diary": lambda store, catalog, as_of, config: diary(store, as_of),
+    "ageing": lambda store, catalog, as_of, config: ageing_book(store, as_of),
+    "export": lambda store, catalog, as_of, config: export_book(
+        store, config.export_price_cents_per_kwh
+    ),
+    "maintenance": lambda store, catalog, as_of, config: maintenance_book(store, as_of),
+    "assets": lambda store, catalog, as_of, config: asset_book(store),
+    "contracts": lambda store, catalog, as_of, config: contract_book(store, as_of),
+    "procurement": lambda store, catalog, as_of, config: procurement_book(store, as_of),
+    "safety": lambda store, catalog, as_of, config: safety_book(store, as_of),
+    "crews": lambda store, catalog, as_of, config: crew_book(store, as_of),
+    "projects": lambda store, catalog, as_of, config: project_book(store, as_of),
+    "billing": lambda store, catalog, as_of, config: billing_book(store, as_of),
+    "metering": lambda store, catalog, as_of, config: metering_book(store, as_of),
+    "quotes": lambda store, catalog, as_of, config: quote_book(store, as_of),
+    "maintenance-due": lambda store, catalog, as_of, config: maintenance_due_book(store, as_of),
+    "fault-age": lambda store, catalog, as_of, config: fault_age_book(store, as_of),
+    "suppliers": lambda store, catalog, as_of, config: supplier_book(store, as_of),
+    "contract-expiry": lambda store, catalog, as_of, config: contract_expiry_book(store, as_of),
+    "training": lambda store, catalog, as_of, config: training_book(store, as_of),
+    "incidents": lambda store, catalog, as_of, config: incident_book(store, as_of),
+    "alerts": lambda store, catalog, as_of, config: alert_book(store, as_of),
+    "documents": lambda store, catalog, as_of, config: document_book(store, as_of),
+    "tasks": lambda store, catalog, as_of, config: task_book(store, as_of),
+    "permits": lambda store, catalog, as_of, config: permit_book(store, as_of),
+    "customers": lambda store, catalog, as_of, config: customer_book(store, as_of),
+    "staff": lambda store, catalog, as_of, config: staff_book(store, as_of),
+    "catalog": lambda store, catalog, as_of, config: catalog_book(store, as_of),
+    "surveys": lambda store, catalog, as_of, config: survey_book(store, as_of),
+    "grid": lambda store, catalog, as_of, config: grid_book(store, as_of),
+    "returns": lambda store, catalog, as_of, config: rma_book(store, as_of),
+    "rma-logistics": lambda store, catalog, as_of, config: rma_logistics_book(store, as_of),
+    "claim-decisions": lambda store, catalog, as_of, config: claim_decision_book(store, as_of),
+    "dispatch": lambda store, catalog, as_of, config: dispatch_book(store, as_of),
+    "portal": lambda store, catalog, as_of, config: portal_book(store, as_of),
+    "fieldops": lambda store, catalog, as_of, config: fieldops_book(store, as_of),
+    "dataops": lambda store, catalog, as_of, config: dataops_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
 
 
-def run_report(store: Store, catalog: Catalog, name: str, as_of: str) -> Book:
+def run_report(
+    store: Store,
+    catalog: Catalog,
+    name: str,
+    as_of: str,
+    config: DomainConfig = DEFAULT_CONFIG,
+) -> Book:
     book = _BOOKS.get(name)
     if book is None:
         raise InputError("unknown_report", f"unknown report: {name}")
-    return book(store, catalog, as_of)  # type: ignore[no-any-return]
+    return book(store, catalog, as_of, config)  # type: ignore[no-any-return]

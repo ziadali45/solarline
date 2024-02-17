@@ -82,6 +82,10 @@ is executed by the test suite against a fresh database.
 | `SOLARLINE_VAULT_ADDR` | Optional HashiCorp Vault address for secrets |
 | `SOLARLINE_VAULT_TOKEN` | Vault token when Vault resolution is used |
 | `SOLARLINE_VAULT_SECRET_PATH` | Vault KV path holding the DSN |
+| `SOLARLINE_COLD_VOC_BP_PER_DEGREE_C` | Cold-Voc temperature coefficient, bp per degree C (default 27) |
+| `SOLARLINE_COLD_VOC_REFERENCE_DEGREE_C` | Cold-Voc reference temperature, degrees C (default 20) |
+| `SOLARLINE_DC_AC_RATIO_LIMIT_BP` | DC/AC oversizing bound for string checks, bp (default 15000) |
+| `SOLARLINE_EXPORT_PRICE_CENTS_PER_KWH` | Default export price for the export book, cents/kWh (default 8) |
 
 Secrets come from the environment only; see `docs/security.md`.
 

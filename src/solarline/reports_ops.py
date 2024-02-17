@@ -369,7 +369,7 @@ def ageing_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "buckets": buckets}
 
 
-def export_book(store: Store, export_price_cents_per_kwh: int = 8) -> Book:
+def export_book(store: Store, export_price_cents_per_kwh: int) -> Book:
     """Exported energy and its value at a stated feed-in price."""
     if export_price_cents_per_kwh < 0:
         raise InputError("bad_value", "export price must not be negative")
