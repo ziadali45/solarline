@@ -195,7 +195,12 @@ class Engine:
             if name in entity.readonly_fields:
                 raise RefusalError("readonly_field", f"{name} cannot be updated")
         with self.store.transaction():
-            self.store.fetch_required(entity.table, record_id)
+            current = self.store.fetch_required(entity.table, record_id)
+            if entity.is_terminal(str(current["state"])):
+                raise RefusalError(
+                    "terminal_state",
+                    f"{entity.name} {record_id} is {current['state']} and cannot be updated",
+                )
             self._check_refs(entity, values)
             self._check_unique(entity, values, exclude_id=record_id)
             values["updated_at"] = audit.now_iso()
