@@ -42,6 +42,22 @@ States: listed, preferred, discontinued, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## campaign
+
+States: draft, running, paused, completed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| channel | enum:search/social/referral/event/partner | yes |
+| budget_cents | cents | yes |
+| spent_cents | cents | yes |
+| target_leads | int | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## claim_assessment
 
 States: draft, issued, disputed, settled, withdrawn.
@@ -329,6 +345,24 @@ States: draft, issued, part_paid, paid, overdue, void.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## lead
+
+States: new, qualified, nurture, converted, disqualified.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | no |
+| contact_name | text | yes |
+| email | text | yes |
+| source | enum:referral/web/campaign/partner/walk_in | yes |
+| estimated_capacity_w | int | yes |
+| score_bp | bp | yes |
+| owner_id | ref:staff | yes |
+| received_on | date | yes |
+| next_action_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## maintenance_plan
 
 States: active, paused, ended.
@@ -399,6 +433,22 @@ States: raised, acknowledged, cleared, escalated.
 | fault_ticket_id | ref:fault_ticket | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## opportunity
+
+States: open, proposal, negotiation, won, lost.
+
+| Field | Kind | Required |
+|---|---|---|
+| lead_id | ref:lead | yes |
+| customer_id | ref:customer | yes |
+| owner_id | ref:staff | yes |
+| value_cents | cents | yes |
+| probability_bp | bp | yes |
+| capacity_w | int | yes |
+| expected_close_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## panel_model
 
@@ -652,6 +702,22 @@ States: draft, active, closed, revoked.
 | risk_assessment_done | bool | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## sales_activity
+
+States: planned, done, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| opportunity_id | ref:opportunity | no |
+| lead_id | ref:lead | no |
+| owner_id | ref:staff | yes |
+| kind | enum:call/email/meeting/site_visit | yes |
+| due_on | date | yes |
+| completed_on | date | no |
+| outcome | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## service_contract
 
