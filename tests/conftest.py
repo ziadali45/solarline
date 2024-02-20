@@ -598,6 +598,42 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "rows_imported": "9",
         "rows_quarantined": "1",
     },
+    "lead": {
+        "customer_id": "acme",
+        "contact_name": "Lena Lead",
+        "email": "lena@example.com",
+        "source": "referral",
+        "estimated_capacity_w": "8000",
+        "score_bp": "7000",
+        "owner_id": "boss",
+        "received_on": "2027-01-05",
+        "next_action_on": "2027-01-12",
+    },
+    "opportunity": {
+        "lead_id": "lead1",
+        "customer_id": "acme",
+        "owner_id": "boss",
+        "value_cents": "24000.00",
+        "probability_bp": "6000",
+        "capacity_w": "8000",
+        "expected_close_on": "2027-03-01",
+    },
+    "sales_activity": {
+        "opportunity_id": "opp1",
+        "lead_id": "lead1",
+        "owner_id": "boss",
+        "kind": "call",
+        "due_on": "2027-01-20",
+    },
+    "campaign": {
+        "name": "Spring roofs",
+        "channel": "search",
+        "budget_cents": "5000.00",
+        "spent_cents": "1200.00",
+        "target_leads": "40",
+        "starts_on": "2027-01-01",
+        "ends_on": "2027-03-31",
+    },
     "quarantine_record": {
         "run_id": "run1",
         "entity_name": "customer",
@@ -671,6 +707,10 @@ _SEED_IDS = {
     "vegetation_survey": "vs1",
     "import_run": "run1",
     "quarantine_record": "qr1",
+    "lead": "lead1",
+    "opportunity": "opp1",
+    "sales_activity": "act1",
+    "campaign": "camp1",
 }
 
 
