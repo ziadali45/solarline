@@ -7,6 +7,7 @@ from typing import Any
 from solarline import (
     services,
     services_contracts,
+    services_crm,
     services_design,
     services_dispatch,
     services_fieldops,
@@ -91,6 +92,27 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ),
     ),
     "expire-portal-access": (services_portal.expire_portal_access, ("as_of",)),
+    "qualify-lead": (services_crm.qualify_lead, ("lead_id", "minimum_score_bp")),
+    "convert-lead": (
+        services_crm.convert_lead,
+        (
+            "lead_id",
+            "customer_id",
+            "opportunity_id",
+            "value_cents",
+            "probability_bp",
+            "expected_close_on",
+        ),
+    ),
+    "complete-activity": (
+        services_crm.complete_activity,
+        ("activity_id", "completed_on", "outcome"),
+    ),
+    "win-opportunity": (services_crm.win_opportunity, ("opportunity_id",)),
+    "record-campaign-spend": (
+        services_crm.record_campaign_spend,
+        ("campaign_id", "amount_cents"),
+    ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -180,6 +202,23 @@ _PARSER_SPECS: dict[
         ("site_id",),
     ),
     "expire-portal-access": ("expire lapsed portal grants", (), (), {}, ()),
+    "qualify-lead": ("qualify a lead by score", ("lead_id",), ("minimum_score_bp",), {}, ()),
+    "convert-lead": (
+        "convert lead to opportunity",
+        ("lead_id", "customer_id", "opportunity_id"),
+        ("value_cents", "probability_bp"),
+        {},
+        (),
+    ),
+    "complete-activity": ("complete a sales activity", ("activity_id",), (), {}, ()),
+    "win-opportunity": ("win a negotiating opportunity", ("opportunity_id",), (), {}, ()),
+    "record-campaign-spend": (
+        "record campaign spend",
+        ("campaign_id",),
+        ("amount_cents",),
+        {},
+        (),
+    ),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),
