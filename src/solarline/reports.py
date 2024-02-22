@@ -12,6 +12,7 @@ from typing import Any
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Catalog
 from solarline.errors import InputError
+from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
@@ -324,6 +325,10 @@ _BOOKS: dict[str, Any] = {
     "portal": lambda store, catalog, as_of, config: portal_book(store, as_of),
     "fieldops": lambda store, catalog, as_of, config: fieldops_book(store, as_of),
     "dataops": lambda store, catalog, as_of, config: dataops_book(store, as_of),
+    "crm-pipeline": lambda store, catalog, as_of, config: pipeline_book(store, as_of),
+    "lead-funnel": lambda store, catalog, as_of, config: lead_funnel_book(store, as_of),
+    "campaigns": lambda store, catalog, as_of, config: campaign_book(store, as_of),
+    "sales-activities": lambda store, catalog, as_of, config: activity_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
