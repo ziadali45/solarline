@@ -369,6 +369,46 @@ CHECKS: tuple[Check, ...] = (
         WHERE r.id IS NULL
         """,
     ),
+    Check(
+        "campaign_spend_over_budget",
+        "Campaign spend never exceeds the stated budget",
+        """
+        SELECT id AS record_id, budget_cents AS expected,
+               spent_cents AS actual
+        FROM campaign
+        WHERE spent_cents > budget_cents
+        """,
+    ),
+    Check(
+        "campaign_period_inverted",
+        "Campaign periods end on or after they start",
+        """
+        SELECT id AS record_id, starts_on AS expected, ends_on AS actual
+        FROM campaign
+        WHERE ends_on < starts_on
+        """,
+    ),
+    Check(
+        "converted_lead_without_opportunity",
+        "Converted leads have an opportunity to show for it",
+        """
+        SELECT l.id AS record_id, 'opportunity' AS expected,
+               'missing' AS actual
+        FROM lead l
+        LEFT JOIN opportunity o ON o.lead_id = l.id
+        WHERE l.state = 'converted' AND o.id IS NULL
+        """,
+    ),
+    Check(
+        "activity_done_without_outcome",
+        "Completed sales activities record what happened",
+        """
+        SELECT id AS record_id, 'outcome' AS expected, 'missing' AS actual
+        FROM sales_activity
+        WHERE state = 'done'
+          AND (outcome IS NULL OR TRIM(outcome) = '')
+        """,
+    ),
 )
 
 
