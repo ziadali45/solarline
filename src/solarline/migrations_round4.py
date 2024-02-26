@@ -72,4 +72,45 @@ MIGRATIONS_ROUND4: list[Migration] = [
             ),
         ),
     ),
+    (
+        26,
+        (
+            entity_table(
+                "asset_component",
+                "asset_id TEXT NOT NULL REFERENCES installed_asset(id),\n        "
+                "kind TEXT NOT NULL,\n        "
+                "serial_number TEXT,\n        "
+                "installed_on TEXT NOT NULL,\n        "
+                "expected_life_days INTEGER NOT NULL,\n        "
+                "replacement_cost_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "asset_transfer",
+                "asset_id TEXT NOT NULL REFERENCES installed_asset(id),\n        "
+                "from_site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "to_site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "moved_on TEXT NOT NULL,\n        "
+                "reason TEXT NOT NULL,\n        "
+                "transport_cost_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "asset_retirement",
+                "asset_id TEXT NOT NULL REFERENCES installed_asset(id),\n        "
+                "retired_on TEXT NOT NULL,\n        "
+                "method TEXT NOT NULL,\n        "
+                "residual_value_cents INTEGER NOT NULL,\n        "
+                "disposal_cost_cents INTEGER NOT NULL,\n        "
+                "certificate_reference TEXT,",
+            ),
+            entity_table(
+                "asset_valuation",
+                "asset_id TEXT NOT NULL REFERENCES installed_asset(id),\n        "
+                "valuer_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "valued_on TEXT NOT NULL,\n        "
+                "book_value_cents INTEGER NOT NULL,\n        "
+                "market_value_cents INTEGER NOT NULL,\n        "
+                "basis TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
