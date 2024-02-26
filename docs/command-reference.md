@@ -10,6 +10,66 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 
 Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities.
 
+## asset_component
+
+States: in_service, degraded, failed, replaced, removed.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| kind | enum:module/inverter_board/fan/sensor/cable/mount | yes |
+| serial_number | text | no |
+| installed_on | date | yes |
+| expected_life_days | int | yes |
+| replacement_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## asset_retirement
+
+States: proposed, approved, completed, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| retired_on | date | yes |
+| method | enum:recycled/resold/scrapped/returned | yes |
+| residual_value_cents | cents | yes |
+| disposal_cost_cents | cents | yes |
+| certificate_reference | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## asset_transfer
+
+States: planned, in_transit, completed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| from_site_id | ref:site | yes |
+| to_site_id | ref:site | yes |
+| moved_on | date | yes |
+| reason | enum:redeploy/repair/upgrade/decommission | yes |
+| transport_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## asset_valuation
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| valuer_id | ref:staff | yes |
+| valued_on | date | yes |
+| book_value_cents | cents | yes |
+| market_value_cents | cents | yes |
+| basis | enum:cost/market/insurance/impairment | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## assignment
 
 States: booked, on_site, done, cancelled.

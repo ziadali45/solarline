@@ -7,7 +7,7 @@ from solarline.schema import latest_version
 
 def test_version_and_schema() -> None:
     assert __version__ == "0.3.0"
-    assert latest_version() == 25
+    assert latest_version() == 26
 
 
 def test_catalog_areas_present() -> None:
