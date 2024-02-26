@@ -634,6 +634,36 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "starts_on": "2027-01-01",
         "ends_on": "2027-03-31",
     },
+    "asset_component": {
+        "asset_id": "asset1",
+        "kind": "fan",
+        "installed_on": "2027-02-12",
+        "expected_life_days": "1825",
+        "replacement_cost_cents": "250.00",
+    },
+    "asset_transfer": {
+        "asset_id": "asset1",
+        "from_site_id": "site1",
+        "to_site_id": "site1",
+        "moved_on": "2027-05-01",
+        "reason": "repair",
+        "transport_cost_cents": "80.00",
+    },
+    "asset_retirement": {
+        "asset_id": "asset1",
+        "retired_on": "2032-02-12",
+        "method": "recycled",
+        "residual_value_cents": "300.00",
+        "disposal_cost_cents": "120.00",
+    },
+    "asset_valuation": {
+        "asset_id": "asset1",
+        "valuer_id": "boss",
+        "valued_on": "2027-06-01",
+        "book_value_cents": "9000.00",
+        "market_value_cents": "8500.00",
+        "basis": "market",
+    },
     "quarantine_record": {
         "run_id": "run1",
         "entity_name": "customer",
@@ -711,6 +741,10 @@ _SEED_IDS = {
     "opportunity": "opp1",
     "sales_activity": "act1",
     "campaign": "camp1",
+    "asset_component": "comp1",
+    "asset_transfer": "xfer1",
+    "asset_retirement": "ret1",
+    "asset_valuation": "val1",
 }
 
 
