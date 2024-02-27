@@ -6,6 +6,7 @@ from typing import Any
 
 from solarline import (
     services,
+    services_assets,
     services_contracts,
     services_crm,
     services_design,
@@ -113,6 +114,13 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         services_crm.record_campaign_spend,
         ("campaign_id", "amount_cents"),
     ),
+    "complete-transfer": (services_assets.complete_transfer, ("transfer_id",)),
+    "complete-retirement": (services_assets.complete_retirement, ("retirement_id",)),
+    "issue-valuation": (services_assets.issue_valuation, ("valuation_id",)),
+    "replace-component": (
+        services_assets.replace_component,
+        ("component_id", "replacement_id"),
+    ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -216,6 +224,16 @@ _PARSER_SPECS: dict[
         "record campaign spend",
         ("campaign_id",),
         ("amount_cents",),
+        {},
+        (),
+    ),
+    "complete-transfer": ("complete an asset transfer", ("transfer_id",), (), {}, ()),
+    "complete-retirement": ("complete an asset retirement", ("retirement_id",), (), {}, ()),
+    "issue-valuation": ("issue an asset valuation", ("valuation_id",), (), {}, ()),
+    "replace-component": (
+        "replace a failed component",
+        ("component_id", "replacement_id"),
+        (),
         {},
         (),
     ),
