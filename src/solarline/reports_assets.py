@@ -88,7 +88,7 @@ def retirement_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     for row in by_method:
-        row["net_cents"] = int(row["residual_cents"]) - int(row["disposal_cost_cents"])
+        row["net_cents"] = int(row["residual_total_cents"]) - int(row["disposal_total_cents"])
     pending = store.query(
         "SELECT id, asset_id, method, retired_on FROM asset_retirement "
         "WHERE state IN ('proposed', 'approved') ORDER BY retired_on"
