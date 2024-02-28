@@ -409,6 +409,49 @@ CHECKS: tuple[Check, ...] = (
           AND (outcome IS NULL OR TRIM(outcome) = '')
         """,
     ),
+    Check(
+        "transfer_completed_asset_at_destination",
+        "Completed transfers leave the asset at the destination site",
+        """
+        SELECT t.id AS record_id, t.to_site_id AS expected,
+               a.site_id AS actual
+        FROM asset_transfer t
+        JOIN installed_asset a ON a.id = t.asset_id
+        WHERE t.state = 'completed' AND a.site_id != t.to_site_id
+        """,
+    ),
+    Check(
+        "retirement_completed_asset_removed",
+        "Completed retirements leave the asset removed",
+        """
+        SELECT r.id AS record_id, 'removed' AS expected, a.state AS actual
+        FROM asset_retirement r
+        JOIN installed_asset a ON a.id = r.asset_id
+        WHERE r.state = 'completed' AND a.state != 'removed'
+        """,
+    ),
+    Check(
+        "valuation_single_issued_per_asset",
+        "At most one issued valuation stands per asset",
+        """
+        SELECT asset_id AS record_id, 1 AS expected, COUNT(*) AS actual
+        FROM asset_valuation
+        WHERE state = 'issued'
+        GROUP BY asset_id
+        HAVING actual > expected
+        """,
+    ),
+    Check(
+        "component_on_removed_asset",
+        "Live components do not sit on removed assets",
+        """
+        SELECT c.id AS record_id, 'live asset' AS expected, a.state AS actual
+        FROM asset_component c
+        JOIN installed_asset a ON a.id = c.asset_id
+        WHERE c.state IN ('in_service', 'degraded', 'failed')
+          AND a.state IN ('replaced', 'removed')
+        """,
+    ),
 )
 
 
