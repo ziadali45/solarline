@@ -113,4 +113,48 @@ MIGRATIONS_ROUND4: list[Migration] = [
             ),
         ),
     ),
+    (
+        27,
+        (
+            entity_table(
+                "tariff_plan",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "supplier_name TEXT NOT NULL,\n        "
+                "plan_code TEXT NOT NULL,\n        "
+                "standing_charge_cents_per_day INTEGER NOT NULL,\n        "
+                "export_price_cents_per_kwh INTEGER NOT NULL,\n        "
+                "valid_from TEXT NOT NULL,\n        "
+                "valid_until TEXT NOT NULL,",
+            ),
+            entity_table(
+                "tariff_period",
+                "plan_id TEXT NOT NULL REFERENCES tariff_plan(id),\n        "
+                "window TEXT NOT NULL,\n        "
+                "starts_minute INTEGER NOT NULL,\n        "
+                "ends_minute INTEGER NOT NULL,\n        "
+                "import_price_cents_per_kwh INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "optimisation_run",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "plan_id TEXT NOT NULL REFERENCES tariff_plan(id),\n        "
+                "strategy TEXT NOT NULL,\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "period_end TEXT NOT NULL,\n        "
+                "baseline_cost_cents INTEGER NOT NULL,\n        "
+                "optimised_cost_cents INTEGER NOT NULL,\n        "
+                "shifted_wh INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "savings_commitment",
+                "run_id TEXT NOT NULL REFERENCES optimisation_run(id),\n        "
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "committed_saving_cents INTEGER NOT NULL,\n        "
+                "measured_saving_cents INTEGER,\n        "
+                "confidence_bp INTEGER NOT NULL,\n        "
+                "committed_on TEXT NOT NULL,\n        "
+                "measured_on TEXT,",
+            ),
+        ),
+    ),
 ]

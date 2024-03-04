@@ -26,6 +26,7 @@ from solarline import (
     catalog_safety,
     catalog_stock,
     catalog_survey,
+    catalog_tariff,
     catalog_warranty,
     invariants,
 )
@@ -56,6 +57,7 @@ AREAS = (
     catalog_portal,
     catalog_crm,
     catalog_asset_registry,
+    catalog_tariff,
 )
 
 
