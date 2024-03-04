@@ -664,6 +664,39 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "market_value_cents": "8500.00",
         "basis": "market",
     },
+    "tariff_plan": {
+        "customer_id": "acme",
+        "supplier_name": "GridCo",
+        "plan_code": "TOU-2027",
+        "standing_charge_cents_per_day": "45",
+        "export_price_cents_per_kwh": "8",
+        "valid_from": "2027-01-01",
+        "valid_until": "2027-12-31",
+    },
+    "tariff_period": {
+        "plan_id": "plan1",
+        "window": "peak",
+        "starts_minute": "1020",
+        "ends_minute": "1260",
+        "import_price_cents_per_kwh": "42",
+    },
+    "optimisation_run": {
+        "site_id": "site1",
+        "plan_id": "plan1",
+        "strategy": "load_shift",
+        "period_start": "2027-02-01",
+        "period_end": "2027-02-28",
+        "baseline_cost_cents": "18000",
+        "optimised_cost_cents": "15000",
+        "shifted_wh": "120000",
+    },
+    "savings_commitment": {
+        "run_id": "opt1",
+        "customer_id": "acme",
+        "committed_saving_cents": "25.00",
+        "confidence_bp": "8000",
+        "committed_on": "2027-03-01",
+    },
     "quarantine_record": {
         "run_id": "run1",
         "entity_name": "customer",
@@ -745,6 +778,10 @@ _SEED_IDS = {
     "asset_transfer": "xfer1",
     "asset_retirement": "ret1",
     "asset_valuation": "val1",
+    "tariff_plan": "plan1",
+    "tariff_period": "per1",
+    "optimisation_run": "opt1",
+    "savings_commitment": "save1",
 }
 
 
