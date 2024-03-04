@@ -510,6 +510,23 @@ States: open, proposal, negotiation, won, lost.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## optimisation_run
+
+States: draft, issued, accepted, rejected, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| plan_id | ref:tariff_plan | yes |
+| strategy | enum:load_shift/peak_shave/battery_arbitrage/export_cap | yes |
+| period_start | date | yes |
+| period_end | date | yes |
+| baseline_cost_cents | int | yes |
+| optimised_cost_cents | int | yes |
+| shifted_wh | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## panel_model
 
 States: listed, preferred, discontinued, cancelled.
@@ -779,6 +796,22 @@ States: planned, done, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## savings_commitment
+
+States: committed, measured, met, missed, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| run_id | ref:optimisation_run | yes |
+| customer_id | ref:customer | yes |
+| committed_saving_cents | cents | yes |
+| measured_saving_cents | cents | no |
+| confidence_bp | bp | yes |
+| committed_on | date | yes |
+| measured_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## service_contract
 
 States: draft, active, suspended, expired, terminated, cancelled.
@@ -918,6 +951,36 @@ States: draft, complete, approved, superseded, cancelled.
 | notes | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tariff_period
+
+States: draft, active, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| plan_id | ref:tariff_plan | yes |
+| window | enum:peak/shoulder/offpeak/super_offpeak | yes |
+| starts_minute | int | yes |
+| ends_minute | int | yes |
+| import_price_cents_per_kwh | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## tariff_plan
+
+States: draft, active, superseded, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| supplier_name | text | yes |
+| plan_code | text | yes |
+| standing_charge_cents_per_day | cents | yes |
+| export_price_cents_per_kwh | cents | yes |
+| valid_from | date | yes |
+| valid_until | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## task
 
