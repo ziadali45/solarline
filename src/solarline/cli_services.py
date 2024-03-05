@@ -16,6 +16,7 @@ from solarline import (
     services_procurement,
     services_returns,
     services_safety,
+    services_tariff,
 )
 
 # Service command -> (callable, namespace fields in call order). The actor
@@ -120,6 +121,16 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "replace-component": (
         services_assets.replace_component,
         ("component_id", "replacement_id"),
+    ),
+    "activate-plan": (services_tariff.activate_plan, ("plan_id",)),
+    "issue-run": (services_tariff.issue_run, ("run_id",)),
+    "commit-saving": (
+        services_tariff.commit_saving,
+        ("run_id", "commitment_id", "committed_saving_cents", "confidence_bp", "committed_on"),
+    ),
+    "measure-commitment": (
+        services_tariff.measure_commitment,
+        ("commitment_id", "measured_saving_cents", "measured_on"),
     ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
@@ -234,6 +245,22 @@ _PARSER_SPECS: dict[
         "replace a failed component",
         ("component_id", "replacement_id"),
         (),
+        {},
+        (),
+    ),
+    "activate-plan": ("activate a tariff plan", ("plan_id",), (), {}, ()),
+    "issue-run": ("issue an optimisation run", ("run_id",), (), {}, ()),
+    "commit-saving": (
+        "commit to a modelled saving",
+        ("run_id", "commitment_id"),
+        ("committed_saving_cents", "confidence_bp"),
+        {},
+        (),
+    ),
+    "measure-commitment": (
+        "measure a savings commitment",
+        ("commitment_id",),
+        ("measured_saving_cents",),
         {},
         (),
     ),
