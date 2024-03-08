@@ -452,6 +452,47 @@ CHECKS: tuple[Check, ...] = (
           AND a.state IN ('replaced', 'removed')
         """,
     ),
+    Check(
+        "tariff_single_active_plan_per_customer",
+        "At most one active tariff plan stands per customer",
+        """
+        SELECT customer_id AS record_id, 1 AS expected, COUNT(*) AS actual
+        FROM tariff_plan
+        WHERE state = 'active'
+        GROUP BY customer_id
+        HAVING actual > expected
+        """,
+    ),
+    Check(
+        "tariff_period_window_inverted",
+        "Tariff period windows end after they start",
+        """
+        SELECT id AS record_id, starts_minute AS expected,
+               ends_minute AS actual
+        FROM tariff_period
+        WHERE ends_minute <= starts_minute
+        """,
+    ),
+    Check(
+        "optimisation_issued_without_saving",
+        "Issued optimisation runs beat their baseline",
+        """
+        SELECT id AS record_id, baseline_cost_cents AS expected,
+               optimised_cost_cents AS actual
+        FROM optimisation_run
+        WHERE state IN ('issued', 'accepted')
+          AND optimised_cost_cents >= baseline_cost_cents
+        """,
+    ),
+    Check(
+        "commitment_judged_without_measurement",
+        "Judged commitments carry a measured figure",
+        """
+        SELECT id AS record_id, 'measured' AS expected, 'missing' AS actual
+        FROM savings_commitment
+        WHERE state IN ('met', 'missed') AND measured_saving_cents IS NULL
+        """,
+    ),
 )
 
 

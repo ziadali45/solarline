@@ -47,6 +47,7 @@ from solarline.reports_ops import (
 )
 from solarline.reports_portal import portal_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
+from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
 from solarline.store import Row, Store
 from solarline.validation import escape_like, parse_date
 from solarline.yield_math import performance_ratio_bp
@@ -334,6 +335,9 @@ _BOOKS: dict[str, Any] = {
     "asset-transfers": lambda store, catalog, as_of, config: transfer_book(store, as_of),
     "retirements": lambda store, catalog, as_of, config: retirement_book(store, as_of),
     "valuations": lambda store, catalog, as_of, config: valuation_book(store, as_of),
+    "tariffs": lambda store, catalog, as_of, config: tariff_book(store, as_of),
+    "optimisation": lambda store, catalog, as_of, config: optimisation_book(store, as_of),
+    "commitments": lambda store, catalog, as_of, config: commitment_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)

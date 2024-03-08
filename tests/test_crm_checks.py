@@ -46,4 +46,4 @@ def test_crm_checks_pass_on_clean_pipeline(seeded_engine: Engine, store: Store) 
     names = failing_names(store)
     assert "campaign_spend_over_budget" not in names
     assert "converted_lead_without_opportunity" not in names
-    assert len(checks.CHECKS) == 40
+    assert len(checks.CHECKS) == 44
