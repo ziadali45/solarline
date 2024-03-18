@@ -1,7 +1,7 @@
 """Carbon arithmetic for avoided emissions and embodied payback.
 
 Emissions are integer grams of CO2 equivalent (g CO2e), energy is watt-hours (Wh), money is
-integer cents and ratios are integer basis points (bp, where ``validation.FULL_BP`` is 100%). Grid factors
+integer cents and ratios are integer basis points (bp, where ``FULL_BP`` is 100%). Grid factors
 are grams per kilowatt-hour and offset prices are cents per tonne. All arithmetic is exact
 integer arithmetic; where a division cannot be exact the rounding direction is stated in the
 function docstring. A ratio whose denominator is absent returns ``None`` -- unknown -- rather
@@ -100,7 +100,7 @@ def offset_cost_cents(emissions_grams: int, price_cents_per_tonne: int) -> int:
 def offset_coverage_bp(offset_grams: int, emissions_grams: int) -> int | None:
     """Offsets held as a share of emissions, in bp, uncapped.
 
-    Over-offsetting past ``validation.FULL_BP`` is a genuine position and is reported as such. No emissions
+    Over-offsetting past ``FULL_BP`` is a genuine position and is reported as such. No emissions
     and no offsets is unknown; offsets against no emissions at all are refused.
     """
     validation.require_non_negative("offset_grams", offset_grams)
