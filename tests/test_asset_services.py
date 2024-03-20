@@ -32,9 +32,8 @@ def test_complete_transfer_moves_asset(seeded_engine: Engine) -> None:
 def test_complete_transfer_same_site_refused(seeded_engine: Engine) -> None:
     make_installed_asset(seeded_engine)
     make_asset_transfer(seeded_engine)
-    seeded_engine.transition("asset_transfer", "xfer1", "in_transit", "boss")
     with pytest.raises(RefusalError) as caught:
-        services_assets.complete_transfer(seeded_engine, "xfer1", "boss")
+        seeded_engine.transition("asset_transfer", "xfer1", "in_transit", "boss")
     assert caught.value.code == "transfer_same_site"
 
 
