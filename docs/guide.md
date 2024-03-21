@@ -325,3 +325,46 @@ solarline --db $DB --actor boss report dataops --as-of 2027-05-10
 Every import records a run with received, imported and quarantined
 counts; rejected rows are quarantined with their error code for
 review instead of vanishing into terminal output.
+
+## 27. CRM pipeline
+
+```bash
+solarline --db $DB --actor boss lead create lead1 --contact-name "Lena Lead" --email lena@example.com --source referral --estimated-capacity-w 8000 --score-bp 7000 --owner-id boss --received-on 2027-01-05 --next-action-on 2027-01-12
+solarline --db $DB --actor boss qualify-lead lead1 --minimum-score-bp 5000
+solarline --db $DB --actor boss convert-lead lead1 acme opp1 --value-cents 1200000 --probability-bp 5000 --expected-close-on 2027-03-01
+solarline --db $DB --actor boss report crm-pipeline --as-of 2027-02-01
+solarline --db $DB --actor boss report lead-funnel --as-of 2027-02-01
+```
+
+Qualification refuses leads below the score threshold instead of
+rounding them up; conversion links or creates the prospect customer
+and freezes the lead once its opportunity exists.
+
+## 28. Asset registry
+
+```bash
+solarline --db $DB --actor boss report components --as-of 2027-06-01
+solarline --db $DB --actor boss report asset-transfers --as-of 2027-06-01
+solarline --db $DB --actor boss report retirements --as-of 2027-06-01
+solarline --db $DB --actor boss report valuations --as-of 2027-06-01
+```
+
+Transfers move the installed asset only from its recorded origin
+site, retirements remove it from the live register, and a new
+valuation supersedes the previously issued one for the same asset.
+
+## 29. Tariff optimisation
+
+```bash
+solarline --db $DB --actor boss tariff_plan create plan1 --customer-id acme --supplier-name GridCo --plan-code TOU-2027 --standing-charge-cents-per-day 0.45 --export-price-cents-per-kwh 0.08 --valid-from 2027-01-01 --valid-until 2027-12-31
+solarline --db $DB --actor boss tariff_period create per1 --plan-id plan1 --window peak --starts-minute 1020 --ends-minute 1260 --import-price-cents-per-kwh 0.42
+solarline --db $DB --actor boss tariff_period transition per1 --to active
+solarline --db $DB --actor boss activate-plan plan1
+solarline --db $DB --actor boss report tariffs --as-of 2027-06-01
+solarline --db $DB --actor boss report optimisation --as-of 2027-06-01
+solarline --db $DB --actor boss report commitments --as-of 2027-06-01
+```
+
+A plan activates only with at least one active priced period and
+supersedes the customer's previous active plan; commitments never
+promise more than the optimisation run modelled.
