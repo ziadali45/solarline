@@ -254,6 +254,27 @@ def diary(store: Store, as_of: str) -> Book:
             "SELECT id, contract_id AS label, offered_on AS due_on "
             "FROM contract_renewal WHERE state = 'offered' AND offered_on <= ?",
         ),
+        (
+            "sales_activity",
+            "SELECT id, kind AS label, due_on FROM sales_activity "
+            "WHERE state = 'planned' AND due_on <= ?",
+        ),
+        (
+            "campaign",
+            "SELECT id, name AS label, ends_on AS due_on FROM campaign "
+            "WHERE state = 'running' AND ends_on <= ?",
+        ),
+        (
+            "tariff_plan",
+            "SELECT id, plan_code AS label, valid_until AS due_on "
+            "FROM tariff_plan WHERE state = 'active' AND valid_until <= ?",
+        ),
+        (
+            "lead",
+            "SELECT id, contact_name AS label, next_action_on AS due_on "
+            "FROM lead WHERE state IN ('new', 'nurture', 'qualified') "
+            "AND next_action_on <= ?",
+        ),
     ]
     items: list[Row] = []
     for entity, sql in sources:
