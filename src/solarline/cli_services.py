@@ -16,6 +16,7 @@ from solarline import (
     services_procurement,
     services_returns,
     services_safety,
+    services_sweeps,
     services_tariff,
 )
 
@@ -131,6 +132,19 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "measure-commitment": (
         services_tariff.measure_commitment,
         ("commitment_id", "measured_saving_cents", "measured_on"),
+    ),
+    "nurture-stale-leads": (
+        services_sweeps.nurture_stale_leads,
+        ("as_of", "stale_days"),
+    ),
+    "escalate-overdue-activities": (
+        services_sweeps.escalate_overdue_activities,
+        ("as_of",),
+    ),
+    "expire-tariff-plans": (services_sweeps.expire_tariff_plans, ("as_of",)),
+    "flag-components-past-life": (
+        services_sweeps.flag_components_past_life,
+        ("as_of",),
     ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
@@ -261,6 +275,28 @@ _PARSER_SPECS: dict[
         "measure a savings commitment",
         ("commitment_id",),
         ("measured_saving_cents",),
+        {},
+        (),
+    ),
+    "nurture-stale-leads": (
+        "nurture stale new leads",
+        (),
+        ("stale_days",),
+        {},
+        (),
+    ),
+    "escalate-overdue-activities": (
+        "escalate overdue sales activities",
+        (),
+        (),
+        {},
+        (),
+    ),
+    "expire-tariff-plans": ("expire lapsed tariff plans", (), (), {}, ()),
+    "flag-components-past-life": (
+        "flag components past expected life",
+        (),
+        (),
         {},
         (),
     ),
