@@ -368,3 +368,17 @@ solarline --db $DB --actor boss report commitments --as-of 2027-06-01
 A plan activates only with at least one active priced period and
 supersedes the customer's previous active plan; commitments never
 promise more than the optimisation run modelled.
+
+## 30. Sweeps
+
+```bash
+solarline --db $DB --actor boss nurture-stale-leads --as-of 2027-06-01 --stale-days 14
+solarline --db $DB --actor boss escalate-overdue-activities --as-of 2027-06-01
+solarline --db $DB --actor boss expire-tariff-plans --as-of 2027-06-01
+solarline --db $DB --actor boss flag-components-past-life --as-of 2027-06-01
+```
+
+Sweeps are idempotent: re-running one on the same date changes
+nothing twice. Generated escalation tasks carry deterministic ids,
+so a second run reports zero tasks opened instead of duplicating
+the queue.
