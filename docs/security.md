@@ -13,6 +13,13 @@ must be an admin, locks the registry permanently. Seats then gate
 creates, updates, transitions, reads, backup and restore. A viewer
 seat is read-only and cannot restore over the live database.
 
+Write seats create records; manage seats approve lifecycle moves.
+Commercial staff create leads but qualification, conversion and
+tariff activation need the commercial-manage seat, mirroring the
+engineering split where issuing an optimisation run needs
+engineering-manage. Sweeps carry the same seat as the workflow
+they automate, so a viewer cannot expire plans or escalate work.
+
 ## Threat model (STRIDE per boundary)
 
 - **CLI boundary.** Spoofing: actor names are claimed, mitigated by
