@@ -71,7 +71,10 @@ def backlog(store: Store, as_of: str) -> Book:
         "overdue_activities": (
             "SELECT COUNT(*) AS n FROM sales_activity WHERE state = 'planned' AND due_on < ?"
         ),
-        "open_opportunities": "SELECT COUNT(*) AS n FROM opportunity WHERE state IN ('open', 'proposal', 'negotiation')",
+        "open_opportunities": (
+            "SELECT COUNT(*) AS n FROM opportunity "
+            "WHERE state IN ('open', 'proposal', 'negotiation')"
+        ),
         "running_campaigns": ("SELECT COUNT(*) AS n FROM campaign WHERE state = 'running'"),
         "active_tariff_plans": ("SELECT COUNT(*) AS n FROM tariff_plan WHERE state = 'active'"),
         "expiring_tariff_plans": (
