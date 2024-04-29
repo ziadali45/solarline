@@ -12,9 +12,7 @@ def test_sweep_commands_run(run_cli: RunCli) -> None:
     ):
         code, _, err = run_cli(command, "--as-of", "2027-06-01")
         assert code == 0, err
-    code, out, err = run_cli(
-        "nurture-stale-leads", "--as-of", "2027-06-01", "--stale-days", "14"
-    )
+    code, out, err = run_cli("nurture-stale-leads", "--as-of", "2027-06-01", "--stale-days", "14")
     assert code == 0, err
     assert "nurtured=0" in out
 
