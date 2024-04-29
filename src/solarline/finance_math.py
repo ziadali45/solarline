@@ -7,6 +7,8 @@ printed on a proposal: subtotal, less discount, plus tax.
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 from solarline.errors import InputError
 from solarline.validation import require_non_negative, require_positive
 
@@ -67,10 +69,10 @@ def loan_payment_cents(principal_cents: int, annual_rate_bp: int, months: int) -
     require_positive("months", months)
     if annual_rate_bp == 0:
         return -(-principal_cents // months)
-    monthly = annual_rate_bp / 10000 / 12
+    monthly = Fraction(annual_rate_bp, 10000 * 12)
     factor = (1 + monthly) ** months
     payment = principal_cents * monthly * factor / (factor - 1)
-    return int(payment + 0.5)
+    return (payment.numerator * 2 + payment.denominator) // (2 * payment.denominator)
 
 
 def margin_bp(price_cents: int, cost_cents: int) -> int:

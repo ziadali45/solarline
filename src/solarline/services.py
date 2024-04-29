@@ -143,7 +143,9 @@ def raise_fault_from_alert(
             "underperformance": "panel",
             "overtemperature": "inverter",
             "grid_fault": "wiring",
-        }[str(alert["kind"])]
+        }.get(str(alert["kind"]))
+        if category is None:
+            raise RefusalError("alert_kind_unknown", f"no fault category for {alert['kind']}")
         ticket = engine.create(
             "fault_ticket",
             ticket_id,
