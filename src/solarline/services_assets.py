@@ -11,16 +11,9 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
+from solarline.errors import RefusalError
 from solarline.store import Row
 from solarline.validation import format_cents
-
-
-def _fetch(engine: Engine, entity: str, record_id: str) -> Row:
-    row = engine.store.fetch(entity, record_id)
-    if row is None:
-        raise not_found(entity, record_id)
-    return row
 
 
 def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> Row:
@@ -28,14 +21,14 @@ def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
-        transfer = _fetch(engine, "asset_transfer", transfer_id)
+        transfer = engine.store.fetch_required("asset_transfer", transfer_id)
         if transfer["state"] != "in_transit":
             raise RefusalError(
                 "transfer_not_in_transit", f"transfer {transfer_id} is {transfer['state']}"
             )
         if str(transfer["from_site_id"]) == str(transfer["to_site_id"]):
             raise RefusalError("transfer_same_site", "transfer destination is the origin site")
-        asset = _fetch(engine, "installed_asset", str(transfer["asset_id"]))
+        asset = engine.store.fetch_required("installed_asset", str(transfer["asset_id"]))
         if str(asset["site_id"]) != str(transfer["from_site_id"]):
             raise RefusalError(
                 "asset_not_at_origin",
@@ -64,13 +57,13 @@ def complete_retirement(engine: Engine, retirement_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
-        retirement = _fetch(engine, "asset_retirement", retirement_id)
+        retirement = engine.store.fetch_required("asset_retirement", retirement_id)
         if retirement["state"] != "approved":
             raise RefusalError(
                 "retirement_not_approved",
                 f"retirement {retirement_id} is {retirement['state']}",
             )
-        asset = _fetch(engine, "installed_asset", str(retirement["asset_id"]))
+        asset = engine.store.fetch_required("installed_asset", str(retirement["asset_id"]))
         if asset["state"] == "removed":
             raise RefusalError("asset_already_removed", "asset is already removed")
         if asset["state"] in ("installed", "faulty"):
@@ -85,7 +78,7 @@ def issue_valuation(engine: Engine, valuation_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
     with engine.store.transaction():
-        valuation = _fetch(engine, "asset_valuation", valuation_id)
+        valuation = engine.store.fetch_required("asset_valuation", valuation_id)
         if valuation["state"] != "draft":
             raise RefusalError(
                 "valuation_not_draft", f"valuation {valuation_id} is {valuation['state']}"
@@ -109,7 +102,7 @@ def replace_component(engine: Engine, component_id: str, replacement_id: str, ac
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
-        component = _fetch(engine, "asset_component", component_id)
+        component = engine.store.fetch_required("asset_component", component_id)
         if component["state"] not in ("degraded", "failed"):
             raise RefusalError(
                 "component_not_replaceable",
