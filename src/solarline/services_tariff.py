@@ -11,16 +11,9 @@ from __future__ import annotations
 
 from solarline import audit, permissions
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
+from solarline.errors import RefusalError
 from solarline.store import Row
 from solarline.validation import format_cents, parse_date, require_bp, require_non_negative
-
-
-def _fetch(engine: Engine, entity: str, record_id: str) -> Row:
-    row = engine.store.fetch(entity, record_id)
-    if row is None:
-        raise not_found(entity, record_id)
-    return row
 
 
 def activate_plan(engine: Engine, plan_id: str, actor: str) -> Row:
@@ -32,7 +25,7 @@ def activate_plan(engine: Engine, plan_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
     with engine.store.transaction():
-        plan = _fetch(engine, "tariff_plan", plan_id)
+        plan = engine.store.fetch_required("tariff_plan", plan_id)
         if plan["state"] != "draft":
             raise RefusalError("plan_not_draft", f"plan {plan_id} is {plan['state']}")
         if str(plan["valid_until"]) < str(plan["valid_from"]):
@@ -57,7 +50,7 @@ def issue_run(engine: Engine, run_id: str, actor: str) -> Row:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "engineering.manage")
     with engine.store.transaction():
-        run = _fetch(engine, "optimisation_run", run_id)
+        run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] != "draft":
             raise RefusalError("run_not_draft", f"run {run_id} is {run['state']}")
         if str(run["period_end"]) < str(run["period_start"]):
@@ -91,7 +84,7 @@ def commit_saving(
     require_bp("confidence_bp", confidence_bp)
     day = parse_date("committed_on", committed_on)
     with engine.store.transaction():
-        run = _fetch(engine, "optimisation_run", run_id)
+        run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] not in ("issued", "accepted"):
             raise RefusalError("run_not_issued", f"run {run_id} is {run['state']}")
         modelled = int(run["baseline_cost_cents"]) - int(run["optimised_cost_cents"])
@@ -100,7 +93,7 @@ def commit_saving(
                 "commitment_exceeds_model",
                 f"committed {committed_saving_cents} exceeds modelled {modelled} cents",
             )
-        site = _fetch(engine, "site", str(run["site_id"]))
+        site = engine.store.fetch_required("site", str(run["site_id"]))
         return engine.create(
             "savings_commitment",
             commitment_id,
@@ -128,7 +121,7 @@ def measure_commitment(
     require_non_negative("measured_saving_cents", measured_saving_cents)
     day = parse_date("measured_on", measured_on)
     with engine.store.transaction():
-        commitment = _fetch(engine, "savings_commitment", commitment_id)
+        commitment = engine.store.fetch_required("savings_commitment", commitment_id)
         if commitment["state"] != "committed":
             raise RefusalError(
                 "commitment_not_open",
