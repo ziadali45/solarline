@@ -18,6 +18,7 @@ from solarline.errors import DomainError, InputError, RefusalError
 from solarline.validation import format_cents
 
 EXPORT_CAP = 100_000
+IMPORT_CAP_BYTES = 10_000_000
 
 
 def export_entity(engine: Engine, entity_name: str, actor: str | None) -> dict[str, Any]:
@@ -136,6 +137,11 @@ def read_import(engine: Engine, entity_name: str, path: str, actor: str) -> dict
     source = Path(path)
     if not source.exists():
         raise InputError("bad_value", f"import file not found: {path}")
+    if source.stat().st_size > IMPORT_CAP_BYTES:
+        raise RefusalError(
+            "import_too_large",
+            f"import file exceeds {IMPORT_CAP_BYTES} bytes; split it instead",
+        )
     try:
         payload = json.loads(source.read_text())
     except json.JSONDecodeError as error:
