@@ -15,6 +15,7 @@ import os
 from typing import Any, Protocol
 
 import hvac
+import hvac.exceptions
 
 from solarline.errors import InputError
 
@@ -50,7 +51,7 @@ def resolve_secret(env_name: str, vault_key: str, client: VaultClient | None = N
     path = os.environ.get("SOLARLINE_VAULT_SECRET_PATH", "solarline/sentry")
     try:
         payload = (client or _vault_client()).read_secret_version(path)
-    except Exception as error:  # hvac raises its own hierarchy
+    except (hvac.exceptions.VaultError, OSError) as error:
         raise InputError("vault_unreachable", f"vault read failed: {error}") from None
     data = payload.get("data", {}).get("data", {})
     value = data.get(vault_key)
