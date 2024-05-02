@@ -31,7 +31,7 @@ from solarline.cli_services import SERVICE_CALLS, add_service_parsers
 from solarline.config import DomainConfig
 from solarline.declarations import Entity
 from solarline.engine import Engine
-from solarline.errors import DomainError, InputError
+from solarline.errors import DomainError, InputError, RefusalError
 from solarline.store import Row, Store
 
 
@@ -207,6 +207,8 @@ def run(args: argparse.Namespace) -> int:
             )
             return 0
         if args.command == "import-telemetry":
+            if Path(args.path).stat().st_size > transfer.IMPORT_CAP_BYTES:
+                raise RefusalError("import_too_large", "telemetry file exceeds the import cap")
             text = Path(args.path).read_text()
             result = services_design.import_telemetry_csv(
                 engine, args.site_id, args.import_id, text, _actor(args)
