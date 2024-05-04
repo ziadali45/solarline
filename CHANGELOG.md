@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0
+
 - CRM pipeline (leads, opportunities, sales activities, campaigns)
   with qualify, convert, win and campaign-spend workflows.
 - Asset registry (components, transfers, retirements, valuations)
