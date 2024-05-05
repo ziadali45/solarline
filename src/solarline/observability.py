@@ -65,6 +65,19 @@ def metrics(store: Store, catalog: Any) -> dict[str, Any]:
         "SELECT COUNT(*) AS n, COALESCE(SUM(total_cents), 0) AS cents "
         "FROM invoice WHERE state IN ('issued', 'part_paid')"
     )
+    gauges = {
+        "new_leads": "SELECT COUNT(*) AS n FROM lead WHERE state = 'new'",
+        "open_opportunities": (
+            "SELECT COUNT(*) AS n FROM opportunity "
+            "WHERE state IN ('open', 'proposal', 'negotiation')"
+        ),
+        "active_tariff_plans": ("SELECT COUNT(*) AS n FROM tariff_plan WHERE state = 'active'"),
+        "failed_components": ("SELECT COUNT(*) AS n FROM asset_component WHERE state = 'failed'"),
+        "open_commitments": (
+            "SELECT COUNT(*) AS n FROM savings_commitment WHERE state = 'committed'"
+        ),
+    }
+    gauge_values = {name: int(store.aggregate(sql).get("n") or 0) for name, sql in gauges.items()}
     generation = store.aggregate(
         "SELECT COALESCE(SUM(energy_wh), 0) AS wh FROM meter_reading "
         "WHERE channel = 'generation' AND state IN ('recorded', 'verified')"
@@ -78,6 +91,7 @@ def metrics(store: Store, catalog: Any) -> dict[str, Any]:
         "unpaid_invoices": int(overdue.get("n") or 0),
         "unpaid_invoice_cents": int(overdue.get("cents") or 0),
         "generation_wh_total": int(generation.get("wh") or 0),
+        **gauge_values,
     }
 
 
@@ -100,6 +114,11 @@ def render_prometheus(values: dict[str, Any]) -> str:
         "unpaid_invoices",
         "unpaid_invoice_cents",
         "generation_wh_total",
+        "new_leads",
+        "open_opportunities",
+        "active_tariff_plans",
+        "failed_components",
+        "open_commitments",
     ):
         lines.append(f"# TYPE solarline_{key} gauge")
         lines.append(f"solarline_{key} {values[key]}")

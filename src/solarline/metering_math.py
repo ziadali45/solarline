@@ -39,7 +39,6 @@ __all__ = [
     "register_rollover_energy_wh",
 ]
 
-_FULL_BP = 10_000
 # Accuracy tests beyond half of full scale describe a broken meter,
 # not a drifting one, so signed errors are refused past this band.
 _MAX_ERROR_BP = 5_000
@@ -63,7 +62,7 @@ def meter_error_bp(measured_wh: int, true_wh: int) -> int | None:
         if measured_wh > 0:
             raise InputError("bad_value", "measured_wh given without true_wh to judge it against")
         return None
-    return (measured_wh - true_wh) * _FULL_BP // true_wh
+    return (measured_wh - true_wh) * validation.FULL_BP // true_wh
 
 
 def ct_ratio_corrected_wh(registered_wh: int, ct_primary_a: int, ct_secondary_a: int) -> int:
@@ -126,7 +125,7 @@ def reconciliation_difference_wh(metered_wh: int, submetered_wh: int, loss_bp: i
     validation.require_non_negative("metered_wh", metered_wh)
     validation.require_non_negative("submetered_wh", submetered_wh)
     validation.require_bp("loss_bp", loss_bp)
-    return metered_wh * (_FULL_BP - loss_bp) // _FULL_BP - submetered_wh
+    return metered_wh * (validation.FULL_BP - loss_bp) // validation.FULL_BP - submetered_wh
 
 
 def net_export_wh(export_wh: int, import_wh: int) -> int:
@@ -173,7 +172,7 @@ def check_meter_deviation_bp(main_wh: int, check_wh: int) -> int | None:
     validation.require_non_negative("check_wh", check_wh)
     if main_wh == 0 and check_wh == 0:
         return None
-    return (main_wh - check_wh) * 2 * _FULL_BP // (main_wh + check_wh)
+    return (main_wh - check_wh) * 2 * validation.FULL_BP // (main_wh + check_wh)
 
 
 def billing_determinant_wh(measured_wh: int, multiplier: int, adjustment_wh: int) -> int:
@@ -197,7 +196,13 @@ def loss_adjustment_factor_bp(line_loss_bp: int, transformer_loss_bp: int) -> in
     the reciprocal of the surviving share, always above 10_000 bp
     when any loss is present.
     """
-    validation.require_bp("line_loss_bp", line_loss_bp, maximum=_FULL_BP - 1)
-    validation.require_bp("transformer_loss_bp", transformer_loss_bp, maximum=_FULL_BP - 1)
-    surviving_bp = (_FULL_BP - line_loss_bp) * (_FULL_BP - transformer_loss_bp) // _FULL_BP
-    return _FULL_BP * _FULL_BP // surviving_bp
+    validation.require_bp("line_loss_bp", line_loss_bp, maximum=validation.FULL_BP - 1)
+    validation.require_bp(
+        "transformer_loss_bp", transformer_loss_bp, maximum=validation.FULL_BP - 1
+    )
+    surviving_bp = (
+        (validation.FULL_BP - line_loss_bp)
+        * (validation.FULL_BP - transformer_loss_bp)
+        // validation.FULL_BP
+    )
+    return validation.FULL_BP * validation.FULL_BP // surviving_bp

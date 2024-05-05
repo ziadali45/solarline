@@ -6,7 +6,9 @@ from typing import Any
 
 from solarline import (
     services,
+    services_assets,
     services_contracts,
+    services_crm,
     services_design,
     services_dispatch,
     services_fieldops,
@@ -14,6 +16,8 @@ from solarline import (
     services_procurement,
     services_returns,
     services_safety,
+    services_sweeps,
+    services_tariff,
 )
 
 # Service command -> (callable, namespace fields in call order). The actor
@@ -91,6 +95,57 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ),
     ),
     "expire-portal-access": (services_portal.expire_portal_access, ("as_of",)),
+    "qualify-lead": (services_crm.qualify_lead, ("lead_id", "minimum_score_bp")),
+    "convert-lead": (
+        services_crm.convert_lead,
+        (
+            "lead_id",
+            "customer_id",
+            "opportunity_id",
+            "value_cents",
+            "probability_bp",
+            "expected_close_on",
+        ),
+    ),
+    "complete-activity": (
+        services_crm.complete_activity,
+        ("activity_id", "completed_on", "outcome"),
+    ),
+    "win-opportunity": (services_crm.win_opportunity, ("opportunity_id",)),
+    "record-campaign-spend": (
+        services_crm.record_campaign_spend,
+        ("campaign_id", "amount_cents"),
+    ),
+    "complete-transfer": (services_assets.complete_transfer, ("transfer_id",)),
+    "complete-retirement": (services_assets.complete_retirement, ("retirement_id",)),
+    "issue-valuation": (services_assets.issue_valuation, ("valuation_id",)),
+    "replace-component": (
+        services_assets.replace_component,
+        ("component_id", "replacement_id"),
+    ),
+    "activate-plan": (services_tariff.activate_plan, ("plan_id",)),
+    "issue-run": (services_tariff.issue_run, ("run_id",)),
+    "commit-saving": (
+        services_tariff.commit_saving,
+        ("run_id", "commitment_id", "committed_saving_cents", "confidence_bp", "committed_on"),
+    ),
+    "measure-commitment": (
+        services_tariff.measure_commitment,
+        ("commitment_id", "measured_saving_cents", "measured_on"),
+    ),
+    "nurture-stale-leads": (
+        services_sweeps.nurture_stale_leads,
+        ("as_of", "stale_days"),
+    ),
+    "escalate-overdue-activities": (
+        services_sweeps.escalate_overdue_activities,
+        ("as_of",),
+    ),
+    "expire-tariff-plans": (services_sweeps.expire_tariff_plans, ("as_of",)),
+    "flag-components-past-life": (
+        services_sweeps.flag_components_past_life,
+        ("as_of",),
+    ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -180,6 +235,71 @@ _PARSER_SPECS: dict[
         ("site_id",),
     ),
     "expire-portal-access": ("expire lapsed portal grants", (), (), {}, ()),
+    "qualify-lead": ("qualify a lead by score", ("lead_id",), ("minimum_score_bp",), {}, ()),
+    "convert-lead": (
+        "convert lead to opportunity",
+        ("lead_id", "customer_id", "opportunity_id"),
+        ("value_cents", "probability_bp"),
+        {},
+        (),
+    ),
+    "complete-activity": ("complete a sales activity", ("activity_id",), (), {}, ()),
+    "win-opportunity": ("win a negotiating opportunity", ("opportunity_id",), (), {}, ()),
+    "record-campaign-spend": (
+        "record campaign spend",
+        ("campaign_id",),
+        ("amount_cents",),
+        {},
+        (),
+    ),
+    "complete-transfer": ("complete an asset transfer", ("transfer_id",), (), {}, ()),
+    "complete-retirement": ("complete an asset retirement", ("retirement_id",), (), {}, ()),
+    "issue-valuation": ("issue an asset valuation", ("valuation_id",), (), {}, ()),
+    "replace-component": (
+        "replace a failed component",
+        ("component_id", "replacement_id"),
+        (),
+        {},
+        (),
+    ),
+    "activate-plan": ("activate a tariff plan", ("plan_id",), (), {}, ()),
+    "issue-run": ("issue an optimisation run", ("run_id",), (), {}, ()),
+    "commit-saving": (
+        "commit to a modelled saving",
+        ("run_id", "commitment_id"),
+        ("committed_saving_cents", "confidence_bp"),
+        {},
+        (),
+    ),
+    "measure-commitment": (
+        "measure a savings commitment",
+        ("commitment_id",),
+        ("measured_saving_cents",),
+        {},
+        (),
+    ),
+    "nurture-stale-leads": (
+        "nurture stale new leads",
+        (),
+        ("stale_days",),
+        {},
+        (),
+    ),
+    "escalate-overdue-activities": (
+        "escalate overdue sales activities",
+        (),
+        (),
+        {},
+        (),
+    ),
+    "expire-tariff-plans": ("expire lapsed tariff plans", (), (), {}, ()),
+    "flag-components-past-life": (
+        "flag components past expected life",
+        (),
+        (),
+        {},
+        (),
+    ),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),

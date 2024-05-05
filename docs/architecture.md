@@ -71,6 +71,21 @@ apply uniformly:
   capacity and totals derive from catalogue unit prices.
 - `import_telemetry_csv` lands daily generation rows, reporting
   malformed rows by line and code instead of skipping them.
+- CRM services qualify and convert leads (creating or linking the
+  prospect customer), complete sales activities, win opportunities
+  and record campaign spend against budget.
+- Asset services complete origin-checked transfers, retire assets
+  out of the live register, issue superseding valuations and
+  replace degraded or failed components.
+- Tariff services activate plans with priced periods (superseding
+  the customer's previous active plan), issue optimisation runs
+  that beat their baseline, and judge savings commitments against
+  measured figures.
+- Sweeps nurture stale leads, escalate overdue activities, expire
+  lapsed tariff plans and flag components past expected life; each
+  is idempotent on re-run.
+- Terminal records refuse updates; derived totals are read-only;
+  import run ids come from a monotonic sequence, never a count.
 
 ## Diagnostics and reconciliation
 

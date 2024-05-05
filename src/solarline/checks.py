@@ -8,22 +8,17 @@ quoted subtotal after an edit.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Any
 
+from solarline.checks_round4 import CHECKS_ROUND4
+from solarline.checkspec import Check
 from solarline.store import Store
 from solarline.validation import parse_date
 
-
-@dataclass(frozen=True)
-class Check:
-    name: str
-    description: str
-    sql: str
-    needs_as_of: bool = False
+__all__ = ["CHECKS", "Check", "run_checks"]
 
 
-CHECKS: tuple[Check, ...] = (
+_CHECKS_CORE: tuple[Check, ...] = (
     Check(
         "quote_lines_vs_subtotal",
         "Included quote lines sum to the quote subtotal",
@@ -370,6 +365,9 @@ CHECKS: tuple[Check, ...] = (
         """,
     ),
 )
+
+
+CHECKS: tuple[Check, ...] = _CHECKS_CORE + CHECKS_ROUND4
 
 
 def run_checks(store: Store, as_of: str) -> dict[str, Any]:

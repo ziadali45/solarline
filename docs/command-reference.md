@@ -8,7 +8,67 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments.
+
+## asset_component
+
+States: in_service, degraded, failed, replaced, removed.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| kind | enum:module/inverter_board/fan/sensor/cable/mount | yes |
+| serial_number | text | no |
+| installed_on | date | yes |
+| expected_life_days | int | yes |
+| replacement_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## asset_retirement
+
+States: proposed, approved, completed, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| retired_on | date | yes |
+| method | enum:recycled/resold/scrapped/returned | yes |
+| residual_value_cents | cents | yes |
+| disposal_cost_cents | cents | yes |
+| certificate_reference | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## asset_transfer
+
+States: planned, in_transit, completed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| from_site_id | ref:site | yes |
+| to_site_id | ref:site | yes |
+| moved_on | date | yes |
+| reason | enum:redeploy/repair/upgrade/decommission | yes |
+| transport_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## asset_valuation
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| asset_id | ref:installed_asset | yes |
+| valuer_id | ref:staff | yes |
+| valued_on | date | yes |
+| book_value_cents | cents | yes |
+| market_value_cents | cents | yes |
+| basis | enum:cost/market/insurance/impairment | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## assignment
 
@@ -41,6 +101,22 @@ States: listed, preferred, discontinued, cancelled.
 | warranty_years | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## campaign
+
+States: draft, running, paused, completed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| channel | enum:search/social/referral/event/partner | yes |
+| budget_cents | cents | yes |
+| spent_cents | cents | yes |
+| target_leads | int | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## claim_assessment
 
@@ -329,6 +405,24 @@ States: draft, issued, part_paid, paid, overdue, void.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## lead
+
+States: new, qualified, nurture, converted, disqualified.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | no |
+| contact_name | text | yes |
+| email | text | yes |
+| source | enum:referral/web/campaign/partner/walk_in | yes |
+| estimated_capacity_w | int | yes |
+| score_bp | bp | yes |
+| owner_id | ref:staff | yes |
+| received_on | date | yes |
+| next_action_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## maintenance_plan
 
 States: active, paused, ended.
@@ -399,6 +493,39 @@ States: raised, acknowledged, cleared, escalated.
 | fault_ticket_id | ref:fault_ticket | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## opportunity
+
+States: open, proposal, negotiation, won, lost.
+
+| Field | Kind | Required |
+|---|---|---|
+| lead_id | ref:lead | yes |
+| customer_id | ref:customer | yes |
+| owner_id | ref:staff | yes |
+| value_cents | cents | yes |
+| probability_bp | bp | yes |
+| capacity_w | int | yes |
+| expected_close_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## optimisation_run
+
+States: draft, issued, accepted, rejected, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| plan_id | ref:tariff_plan | yes |
+| strategy | enum:load_shift/peak_shave/battery_arbitrage/export_cap | yes |
+| period_start | date | yes |
+| period_end | date | yes |
+| baseline_cost_cents | int | yes |
+| optimised_cost_cents | int | yes |
+| shifted_wh | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## panel_model
 
@@ -653,6 +780,38 @@ States: draft, active, closed, revoked.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## sales_activity
+
+States: planned, done, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| opportunity_id | ref:opportunity | no |
+| lead_id | ref:lead | no |
+| owner_id | ref:staff | yes |
+| kind | enum:call/email/meeting/site_visit | yes |
+| due_on | date | yes |
+| completed_on | date | no |
+| outcome | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## savings_commitment
+
+States: committed, measured, met, missed, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| run_id | ref:optimisation_run | yes |
+| customer_id | ref:customer | yes |
+| committed_saving_cents | cents | yes |
+| measured_saving_cents | cents | no |
+| confidence_bp | bp | yes |
+| committed_on | date | yes |
+| measured_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## service_contract
 
 States: draft, active, suspended, expired, terminated, cancelled.
@@ -792,6 +951,36 @@ States: draft, complete, approved, superseded, cancelled.
 | notes | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tariff_period
+
+States: draft, active, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| plan_id | ref:tariff_plan | yes |
+| window | enum:peak/shoulder/offpeak/super_offpeak | yes |
+| starts_minute | int | yes |
+| ends_minute | int | yes |
+| import_price_cents_per_kwh | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## tariff_plan
+
+States: draft, active, superseded, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| supplier_name | text | yes |
+| plan_code | text | yes |
+| standing_charge_cents_per_day | cents | yes |
+| export_price_cents_per_kwh | cents | yes |
+| valid_from | date | yes |
+| valid_until | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## task
 

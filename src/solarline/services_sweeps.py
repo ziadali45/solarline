@@ -1,0 +1,107 @@
+"""Scheduled sweeps: stale leads, overdue work, expiry and ageing.
+
+Each sweep is idempotent: re-running it on the same date changes
+nothing twice, because transitions move records out of the swept
+state and generated tasks carry deterministic ids that are skipped
+when they already exist.  Counts report what this run changed.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import Any
+
+from solarline import audit, permissions
+from solarline.engine import Engine
+from solarline.validation import parse_date, require_non_negative
+
+Sweep = dict[str, Any]
+
+
+def _open_task(engine: Engine, task_id: str, title: str, due_on: str, actor: str) -> bool:
+    if engine.store.fetch("task", task_id) is not None:
+        return False
+    engine.create(
+        "task",
+        task_id,
+        {"title": title, "due_on": due_on, "priority": "high"},
+        actor,
+    )
+    return True
+
+
+def nurture_stale_leads(engine: Engine, as_of: str, stale_days: int, actor: str) -> Sweep:
+    """Move untouched new leads whose next action is long overdue."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "commercial.manage")
+    require_non_negative("stale_days", stale_days)
+    day = parse_date("as_of", as_of)
+    cutoff = (date.fromisoformat(day) - timedelta(days=stale_days)).isoformat()
+    with engine.store.transaction():
+        stale = engine.store.query(
+            "SELECT id FROM lead WHERE state = 'new' AND next_action_on < ? "
+            "ORDER BY next_action_on, id",
+            (cutoff,),
+        )
+        for row in stale:
+            engine.transition("lead", str(row["id"]), "nurture", actor)
+    return {"as_of": day, "cutoff": cutoff, "nurtured": len(stale)}
+
+
+def escalate_overdue_activities(engine: Engine, as_of: str, actor: str) -> Sweep:
+    """Open one escalation task per overdue planned sales activity."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "commercial.manage")
+    day = parse_date("as_of", as_of)
+    with engine.store.transaction():
+        overdue = engine.store.query(
+            "SELECT id, kind, owner_id, due_on FROM sales_activity "
+            "WHERE state = 'planned' AND due_on < ? ORDER BY due_on, id",
+            (day,),
+        )
+        opened = 0
+        for row in overdue:
+            title = (
+                f"Overdue {row['kind']} activity {row['id']} "
+                f"for {row['owner_id']} due {row['due_on']}"
+            )
+            if _open_task(engine, f"esc-{row['id']}", title, day, actor):
+                opened += 1
+    return {"as_of": day, "overdue": len(overdue), "tasks_opened": opened}
+
+
+def expire_tariff_plans(engine: Engine, as_of: str, actor: str) -> Sweep:
+    """Expire active tariff plans past their validity end."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "commercial.manage")
+    day = parse_date("as_of", as_of)
+    with engine.store.transaction():
+        lapsed = engine.store.query(
+            "SELECT id FROM tariff_plan WHERE state = 'active' "
+            "AND valid_until < ? ORDER BY valid_until, id",
+            (day,),
+        )
+        for row in lapsed:
+            engine.transition("tariff_plan", str(row["id"]), "expired", actor)
+    return {"as_of": day, "expired": len(lapsed)}
+
+
+def flag_components_past_life(engine: Engine, as_of: str, actor: str) -> Sweep:
+    """Open replacement tasks for live components past expected life."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "ops.manage")
+    day = parse_date("as_of", as_of)
+    with engine.store.transaction():
+        aged = engine.store.query(
+            "SELECT id, asset_id, kind FROM asset_component "
+            "WHERE state IN ('in_service', 'degraded') "
+            "AND date(installed_on, '+' || expected_life_days || ' days') < ? "
+            "ORDER BY installed_on, id",
+            (day,),
+        )
+        opened = 0
+        for row in aged:
+            title = f"Component {row['id']} ({row['kind']}) on {row['asset_id']} past expected life"
+            if _open_task(engine, f"life-{row['id']}", title, day, actor):
+                opened += 1
+    return {"as_of": day, "past_life": len(aged), "tasks_opened": opened}

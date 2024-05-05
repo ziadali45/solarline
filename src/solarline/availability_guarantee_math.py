@@ -38,7 +38,6 @@ __all__ = [
     "termination_threshold_distance_bp",
 ]
 
-_FULL_BP = 10_000
 _MONTHS_PER_YEAR = 12
 # A trend steeper than this per period is a data break, not a trend.
 _MAX_TREND_BP = 5_000
@@ -82,7 +81,7 @@ def liquidated_damages_cap_cents(
     No shortfall means no damages; beyond the cap the contract,
     not the arithmetic, decides what else happens.
     """
-    validation.require_range("shortfall_bp", shortfall_bp, -_FULL_BP, _FULL_BP)
+    validation.require_range("shortfall_bp", shortfall_bp, -validation.FULL_BP, validation.FULL_BP)
     validation.require_positive("damages_per_bp_cents", damages_per_bp_cents)
     validation.require_non_negative("cap_cents", cap_cents)
     if shortfall_bp <= 0:
@@ -190,7 +189,9 @@ def guarantee_reserve_cents(annual_fee_cents: int, reserve_bp: int, months: int)
     validation.require_non_negative("annual_fee_cents", annual_fee_cents)
     validation.require_bp("reserve_bp", reserve_bp)
     validation.require_range("months", months, 1, _MONTHS_PER_YEAR)
-    return validation.ceil_div(annual_fee_cents * reserve_bp * months, _FULL_BP * _MONTHS_PER_YEAR)
+    return validation.ceil_div(
+        annual_fee_cents * reserve_bp * months, validation.FULL_BP * _MONTHS_PER_YEAR
+    )
 
 
 def cure_period_days(shortfall_bp: int, recovery_bp_per_day: int) -> int:
@@ -199,7 +200,7 @@ def cure_period_days(shortfall_bp: int, recovery_bp_per_day: int) -> int:
     Part-days round up because the guarantee is only met once
     the full shortfall is recovered; no shortfall needs no cure.
     """
-    validation.require_range("shortfall_bp", shortfall_bp, -_FULL_BP, _FULL_BP)
+    validation.require_range("shortfall_bp", shortfall_bp, -validation.FULL_BP, validation.FULL_BP)
     validation.require_positive("recovery_bp_per_day", recovery_bp_per_day)
     if shortfall_bp <= 0:
         return 0

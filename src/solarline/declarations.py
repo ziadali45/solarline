@@ -126,6 +126,25 @@ class Entity:
     def allowed_from(self, state: str) -> tuple[str, ...]:
         return self.transitions.get(state, ())
 
+    @property
+    def terminal_states(self) -> tuple[str, ...]:
+        """States a declared lifecycle cannot leave.
+
+        Only entities that declare transitions have terminal states:
+        a descriptive record with no lifecycle stays editable, while
+        a finished or cancelled record is frozen against updates.
+        """
+        if not self.transitions:
+            return ()
+        return tuple(
+            state
+            for state in self.states
+            if state != self.initial_state and not self.allowed_from(state)
+        )
+
+    def is_terminal(self, state: str) -> bool:
+        return state in self.terminal_states
+
     def columns(self) -> tuple[str, ...]:
         base = ("id", "state")
         declared = tuple(item.name for item in self.fields)
