@@ -30,7 +30,6 @@ __all__ = [
     "section_loss_bp",
 ]
 
-_FULL_BP = 10_000
 _MAX_THICKNESS_UM = 100_000
 _MAX_RUST_GRADE = 5
 _MAX_SERVICE_YEARS = 50
@@ -83,7 +82,7 @@ def galvanic_risk_index(
     gap_mv = cathode_potential_mv - anode_potential_mv
     if gap_mv < 0:
         raise InputError("bad_value", "cathode_potential_mv must not be below anode_potential_mv")
-    return gap_mv * cathode_area_ratio_bp // (_FULL_BP * 10)
+    return gap_mv * cathode_area_ratio_bp // (validation.FULL_BP * 10)
 
 
 def salt_deposition_class(deposition_mg_per_m2_day: int) -> int:
@@ -115,8 +114,8 @@ def repaint_interval_years(
         raise InputError(
             "bad_value", "coating_um must exceed target_minimum_um to plan an interval"
         )
-    spendable_um = (coating_um - target_minimum_um) * (_FULL_BP - safety_bp)
-    return spendable_um // (_FULL_BP * loss_um_per_year)
+    spendable_um = (coating_um - target_minimum_um) * (validation.FULL_BP - safety_bp)
+    return spendable_um // (validation.FULL_BP * loss_um_per_year)
 
 
 def section_loss_bp(original_um: int, remaining_um: int) -> int | None:
@@ -144,7 +143,7 @@ def cathodic_protection_current_ma(
     validation.require_range("current_density_ma_per_m2", current_density_ma_per_m2, 0, 500)
     validation.require_bp("coating_breakdown_bp", coating_breakdown_bp)
     bare_demand = protected_area_m2 * current_density_ma_per_m2
-    return bare_demand * coating_breakdown_bp // _FULL_BP
+    return bare_demand * coating_breakdown_bp // validation.FULL_BP
 
 
 def rust_grade_after_years(initial_grade: int, years: int, progression_bp_per_year: int) -> int:
@@ -156,7 +155,7 @@ def rust_grade_after_years(initial_grade: int, years: int, progression_bp_per_ye
     validation.require_range("initial_grade", initial_grade, 0, _MAX_RUST_GRADE)
     validation.require_range("years", years, 0, _MAX_SERVICE_YEARS)
     validation.require_bp("progression_bp_per_year", progression_bp_per_year)
-    grade = initial_grade + years * progression_bp_per_year // _FULL_BP
+    grade = initial_grade + years * progression_bp_per_year // validation.FULL_BP
     if grade > _MAX_RUST_GRADE:
         raise InputError("bad_value", "projected rust grade exceeds the 0-5 scale")
     return grade
@@ -175,7 +174,9 @@ def fastener_replacement_count(
     validation.require_range("years", years, 0, _MAX_SERVICE_YEARS)
     survivors = total_fasteners
     for _year in range(years):
-        survivors = survivors * (_FULL_BP - failure_rate_bp_per_year) // _FULL_BP
+        survivors = (
+            survivors * (validation.FULL_BP - failure_rate_bp_per_year) // validation.FULL_BP
+        )
     return total_fasteners - survivors
 
 

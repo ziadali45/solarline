@@ -38,7 +38,6 @@ __all__ = [
     "support_ticket_deflection_value_cents",
 ]
 
-_FULL_BP = 10_000
 _MB_PER_GB = 1_024
 # A lag beyond a leap year of minutes is a broken clock, not staleness.
 _MAX_LAG_MINUTES = 527_040
@@ -199,7 +198,7 @@ def export_row_limit_headroom_bp(rows_used: int, row_limit: int) -> int | None:
         if rows_used > 0:
             raise InputError("bad_value", "rows_used given without a row_limit")
         return None
-    return (row_limit - rows_used) * _FULL_BP // row_limit
+    return (row_limit - rows_used) * validation.FULL_BP // row_limit
 
 
 def session_error_rate_bp(error_events: int, sessions: int, tolerated_bp: int) -> int | None:
@@ -211,12 +210,12 @@ def session_error_rate_bp(error_events: int, sessions: int, tolerated_bp: int) -
     """
     validation.require_non_negative("error_events", error_events)
     validation.require_non_negative("sessions", sessions)
-    validation.require_bp("tolerated_bp", tolerated_bp, maximum=2 * _FULL_BP)
+    validation.require_bp("tolerated_bp", tolerated_bp, maximum=2 * validation.FULL_BP)
     if sessions == 0:
         if error_events > 0:
             raise InputError("bad_value", "error_events given without sessions")
         return None
-    rate_bp = error_events * _FULL_BP // sessions
+    rate_bp = error_events * validation.FULL_BP // sessions
     if rate_bp > tolerated_bp:
         raise InputError("bad_value", "session error rate exceeds tolerated_bp")
     return rate_bp

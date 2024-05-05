@@ -50,7 +50,6 @@ __all__ = [
     "surge_arrester_uc_mv",
 ]
 
-_FULL_BP = 10_000
 # pi to the precision integer arithmetic needs, as 355/113.
 _PI_NUMERATOR = 355
 _PI_DENOMINATOR = 113
@@ -129,7 +128,7 @@ def lightning_risk_index_bp(
     """
     validation.require_non_negative("expected_micro_per_year", expected_micro_per_year)
     validation.require_positive("tolerable_micro_per_year", tolerable_micro_per_year)
-    return expected_micro_per_year * _FULL_BP // tolerable_micro_per_year
+    return expected_micro_per_year * validation.FULL_BP // tolerable_micro_per_year
 
 
 def surge_arrester_uc_mv(system_voltage_mv: int, margin_bp: int) -> int:
@@ -147,7 +146,9 @@ def surge_arrester_uc_mv(system_voltage_mv: int, margin_bp: int) -> int:
     """
     validation.require_positive("system_voltage_mv", system_voltage_mv)
     validation.require_bp("margin_bp", margin_bp, maximum=5_000)
-    return validation.ceil_div(system_voltage_mv * (_FULL_BP + margin_bp), _FULL_BP)
+    return validation.ceil_div(
+        system_voltage_mv * (validation.FULL_BP + margin_bp), validation.FULL_BP
+    )
 
 
 def surge_arrester_energy_rating_joules(
@@ -199,7 +200,7 @@ def separation_distance_mm(
     validation.require_positive("kc_bp", kc_bp)
     validation.require_positive("km_bp", km_bp)
     validation.require_bp("km_bp", km_bp)
-    if ki_bp > _FULL_BP:
+    if ki_bp > validation.FULL_BP:
         raise InputError("bad_value", "ki_bp must not exceed 10000 bp")
     numerator = conductor_length_mm * ki_bp * kc_bp
-    return validation.ceil_div(numerator, _FULL_BP * km_bp)
+    return validation.ceil_div(numerator, validation.FULL_BP * km_bp)

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from solarline import (
+    catalog_asset_registry,
     catalog_assets,
     catalog_billing,
     catalog_commissioning,
     catalog_contracts,
+    catalog_crm,
     catalog_dataops,
     catalog_dispatch,
     catalog_equipment,
@@ -24,8 +26,10 @@ from solarline import (
     catalog_safety,
     catalog_stock,
     catalog_survey,
+    catalog_tariff,
     catalog_warranty,
     invariants,
+    invariants_round4,
 )
 from solarline.engine import Catalog
 
@@ -52,6 +56,9 @@ AREAS = (
     catalog_dataops,
     catalog_fieldops,
     catalog_portal,
+    catalog_crm,
+    catalog_asset_registry,
+    catalog_tariff,
 )
 
 
@@ -62,4 +69,5 @@ def build_catalog() -> Catalog:
             catalog.register(entity)
     catalog_people.register_hooks(catalog)
     invariants.register(catalog)
+    invariants_round4.register(catalog)
     return catalog

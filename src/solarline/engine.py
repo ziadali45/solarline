@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from solarline import audit, permissions
+from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.declarations import Entity, Field
 from solarline.errors import (
     ConflictError,
@@ -118,9 +119,12 @@ def parse_values(entity: Entity, raw: Mapping[str, str], *, partial: bool) -> di
 class Engine:
     """Record operations bound to one store and catalog."""
 
-    def __init__(self, store: Store, catalog: Catalog) -> None:
+    def __init__(
+        self, store: Store, catalog: Catalog, config: DomainConfig = DEFAULT_CONFIG
+    ) -> None:
         self.store = store
         self.catalog = catalog
+        self.config = config
 
     def _check_refs(self, entity: Entity, values: Mapping[str, Any]) -> None:
         """Batch reference checks: one query per target table."""
@@ -191,7 +195,12 @@ class Engine:
             if name in entity.readonly_fields:
                 raise RefusalError("readonly_field", f"{name} cannot be updated")
         with self.store.transaction():
-            self.store.fetch_required(entity.table, record_id)
+            current = self.store.fetch_required(entity.table, record_id)
+            if entity.is_terminal(str(current["state"])):
+                raise RefusalError(
+                    "terminal_state",
+                    f"{entity.name} {record_id} is {current['state']} and cannot be updated",
+                )
             self._check_refs(entity, values)
             self._check_unique(entity, values, exclude_id=record_id)
             values["updated_at"] = audit.now_iso()

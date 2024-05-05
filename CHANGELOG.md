@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.4.0
+
+- CRM pipeline (leads, opportunities, sales activities, campaigns)
+  with qualify, convert, win and campaign-spend workflows.
+- Asset registry (components, transfers, retirements, valuations)
+  with origin-checked transfers and superseding valuations.
+- Tariff optimisation (plans, priced periods, optimisation runs,
+  savings commitments) with single-active-plan supersession.
+- Idempotent sweeps for stale leads, overdue activities, lapsed
+  tariff plans and components past expected life; diary covers CRM
+  and tariff deadlines.
+- Injected domain configuration for cold-Voc, DC/AC ratio and
+  export price; terminal-state update guard; monotonic id
+  sequences replacing count-based import run ids.
+- Reporting books expanded to 54 and reconciliation checks to 44.
+
 ## 0.3.0
 
 - Returns logistics with claim assessments, battery dispatch

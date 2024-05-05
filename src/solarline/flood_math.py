@@ -35,7 +35,6 @@ __all__ = [
     "scour_depth_proxy_mm",
 ]
 
-_FULL_BP = 10_000
 _MAX_HORIZON_YEARS = 100
 _MAX_RETURN_PERIOD_YEARS = 10_000
 
@@ -107,7 +106,9 @@ def flood_return_period_risk_bp(return_period_years: int, horizon_years: int) ->
     )
     validation.require_range("horizon_years", horizon_years, 0, _MAX_HORIZON_YEARS)
     escape_share = (return_period_years - 1) ** horizon_years
-    return int(_FULL_BP - _FULL_BP * escape_share // return_period_years**horizon_years)
+    return int(
+        validation.FULL_BP - validation.FULL_BP * escape_share // return_period_years**horizon_years
+    )
 
 
 def cable_trench_water_ingress_litres(
@@ -151,7 +152,7 @@ def flood_insurance_premium_cents(
     validation.require_bp("elevation_credit_bp", elevation_credit_bp)
     if elevation_credit_bp > premium_rate_bp:
         raise InputError("bad_value", "elevation_credit_bp must not exceed premium_rate_bp")
-    return insured_value_cents * (premium_rate_bp - elevation_credit_bp) // _FULL_BP
+    return insured_value_cents * (premium_rate_bp - elevation_credit_bp) // validation.FULL_BP
 
 
 def elevation_certificate_margin_mm(
