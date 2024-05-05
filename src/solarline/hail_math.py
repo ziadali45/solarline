@@ -36,7 +36,6 @@ __all__ = [
     "tracker_stow_time_seconds",
 ]
 
-_FULL_BP = 10_000
 _MAX_STONE_MM = 150
 _MAX_FALL_SPEED_M_PER_S = 60
 _MAX_TRACKER_TRAVEL_DEGREES = 90
@@ -64,7 +63,7 @@ def module_hail_rating_margin_bp(rated_diameter_mm: int, stone_diameter_mm: int)
     """
     validation.require_positive("rated_diameter_mm", rated_diameter_mm)
     validation.require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
-    return (rated_diameter_mm - stone_diameter_mm) * _FULL_BP // rated_diameter_mm
+    return (rated_diameter_mm - stone_diameter_mm) * validation.FULL_BP // rated_diameter_mm
 
 
 def hail_loss_bp(damaged_modules: int, total_modules: int) -> int | None:
@@ -104,7 +103,7 @@ def hail_claim_reserve_cents(
     validation.require_non_negative("expected_damage_cents", expected_damage_cents)
     validation.require_bp("confidence_bp", confidence_bp)
     validation.require_non_negative("deductible_cents", deductible_cents)
-    return expected_damage_cents * confidence_bp // _FULL_BP - deductible_cents
+    return expected_damage_cents * confidence_bp // validation.FULL_BP - deductible_cents
 
 
 def panel_crack_probability_proxy_bp(stone_diameter_mm: int, rated_diameter_mm: int) -> int:
@@ -118,7 +117,7 @@ def panel_crack_probability_proxy_bp(stone_diameter_mm: int, rated_diameter_mm: 
     validation.require_range("stone_diameter_mm", stone_diameter_mm, 0, _MAX_STONE_MM)
     validation.require_positive("rated_diameter_mm", rated_diameter_mm)
     stone_sq = stone_diameter_mm * stone_diameter_mm
-    return _FULL_BP * stone_sq // (stone_sq + rated_diameter_mm * rated_diameter_mm)
+    return validation.FULL_BP * stone_sq // (stone_sq + rated_diameter_mm * rated_diameter_mm)
 
 
 def hail_netting_cost_benefit_cents(
@@ -162,7 +161,7 @@ def deductible_after_hail_cents(insured_value_cents: int, deductible_bp: int) ->
     """
     validation.require_non_negative("insured_value_cents", insured_value_cents)
     validation.require_bp("deductible_bp", deductible_bp)
-    return insured_value_cents * deductible_bp // _FULL_BP
+    return insured_value_cents * deductible_bp // validation.FULL_BP
 
 
 def hail_inspection_sample_modules(total_modules: int, sample_bp: int, minimum_sample: int) -> int:
@@ -177,7 +176,7 @@ def hail_inspection_sample_modules(total_modules: int, sample_bp: int, minimum_s
     validation.require_non_negative("minimum_sample", minimum_sample)
     if minimum_sample > total_modules:
         raise InputError("bad_value", "minimum_sample must not exceed total_modules")
-    sampled = validation.ceil_div(total_modules * sample_bp, _FULL_BP)
+    sampled = validation.ceil_div(total_modules * sample_bp, validation.FULL_BP)
     return max(sampled, minimum_sample)
 
 

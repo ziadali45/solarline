@@ -54,8 +54,11 @@ sidecars, then audits the restore in the restored database.
    last verified backup before writing.
 2. `solarline check --as-of <today>` — reconciliation. Exit 1
    names the drifting records; fix the records, never the check.
-3. `solarline overdue-invoices --as-of <today>` and
-   `solarline expire --as-of <today>` — audited sweeps.
+3. Audited sweeps: `overdue-invoices`, `expire`,
+   `nurture-stale-leads --stale-days 14`,
+   `escalate-overdue-activities`, `expire-tariff-plans` and
+   `flag-components-past-life`, each with `--as-of <today>`.
+   Sweeps are idempotent; a re-run reporting zero is healthy.
 4. `solarline report diary` — everything due, across areas.
 5. `solarline backup <path>` — owner-only copy, integrity-checked.
    Backup and restore require the staff-manage seat once the
@@ -71,3 +74,11 @@ sidecars, then audits the restore in the restored database.
   and duplicate ids fail their own row only.
 - String overvoltage refusal: the message carries cold Voc and the
   inverter limit; shorten the string or choose another inverter.
+- `plan_without_periods`: activate a priced tariff period before
+  activating its plan; the previous active plan is superseded only
+  once the new plan can stand.
+- `commitment_exceeds_model`: a savings commitment cannot promise
+  more than its optimisation run modelled; re-issue the run or
+  lower the commitment.
+- `terminal_state`: paid or void records refuse updates; raise a
+  correcting record instead of editing history.

@@ -17,7 +17,7 @@ class FakeVault:
     def read_secret_version(self, path: str) -> dict[str, Any]:
         self.paths.append(path)
         if self.fail:
-            raise RuntimeError("connection refused")
+            raise OSError("connection refused")
         return {"data": {"data": self.data}}
 
 

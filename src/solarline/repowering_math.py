@@ -38,7 +38,6 @@ __all__ = [
     "yield_uplift_payback_days",
 ]
 
-_FULL_BP = 10_000
 _WH_PER_KWH = 1_000
 _GRAMS_PER_KG = 1_000
 _DAYS_PER_YEAR = 365
@@ -59,7 +58,7 @@ def repowering_gain_bp(old_capacity_w: int, new_capacity_w: int) -> int | None:
         if new_capacity_w > 0:
             raise InputError("bad_value", "new_capacity_w given without an old plant")
         return None
-    return (new_capacity_w - old_capacity_w) * _FULL_BP // old_capacity_w
+    return (new_capacity_w - old_capacity_w) * validation.FULL_BP // old_capacity_w
 
 
 def module_replacement_economics_cents(
@@ -96,7 +95,9 @@ def inverter_upsizing_headroom_w(
     validation.require_non_negative("inverter_capacity_w", inverter_capacity_w)
     validation.require_positive("array_peak_w", array_peak_w)
     validation.require_bp("headroom_bp", headroom_bp)
-    required_w = validation.ceil_div(array_peak_w * (_FULL_BP + headroom_bp), _FULL_BP)
+    required_w = validation.ceil_div(
+        array_peak_w * (validation.FULL_BP + headroom_bp), validation.FULL_BP
+    )
     return inverter_capacity_w - required_w
 
 
@@ -171,7 +172,7 @@ def stranded_asset_write_down_cents(
     validation.require_non_negative("book_value_cents", book_value_cents)
     validation.require_bp("unamortised_bp", unamortised_bp)
     validation.require_non_negative("salvage_value_cents", salvage_value_cents)
-    stranded = book_value_cents * unamortised_bp // _FULL_BP
+    stranded = book_value_cents * unamortised_bp // validation.FULL_BP
     return stranded - salvage_value_cents
 
 
@@ -186,7 +187,7 @@ def permit_amendment_threshold_headroom_w(
     validation.require_positive("old_capacity_w", old_capacity_w)
     validation.require_non_negative("new_capacity_w", new_capacity_w)
     validation.require_bp("threshold_bp", threshold_bp)
-    allowed_increase_w = old_capacity_w * threshold_bp // _FULL_BP
+    allowed_increase_w = old_capacity_w * threshold_bp // validation.FULL_BP
     return allowed_increase_w - (new_capacity_w - old_capacity_w)
 
 
@@ -228,7 +229,7 @@ def capacity_increase_limit_w(
     connection agreement permits.
     """
     validation.require_positive("existing_capacity_w", existing_capacity_w)
-    validation.require_bp("limit_bp", limit_bp, maximum=2 * _FULL_BP)
+    validation.require_bp("limit_bp", limit_bp, maximum=2 * validation.FULL_BP)
     validation.require_non_negative("proposed_capacity_w", proposed_capacity_w)
-    limit_w = existing_capacity_w * (_FULL_BP + limit_bp) // _FULL_BP
+    limit_w = existing_capacity_w * (validation.FULL_BP + limit_bp) // validation.FULL_BP
     return limit_w - proposed_capacity_w
