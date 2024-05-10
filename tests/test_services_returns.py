@@ -12,6 +12,13 @@ def _seed_rma(engine: Engine) -> None:
     seed_warranty_rma(engine)
 
 
+def _ship(engine: Engine) -> dict[str, object]:
+    """The standard FastFreight shipment both ship cases attempt."""
+    return services_returns.ship_rma(
+        engine, "rma1", "ship1", "FastFreight", "FF-100", "2027-04-05", "2027-04-09", 4500, "boss"
+    )
+
+
 def test_approve_ship_settle_round_trip(seeded_engine: Engine) -> None:
     _seed_rma(seeded_engine)
     make_claim_assessment(seeded_engine)
@@ -19,17 +26,7 @@ def test_approve_ship_settle_round_trip(seeded_engine: Engine) -> None:
     approved = services_returns.approve_rma(seeded_engine, "rma1", "ca1", "boss")
     assert approved["state"] == "approved"
     assert seeded_engine.show("warranty", "w1", "boss")["state"] == "claim_open"
-    shipment = services_returns.ship_rma(
-        seeded_engine,
-        "rma1",
-        "ship1",
-        "FastFreight",
-        "FF-100",
-        "2027-04-05",
-        "2027-04-09",
-        4500,
-        "boss",
-    )
+    shipment = _ship(seeded_engine)
     assert shipment["freight_cents"] == 4500
     assert seeded_engine.show("rma", "rma1", "boss")["state"] == "shipped"
     seeded_engine.transition("rma", "rma1", "replaced", "boss")
@@ -62,17 +59,7 @@ def test_draft_assessment_refused(seeded_engine: Engine) -> None:
 def test_ship_requires_approval(seeded_engine: Engine) -> None:
     _seed_rma(seeded_engine)
     with pytest.raises(RefusalError) as caught:
-        services_returns.ship_rma(
-            seeded_engine,
-            "rma1",
-            "ship1",
-            "FastFreight",
-            "FF-100",
-            "2027-04-05",
-            "2027-04-09",
-            4500,
-            "boss",
-        )
+        _ship(seeded_engine)
     assert caught.value.code == "rma_not_approved"
 
 
