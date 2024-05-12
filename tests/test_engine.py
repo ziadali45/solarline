@@ -6,7 +6,7 @@ from solarline import audit
 from solarline.engine import Engine
 from solarline.errors import InputError, PermissionDeniedError, RefusalError
 from solarline.store import Store
-from tests.conftest import create, make_admin, make_staff_member, make_task
+from tests.conftest import create, make_admin, make_panel, make_staff_member, make_task
 
 
 def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
@@ -89,21 +89,7 @@ def test_seat_enforcement_by_discipline(engine: Engine) -> None:
             credit_limit_cents="0",
         )
     with pytest.raises(PermissionDeniedError):
-        create(
-            engine,
-            "panel_model",
-            "p1",
-            actor="fin",
-            manufacturer="Helios",
-            model_code="H-1",
-            watt_peak="550",
-            area_cm2="22700",
-            efficiency_bp="2130",
-            voc_mv="49800",
-            isc_ma="13900",
-            unit_price_cents="120.00",
-            warranty_years="25",
-        )
+        make_panel(engine, "p1", actor="fin", model_code="H-1")
 
 
 def test_transition_unknown_state(engine: Engine) -> None:

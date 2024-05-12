@@ -23,20 +23,7 @@ def test_model_code_unique(engine: Engine) -> None:
     make_admin(engine)
     make_panel(engine)
     with pytest.raises(ConflictError):
-        create(
-            engine,
-            "panel_model",
-            "p550b",
-            manufacturer="Helios",
-            model_code="H-550",
-            watt_peak="550",
-            area_cm2="22700",
-            efficiency_bp="2130",
-            voc_mv="49800",
-            isc_ma="13900",
-            unit_price_cents="120.00",
-            warranty_years="25",
-        )
+        make_panel(engine, "p550b")  # same model_code as the seeded panel
 
 
 def test_efficiency_bp_bounded(engine: Engine) -> None:
