@@ -5,6 +5,19 @@ import pytest
 from tests.conftest import RunCli, cli_create_attempt, seed_cli
 
 
+_ACCEPT_QUOTE = (
+    "accept-quote",
+    "q1",
+    "pr1",
+    "--manager-id",
+    "boss",
+    "--planned-start",
+    "2027-02-01",
+    "--planned-finish",
+    "2027-02-12",
+)
+
+
 @pytest.fixture()
 def seeded(run_cli: RunCli) -> RunCli:
     seed_cli(run_cli)
@@ -104,30 +117,10 @@ def test_json_error_shape(seeded: RunCli) -> None:
 def test_accept_quote_service_command(seeded: RunCli) -> None:
     cli_create_attempt(seeded, "site", "site1")
     cli_create_attempt(seeded, "quote", "q1", discount_bp="0", tax_bp="0", total_cents="10000.00")
-    code, _, err = seeded(
-        "accept-quote",
-        "q1",
-        "pr1",
-        "--manager-id",
-        "boss",
-        "--planned-start",
-        "2027-02-01",
-        "--planned-finish",
-        "2027-02-12",
-    )
+    code, _, err = seeded(*_ACCEPT_QUOTE)
     assert code == 1
     assert "quote_not_sent" in err
     seeded("quote", "transition", "q1", "--to", "sent")
-    code, out, _ = seeded(
-        "accept-quote",
-        "q1",
-        "pr1",
-        "--manager-id",
-        "boss",
-        "--planned-start",
-        "2027-02-01",
-        "--planned-finish",
-        "2027-02-12",
-    )
+    code, out, _ = seeded(*_ACCEPT_QUOTE)
     assert code == 0
     assert "id=pr1" in out
