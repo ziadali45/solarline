@@ -704,6 +704,37 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "error_code": "schema_violation",
         "detail": "email: not an email",
     },
+    "energy_community": {
+        "name": "Riverside Solar Cooperative",
+        "region": "south",
+        "legal_form": "cooperative",
+        "capacity_w": "250000",
+        "share_price_cents": "250.00",
+        "founded_on": "2026-06-01",
+    },
+    "community_member": {
+        "community_id": "comm1",
+        "customer_id": "acme",
+        "shares": "10",
+        "allocation_bp": "400",
+        "joined_on": "2026-07-01",
+    },
+    "allocation_period": {
+        "community_id": "comm1",
+        "period_start": "2027-03-01",
+        "period_end": "2027-03-31",
+        "generated_wh": "18000000",
+        "allocated_wh": "17100000",
+        "price_cents_per_kwh": "0.14",
+    },
+    "member_bill": {
+        "member_id": "member1",
+        "period_id": "alloc1",
+        "energy_wh": "684000",
+        "amount_cents": "95.76",
+        "issued_on": "2027-04-05",
+        "due_on": "2027-04-19",
+    },
 }
 
 
@@ -782,6 +813,10 @@ _SEED_IDS = {
     "tariff_period": "per1",
     "optimisation_run": "opt1",
     "savings_commitment": "save1",
+    "energy_community": "comm1",
+    "community_member": "member1",
+    "allocation_period": "alloc1",
+    "member_bill": "mbill1",
 }
 
 

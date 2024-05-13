@@ -7,6 +7,7 @@ from solarline import (
     catalog_assets,
     catalog_billing,
     catalog_commissioning,
+    catalog_community,
     catalog_contracts,
     catalog_crm,
     catalog_dataops,
@@ -59,6 +60,7 @@ AREAS = (
     catalog_crm,
     catalog_asset_registry,
     catalog_tariff,
+    catalog_community,
 )
 
 
