@@ -52,4 +52,43 @@ MIGRATIONS_ROUND5: list[Migration] = [
             ),
         ),
     ),
+    (
+        29,
+        (
+            entity_table(
+                "charge_point",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "code TEXT NOT NULL,\n        "
+                "rated_w INTEGER NOT NULL,\n        "
+                "connector TEXT NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "charging_session",
+                "charge_point_id TEXT NOT NULL REFERENCES charge_point(id),\n        "
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "started_on TEXT NOT NULL,\n        "
+                "energy_wh INTEGER NOT NULL,\n        "
+                "idle_minutes INTEGER NOT NULL,\n        "
+                "amount_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "roaming_partner",
+                "name TEXT NOT NULL,\n        "
+                "country_code TEXT NOT NULL,\n        "
+                "fee_bp INTEGER NOT NULL,\n        "
+                "joined_on TEXT NOT NULL,\n        "
+                "ended_on TEXT,",
+            ),
+            entity_table(
+                "charging_tariff",
+                "partner_id TEXT REFERENCES roaming_partner(id),\n        "
+                "name TEXT NOT NULL,\n        "
+                "price_cents_per_kwh INTEGER NOT NULL,\n        "
+                "idle_fee_cents_per_hour INTEGER NOT NULL,\n        "
+                "valid_from TEXT NOT NULL,\n        "
+                "valid_until TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
