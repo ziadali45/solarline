@@ -7,6 +7,7 @@ from typing import Any
 from solarline import (
     services,
     services_assets,
+    services_community,
     services_contracts,
     services_crm,
     services_design,
@@ -145,6 +146,20 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "flag-components-past-life": (
         services_sweeps.flag_components_past_life,
         ("as_of",),
+    ),
+    "activate-community": (
+        services_community.activate_community,
+        ("community_id",),
+    ),
+    "admit-member": (services_community.admit_member, ("member_id",)),
+    "allocate-period": (
+        services_community.allocate_period,
+        ("period_id", "issued_on", "due_on"),
+    ),
+    "settle-period": (services_community.settle_period, ("period_id",)),
+    "pay-member-bill": (
+        services_community.pay_member_bill,
+        ("bill_id", "paid_on"),
     ),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
@@ -300,6 +315,11 @@ _PARSER_SPECS: dict[
         {},
         (),
     ),
+    "activate-community": ("activate a forming energy community", ("community_id",), (), {}, ()),
+    "admit-member": ("admit an applicant community member", ("member_id",), (), {}, ()),
+    "allocate-period": ("allocate a period and bill members", ("period_id",), (), {}, ()),
+    "settle-period": ("settle an allocated period", ("period_id",), (), {}, ()),
+    "pay-member-bill": ("record a member bill payment", ("bill_id",), (), {}, ()),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),
