@@ -735,6 +735,35 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "issued_on": "2027-04-05",
         "due_on": "2027-04-19",
     },
+    "charge_point": {
+        "site_id": "site1",
+        "code": "CP-01",
+        "rated_w": "22000",
+        "connector": "type2",
+        "installed_on": "2027-01-15",
+    },
+    "charging_session": {
+        "charge_point_id": "cp1",
+        "customer_id": "acme",
+        "started_on": "2027-03-10",
+        "energy_wh": "38500",
+        "idle_minutes": "12",
+        "amount_cents": "17.33",
+    },
+    "roaming_partner": {
+        "name": "EuroCharge",
+        "country_code": "DE",
+        "fee_bp": "800",
+        "joined_on": "2026-09-01",
+    },
+    "charging_tariff": {
+        "partner_id": "roam1",
+        "name": "Standard 2027",
+        "price_cents_per_kwh": "0.45",
+        "idle_fee_cents_per_hour": "6.00",
+        "valid_from": "2027-01-01",
+        "valid_until": "2027-12-31",
+    },
 }
 
 
@@ -817,6 +846,10 @@ _SEED_IDS = {
     "community_member": "member1",
     "allocation_period": "alloc1",
     "member_bill": "mbill1",
+    "charge_point": "cp1",
+    "charging_session": "sess1",
+    "roaming_partner": "roam1",
+    "charging_tariff": "ctariff1",
 }
 
 
