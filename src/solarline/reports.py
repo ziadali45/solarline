@@ -13,6 +13,7 @@ from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Catalog
 from solarline.errors import InputError
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
+from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
 from solarline.reports_dataops import dataops_book
@@ -362,6 +363,8 @@ _BOOKS: dict[str, Any] = {
     "commitments": lambda store, catalog, as_of, config: commitment_book(store, as_of),
     "communities": lambda store, catalog, as_of, config: community_book(store, as_of),
     "allocations": lambda store, catalog, as_of, config: allocation_book(store, as_of),
+    "charging": lambda store, catalog, as_of, config: charging_book(store, as_of),
+    "roaming": lambda store, catalog, as_of, config: roaming_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
