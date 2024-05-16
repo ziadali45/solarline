@@ -8,7 +8,22 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming.
+
+## allocation_period
+
+States: draft, allocated, settled, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| community_id | ref:energy_community | yes |
+| period_start | date | yes |
+| period_end | date | yes |
+| generated_wh | int | yes |
+| allocated_wh | int | yes |
+| price_cents_per_kwh | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## asset_component
 
@@ -118,6 +133,50 @@ States: draft, running, paused, completed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## charge_point
+
+States: planned, active, faulted, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| code | text | yes |
+| rated_w | int | yes |
+| connector | enum:type2/ccs/chademo | yes |
+| installed_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## charging_session
+
+States: open, completed, billed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| charge_point_id | ref:charge_point | yes |
+| customer_id | ref:customer | yes |
+| started_on | date | yes |
+| energy_wh | int | yes |
+| idle_minutes | int | yes |
+| amount_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## charging_tariff
+
+States: draft, active, superseded, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| partner_id | ref:roaming_partner | no |
+| name | text | yes |
+| price_cents_per_kwh | cents | yes |
+| idle_fee_cents_per_hour | cents | yes |
+| valid_from | date | yes |
+| valid_until | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## claim_assessment
 
 States: draft, issued, disputed, settled, withdrawn.
@@ -168,6 +227,21 @@ States: recorded, passed, failed, retest.
 | tested_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## community_member
+
+States: applicant, active, suspended, exited.
+
+| Field | Kind | Required |
+|---|---|---|
+| community_id | ref:energy_community | yes |
+| customer_id | ref:customer | yes |
+| shares | int | yes |
+| allocation_bp | bp | yes |
+| joined_on | date | yes |
+| exited_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## contract_renewal
 
@@ -260,6 +334,21 @@ States: filed, superseded, archived.
 | checksum | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## energy_community
+
+States: forming, active, suspended, dissolved.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| region | text | yes |
+| legal_form | enum:cooperative/company/association | yes |
+| capacity_w | int | yes |
+| share_price_cents | cents | yes |
+| founded_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## fault_ticket
 
@@ -450,6 +539,22 @@ States: scheduled, done, missed, cancelled.
 | outcome | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## member_bill
+
+States: issued, paid, overdue, written_off.
+
+| Field | Kind | Required |
+|---|---|---|
+| member_id | ref:community_member | yes |
+| period_id | ref:allocation_period | yes |
+| energy_wh | int | yes |
+| amount_cents | cents | yes |
+| issued_on | date | yes |
+| due_on | date | yes |
+| paid_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## meter_reading
 
@@ -764,6 +869,20 @@ States: booked, in_transit, delivered, lost, returned.
 | units | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## roaming_partner
+
+States: prospect, active, suspended, ended.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| country_code | text | yes |
+| fee_bp | bp | yes |
+| joined_on | date | yes |
+| ended_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## safety_permit
 
