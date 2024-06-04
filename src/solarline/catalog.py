@@ -32,6 +32,7 @@ from solarline import (
     catalog_warranty,
     invariants,
     invariants_round4,
+    invariants_round5,
 )
 from solarline.engine import Catalog
 
@@ -74,4 +75,5 @@ def build_catalog() -> Catalog:
     catalog_people.register_hooks(catalog)
     invariants.register(catalog)
     invariants_round4.register(catalog)
+    invariants_round5.register(catalog)
     return catalog
