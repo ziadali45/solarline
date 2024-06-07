@@ -67,7 +67,10 @@ def test_single_active_plan_drift(seeded_engine: Engine, store: Store) -> None:
 
 def test_period_window_inverted_drift(seeded_engine: Engine, store: Store) -> None:
     make_tariff_plan(seeded_engine)
-    make_tariff_period(seeded_engine, starts_minute="1260", ends_minute="1020")
+    make_tariff_period(seeded_engine)
+    store.execute(
+        "UPDATE tariff_period SET starts_minute = 1260, ends_minute = 1020 WHERE id = 'per1'"
+    )
     assert "tariff_period_window_inverted" in _failing(store)
 
 
@@ -86,4 +89,4 @@ def test_judged_without_measurement_drift(seeded_engine: Engine, store: Store) -
     seeded_engine.transition("savings_commitment", "save1", "measured", "boss")
     seeded_engine.transition("savings_commitment", "save1", "met", "boss")
     assert "commitment_judged_without_measurement" in _failing(store)
-    assert len(checks.CHECKS) == 44
+    assert len(checks.CHECKS) == 52
