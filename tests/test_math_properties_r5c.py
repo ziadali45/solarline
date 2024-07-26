@@ -27,12 +27,12 @@ def test_fastener_count_covers_net_uplift() -> None:
         assert (count - 1) * capacity < uplift
 
 
-def test_net_uplift_never_below_zero() -> None:
+def test_net_uplift_stays_signed() -> None:
     rng = random.Random(89)
     for _ in range(100):
         uplift = rng.randint(0, 1_000_000)
         weight = rng.randint(0, 1_000_000)
-        assert wind.net_uplift_newtons(uplift, weight) == max(uplift - weight, 0)
+        assert wind.net_uplift_newtons(uplift, weight) == uplift - weight
 
 
 def test_edge_zone_share_bounded() -> None:
