@@ -105,3 +105,64 @@ def flag_components_past_life(engine: Engine, as_of: str, actor: str) -> Sweep:
             if _open_task(engine, f"life-{row['id']}", title, day, actor):
                 opened += 1
     return {"as_of": day, "past_life": len(aged), "tasks_opened": opened}
+
+
+def overdue_member_bills(engine: Engine, as_of: str, actor: str) -> Sweep:
+    """Move issued member bills past their due day to overdue.
+
+    Idempotent because the sweep selects only issued bills; a second
+    run on the same date finds the bills already overdue.
+    """
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "finance.manage")
+    day = parse_date("as_of", as_of)
+    with engine.store.transaction():
+        late = engine.store.query(
+            "SELECT id FROM member_bill WHERE state = 'issued' AND due_on < ? ORDER BY due_on, id",
+            (day,),
+        )
+        for row in late:
+            engine.transition("member_bill", str(row["id"]), "overdue", actor)
+    return {"as_of": day, "overdue": len(late)}
+
+
+def expire_charging_tariffs(engine: Engine, as_of: str, actor: str) -> Sweep:
+    """Expire active charging tariffs past their validity end."""
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "commercial.manage")
+    day = parse_date("as_of", as_of)
+    with engine.store.transaction():
+        lapsed = engine.store.query(
+            "SELECT id FROM charging_tariff WHERE state = 'active' "
+            "AND valid_until < ? ORDER BY valid_until, id",
+            (day,),
+        )
+        for row in lapsed:
+            engine.transition("charging_tariff", str(row["id"]), "expired", actor)
+    return {"as_of": day, "expired": len(lapsed)}
+
+
+def flag_stale_open_sessions(engine: Engine, as_of: str, actor: str) -> Sweep:
+    """Open one task per charging session left open before the date.
+
+    A session still open from an earlier day is either a driver who
+    never finished or a point that never reported; either way it is
+    named work, with a deterministic task id per session.
+    """
+    actor = audit.require_actor(actor)
+    permissions.authorize(engine.store, actor, "ops.manage")
+    day = parse_date("as_of", as_of)
+    with engine.store.transaction():
+        stale = engine.store.query(
+            "SELECT id, charge_point_id, started_on FROM charging_session "
+            "WHERE state = 'open' AND started_on < ? ORDER BY started_on, id",
+            (day,),
+        )
+        opened = 0
+        for row in stale:
+            title = (
+                f"Session {row['id']} on {row['charge_point_id']} open since {row['started_on']}"
+            )
+            if _open_task(engine, f"stale-{row['id']}", title, day, actor):
+                opened += 1
+    return {"as_of": day, "stale": len(stale), "tasks_opened": opened}
