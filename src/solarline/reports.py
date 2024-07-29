@@ -272,6 +272,21 @@ def diary(store: Store, as_of: str) -> Book:
             "FROM tariff_plan WHERE state = 'active' AND valid_until <= ?",
         ),
         (
+            "member_bill",
+            "SELECT id, member_id AS label, due_on FROM member_bill "
+            "WHERE state IN ('issued', 'overdue') AND due_on <= ?",
+        ),
+        (
+            "charging_tariff",
+            "SELECT id, name AS label, valid_until AS due_on "
+            "FROM charging_tariff WHERE state = 'active' AND valid_until <= ?",
+        ),
+        (
+            "allocation_period",
+            "SELECT id, community_id AS label, period_end AS due_on "
+            "FROM allocation_period WHERE state = 'draft' AND period_end <= ?",
+        ),
+        (
             "lead",
             "SELECT id, contact_name AS label, next_action_on AS due_on "
             "FROM lead WHERE state IN ('new', 'nurture', 'qualified') "
