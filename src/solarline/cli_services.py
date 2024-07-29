@@ -183,6 +183,9 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         services_charging.activate_charging_tariff,
         ("tariff_id",),
     ),
+    "overdue-member-bills": (services_sweeps.overdue_member_bills, ("as_of",)),
+    "expire-charging-tariffs": (services_sweeps.expire_charging_tariffs, ("as_of",)),
+    "flag-stale-sessions": (services_sweeps.flag_stale_open_sessions, ("as_of",)),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -348,6 +351,9 @@ _PARSER_SPECS: dict[
     "fault-charge-point": ("fault an idle charge point", ("charge_point_id",), (), {}, ()),
     "restore-charge-point": ("restore a faulted charge point", ("charge_point_id",), (), {}, ()),
     "activate-charging-tariff": ("activate a charging tariff", ("tariff_id",), (), {}, ()),
+    "overdue-member-bills": ("sweep overdue member bills", (), (), {}, ()),
+    "expire-charging-tariffs": ("expire lapsed charging tariffs", (), (), {}, ()),
+    "flag-stale-sessions": ("flag stale open charging sessions", (), (), {}, ()),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),
