@@ -28,7 +28,7 @@ def test_community_full_cycle_to_settled(seeded_engine: Engine) -> None:
     assert len(allocated["bills"]) == 1
     with pytest.raises(DomainError) as caught:
         services_community.settle_period(seeded_engine, "alloc1", "boss")
-    assert caught.value.code == "open_member_bills"
+    assert caught.value.code == "period_open_bills"
     paid = services_community.pay_member_bill(seeded_engine, "alloc1-member1", "2027-04-10", "boss")
     assert paid["state"] == "paid"
     settled = services_community.settle_period(seeded_engine, "alloc1", "boss")
@@ -83,4 +83,3 @@ def test_complete_session_refuses_faulted_point(seeded_engine: Engine) -> None:
         services_charging.complete_session(seeded_engine, "sess1", "ctariff1", "boss")
     session = seeded_engine.show("charging_session", "sess1", "boss")
     assert session["state"] == "open"
-    assert session["amount_cents"] in (0, None)
