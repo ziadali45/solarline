@@ -84,6 +84,16 @@ apply uniformly:
 - Sweeps nurture stale leads, escalate overdue activities, expire
   lapsed tariff plans and flag components past expected life; each
   is idempotent on re-run.
+- Community services admit members against the 10000 bp whole,
+  allocate a period into member bills in one transaction, settle
+  only when every bill is paid, and refuse payment before issue.
+- Charging services complete sessions only against an active
+  point and tariff, price energy and idle time separately, refuse
+  to fault a busy point, and supersede tariffs by name.
+- Round-five sweeps move member bills overdue, expire lapsed
+  charging tariffs and flag stale open sessions; the diary
+  surfaces member bills, charging tariffs and draft allocation
+  periods alongside the operational deadlines.
 - Terminal records refuse updates; derived totals are read-only;
   import run ids come from a monotonic sequence, never a count.
 
