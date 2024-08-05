@@ -3,33 +3,25 @@
 from solarline import checks, reports, services_charging, services_community
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import (
-    make_allocation_period,
-    make_charge_point,
-    make_charging_session,
-    make_charging_tariff,
-    make_community_member,
-    make_energy_community,
-    make_roaming_partner,
-)
+from tests import conftest as makers
 
 
 def _seed_community(engine: Engine) -> None:
-    make_energy_community(engine)
-    make_community_member(engine)
+    makers.make_energy_community(engine)
+    makers.make_community_member(engine)
     services_community.admit_member(engine, "member1", "boss")
     services_community.activate_community(engine, "comm1", "boss")
-    make_allocation_period(engine)
+    makers.make_allocation_period(engine)
     services_community.allocate_period(engine, "alloc1", "2027-04-05", "2027-04-19", "boss")
 
 
 def _seed_charging(engine: Engine) -> None:
-    make_charge_point(engine)
+    makers.make_charge_point(engine)
     services_charging.activate_charge_point(engine, "cp1", "boss")
-    make_roaming_partner(engine)
-    make_charging_tariff(engine)
+    makers.make_roaming_partner(engine)
+    makers.make_charging_tariff(engine)
     services_charging.activate_charging_tariff(engine, "ctariff1", "boss")
-    make_charging_session(engine)
+    makers.make_charging_session(engine)
     services_charging.complete_session(engine, "sess1", "ctariff1", "boss")
 
 
@@ -61,7 +53,7 @@ def test_allocation_book_bills_and_overdue(seeded_engine: Engine, store: Store) 
 
 def test_charging_book_availability_and_energy(seeded_engine: Engine, store: Store) -> None:
     _seed_charging(seeded_engine)
-    make_charge_point(seeded_engine, "cp2", code="CP-02", rated_w="11000")
+    makers.make_charge_point(seeded_engine, "cp2", code="CP-02", rated_w="11000")
     book = reports.run_report(store, seeded_engine.catalog, "charging", "2027-04-20")
     assert book["point_count"] == 2
     assert book["active_points"] == 1
@@ -69,7 +61,7 @@ def test_charging_book_availability_and_energy(seeded_engine: Engine, store: Sto
     assert book["rated_w"] == 33_000
     assert book["availability_bp"] == 5_000
     assert book["open_sessions"] == []
-    live = [row for row in book["charge_points"] if row["id"] == "cp1"][0]
+    live = next(row for row in book["charge_points"] if row["id"] == "cp1")
     assert live["sessions"] == 1
     assert live["energy_wh"] == 38_500
     assert live["amount_cents"] == 1852
