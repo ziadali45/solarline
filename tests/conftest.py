@@ -955,3 +955,15 @@ def small_invoice(engine: Engine, due_on: str) -> None:
         due_on=due_on,
     )
     engine.transition("invoice", "inv1", "issued", "boss")
+
+
+def seed_allocated_community(engine: Engine) -> None:
+    """Active community comm1 with member1 allocated and billed."""
+    from solarline import services_community
+
+    _seed_maker("energy_community")(engine)
+    _seed_maker("community_member")(engine)
+    services_community.admit_member(engine, "member1", "boss")
+    services_community.activate_community(engine, "comm1", "boss")
+    _seed_maker("allocation_period")(engine)
+    services_community.allocate_period(engine, "alloc1", "2027-04-05", "2027-04-19", "boss")
