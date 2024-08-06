@@ -420,3 +420,20 @@ solarline --db $DB --actor boss report roaming --as-of 2027-04-20
 Completing a session prices energy and idle time separately from
 the active tariff; a charge point with an open session cannot be
 faulted out from under the driver using it.
+
+## 33. Community and charging sweeps
+
+```bash
+solarline --db $DB --actor boss overdue-member-bills --as-of 2027-04-20
+solarline --db $DB --actor boss expire-charging-tariffs --as-of 2028-01-01
+solarline --db $DB --actor boss flag-stale-sessions --as-of 2027-03-12
+solarline --db $DB --actor boss report diary --as-of 2027-04-20
+```
+
+The member-bill sweep moves issued bills past their due day to
+overdue, the tariff sweep expires active charging tariffs past
+their validity end, and the session sweep opens one deterministic
+task per session left open from an earlier day. The diary lists
+member bills, charging tariffs and draft allocation periods
+alongside the operational deadlines, so a morning run shows every
+community and charging item that needs a decision.
