@@ -76,6 +76,14 @@ def metrics(store: Store, catalog: Any) -> dict[str, Any]:
         "open_commitments": (
             "SELECT COUNT(*) AS n FROM savings_commitment WHERE state = 'committed'"
         ),
+        "active_communities": ("SELECT COUNT(*) AS n FROM energy_community WHERE state = 'active'"),
+        "open_member_bills": (
+            "SELECT COUNT(*) AS n FROM member_bill WHERE state IN ('issued', 'overdue')"
+        ),
+        "faulted_charge_points": ("SELECT COUNT(*) AS n FROM charge_point WHERE state = 'faulted'"),
+        "open_charging_sessions": (
+            "SELECT COUNT(*) AS n FROM charging_session WHERE state = 'open'"
+        ),
     }
     gauge_values = {name: int(store.aggregate(sql).get("n") or 0) for name, sql in gauges.items()}
     generation = store.aggregate(
@@ -119,6 +127,10 @@ def render_prometheus(values: dict[str, Any]) -> str:
         "active_tariff_plans",
         "failed_components",
         "open_commitments",
+        "active_communities",
+        "open_member_bills",
+        "faulted_charge_points",
+        "open_charging_sessions",
     ):
         lines.append(f"# TYPE solarline_{key} gauge")
         lines.append(f"solarline_{key} {values[key]}")
