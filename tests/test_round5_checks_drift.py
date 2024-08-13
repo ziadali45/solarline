@@ -46,11 +46,7 @@ def test_member_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_charging_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
-    makers.make_roaming_partner(seeded_engine)
-    makers.make_charging_tariff(seeded_engine)
-    services_charging.activate_charging_tariff(seeded_engine, "ctariff1", "boss")
-    makers.make_charge_point(seeded_engine)
-    services_charging.activate_charge_point(seeded_engine, "cp1", "boss")
+    makers.seed_live_charging(seeded_engine)
     makers.make_charging_session(seeded_engine)
     services_charging.complete_session(seeded_engine, "sess1", "ctariff1", "boss")
     services_charging.bill_session(seeded_engine, "sess1", "boss")

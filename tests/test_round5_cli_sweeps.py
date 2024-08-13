@@ -1,28 +1,12 @@
 """Round-five sweeps answer through the CLI with counts."""
 
-from tests.conftest import RunCli, seed_cli
+from tests.conftest import RunCli, cli_seed_record, seed_cli
 
 
 def _community(run_cli: RunCli) -> None:
     seed_cli(run_cli)
     commands = [
-        (
-            "energy_community",
-            "create",
-            "comm1",
-            "--name",
-            "Riverside",
-            "--region",
-            "south",
-            "--legal-form",
-            "cooperative",
-            "--capacity-w",
-            "250000",
-            "--share-price-cents",
-            "250.00",
-            "--founded-on",
-            "2026-06-01",
-        ),
+        ("__seed__", "energy_community", "comm1"),
         (
             "community_member",
             "create",
@@ -67,6 +51,9 @@ def _community(run_cli: RunCli) -> None:
         ),
     ]
     for argv in commands:
+        if argv[0] == "__seed__":
+            cli_seed_record(run_cli, argv[1], argv[2])
+            continue
         code, out, err = run_cli(*argv)
         assert code == 0, (argv, out, err)
 
@@ -86,26 +73,7 @@ def test_overdue_sweep_cli(run_cli: RunCli) -> None:
 
 def test_charging_sweeps_cli(run_cli: RunCli) -> None:
     seed_cli(run_cli)
-    code, _, err = run_cli(
-        "site",
-        "create",
-        "site1",
-        "--customer-id",
-        "acme",
-        "--address",
-        "1 Solar Way",
-        "--latitude-microdeg",
-        "30044000",
-        "--longitude-microdeg",
-        "31235700",
-        "--mounting",
-        "roof",
-        "--usable-area-m2",
-        "400",
-        "--grid-region",
-        "north",
-    )
-    assert code == 0, err
+    cli_seed_record(run_cli, "site", "site1")
     code, out, err = run_cli(
         "charge_point",
         "create",

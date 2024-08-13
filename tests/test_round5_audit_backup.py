@@ -28,11 +28,7 @@ def test_community_writes_are_audited(seeded_engine: Engine, store: Store) -> No
 
 
 def test_charging_writes_are_audited(seeded_engine: Engine, store: Store) -> None:
-    makers.make_roaming_partner(seeded_engine)
-    makers.make_charging_tariff(seeded_engine)
-    services_charging.activate_charging_tariff(seeded_engine, "ctariff1", "boss")
-    makers.make_charge_point(seeded_engine)
-    services_charging.activate_charge_point(seeded_engine, "cp1", "boss")
+    makers.seed_live_charging(seeded_engine)
     makers.make_charging_session(seeded_engine)
     services_charging.complete_session(seeded_engine, "sess1", "ctariff1", "boss")
     rows = store.query(
