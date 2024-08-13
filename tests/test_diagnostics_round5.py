@@ -1,6 +1,6 @@
 """Diagnostics backlog counts community and charging work."""
 
-from solarline import diagnostics, services_charging
+from solarline import diagnostics
 from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
@@ -9,11 +9,7 @@ from tests import conftest as makers
 
 def test_backlog_round5_counts(seeded_engine: Engine, store: Store) -> None:
     makers.seed_allocated_community(seeded_engine)
-    makers.make_roaming_partner(seeded_engine)
-    makers.make_charging_tariff(seeded_engine)
-    services_charging.activate_charging_tariff(seeded_engine, "ctariff1", "boss")
-    makers.make_charge_point(seeded_engine)
-    services_charging.activate_charge_point(seeded_engine, "cp1", "boss")
+    makers.seed_live_charging(seeded_engine)
     makers.make_charging_session(seeded_engine)
     backlog = diagnostics.backlog(store, "2027-04-20")
     assert backlog["active_communities"] == 1
