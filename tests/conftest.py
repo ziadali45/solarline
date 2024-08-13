@@ -967,3 +967,20 @@ def seed_allocated_community(engine: Engine) -> None:
     services_community.activate_community(engine, "comm1", "boss")
     _seed_maker("allocation_period")(engine)
     services_community.allocate_period(engine, "alloc1", "2027-04-05", "2027-04-19", "boss")
+
+
+def cli_seed_record(run_cli: RunCli, entity: str, record_id: str) -> None:
+    """Create one standard seed record through the CLI."""
+    code, _, err = cli_create_attempt(run_cli, entity, record_id)
+    assert code == 0, err
+
+
+def seed_live_charging(engine: Engine) -> None:
+    """Active tariff ctariff1 and active charge point cp1."""
+    from solarline import services_charging
+
+    _seed_maker("roaming_partner")(engine)
+    _seed_maker("charging_tariff")(engine)
+    services_charging.activate_charging_tariff(engine, "ctariff1", "boss")
+    _seed_maker("charge_point")(engine)
+    services_charging.activate_charge_point(engine, "cp1", "boss")

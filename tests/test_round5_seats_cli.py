@@ -6,7 +6,7 @@ from solarline import services_charging, services_community
 from solarline.engine import Engine
 from solarline.errors import PermissionDeniedError
 from tests import conftest as makers
-from tests.conftest import RunCli, make_staff_member, seed_cli
+from tests.conftest import RunCli, cli_seed_record, make_staff_member, seed_cli
 
 
 def _viewer(engine: Engine) -> None:
@@ -39,24 +39,7 @@ def test_viewer_cannot_pay_member_bill(seeded_engine: Engine) -> None:
 
 def test_community_cli_journey(run_cli: RunCli) -> None:
     seed_cli(run_cli)
-    code, out, _ = run_cli(
-        "energy_community",
-        "create",
-        "comm1",
-        "--name",
-        "Riverside",
-        "--region",
-        "south",
-        "--legal-form",
-        "cooperative",
-        "--capacity-w",
-        "250000",
-        "--share-price-cents",
-        "250.00",
-        "--founded-on",
-        "2026-06-01",
-    )
-    assert code == 0, out
+    cli_seed_record(run_cli, "energy_community", "comm1")
     code, _, err = run_cli("activate-community", "comm1")
     assert code == 1
     assert "community_without_members" in err
