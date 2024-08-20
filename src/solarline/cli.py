@@ -207,9 +207,11 @@ def run(args: argparse.Namespace) -> int:
             )
             return 0
         if args.command == "import-telemetry":
-            if Path(args.path).stat().st_size > transfer.IMPORT_CAP_BYTES:
+            with Path(args.path).open("rb") as handle:
+                payload_bytes = handle.read(transfer.IMPORT_CAP_BYTES + 1)
+            if len(payload_bytes) > transfer.IMPORT_CAP_BYTES:
                 raise RefusalError("import_too_large", "telemetry file exceeds the import cap")
-            text = Path(args.path).read_text()
+            text = payload_bytes.decode("utf-8")
             result = services_design.import_telemetry_csv(
                 engine, args.site_id, args.import_id, text, _actor(args)
             )
