@@ -14,8 +14,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import parse_int, require_non_negative, require_range
 
 
 @dataclass(frozen=True)
@@ -28,10 +28,16 @@ class DomainConfig:
     export_price_cents_per_kwh: int = 8
 
     def __post_init__(self) -> None:
-        require_range("cold_voc_bp_per_degree_c", self.cold_voc_bp_per_degree_c, 0, 1_000)
-        require_range("cold_voc_reference_degree_c", self.cold_voc_reference_degree_c, -40, 60)
-        require_range("dc_ac_ratio_limit_bp", self.dc_ac_ratio_limit_bp, 1, 100_000)
-        require_non_negative("export_price_cents_per_kwh", self.export_price_cents_per_kwh)
+        validation.require_range(
+            "cold_voc_bp_per_degree_c", self.cold_voc_bp_per_degree_c, 0, 1_000
+        )
+        validation.require_range(
+            "cold_voc_reference_degree_c", self.cold_voc_reference_degree_c, -40, 60
+        )
+        validation.require_range("dc_ac_ratio_limit_bp", self.dc_ac_ratio_limit_bp, 1, 100_000)
+        validation.require_non_negative(
+            "export_price_cents_per_kwh", self.export_price_cents_per_kwh
+        )
 
     @classmethod
     def from_mapping(cls, env: Mapping[str, str]) -> DomainConfig:
@@ -47,7 +53,7 @@ class DomainConfig:
             if raw is None or raw.strip() == "":
                 values[field_name] = int(getattr(defaults, field_name))
             else:
-                values[field_name] = parse_int(env_name, raw)
+                values[field_name] = validation.parse_int(env_name, raw)
         try:
             return cls(**values)
         except InputError:

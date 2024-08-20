@@ -12,14 +12,8 @@ away.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-)
 
 __all__ = [
     "allocated_generation_wh",
@@ -47,9 +41,9 @@ def allocated_generation_wh(total_generation_wh: int, subscriber_share_bp: int) 
     Allocation follows the subscribed share of capacity, flooring to whole watt-hours so the sum
     of allocations never exceeds what the array actually generated.
     """
-    require_non_negative("total_generation_wh", total_generation_wh)
-    require_bp("subscriber_share_bp", subscriber_share_bp)
-    return total_generation_wh * subscriber_share_bp // FULL_BP
+    validation.require_non_negative("total_generation_wh", total_generation_wh)
+    validation.require_bp("subscriber_share_bp", subscriber_share_bp)
+    return total_generation_wh * subscriber_share_bp // validation.FULL_BP
 
 
 def subscription_share_bp(subscribed_w: int, array_capacity_w: int) -> int | None:
@@ -58,7 +52,7 @@ def subscription_share_bp(subscribed_w: int, array_capacity_w: int) -> int | Non
     A subscription larger than the array is a contradiction and is refused; an array of unknown
     size leaves the share unknown.
     """
-    return ratio_bp("subscribed_w", subscribed_w, "array_capacity_w", array_capacity_w)
+    return validation.ratio_bp("subscribed_w", subscribed_w, "array_capacity_w", array_capacity_w)
 
 
 def unsubscribed_capacity_w(array_capacity_w: int, subscribed_w: int) -> int:
@@ -67,8 +61,8 @@ def unsubscribed_capacity_w(array_capacity_w: int, subscribed_w: int) -> int:
     Signed on purpose: a negative value is exactly how far the array is over-subscribed, which a
     clamped zero would hide from whoever must stop selling subscriptions.
     """
-    require_non_negative("array_capacity_w", array_capacity_w)
-    require_non_negative("subscribed_w", subscribed_w)
+    validation.require_non_negative("array_capacity_w", array_capacity_w)
+    validation.require_non_negative("subscribed_w", subscribed_w)
     return array_capacity_w - subscribed_w
 
 
@@ -78,8 +72,8 @@ def bill_credit_cents(allocated_wh: int, credit_rate_cents_per_kwh: int) -> int:
     The watt-hour to kilowatt-hour conversion floors, so a part cent of credit is never issued
     against the subscriber's bill.
     """
-    require_non_negative("allocated_wh", allocated_wh)
-    require_non_negative("credit_rate_cents_per_kwh", credit_rate_cents_per_kwh)
+    validation.require_non_negative("allocated_wh", allocated_wh)
+    validation.require_non_negative("credit_rate_cents_per_kwh", credit_rate_cents_per_kwh)
     return allocated_wh * credit_rate_cents_per_kwh // 1_000
 
 
@@ -89,9 +83,9 @@ def subscription_fee_cents(subscribed_w: int, fee_cents_per_kw_per_month: int, m
     Priced per subscribed kilowatt per month, flooring to whole cents once over the full term
     rather than month by month, so splitting a term never changes what the subscriber owes.
     """
-    require_non_negative("subscribed_w", subscribed_w)
-    require_non_negative("fee_cents_per_kw_per_month", fee_cents_per_kw_per_month)
-    require_non_negative("months", months)
+    validation.require_non_negative("subscribed_w", subscribed_w)
+    validation.require_non_negative("fee_cents_per_kw_per_month", fee_cents_per_kw_per_month)
+    validation.require_non_negative("months", months)
     return subscribed_w * fee_cents_per_kw_per_month * months // 1_000
 
 
@@ -101,8 +95,8 @@ def net_benefit_cents(credit_cents: int, fee_cents: int) -> int:
     Signed: a negative benefit means the subscription cost more than it credited this period,
     which must stay visible rather than floor at a flattering zero.
     """
-    require_non_negative("credit_cents", credit_cents)
-    require_non_negative("fee_cents", fee_cents)
+    validation.require_non_negative("credit_cents", credit_cents)
+    validation.require_non_negative("fee_cents", fee_cents)
     return credit_cents - fee_cents
 
 
@@ -112,13 +106,13 @@ def savings_bp(credit_cents: int, bill_without_cents: int) -> int | None:
     Credits may exceed the underlying bill, so savings above ``FULL_BP`` are reported uncapped.
     No bill and no credit is unknown; a credit against no bill at all is refused.
     """
-    require_non_negative("credit_cents", credit_cents)
-    require_non_negative("bill_without_cents", bill_without_cents)
+    validation.require_non_negative("credit_cents", credit_cents)
+    validation.require_non_negative("bill_without_cents", bill_without_cents)
     if bill_without_cents == 0:
         if credit_cents > 0:
             raise InputError("bad_value", "credit_cents given without a bill")
         return None
-    return credit_cents * FULL_BP // bill_without_cents
+    return credit_cents * validation.FULL_BP // bill_without_cents
 
 
 def credit_balance_wh(allocated_wh: int, usage_wh: int) -> int:
@@ -127,8 +121,8 @@ def credit_balance_wh(allocated_wh: int, usage_wh: int) -> int:
     Positive is credit carried into the next period; negative is usage the allocation did not
     cover. Keeping both signs in one figure lets a ledger roll the balance forward unchanged.
     """
-    require_non_negative("allocated_wh", allocated_wh)
-    require_non_negative("usage_wh", usage_wh)
+    validation.require_non_negative("allocated_wh", allocated_wh)
+    validation.require_non_negative("usage_wh", usage_wh)
     return allocated_wh - usage_wh
 
 
@@ -138,9 +132,9 @@ def credit_remaining_after_expiry_wh(banked_wh: int, expiry_bp: int) -> int:
     Expiry rules that void a fraction of old credit apply to the banked balance only; the
     remainder floors so expired energy is never partly resurrected by rounding.
     """
-    require_non_negative("banked_wh", banked_wh)
-    require_bp("expiry_bp", expiry_bp)
-    return banked_wh * (FULL_BP - expiry_bp) // FULL_BP
+    validation.require_non_negative("banked_wh", banked_wh)
+    validation.require_bp("expiry_bp", expiry_bp)
+    return banked_wh * (validation.FULL_BP - expiry_bp) // validation.FULL_BP
 
 
 def low_income_reserved_w(array_capacity_w: int, reserve_bp: int) -> int:
@@ -149,9 +143,9 @@ def low_income_reserved_w(array_capacity_w: int, reserve_bp: int) -> int:
     The reserve is a share of nameplate capacity, flooring so the reserved block never exceeds
     the share the programme promised.
     """
-    require_non_negative("array_capacity_w", array_capacity_w)
-    require_bp("reserve_bp", reserve_bp)
-    return array_capacity_w * reserve_bp // FULL_BP
+    validation.require_non_negative("array_capacity_w", array_capacity_w)
+    validation.require_bp("reserve_bp", reserve_bp)
+    return array_capacity_w * reserve_bp // validation.FULL_BP
 
 
 def low_income_shortfall_w(required_reserved_w: int, enrolled_w: int) -> int:
@@ -160,8 +154,8 @@ def low_income_shortfall_w(required_reserved_w: int, enrolled_w: int) -> int:
     Signed: positive is enrolment still to recruit, negative means enrolment has passed the
     reserve requirement, and both matter for compliance reporting.
     """
-    require_non_negative("required_reserved_w", required_reserved_w)
-    require_non_negative("enrolled_w", enrolled_w)
+    validation.require_non_negative("required_reserved_w", required_reserved_w)
+    validation.require_non_negative("enrolled_w", enrolled_w)
     return required_reserved_w - enrolled_w
 
 
@@ -172,13 +166,13 @@ def waitlist_clearance_months(waitlisted_subscribers: int, admissions_per_month:
     waitlist clears immediately; a waitlist with no admissions at all has no clearance date, so
     the answer is unknown rather than infinite.
     """
-    require_non_negative("waitlisted_subscribers", waitlisted_subscribers)
-    require_non_negative("admissions_per_month", admissions_per_month)
+    validation.require_non_negative("waitlisted_subscribers", waitlisted_subscribers)
+    validation.require_non_negative("admissions_per_month", admissions_per_month)
     if waitlisted_subscribers == 0:
         return 0
     if admissions_per_month == 0:
         return None
-    return ceil_div(waitlisted_subscribers, admissions_per_month)
+    return validation.ceil_div(waitlisted_subscribers, admissions_per_month)
 
 
 def churn_bp(departed_subscribers: int, subscribers_at_start: int) -> int | None:
@@ -187,7 +181,7 @@ def churn_bp(departed_subscribers: int, subscribers_at_start: int) -> int | None
     More departures than subscribers at the start is a contradiction and is refused; no
     subscribers at the start leaves churn unknown.
     """
-    return ratio_bp(
+    return validation.ratio_bp(
         "departed_subscribers",
         departed_subscribers,
         "subscribers_at_start",
@@ -201,8 +195,8 @@ def average_subscription_w(subscribed_w: int, subscriber_count: int) -> int | No
     Subscribed watts with nobody subscribed are refused as inconsistent; no watts and no
     subscribers is simply unknown.
     """
-    require_non_negative("subscribed_w", subscribed_w)
-    require_non_negative("subscriber_count", subscriber_count)
+    validation.require_non_negative("subscribed_w", subscribed_w)
+    validation.require_non_negative("subscriber_count", subscriber_count)
     if subscriber_count == 0:
         if subscribed_w > 0:
             raise InputError("bad_value", "subscribed_w given without subscribers")
@@ -217,13 +211,13 @@ def oversubscription_bp(subscribed_w: int, array_capacity_w: int) -> int | None:
     programme must see. No capacity and no subscriptions is unknown; subscriptions against no
     array are refused.
     """
-    require_non_negative("subscribed_w", subscribed_w)
-    require_non_negative("array_capacity_w", array_capacity_w)
+    validation.require_non_negative("subscribed_w", subscribed_w)
+    validation.require_non_negative("array_capacity_w", array_capacity_w)
     if array_capacity_w == 0:
         if subscribed_w > 0:
             raise InputError("bad_value", "subscribed_w given without an array")
         return None
-    return subscribed_w * FULL_BP // array_capacity_w
+    return subscribed_w * validation.FULL_BP // array_capacity_w
 
 
 def transfer_fee_cents(
@@ -236,7 +230,7 @@ def transfer_fee_cents(
     A share of the subscription's remaining value plus a flat administration fee; the share
     floors to whole cents before the flat fee is added, matching an itemised quote.
     """
-    require_non_negative("subscription_value_cents", subscription_value_cents)
-    require_bp("transfer_fee_bp", transfer_fee_bp)
-    require_non_negative("flat_fee_cents", flat_fee_cents)
-    return subscription_value_cents * transfer_fee_bp // FULL_BP + flat_fee_cents
+    validation.require_non_negative("subscription_value_cents", subscription_value_cents)
+    validation.require_bp("transfer_fee_bp", transfer_fee_bp)
+    validation.require_non_negative("flat_fee_cents", flat_fee_cents)
+    return subscription_value_cents * transfer_fee_bp // validation.FULL_BP + flat_fee_cents
