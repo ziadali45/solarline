@@ -9,14 +9,8 @@ due is ``None`` (unknown), and contraction beyond the book is refused.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_range,
-)
 
 __all__ = [
     "average_contract_value_cents",
@@ -39,52 +33,52 @@ __all__ = [
 
 def renewal_rate_bp(renewed: int, due_for_renewal: int) -> int | None:
     """Share of contracts reaching their date that signed again."""
-    return ratio_bp("renewed", renewed, "due_for_renewal", due_for_renewal)
+    return validation.ratio_bp("renewed", renewed, "due_for_renewal", due_for_renewal)
 
 
 def churn_rate_bp(churned: int, starting_contracts: int) -> int | None:
     """Share of the opening book lost over the period."""
-    return ratio_bp("churned", churned, "starting_contracts", starting_contracts)
+    return validation.ratio_bp("churned", churned, "starting_contracts", starting_contracts)
 
 
 def expansion_revenue_cents(base_revenue_cents: int, expansion_bp: int) -> int:
     """Extra revenue from existing contracts growing by a bp share."""
-    require_non_negative("base_revenue_cents", base_revenue_cents)
-    require_bp("expansion_bp", expansion_bp)
-    return base_revenue_cents * expansion_bp // FULL_BP
+    validation.require_non_negative("base_revenue_cents", base_revenue_cents)
+    validation.require_bp("expansion_bp", expansion_bp)
+    return base_revenue_cents * expansion_bp // validation.FULL_BP
 
 
 def days_until_notice_deadline(expiry_day: int, today_day: int, notice_days: int) -> int:
     """Signed days left to serve notice; negative means too late."""
-    require_non_negative("expiry_day", expiry_day)
-    require_non_negative("today_day", today_day)
-    require_range("notice_days", notice_days, 0, 365)
+    validation.require_non_negative("expiry_day", expiry_day)
+    validation.require_non_negative("today_day", today_day)
+    validation.require_range("notice_days", notice_days, 0, 365)
     return expiry_day - notice_days - today_day
 
 
 def price_uplift_value_cents(monthly_fee_cents: int, uplift_bp: int, months: int) -> int:
     """What an uplift is worth over the months it will be charged."""
-    require_non_negative("monthly_fee_cents", monthly_fee_cents)
-    require_bp("uplift_bp", uplift_bp)
-    require_non_negative("months", months)
-    return monthly_fee_cents * uplift_bp * months // FULL_BP
+    validation.require_non_negative("monthly_fee_cents", monthly_fee_cents)
+    validation.require_bp("uplift_bp", uplift_bp)
+    validation.require_non_negative("months", months)
+    return monthly_fee_cents * uplift_bp * months // validation.FULL_BP
 
 
 def uplifted_fee_cents(current_fee_cents: int, uplift_bp: int) -> int:
     """Fee after an uplift: the whole fee plus its bp increase."""
-    require_non_negative("current_fee_cents", current_fee_cents)
-    require_bp("uplift_bp", uplift_bp)
-    return current_fee_cents * (FULL_BP + uplift_bp) // FULL_BP
+    validation.require_non_negative("current_fee_cents", current_fee_cents)
+    validation.require_bp("uplift_bp", uplift_bp)
+    return current_fee_cents * (validation.FULL_BP + uplift_bp) // validation.FULL_BP
 
 
 def expected_renewed_value_cents(
     contracts: int, average_fee_cents: int, renewal_probability_bp: int
 ) -> int:
     """Expected retained fees from a cohort at one renewal probability."""
-    require_non_negative("contracts", contracts)
-    require_non_negative("average_fee_cents", average_fee_cents)
-    require_bp("renewal_probability_bp", renewal_probability_bp)
-    return contracts * average_fee_cents * renewal_probability_bp // FULL_BP
+    validation.require_non_negative("contracts", contracts)
+    validation.require_non_negative("average_fee_cents", average_fee_cents)
+    validation.require_bp("renewal_probability_bp", renewal_probability_bp)
+    return contracts * average_fee_cents * renewal_probability_bp // validation.FULL_BP
 
 
 def net_revenue_retention_bp(
@@ -94,46 +88,46 @@ def net_revenue_retention_bp(
 
     Unknown over an empty book; contraction beyond the book refused.
     """
-    require_non_negative("starting_cents", starting_cents)
-    require_non_negative("expansion_cents", expansion_cents)
-    require_non_negative("contraction_cents", contraction_cents)
+    validation.require_non_negative("starting_cents", starting_cents)
+    validation.require_non_negative("expansion_cents", expansion_cents)
+    validation.require_non_negative("contraction_cents", contraction_cents)
     retained = starting_cents + expansion_cents - contraction_cents
     if retained < 0:
         raise InputError("bad_value", "contraction must not exceed starting plus expansion")
     if starting_cents == 0:
         return None
-    return retained * FULL_BP // starting_cents
+    return retained * validation.FULL_BP // starting_cents
 
 
 def contracts_at_risk_bp(at_risk: int, total_contracts: int) -> int | None:
     """Share of the book flagged as likely to leave."""
-    return ratio_bp("at_risk", at_risk, "total_contracts", total_contracts)
+    return validation.ratio_bp("at_risk", at_risk, "total_contracts", total_contracts)
 
 
 def average_contract_value_cents(total_value_cents: int, contracts: int) -> int | None:
     """Mean fee across the book; unknown when the book is empty."""
-    require_non_negative("total_value_cents", total_value_cents)
-    require_non_negative("contracts", contracts)
+    validation.require_non_negative("total_value_cents", total_value_cents)
+    validation.require_non_negative("contracts", contracts)
     return None if contracts == 0 else total_value_cents // contracts
 
 
 def renewal_gap_bp(actual_renewal_bp: int, target_renewal_bp: int) -> int:
     """Signed distance from the renewal target; negative is short."""
-    require_bp("actual_renewal_bp", actual_renewal_bp)
-    require_bp("target_renewal_bp", target_renewal_bp)
+    validation.require_bp("actual_renewal_bp", actual_renewal_bp)
+    validation.require_bp("target_renewal_bp", target_renewal_bp)
     return actual_renewal_bp - target_renewal_bp
 
 
 def churned_value_cents(churned_contracts: int, average_fee_cents: int) -> int:
     """Fee income walking away with the contracts that left."""
-    require_non_negative("churned_contracts", churned_contracts)
-    require_non_negative("average_fee_cents", average_fee_cents)
+    validation.require_non_negative("churned_contracts", churned_contracts)
+    validation.require_non_negative("average_fee_cents", average_fee_cents)
     return churned_contracts * average_fee_cents
 
 
 def save_rate_bp(saved: int, cancellation_requests: int) -> int | None:
     """Share of would-be cancellations talked round at the desk."""
-    return ratio_bp("saved", saved, "cancellation_requests", cancellation_requests)
+    return validation.ratio_bp("saved", saved, "cancellation_requests", cancellation_requests)
 
 
 def revenue_change_bp(new_revenue_cents: int, old_revenue_cents: int) -> int | None:
@@ -141,18 +135,18 @@ def revenue_change_bp(new_revenue_cents: int, old_revenue_cents: int) -> int | N
 
     Truncated toward zero; unknown with no earlier revenue.
     """
-    require_non_negative("new_revenue_cents", new_revenue_cents)
-    require_non_negative("old_revenue_cents", old_revenue_cents)
+    validation.require_non_negative("new_revenue_cents", new_revenue_cents)
+    validation.require_non_negative("old_revenue_cents", old_revenue_cents)
     if old_revenue_cents == 0:
         return None
     movement = new_revenue_cents - old_revenue_cents
-    magnitude = abs(movement) * FULL_BP // old_revenue_cents
+    magnitude = abs(movement) * validation.FULL_BP // old_revenue_cents
     return magnitude if movement >= 0 else -magnitude
 
 
 def weighted_renewal_score_bp(renewal_bp: int, expansion_bp: int, satisfaction_bp: int) -> int:
     """Book health: renewal 60%, expansion and satisfaction 20% each."""
-    require_bp("renewal_bp", renewal_bp)
-    require_bp("expansion_bp", expansion_bp)
-    require_bp("satisfaction_bp", satisfaction_bp)
+    validation.require_bp("renewal_bp", renewal_bp)
+    validation.require_bp("expansion_bp", expansion_bp)
+    validation.require_bp("satisfaction_bp", satisfaction_bp)
     return (6 * renewal_bp + 2 * expansion_bp + 2 * satisfaction_bp) // 10

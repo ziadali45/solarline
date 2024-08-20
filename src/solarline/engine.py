@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.declarations import Entity, Field
 from solarline.errors import (
@@ -23,26 +23,16 @@ from solarline.errors import (
     unknown_field,
 )
 from solarline.store import Row, Store
-from solarline.validation import (
-    check_range,
-    parse_bool,
-    parse_bp,
-    parse_cents,
-    parse_code,
-    parse_date,
-    parse_int,
-    parse_text,
-)
 
 Hook = Callable[[Store, Entity, Row, str], None]
 
 _PARSERS: dict[str, Callable[[str, str], Any]] = {
-    "text": parse_text,
-    "int": parse_int,
-    "cents": parse_cents,
-    "bp": parse_bp,
-    "date": parse_date,
-    "bool": parse_bool,
+    "text": validation.parse_text,
+    "int": validation.parse_int,
+    "cents": validation.parse_cents,
+    "bp": validation.parse_bp,
+    "date": validation.parse_date,
+    "bool": validation.parse_bool,
 }
 
 
@@ -87,16 +77,16 @@ class Catalog:
 
 def parse_value(field: Field, raw: str) -> Any:
     if field.kind == "ref":
-        return parse_code(field.name, raw)
+        return validation.parse_code(field.name, raw)
     if field.kind == "enum":
-        value = parse_text(field.name, raw)
+        value = validation.parse_text(field.name, raw)
         if value not in field.choices:
             allowed = ", ".join(field.choices)
             raise InputError("bad_value", f"{field.name} must be one of: {allowed}")
         return value
     value = _PARSERS[field.kind](field.name, raw)
     if isinstance(value, int) and not isinstance(value, bool):
-        check_range(field.name, value, field.minimum, field.maximum)
+        validation.check_range(field.name, value, field.minimum, field.maximum)
     if field.kind == "bool":
         return 1 if value else 0
     return value
@@ -160,7 +150,7 @@ class Engine:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.create_permission)
-        record_id = parse_code("id", record_id)
+        record_id = validation.parse_code("id", record_id)
         values = parse_values(entity, raw, partial=False)
         with self.store.transaction():
             if self.store.fetch(entity.table, record_id) is not None:
