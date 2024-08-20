@@ -12,14 +12,8 @@ from __future__ import annotations
 
 from math import isqrt
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ceil_div,
-    ratio_bp,
-    require_non_negative,
-    require_positive,
-)
 
 __all__ = [
     "access_pathway_area_m2",
@@ -42,16 +36,16 @@ __all__ = [
 
 def setback_area_loss_m2(perimeter_m: int, setback_mm: int) -> int:
     """Roof strip surrendered to the perimeter fire setback."""
-    require_non_negative("perimeter_m", perimeter_m)
-    require_non_negative("setback_mm", setback_mm)
+    validation.require_non_negative("perimeter_m", perimeter_m)
+    validation.require_non_negative("setback_mm", setback_mm)
     return perimeter_m * setback_mm // 1_000
 
 
 def usable_roof_area_m2(roof_area: int, setback_loss: int, pathway_area: int) -> int:
     """Area left for modules once setback and access pathways are cut."""
-    require_non_negative("roof_area", roof_area)
-    require_non_negative("setback_loss", setback_loss)
-    require_non_negative("pathway_area", pathway_area)
+    validation.require_non_negative("roof_area", roof_area)
+    validation.require_non_negative("setback_loss", setback_loss)
+    validation.require_non_negative("pathway_area", pathway_area)
     surrendered = setback_loss + pathway_area
     if surrendered > roof_area:
         raise InputError("bad_value", "setback_loss plus pathway_area exceeds roof_area")
@@ -60,68 +54,68 @@ def usable_roof_area_m2(roof_area: int, setback_loss: int, pathway_area: int) ->
 
 def usable_share_bp(usable_area: int, roof_area: int) -> int | None:
     """Fraction of the roof still available to the array."""
-    return ratio_bp("usable_area", usable_area, "roof_area", roof_area)
+    return validation.ratio_bp("usable_area", usable_area, "roof_area", roof_area)
 
 
 def access_pathway_area_m2(length_mm: int, width_mm: int) -> int:
     """Firefighter access pathway footprint from its plan dimensions."""
-    require_non_negative("length_mm", length_mm)
-    require_non_negative("width_mm", width_mm)
+    validation.require_non_negative("length_mm", length_mm)
+    validation.require_non_negative("width_mm", width_mm)
     return length_mm * width_mm // 1_000_000
 
 
 def pathway_share_bp(pathway_area: int, roof_area: int) -> int | None:
     """Fraction of the roof given over to access pathways."""
-    return ratio_bp("pathway_area", pathway_area, "roof_area", roof_area)
+    return validation.ratio_bp("pathway_area", pathway_area, "roof_area", roof_area)
 
 
 def pathway_width_margin_mm(actual_mm: int, required_mm: int) -> int:
     """Signed width surplus over the required pathway width."""
-    require_non_negative("actual_mm", actual_mm)
-    require_non_negative("required_mm", required_mm)
+    validation.require_non_negative("actual_mm", actual_mm)
+    validation.require_non_negative("required_mm", required_mm)
     return actual_mm - required_mm
 
 
 def fire_rating_gap_minutes(provided: int, required: int) -> int:
     """Signed rating surplus; negative is short of the required minutes."""
-    require_non_negative("provided", provided)
-    require_non_negative("required", required)
+    validation.require_non_negative("provided", provided)
+    validation.require_non_negative("required", required)
     return provided - required
 
 
 def rating_coverage_bp(provided: int, required: int) -> int | None:
     """Provided rating against required; unknown if none is required."""
-    require_non_negative("provided", provided)
-    require_non_negative("required", required)
+    validation.require_non_negative("provided", provided)
+    validation.require_non_negative("required", required)
     if required == 0:
         return None
-    return provided * FULL_BP // required
+    return provided * validation.FULL_BP // required
 
 
 def detector_count(area_m2: int, coverage_each_m2: int) -> int:
     """Detectors to cover an area at one rated coverage each, rounded up."""
-    require_non_negative("area_m2", area_m2)
-    require_positive("coverage_each_m2", coverage_each_m2)
-    return ceil_div(area_m2, coverage_each_m2)
+    validation.require_non_negative("area_m2", area_m2)
+    validation.require_positive("coverage_each_m2", coverage_each_m2)
+    return validation.ceil_div(area_m2, coverage_each_m2)
 
 
 def detector_spacing_mm(coverage_each_m2: int) -> int:
     """Square-grid spacing whose cell matches one detector's coverage."""
-    require_positive("coverage_each_m2", coverage_each_m2)
+    validation.require_positive("coverage_each_m2", coverage_each_m2)
     return isqrt(coverage_each_m2 * 1_000_000)
 
 
 def separation_distance_mm(rating_minutes: int, mm_per_minute: int) -> int:
     """Separation bought by a rating at the stated millimetres a minute."""
-    require_non_negative("rating_minutes", rating_minutes)
-    require_non_negative("mm_per_minute", mm_per_minute)
+    validation.require_non_negative("rating_minutes", rating_minutes)
+    validation.require_non_negative("mm_per_minute", mm_per_minute)
     return rating_minutes * mm_per_minute
 
 
 def combustible_load_grams_per_m2(mass_grams: int, area_m2: int) -> int | None:
     """Combustible mass spread over its compartment; unknown unmeasured."""
-    require_non_negative("mass_grams", mass_grams)
-    require_non_negative("area_m2", area_m2)
+    validation.require_non_negative("mass_grams", mass_grams)
+    validation.require_non_negative("area_m2", area_m2)
     if area_m2 == 0:
         return None
     return mass_grams // area_m2
@@ -129,22 +123,22 @@ def combustible_load_grams_per_m2(mass_grams: int, area_m2: int) -> int | None:
 
 def total_heat_megajoules(mass_kg: int, megajoules_per_kg: int) -> int:
     """Heat releasable by a combustible mass at its calorific value."""
-    require_non_negative("mass_kg", mass_kg)
-    require_non_negative("megajoules_per_kg", megajoules_per_kg)
+    validation.require_non_negative("mass_kg", mass_kg)
+    validation.require_non_negative("megajoules_per_kg", megajoules_per_kg)
     return mass_kg * megajoules_per_kg
 
 
 def egress_travel_margin_mm(allowed_mm: int, actual_mm: int) -> int:
     """Signed travel distance still in hand before the egress limit."""
-    require_non_negative("allowed_mm", allowed_mm)
-    require_non_negative("actual_mm", actual_mm)
+    validation.require_non_negative("allowed_mm", allowed_mm)
+    validation.require_non_negative("actual_mm", actual_mm)
     return allowed_mm - actual_mm
 
 
 def separation_zone_count(roof_length_mm: int, max_block_mm: int) -> int:
     """Fire breaks needed so no array block exceeds the maximum length."""
-    require_non_negative("roof_length_mm", roof_length_mm)
-    require_positive("max_block_mm", max_block_mm)
+    validation.require_non_negative("roof_length_mm", roof_length_mm)
+    validation.require_positive("max_block_mm", max_block_mm)
     if roof_length_mm == 0:
         return 0
-    return ceil_div(roof_length_mm, max_block_mm) - 1
+    return validation.ceil_div(roof_length_mm, max_block_mm) - 1

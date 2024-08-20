@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.checks_round4 import CHECKS_ROUND4
 from solarline.checks_round5 import CHECKS_ROUND5
 from solarline.checkspec import Check
 from solarline.store import Store
-from solarline.validation import parse_date
 
 __all__ = ["CHECKS", "Check", "run_checks"]
 
@@ -372,7 +372,7 @@ CHECKS: tuple[Check, ...] = _CHECKS_CORE + CHECKS_ROUND4 + CHECKS_ROUND5
 
 
 def run_checks(store: Store, as_of: str) -> dict[str, Any]:
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     results: list[dict[str, Any]] = []
     failures = 0
     for check in CHECKS:
