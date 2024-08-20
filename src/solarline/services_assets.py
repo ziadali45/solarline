@@ -36,6 +36,9 @@ def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> Row:
             )
         if asset["state"] in ("replaced", "removed"):
             raise RefusalError("asset_not_live", f"asset is {asset['state']}")
+        # site_id is readonly through the engine; a completed transfer
+        # is the one legitimate move, guarded by the live-state and
+        # origin checks above and audited here in the same transaction.
         engine.store.update_row(
             "installed_asset",
             str(asset["id"]),

@@ -4,7 +4,6 @@ import pytest
 
 from tests.conftest import RunCli, cli_create_attempt, seed_cli
 
-
 _ACCEPT_QUOTE = (
     "accept-quote",
     "q1",
