@@ -12,8 +12,8 @@ from __future__ import annotations
 from itertools import pairwise
 from math import isqrt
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
 
 _EFFICIENCY_CURVE: tuple[tuple[int, int], ...] = (
     (0, 0),
@@ -33,10 +33,10 @@ def clipping_energy_wh(array_w: int, inverter_w: int, hours_x100: int, shape_bp:
     of those hours spent at full excess, in basis points. An array at
     or below the inverter rating clips nothing under this model.
     """
-    require_positive("array_w", array_w)
-    require_positive("inverter_w", inverter_w)
-    require_non_negative("hours_x100", hours_x100)
-    require_bp("shape_bp", shape_bp)
+    validation.require_positive("array_w", array_w)
+    validation.require_positive("inverter_w", inverter_w)
+    validation.require_non_negative("hours_x100", hours_x100)
+    validation.require_bp("shape_bp", shape_bp)
     excess_w = array_w - inverter_w
     if excess_w <= 0:
         return 0
@@ -49,8 +49,8 @@ def oversizing_headroom_w(inverter_w: int, array_w: int) -> int:
     A negative result means the array oversizes the inverter by that
     many watts; the sign is the information, so it is kept.
     """
-    require_positive("inverter_w", inverter_w)
-    require_positive("array_w", array_w)
+    validation.require_positive("inverter_w", inverter_w)
+    validation.require_positive("array_w", array_w)
     return inverter_w - array_w
 
 
@@ -61,9 +61,9 @@ def mppt_window_adequacy_bp(string_v: int, mppt_min_v: int, mppt_max_v: int) -> 
     scores zero, and one outside the window scores negative basis
     points proportional to how far beyond the edge it sits.
     """
-    require_positive("string_v", string_v)
-    require_positive("mppt_min_v", mppt_min_v)
-    require_positive("mppt_max_v", mppt_max_v)
+    validation.require_positive("string_v", string_v)
+    validation.require_positive("mppt_min_v", mppt_min_v)
+    validation.require_positive("mppt_max_v", mppt_max_v)
     if mppt_max_v <= mppt_min_v:
         raise InputError("mppt_window_inverted", "mppt_max_v must exceed mppt_min_v")
     margin_v = min(string_v - mppt_min_v, mppt_max_v - string_v)
@@ -76,8 +76,8 @@ def start_voltage_margin_v(string_v: int, start_v: int) -> int:
     The result is signed: a negative margin means the string would
     not wake the inverter at the stated conditions.
     """
-    require_positive("string_v", string_v)
-    require_positive("start_v", start_v)
+    validation.require_positive("string_v", string_v)
+    validation.require_positive("start_v", start_v)
     return string_v - start_v
 
 
@@ -88,7 +88,7 @@ def efficiency_at_load_bp(load_bp: int) -> int:
     points efficiency is interpolated with integer floor division;
     the curve peaks at half load and falls toward full load.
     """
-    require_bp("load_bp", load_bp)
+    validation.require_bp("load_bp", load_bp)
     for (low_load, low_eff), (high_load, high_eff) in pairwise(_EFFICIENCY_CURVE):
         if low_load <= load_bp <= high_load:
             span = high_load - low_load
@@ -103,8 +103,8 @@ def standby_consumption_wh(standby_w: int, hours: int) -> int:
     Standby draw is whole watts; fractional-watt nameplates should be
     stated through the night tare helper in tenths of an hour instead.
     """
-    require_non_negative("standby_w", standby_w)
-    require_non_negative("hours", hours)
+    validation.require_non_negative("standby_w", standby_w)
+    validation.require_non_negative("hours", hours)
     return standby_w * hours
 
 
@@ -114,8 +114,8 @@ def night_tare_wh(tare_w: int, night_hours_x10: int) -> int:
     The tare is the constant draw the inverter keeps from the grid or
     battery while producing nothing, so the product is pure loss.
     """
-    require_non_negative("tare_w", tare_w)
-    require_non_negative("night_hours_x10", night_hours_x10)
+    validation.require_non_negative("tare_w", tare_w)
+    validation.require_non_negative("night_hours_x10", night_hours_x10)
     return tare_w * night_hours_x10 // 10
 
 
@@ -128,11 +128,11 @@ def fan_derated_output_w(
     points of rating. A derating that would erase output is refused
     rather than reported as a usable zero-watt inverter.
     """
-    require_positive("rated_w", rated_w)
+    validation.require_positive("rated_w", rated_w)
     if ambient_c < -40 or ambient_c > 100:
         raise InputError("ambient_c_out_of_range", "ambient_c must lie between -40 and 100")
-    require_non_negative("derate_start_c", derate_start_c)
-    require_non_negative("coeff_bp_per_c", coeff_bp_per_c)
+    validation.require_non_negative("derate_start_c", derate_start_c)
+    validation.require_non_negative("coeff_bp_per_c", coeff_bp_per_c)
     excess_c = ambient_c - derate_start_c
     if excess_c <= 0:
         return rated_w
@@ -149,8 +149,8 @@ def reactive_power_kvar_x10(apparent_kva_x10: int, active_kw_x10: int) -> int:
     is tenths of a kilovar from the integer square root of the
     difference of squares, floored so capability is not overstated.
     """
-    require_non_negative("apparent_kva_x10", apparent_kva_x10)
-    require_non_negative("active_kw_x10", active_kw_x10)
+    validation.require_non_negative("apparent_kva_x10", apparent_kva_x10)
+    validation.require_non_negative("active_kw_x10", active_kw_x10)
     if active_kw_x10 > apparent_kva_x10:
         raise InputError("active_exceeds_apparent", "active power exceeds apparent power")
     return isqrt(apparent_kva_x10**2 - active_kw_x10**2)
@@ -166,11 +166,11 @@ def power_factor_correction_kvar_x10(
     active power times the fall in tangent. Correcting downward to a
     worse target is refused instead of returning a negative bank.
     """
-    require_non_negative("active_kw_x10", active_kw_x10)
-    require_positive("current_pf_bp", current_pf_bp)
-    require_bp("current_pf_bp", current_pf_bp)
-    require_positive("target_pf_bp", target_pf_bp)
-    require_bp("target_pf_bp", target_pf_bp)
+    validation.require_non_negative("active_kw_x10", active_kw_x10)
+    validation.require_positive("current_pf_bp", current_pf_bp)
+    validation.require_bp("current_pf_bp", current_pf_bp)
+    validation.require_positive("target_pf_bp", target_pf_bp)
+    validation.require_bp("target_pf_bp", target_pf_bp)
     if target_pf_bp < current_pf_bp:
         raise InputError("target_pf_below_current", "target power factor is below current")
 
@@ -187,8 +187,8 @@ def export_limit_headroom_w(limit_w: int, current_export_w: int) -> int:
     A negative result means export already exceeds the limit by that
     many watts and curtailment, not headroom, is the next action.
     """
-    require_positive("limit_w", limit_w)
-    require_non_negative("current_export_w", current_export_w)
+    validation.require_positive("limit_w", limit_w)
+    validation.require_non_negative("current_export_w", current_export_w)
     return limit_w - current_export_w
 
 
@@ -200,8 +200,8 @@ def firmware_update_downtime_minutes(
     Transfer time rounds up to whole minutes because a part minute of
     flashing is still a minute the inverter is not producing.
     """
-    require_positive("image_mb", image_mb)
-    require_positive("throughput_mb_per_min", throughput_mb_per_min)
-    require_non_negative("restart_minutes", restart_minutes)
+    validation.require_positive("image_mb", image_mb)
+    validation.require_positive("throughput_mb_per_min", throughput_mb_per_min)
+    validation.require_non_negative("restart_minutes", restart_minutes)
     transfer_minutes = -(-image_mb // throughput_mb_per_min)
     return transfer_minutes + restart_minutes

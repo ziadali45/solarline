@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Catalog
 from solarline.errors import InputError
@@ -51,7 +52,6 @@ from solarline.reports_portal import portal_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
 from solarline.store import Row, Store
-from solarline.validation import escape_like, parse_date
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
@@ -121,7 +121,7 @@ def performance_book(store: Store) -> Book:
 
 
 def fault_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT severity, COUNT(*) AS open_tickets,
@@ -137,7 +137,7 @@ def fault_book(store: Store, as_of: str) -> Book:
 
 
 def warranty_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT component, COUNT(*) AS warranties,
@@ -169,7 +169,7 @@ def stock_book(store: Store) -> Book:
 
 
 def invoice_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT state, COUNT(*) AS invoices,
@@ -194,7 +194,7 @@ def invoice_book(store: Store, as_of: str) -> Book:
 
 def diary(store: Store, as_of: str) -> Book:
     """Everything due on or before the date, across operational areas."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     sources = [
         (
             "task",
@@ -305,7 +305,7 @@ def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
     """Literal substring search over summary fields, one query per entity."""
     if not text.strip():
         raise InputError("bad_value", "search text must not be blank")
-    pattern = f"%{escape_like(text.strip())}%"
+    pattern = f"%{validation.escape_like(text.strip())}%"
     hits: list[Row] = []
     for entity in catalog.entities():
         fields = entity.summary_fields or ("id",)

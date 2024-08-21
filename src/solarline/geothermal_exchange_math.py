@@ -12,16 +12,8 @@ is refused as a contradiction.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
 
 __all__ = [
     "annual_heating_savings_cents",
@@ -42,24 +34,24 @@ __all__ = [
 
 def borehole_length_metres(peak_load_w: int, extraction_w_per_metre: int) -> int:
     """Total drilled length the ground must offer, rounded up."""
-    require_non_negative("peak_load_w", peak_load_w)
-    require_positive("extraction_w_per_metre", extraction_w_per_metre)
-    return ceil_div(peak_load_w, extraction_w_per_metre)
+    validation.require_non_negative("peak_load_w", peak_load_w)
+    validation.require_positive("extraction_w_per_metre", extraction_w_per_metre)
+    return validation.ceil_div(peak_load_w, extraction_w_per_metre)
 
 
 def borehole_count(total_length_metres: int, depth_metres: int) -> int:
     """Whole boreholes at a stated depth; a part hole still drills."""
-    require_non_negative("total_length_metres", total_length_metres)
-    require_positive("depth_metres", depth_metres)
-    return ceil_div(total_length_metres, depth_metres)
+    validation.require_non_negative("total_length_metres", total_length_metres)
+    validation.require_positive("depth_metres", depth_metres)
+    return validation.ceil_div(total_length_metres, depth_metres)
 
 
 def heat_extraction_w(length_metres: int, w_per_metre: int, utilisation_bp: int) -> int:
     """Ground-side power at the field's expected utilisation."""
-    require_non_negative("length_metres", length_metres)
-    require_non_negative("w_per_metre", w_per_metre)
-    require_bp("utilisation_bp", utilisation_bp)
-    return length_metres * w_per_metre * utilisation_bp // FULL_BP
+    validation.require_non_negative("length_metres", length_metres)
+    validation.require_non_negative("w_per_metre", w_per_metre)
+    validation.require_bp("utilisation_bp", utilisation_bp)
+    return length_metres * w_per_metre * utilisation_bp // validation.FULL_BP
 
 
 def ground_heat_wh(delivered_wh: int, cop_bp: int) -> int:
@@ -68,52 +60,52 @@ def ground_heat_wh(delivered_wh: int, cop_bp: int) -> int:
     A heating COP is modelled between 1.0 and 6.0; outside that
     band the premise, not just the answer, is wrong.
     """
-    require_non_negative("delivered_wh", delivered_wh)
-    require_range("cop_bp", cop_bp, FULL_BP, 60_000)
-    return delivered_wh * (cop_bp - FULL_BP) // cop_bp
+    validation.require_non_negative("delivered_wh", delivered_wh)
+    validation.require_range("cop_bp", cop_bp, validation.FULL_BP, 60_000)
+    return delivered_wh * (cop_bp - validation.FULL_BP) // cop_bp
 
 
 def electricity_input_wh(delivered_wh: int, cop_bp: int) -> int:
     """Compressor electricity for a delivered heat, rounded up."""
-    require_non_negative("delivered_wh", delivered_wh)
-    require_range("cop_bp", cop_bp, FULL_BP, 60_000)
-    return ceil_div(delivered_wh * FULL_BP, cop_bp)
+    validation.require_non_negative("delivered_wh", delivered_wh)
+    validation.require_range("cop_bp", cop_bp, validation.FULL_BP, 60_000)
+    return validation.ceil_div(delivered_wh * validation.FULL_BP, cop_bp)
 
 
 def heat_pump_cop_bp(delivered_wh: int, electricity_wh: int) -> int | None:
     """Measured heating COP in bp; unknown with no electricity."""
-    require_non_negative("delivered_wh", delivered_wh)
-    require_non_negative("electricity_wh", electricity_wh)
+    validation.require_non_negative("delivered_wh", delivered_wh)
+    validation.require_non_negative("electricity_wh", electricity_wh)
     if electricity_wh == 0:
         return None
     if delivered_wh < electricity_wh:
         raise InputError("bad_value", "delivered_wh must not be below electricity_wh")
-    return delivered_wh * FULL_BP // electricity_wh
+    return delivered_wh * validation.FULL_BP // electricity_wh
 
 
 def ground_share_bp(ground_wh: int, delivered_wh: int) -> int | None:
     """Share of delivered heat that came free from the ground."""
-    return ratio_bp("ground_wh", ground_wh, "delivered_wh", delivered_wh)
+    return validation.ratio_bp("ground_wh", ground_wh, "delivered_wh", delivered_wh)
 
 
 def loop_flow_litres_per_minute(heat_w: int, swing_deci_c: int) -> int:
     """Brine circulation for a heat rate across a temperature swing."""
-    require_non_negative("heat_w", heat_w)
-    require_positive("swing_deci_c", swing_deci_c)
-    return ceil_div(heat_w * 1_000, 6_977 * swing_deci_c)
+    validation.require_non_negative("heat_w", heat_w)
+    validation.require_positive("swing_deci_c", swing_deci_c)
+    return validation.ceil_div(heat_w * 1_000, 6_977 * swing_deci_c)
 
 
 def glycol_volume_litres(loop_litres: int, glycol_bp: int) -> int:
     """Antifreeze share of the loop fill, truncated to whole litres."""
-    require_non_negative("loop_litres", loop_litres)
-    require_bp("glycol_bp", glycol_bp)
-    return loop_litres * glycol_bp // FULL_BP
+    validation.require_non_negative("loop_litres", loop_litres)
+    validation.require_bp("glycol_bp", glycol_bp)
+    return loop_litres * glycol_bp // validation.FULL_BP
 
 
 def annual_heating_savings_cents(baseline_cents: int, geothermal_cents: int) -> int:
     """Signed yearly saving against the boiler it replaces."""
-    require_non_negative("baseline_cents", baseline_cents)
-    require_non_negative("geothermal_cents", geothermal_cents)
+    validation.require_non_negative("baseline_cents", baseline_cents)
+    validation.require_non_negative("geothermal_cents", geothermal_cents)
     return baseline_cents - geothermal_cents
 
 
@@ -121,17 +113,17 @@ def geothermal_payback_years_x10(
     capital_premium_cents: int, annual_saving_cents: int
 ) -> int | None:
     """Payback in tenths of a year; unknown if it saves nothing."""
-    require_non_negative("capital_premium_cents", capital_premium_cents)
-    require_non_negative("annual_saving_cents", annual_saving_cents)
+    validation.require_non_negative("capital_premium_cents", capital_premium_cents)
+    validation.require_non_negative("annual_saving_cents", annual_saving_cents)
     if annual_saving_cents == 0:
         return None
-    return ceil_div(capital_premium_cents * 10, annual_saving_cents)
+    return validation.ceil_div(capital_premium_cents * 10, annual_saving_cents)
 
 
 def specific_drilling_cost_cents_per_metre(cost_cents: int, length_metres: int) -> int | None:
     """Drilling cost intensity; unknown when nothing was drilled."""
-    require_non_negative("cost_cents", cost_cents)
-    require_non_negative("length_metres", length_metres)
+    validation.require_non_negative("cost_cents", cost_cents)
+    validation.require_non_negative("length_metres", length_metres)
     if length_metres == 0:
         return None
     return cost_cents // length_metres
@@ -139,11 +131,11 @@ def specific_drilling_cost_cents_per_metre(cost_cents: int, length_metres: int) 
 
 def heating_capacity_margin_bp(capacity_w: int, peak_load_w: int) -> int | None:
     """Signed headroom over peak load, truncating toward zero."""
-    require_non_negative("capacity_w", capacity_w)
-    require_non_negative("peak_load_w", peak_load_w)
+    validation.require_non_negative("capacity_w", capacity_w)
+    validation.require_non_negative("peak_load_w", peak_load_w)
     if peak_load_w == 0:
         return None
     margin_w = capacity_w - peak_load_w
     if margin_w >= 0:
-        return margin_w * FULL_BP // peak_load_w
-    return -((-margin_w) * FULL_BP // peak_load_w)
+        return margin_w * validation.FULL_BP // peak_load_w
+    return -((-margin_w) * validation.FULL_BP // peak_load_w)
