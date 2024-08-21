@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date, ratio_bp
 
 Book = dict[str, Any]
 
 
 def community_book(store: Store, as_of: str) -> Book:
     """Communities with active members, shares and allocation cover."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     communities = store.query(
         """
         SELECT c.id, c.name, c.region, c.state, c.capacity_w,
@@ -43,7 +43,7 @@ def community_book(store: Store, as_of: str) -> Book:
 
 def allocation_book(store: Store, as_of: str) -> Book:
     """Allocation periods with generated, allocated and billed energy."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     periods = store.query(
         """
         SELECT p.id, p.community_id, p.state, p.period_start, p.period_end,
@@ -62,7 +62,7 @@ def allocation_book(store: Store, as_of: str) -> Book:
         row["allocation_rate_bp"] = (
             None
             if over
-            else ratio_bp(
+            else validation.ratio_bp(
                 "allocated_wh", int(row["allocated_wh"]), "generated_wh", int(row["generated_wh"])
             )
         )
