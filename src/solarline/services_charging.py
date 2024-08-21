@@ -9,11 +9,10 @@ cannot be faulted out from under the driver using it.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import format_cents
 
 
 def activate_charge_point(engine: Engine, charge_point_id: str, actor: str) -> Row:
@@ -56,7 +55,7 @@ def complete_session(engine: Engine, session_id: str, tariff_id: str, actor: str
         engine.update(
             "charging_session",
             session_id,
-            {"amount_cents": format_cents(energy_cents + idle_cents)},
+            {"amount_cents": validation.format_cents(energy_cents + idle_cents)},
             actor,
         )
         return engine.transition("charging_session", session_id, "completed", actor)

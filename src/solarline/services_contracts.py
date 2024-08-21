@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError, not_found
 from solarline.store import Row
-from solarline.validation import format_cents
 
 
 def accept_renewal(engine: Engine, renewal_id: str, actor: str) -> Row:
@@ -38,7 +37,7 @@ def accept_renewal(engine: Engine, renewal_id: str, actor: str) -> Row:
             str(contract["id"]),
             {
                 "ends_on": str(renewal["new_ends_on"]),
-                "annual_fee_cents": format_cents(int(renewal["new_annual_fee_cents"])),
+                "annual_fee_cents": validation.format_cents(int(renewal["new_annual_fee_cents"])),
             },
             actor,
         )

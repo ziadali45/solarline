@@ -7,14 +7,13 @@ a failure anywhere leaves no partial workflow behind.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.electrical_math import cold_voc_mv, dc_ac_ratio_bp
 from solarline.engine import Engine
 from solarline.errors import RefusalError, not_found
 from solarline.finance_math import quote_total_cents
 from solarline.reliability_math import next_due_date
 from solarline.store import Row
-from solarline.validation import format_cents
 from solarline.yield_math import performance_ratio_bp
 
 
@@ -45,7 +44,7 @@ def accept_quote_to_project(
                 "capacity_w": str(quote["capacity_w"]),
                 "planned_start": planned_start,
                 "planned_finish": planned_finish,
-                "budget_cents": format_cents(int(quote["total_cents"])),
+                "budget_cents": validation.format_cents(int(quote["total_cents"])),
                 "progress_bp": "0",
             },
             actor,
@@ -92,7 +91,7 @@ def generate_milestones(
                         "project_id": project_id,
                         "label": label,
                         "share_bp": str(share),
-                        "amount_cents": format_cents(amount),
+                        "amount_cents": validation.format_cents(amount),
                         "due_on": due_on,
                         "trigger": trigger,
                     },
@@ -236,9 +235,9 @@ def invoice_milestone(
                 "customer_id": str(site["customer_id"]),
                 "milestone_id": milestone_id,
                 "number": number,
-                "subtotal_cents": format_cents(subtotal),
+                "subtotal_cents": validation.format_cents(subtotal),
                 "tax_bp": str(tax_bp),
-                "total_cents": format_cents(total),
+                "total_cents": validation.format_cents(total),
                 "issued_on": issued_on,
                 "due_on": due_on,
             },
@@ -270,7 +269,7 @@ def record_payment(
             payment_id,
             {
                 "invoice_id": invoice_id,
-                "amount_cents": format_cents(amount_cents),
+                "amount_cents": validation.format_cents(amount_cents),
                 "received_on": received_on,
                 "method": method,
             },

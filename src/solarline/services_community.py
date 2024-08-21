@@ -11,11 +11,10 @@ admission rather than diluted silently afterwards.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import FULL_BP, format_cents, parse_date
 
 
 def activate_community(engine: Engine, community_id: str, actor: str) -> Row:
@@ -57,7 +56,7 @@ def admit_member(engine: Engine, member_id: str, actor: str) -> Row:
             "FROM community_member WHERE community_id = ? AND state = 'active'",
             (str(member["community_id"]),),
         )
-        if int(totals.get("allocated_bp") or 0) + int(member["allocation_bp"]) > FULL_BP:
+        if int(totals.get("allocated_bp") or 0) + int(member["allocation_bp"]) > validation.FULL_BP:
             raise RefusalError(
                 "allocation_oversubscribed",
                 "active allocations would exceed the whole community",
@@ -76,8 +75,8 @@ def allocate_period(
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    issued = parse_date("issued_on", issued_on)
-    due = parse_date("due_on", due_on)
+    issued = validation.parse_date("issued_on", issued_on)
+    due = validation.parse_date("due_on", due_on)
     if due < issued:
         raise RefusalError("bill_due_before_issue", "due date precedes the issue date")
     with engine.store.transaction():
@@ -102,7 +101,7 @@ def allocate_period(
         bills: list[Row] = []
         billed_wh = 0
         for member in members:
-            energy_wh = generated * int(member["allocation_bp"]) // FULL_BP
+            energy_wh = generated * int(member["allocation_bp"]) // validation.FULL_BP
             amount_cents = energy_wh * price // 1000
             billed_wh += energy_wh
             bills.append(
@@ -113,7 +112,7 @@ def allocate_period(
                         "member_id": str(member["id"]),
                         "period_id": period_id,
                         "energy_wh": str(energy_wh),
-                        "amount_cents": format_cents(amount_cents),
+                        "amount_cents": validation.format_cents(amount_cents),
                         "issued_on": issued,
                         "due_on": due,
                     },
@@ -153,7 +152,7 @@ def pay_member_bill(engine: Engine, bill_id: str, paid_on: str, actor: str) -> R
     """Record payment of an issued or overdue member bill on a stated day."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
-    day = parse_date("paid_on", paid_on)
+    day = validation.parse_date("paid_on", paid_on)
     with engine.store.transaction():
         bill = engine.store.fetch_required("member_bill", bill_id)
         if bill["state"] not in ("issued", "overdue"):

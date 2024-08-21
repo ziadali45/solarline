@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date, ratio_bp
 
 Book = dict[str, Any]
 
 
 def dispatch_book(store: Store, as_of: str) -> Book:
     """Executed dispatch by direction with revenue and success rate."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_direction = store.query(
         """
         SELECT direction, COUNT(*) AS events,
@@ -39,6 +39,6 @@ def dispatch_book(store: Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_direction": by_direction,
-        "execution_rate_bp": ratio_bp("executed", done, "finished", finished),
+        "execution_rate_bp": validation.ratio_bp("executed", done, "finished", finished),
         "active_schedules": active,
     }

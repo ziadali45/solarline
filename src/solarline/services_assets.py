@@ -9,11 +9,10 @@ issued valuation for the same asset, never leaving two live.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import format_cents
 
 
 def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> Row:
@@ -119,7 +118,9 @@ def replace_component(engine: Engine, component_id: str, replacement_id: str, ac
                 "kind": str(component["kind"]),
                 "installed_on": audit.now_iso()[:10],
                 "expected_life_days": str(component["expected_life_days"]),
-                "replacement_cost_cents": format_cents(int(component["replacement_cost_cents"])),
+                "replacement_cost_cents": validation.format_cents(
+                    int(component["replacement_cost_cents"])
+                ),
             },
             actor,
         )

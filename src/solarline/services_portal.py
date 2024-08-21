@@ -10,11 +10,10 @@ from __future__ import annotations
 import hashlib
 import json
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import parse_date
 
 # Export queries are scoped to the requesting customer (and site when
 # given): one customer's export never contains another's record ids.
@@ -60,8 +59,8 @@ def generate_export(
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    start = parse_date("period_start", period_start)
-    end = parse_date("period_end", period_end)
+    start = validation.parse_date("period_start", period_start)
+    end = validation.parse_date("period_end", period_end)
     if end < start:
         raise RefusalError("period_inverted", f"{end} is before {start}")
     if kind not in _KIND_QUERIES:
@@ -86,7 +85,7 @@ def generate_export(
             "period_end": end,
             "row_count": str(len(rows)),
             "checksum": f"sha256:{checksum}",
-            "generated_on": parse_date("generated_on", generated_on),
+            "generated_on": validation.parse_date("generated_on", generated_on),
         }
         if site_id:
             payload["site_id"] = site_id
@@ -98,7 +97,7 @@ def expire_portal_access(engine: Engine, as_of: str, actor: str) -> dict[str, ob
     """Expire active portal grants whose expiry date has passed."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     moved: list[str] = []
     with engine.store.transaction():
         rows = engine.store.query(
