@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date, ratio_bp
 
 Book = dict[str, Any]
 
 
 def tariff_book(store: Store, as_of: str) -> Book:
     """Active plans with their priced windows and expiry exposure."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     plans = store.query(
         """
         SELECT p.id, p.customer_id, p.supplier_name, p.plan_code,
@@ -33,7 +33,7 @@ def tariff_book(store: Store, as_of: str) -> Book:
 
 def optimisation_book(store: Store, as_of: str) -> Book:
     """Modelled savings by strategy from issued and accepted runs."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_strategy = store.query(
         """
         SELECT strategy, COUNT(*) AS runs,
@@ -48,7 +48,7 @@ def optimisation_book(store: Store, as_of: str) -> Book:
     )
     for row in by_strategy:
         row["modelled_saving_cents"] = int(row["baseline_cents"]) - int(row["optimised_cents"])
-        row["saving_rate_bp"] = ratio_bp(
+        row["saving_rate_bp"] = validation.ratio_bp(
             "modelled_saving_cents",
             max(int(row["modelled_saving_cents"]), 0),
             "baseline_cents",
@@ -71,7 +71,7 @@ def optimisation_book(store: Store, as_of: str) -> Book:
 
 def commitment_book(store: Store, as_of: str) -> Book:
     """Savings commitments: promised against measured, hit rate."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     commitments = store.query(
         """
         SELECT id, customer_id, state, committed_saving_cents,
@@ -97,5 +97,5 @@ def commitment_book(store: Store, as_of: str) -> Book:
         "commitments": commitments,
         "committed_cents": int(judged.get("committed_cents") or 0),
         "measured_cents": int(judged.get("measured_cents") or 0),
-        "hit_rate_bp": ratio_bp("met", met, "judged", judged_count),
+        "hit_rate_bp": validation.ratio_bp("met", met, "judged", judged_count),
     }

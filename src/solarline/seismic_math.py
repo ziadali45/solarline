@@ -17,15 +17,10 @@ from __future__ import annotations
 
 from math import isqrt
 
+from solarline import validation
+
 # Typed refusals and shared exact-integer guards, as elsewhere.
 from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-)
 
 __all__ = [
     "anchor_pullout_margin_n",
@@ -53,8 +48,10 @@ def seismic_load_on_racking_n(mass_kg: int, spectral_acceleration_bp: int) -> in
     bp of gravity and gravity held as 981 hundredths, the product
     over a million lands in newtons with no floating point.
     """
-    require_non_negative("mass_kg", mass_kg)
-    require_bp("spectral_acceleration_bp", spectral_acceleration_bp, _MAX_ACCELERATION_BP)
+    validation.require_non_negative("mass_kg", mass_kg)
+    validation.require_bp(
+        "spectral_acceleration_bp", spectral_acceleration_bp, _MAX_ACCELERATION_BP
+    )
     return mass_kg * spectral_acceleration_bp * _GRAVITY_CENTI // 1_000_000
 
 
@@ -65,8 +62,8 @@ def anchor_pullout_margin_n(anchor_capacity_n: int, anchor_demand_n: int) -> int
     earthquake pulls harder than the anchor holds, by exactly
     that many newtons, which the retrofit design must recover.
     """
-    require_non_negative("anchor_capacity_n", anchor_capacity_n)
-    require_non_negative("anchor_demand_n", anchor_demand_n)
+    validation.require_non_negative("anchor_capacity_n", anchor_capacity_n)
+    validation.require_non_negative("anchor_demand_n", anchor_demand_n)
     return anchor_capacity_n - anchor_demand_n
 
 
@@ -79,10 +76,10 @@ def tilt_frame_overturning_margin_nm(
     the inertial force at the centre height drives it; the signed
     difference in newton-metres says whether the frame stands.
     """
-    require_non_negative("mass_kg", mass_kg)
-    require_positive("base_width_mm", base_width_mm)
-    require_non_negative("centre_height_mm", centre_height_mm)
-    require_bp("acceleration_bp", acceleration_bp, _MAX_ACCELERATION_BP)
+    validation.require_non_negative("mass_kg", mass_kg)
+    validation.require_positive("base_width_mm", base_width_mm)
+    validation.require_non_negative("centre_height_mm", centre_height_mm)
+    validation.require_bp("acceleration_bp", acceleration_bp, _MAX_ACCELERATION_BP)
     restoring = mass_kg * _GRAVITY_CENTI * base_width_mm // 200_000
     overturning = mass_kg * acceleration_bp * _GRAVITY_CENTI * centre_height_mm
     return restoring - overturning // 1_000_000_000
@@ -95,10 +92,10 @@ def soil_liquefaction_index_bp(saturation_bp: int, loose_soil_bp: int, shaking_b
     combination, so the three shares multiply: any one of them
     near zero keeps the index low however bad the others look.
     """
-    require_bp("saturation_bp", saturation_bp)
-    require_bp("loose_soil_bp", loose_soil_bp)
-    require_bp("shaking_bp", shaking_bp)
-    return saturation_bp * loose_soil_bp // FULL_BP * shaking_bp // FULL_BP
+    validation.require_bp("saturation_bp", saturation_bp)
+    validation.require_bp("loose_soil_bp", loose_soil_bp)
+    validation.require_bp("shaking_bp", shaking_bp)
+    return saturation_bp * loose_soil_bp // validation.FULL_BP * shaking_bp // validation.FULL_BP
 
 
 def seismic_gap_width_mm(structure_height_mm: int, drift_bp: int) -> int:
@@ -108,9 +105,9 @@ def seismic_gap_width_mm(structure_height_mm: int, drift_bp: int) -> int:
     the gap must absorb both movements, so the allowance doubles
     the single-structure drift rather than covering one side.
     """
-    require_non_negative("structure_height_mm", structure_height_mm)
-    require_bp("drift_bp", drift_bp)
-    return 2 * structure_height_mm * drift_bp // FULL_BP
+    validation.require_non_negative("structure_height_mm", structure_height_mm)
+    validation.require_bp("drift_bp", drift_bp)
+    return 2 * structure_height_mm * drift_bp // validation.FULL_BP
 
 
 def combined_wind_seismic_load_n(wind_load_n: int, seismic_load_n: int) -> int:
@@ -120,8 +117,8 @@ def combined_wind_seismic_load_n(wind_load_n: int, seismic_load_n: int) -> int:
     instant, so the design combination is the root of the sum of
     squares, computed exactly with integer square root.
     """
-    require_non_negative("wind_load_n", wind_load_n)
-    require_non_negative("seismic_load_n", seismic_load_n)
+    validation.require_non_negative("wind_load_n", wind_load_n)
+    validation.require_non_negative("seismic_load_n", seismic_load_n)
     return isqrt(wind_load_n * wind_load_n + seismic_load_n * seismic_load_n)
 
 
@@ -132,9 +129,9 @@ def foundation_embedment_mm(lateral_load_n: int, soil_capacity_n_per_metre: int)
     over capacity per metre, in millimetres and rounded up: a
     pile a fraction short of the depth is a pile under capacity.
     """
-    require_non_negative("lateral_load_n", lateral_load_n)
-    require_positive("soil_capacity_n_per_metre", soil_capacity_n_per_metre)
-    return ceil_div(lateral_load_n * 1_000, soil_capacity_n_per_metre)
+    validation.require_non_negative("lateral_load_n", lateral_load_n)
+    validation.require_positive("soil_capacity_n_per_metre", soil_capacity_n_per_metre)
+    return validation.ceil_div(lateral_load_n * 1_000, soil_capacity_n_per_metre)
 
 
 def spectral_acceleration_demand_bp(
@@ -146,10 +143,12 @@ def spectral_acceleration_demand_bp(
     demand is the peak ground acceleration scaled up by that
     share; hard rock with no amplification passes it through.
     """
-    require_bp("peak_ground_acceleration_bp", peak_ground_acceleration_bp, _MAX_ACCELERATION_BP)
-    require_bp("site_amplification_bp", site_amplification_bp)
-    scaled = peak_ground_acceleration_bp * (FULL_BP + site_amplification_bp)
-    return scaled // FULL_BP
+    validation.require_bp(
+        "peak_ground_acceleration_bp", peak_ground_acceleration_bp, _MAX_ACCELERATION_BP
+    )
+    validation.require_bp("site_amplification_bp", site_amplification_bp)
+    scaled = peak_ground_acceleration_bp * (validation.FULL_BP + site_amplification_bp)
+    return scaled // validation.FULL_BP
 
 
 def ductility_factor_bp(ultimate_displacement_mm: int, yield_displacement_mm: int) -> int | None:
@@ -159,15 +158,15 @@ def ductility_factor_bp(ultimate_displacement_mm: int, yield_displacement_mm: in
     yield displacement before failure; with no measured yield
     point the factor is unknown and ``None`` is returned.
     """
-    require_non_negative("ultimate_displacement_mm", ultimate_displacement_mm)
-    require_non_negative("yield_displacement_mm", yield_displacement_mm)
+    validation.require_non_negative("ultimate_displacement_mm", ultimate_displacement_mm)
+    validation.require_non_negative("yield_displacement_mm", yield_displacement_mm)
     if yield_displacement_mm == 0:
         return None
     if ultimate_displacement_mm < yield_displacement_mm:
         raise InputError(
             "bad_value", "ultimate_displacement_mm must not be below yield_displacement_mm"
         )
-    return ultimate_displacement_mm * FULL_BP // yield_displacement_mm
+    return ultimate_displacement_mm * validation.FULL_BP // yield_displacement_mm
 
 
 def inspection_priority_score_bp(damage_bp: int, criticality_bp: int) -> int:
@@ -177,9 +176,9 @@ def inspection_priority_score_bp(damage_bp: int, criticality_bp: int) -> int:
     without, so the shares multiply: minor damage on a critical
     inverter outranks severe damage on a redundant string.
     """
-    require_bp("damage_bp", damage_bp)
-    require_bp("criticality_bp", criticality_bp)
-    return damage_bp * criticality_bp // FULL_BP
+    validation.require_bp("damage_bp", damage_bp)
+    validation.require_bp("criticality_bp", criticality_bp)
+    return damage_bp * criticality_bp // validation.FULL_BP
 
 
 def cable_slack_for_movement_mm(span_mm: int, movement_bp: int) -> int:
@@ -189,9 +188,9 @@ def cable_slack_for_movement_mm(span_mm: int, movement_bp: int) -> int:
     share of the span; taut cable between two foundations is
     what tears terminations out when the ground shifts.
     """
-    require_non_negative("span_mm", span_mm)
-    require_bp("movement_bp", movement_bp)
-    return 2 * span_mm * movement_bp // FULL_BP
+    validation.require_non_negative("span_mm", span_mm)
+    validation.require_bp("movement_bp", movement_bp)
+    return 2 * span_mm * movement_bp // validation.FULL_BP
 
 
 def seismic_insurance_deductible_cents(
@@ -203,8 +202,8 @@ def seismic_insurance_deductible_cents(
     first loss, while the stated minimum stops small claims on
     small plants falling under the insurer's handling threshold.
     """
-    require_non_negative("insured_value_cents", insured_value_cents)
-    require_bp("deductible_bp", deductible_bp)
-    require_non_negative("minimum_deductible_cents", minimum_deductible_cents)
-    percentage_share = insured_value_cents * deductible_bp // FULL_BP
+    validation.require_non_negative("insured_value_cents", insured_value_cents)
+    validation.require_bp("deductible_bp", deductible_bp)
+    validation.require_non_negative("minimum_deductible_cents", minimum_deductible_cents)
+    percentage_share = insured_value_cents * deductible_bp // validation.FULL_BP
     return max(percentage_share, minimum_deductible_cents)

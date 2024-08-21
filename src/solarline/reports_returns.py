@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date, ratio_bp
 
 Book = dict[str, Any]
 
 
 def rma_logistics_book(store: Store, as_of: str) -> Book:
     """Shipments by direction and state, freight spent, overdue in transit."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_lane = store.query(
         """
         SELECT direction, state, COUNT(*) AS shipments,
@@ -39,13 +39,13 @@ def rma_logistics_book(store: Store, as_of: str) -> Book:
         "as_of": day,
         "by_lane": by_lane,
         "overdue_in_transit": overdue,
-        "delivery_rate_bp": ratio_bp("delivered", done, "finished", finished),
+        "delivery_rate_bp": validation.ratio_bp("delivered", done, "finished", finished),
     }
 
 
 def claim_decision_book(store: Store, as_of: str) -> Book:
     """Assessment decisions: cover rate, assessed value and deductibles."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_decision = store.query(
         """
         SELECT decision, COUNT(*) AS assessments,
@@ -73,6 +73,6 @@ def claim_decision_book(store: Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_decision": by_decision,
-        "cover_rate_bp": ratio_bp("covered", covered, "decided", decided),
+        "cover_rate_bp": validation.ratio_bp("covered", covered, "decided", decided),
         "open_disputes": open_disputes,
     }

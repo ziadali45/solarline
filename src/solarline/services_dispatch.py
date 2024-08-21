@@ -7,11 +7,10 @@ the executed event and its audit land in one transaction.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import format_cents, parse_date
 
 
 def execute_dispatch(
@@ -31,7 +30,7 @@ def execute_dispatch(
     """Record an executed dispatch event, enforcing schedule limits."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    day = parse_date("event_on", event_on)
+    day = validation.parse_date("event_on", event_on)
     with engine.store.transaction():
         schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
@@ -73,7 +72,7 @@ def execute_dispatch(
                 "peak_power_w": str(peak_power_w),
                 "starting_soc_bp": str(starting_soc_bp),
                 "ending_soc_bp": str(ending_soc_bp),
-                "revenue_cents": format_cents(revenue_cents),
+                "revenue_cents": validation.format_cents(revenue_cents),
                 "trigger": trigger,
             },
             actor,
