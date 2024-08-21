@@ -4,17 +4,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.errors import InputError
 from solarline.reliability_math import age_days, ageing_bucket
 from solarline.store import Store
-from solarline.validation import parse_date
 
 Book = dict[str, Any]
 
 
 def crew_book(store: Store, as_of: str) -> Book:
     """Crew capacity and booked assignment load at the as-of date."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     crews = store.query(
         """
         SELECT c.id AS crew_id, c.name, c.specialism, c.size, c.state,
@@ -37,7 +37,7 @@ def crew_book(store: Store, as_of: str) -> Book:
 
 def project_book(store: Store, as_of: str) -> Book:
     """Project pipeline: capacity, budget and progress by state."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_state = store.query(
         """
         SELECT state, COUNT(*) AS projects,
@@ -59,7 +59,7 @@ def project_book(store: Store, as_of: str) -> Book:
 
 def billing_book(store: Store, as_of: str) -> Book:
     """Receivables: invoiced, received and overdue by customer kind."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_kind = store.query(
         """
         SELECT c.kind, COUNT(i.id) AS invoices,
@@ -88,7 +88,7 @@ def billing_book(store: Store, as_of: str) -> Book:
 
 def metering_book(store: Store, as_of: str) -> Book:
     """Metered energy by channel and quality at the as-of date."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     channels = store.query(
         """
         SELECT channel, quality, COUNT(*) AS readings,
@@ -110,7 +110,7 @@ def metering_book(store: Store, as_of: str) -> Book:
 
 def quote_book(store: Store, as_of: str) -> Book:
     """Quote pipeline: counts and value by state, win rate unknown-safe."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_state = store.query(
         "SELECT state, COUNT(*) AS quotes, "
         "COALESCE(SUM(total_cents), 0) AS total_cents "
@@ -138,7 +138,7 @@ def quote_book(store: Store, as_of: str) -> Book:
 
 def maintenance_due_book(store: Store, as_of: str) -> Book:
     """Maintenance plans due within thirty days of the as-of date."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     due = store.query(
         "SELECT id, site_id, kind, next_due_on, visit_price_cents "
         "FROM maintenance_plan "
@@ -157,7 +157,7 @@ def maintenance_due_book(store: Store, as_of: str) -> Book:
 
 def fault_age_book(store: Store, as_of: str) -> Book:
     """Open faults by severity with oldest age in days."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT severity, COUNT(*) AS open_faults, "
         "CAST(julianday(?) - julianday(MIN(reported_on)) AS INTEGER) AS oldest_days "
@@ -171,7 +171,7 @@ def fault_age_book(store: Store, as_of: str) -> Book:
 
 def supplier_book(store: Store, as_of: str) -> Book:
     """Supplier exposure: approved credit and open order value."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT s.id AS supplier_id, s.name, s.category, s.on_time_bp,
@@ -193,7 +193,7 @@ def supplier_book(store: Store, as_of: str) -> Book:
 
 def contract_expiry_book(store: Store, as_of: str) -> Book:
     """Active contracts expiring within ninety days, fee at risk."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT id, customer_id, site_id, tier, ends_on, annual_fee_cents "
         "FROM service_contract "
@@ -210,7 +210,7 @@ def contract_expiry_book(store: Store, as_of: str) -> Book:
 
 def training_book(store: Store, as_of: str) -> Book:
     """Training currency by course: verified, expiring and expired."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_course = store.query(
         "SELECT course, state, COUNT(*) AS records "
         "FROM training_record GROUP BY course, state ORDER BY course, state"
@@ -226,7 +226,7 @@ def training_book(store: Store, as_of: str) -> Book:
 
 def incident_book(store: Store, as_of: str) -> Book:
     """Incident load by kind and severity, open and closed."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_kind = store.query(
         "SELECT kind, severity, state, COUNT(*) AS incidents, "
         "COALESCE(SUM(lost_days), 0) AS lost_days "
@@ -246,7 +246,7 @@ def incident_book(store: Store, as_of: str) -> Book:
 
 def alert_book(store: Store, as_of: str) -> Book:
     """Monitoring alerts by kind and state with lost yield."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT kind, state, COUNT(*) AS alerts, "
         "COALESCE(SUM(lost_yield_wh), 0) AS lost_yield_wh "
@@ -260,7 +260,7 @@ def alert_book(store: Store, as_of: str) -> Book:
 
 def document_book(store: Store, as_of: str) -> Book:
     """Documents by kind and state, with filed count."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT kind, state, COUNT(*) AS documents "
         "FROM document GROUP BY kind, state ORDER BY kind, state"
@@ -271,7 +271,7 @@ def document_book(store: Store, as_of: str) -> Book:
 
 def task_book(store: Store, as_of: str) -> Book:
     """Open tasks by priority with overdue count."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT priority, state, COUNT(*) AS tasks "
         "FROM task WHERE state IN ('open', 'doing') "
@@ -286,7 +286,7 @@ def task_book(store: Store, as_of: str) -> Book:
 
 def permit_book(store: Store, as_of: str) -> Book:
     """Permits by kind and state with expiring approved count."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT kind, state, COUNT(*) AS permits, "
         "COALESCE(SUM(fee_cents), 0) AS fee_cents "
@@ -303,7 +303,7 @@ def permit_book(store: Store, as_of: str) -> Book:
 
 def customer_book(store: Store, as_of: str) -> Book:
     """Customers by kind and state with credit exposure."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT kind, state, COUNT(*) AS customers, "
         "COALESCE(SUM(credit_limit_cents), 0) AS credit_limit_cents "
@@ -315,7 +315,7 @@ def customer_book(store: Store, as_of: str) -> Book:
 
 def staff_book(store: Store, as_of: str) -> Book:
     """Staff by role and state, with verified training holders."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT role, state, COUNT(*) AS staff FROM staff GROUP BY role, state ORDER BY role, state"
     )
@@ -349,14 +349,14 @@ _CATALOG_QUERIES = {
 
 def catalog_book(store: Store, as_of: str) -> Book:
     """Equipment catalog: listed models by family with price span."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     families = {label: store.aggregate(sql) for label, sql in _CATALOG_QUERIES.items()}
     return {"as_of": day, "families": families}
 
 
 def ageing_book(store: Store, as_of: str) -> Book:
     """Open invoice totals by ageing bucket at the as-of date."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT due_on, total_cents FROM invoice WHERE state IN ('issued', 'part_paid', 'overdue')"
     )
@@ -393,7 +393,7 @@ def export_book(store: Store, export_price_cents_per_kwh: int) -> Book:
 
 
 def maintenance_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT kind, COUNT(*) AS plans,
@@ -426,7 +426,7 @@ def asset_book(store: Store) -> Book:
 
 def survey_book(store: Store, as_of: str) -> Book:
     """Surveys by structure and state, with shading exposure."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT structure, state, COUNT(*) AS surveys, "
         "COALESCE(AVG(shading_loss_bp), 0) AS avg_shading_loss_bp "
@@ -437,7 +437,7 @@ def survey_book(store: Store, as_of: str) -> Book:
 
 def grid_book(store: Store, as_of: str) -> Book:
     """Grid connections by type and state, export capacity total."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT connection_type, state, COUNT(*) AS connections, "
         "COALESCE(SUM(export_limit_w), 0) AS export_limit_w, "
@@ -450,7 +450,7 @@ def grid_book(store: Store, as_of: str) -> Book:
 
 def rma_book(store: Store, as_of: str) -> Book:
     """Returns by warranty component and state, claim value open."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         "SELECT w.component, r.state, COUNT(*) AS returns, "
         "COALESCE(SUM(r.claim_value_cents), 0) AS claim_value_cents "

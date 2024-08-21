@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date, ratio_bp
 
 Book = dict[str, Any]
 
 
 def portal_book(store: Store, as_of: str) -> Book:
     """Portal access by scope and exports by kind at the as-of date."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     access = store.query(
         """
         SELECT scope, state, COUNT(*) AS grants,
@@ -49,6 +49,6 @@ def portal_book(store: Store, as_of: str) -> Book:
         "as_of": day,
         "access_by_scope": access,
         "exports_by_kind": exports,
-        "download_rate_bp": ratio_bp("downloaded", done, "finished", finished),
+        "download_rate_bp": validation.ratio_bp("downloaded", done, "finished", finished),
         "expiring_access": expiring,
     }

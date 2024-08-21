@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date
 
 Book = dict[str, Any]
 
 
 def fieldops_book(store: Store, as_of: str) -> Book:
     """Cleaning visits by state with measured recovery, surveys due."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     cleaning = store.aggregate(
         "SELECT COUNT(*) AS visits, "
         "COALESCE(SUM(cost_cents), 0) AS cost_cents, "

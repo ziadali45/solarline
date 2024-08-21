@@ -6,8 +6,8 @@ durations are whole days.  Models are stated per function; a
 rate with no denominator is unknown, never a fabricated zero.
 """
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import ceil_div, ratio_bp, require_bp, require_non_negative
 
 __all__ = [
     "approval_rate_bp",
@@ -32,8 +32,8 @@ def turnaround_days(received_day: int, closed_day: int) -> int:
     is a recording error and is refused rather than reported as a
     negative turnaround that would flatter the average.
     """
-    require_non_negative("received_day", received_day)
-    require_non_negative("closed_day", closed_day)
+    validation.require_non_negative("received_day", received_day)
+    validation.require_non_negative("closed_day", closed_day)
     if closed_day < received_day:
         raise InputError("bad_value", "closed_day must not precede received_day")
     return closed_day - received_day
@@ -45,7 +45,7 @@ def approval_rate_bp(approved: int, submitted: int) -> int | None:
     Approvals are counted against submissions in the same period;
     with nothing submitted the rate is unknown, not perfect.
     """
-    return ratio_bp("approved", approved, "submitted", submitted)
+    return validation.ratio_bp("approved", approved, "submitted", submitted)
 
 
 def shipping_cost_split_cents(total_cents: int, customer_share_bp: int) -> tuple[int, int]:
@@ -55,9 +55,9 @@ def shipping_cost_split_cents(total_cents: int, customer_share_bp: int) -> tuple
     is never overstated by a fraction of a cent, and the two parts
     always sum to the freight bill being split.
     """
-    require_non_negative("total_cents", total_cents)
-    require_bp("customer_share_bp", customer_share_bp)
-    customer_cents = ceil_div(total_cents * customer_share_bp, 10_000)
+    validation.require_non_negative("total_cents", total_cents)
+    validation.require_bp("customer_share_bp", customer_share_bp)
+    customer_cents = validation.ceil_div(total_cents * customer_share_bp, 10_000)
     return customer_cents, total_cents - customer_cents
 
 
@@ -68,9 +68,9 @@ def restock_fee_cents(item_value_cents: int, fee_bp: int, condition_bp: int) -> 
     the fee grows with the shortfall from pristine, because that
     shortfall is the refurbishment the fee exists to cover.
     """
-    require_non_negative("item_value_cents", item_value_cents)
-    require_bp("fee_bp", fee_bp)
-    require_bp("condition_bp", condition_bp)
+    validation.require_non_negative("item_value_cents", item_value_cents)
+    validation.require_bp("fee_bp", fee_bp)
+    validation.require_bp("condition_bp", condition_bp)
     shortfall_bp = 10_000 - condition_bp
     return item_value_cents * fee_bp * shortfall_bp // 100_000_000
 
@@ -82,11 +82,11 @@ def replacement_lead_time_days(processing_days: int, transit_days: int, buffer_b
     a share of that subtotal, rounded up because a promise made in
     whole days must cover the fractional day the buffer implies.
     """
-    require_non_negative("processing_days", processing_days)
-    require_non_negative("transit_days", transit_days)
-    require_bp("buffer_bp", buffer_bp)
+    validation.require_non_negative("processing_days", processing_days)
+    validation.require_non_negative("transit_days", transit_days)
+    validation.require_bp("buffer_bp", buffer_bp)
     subtotal = processing_days + transit_days
-    return subtotal + ceil_div(subtotal * buffer_bp, 10_000)
+    return subtotal + validation.ceil_div(subtotal * buffer_bp, 10_000)
 
 
 def claim_ageing_bucket(days_open: int) -> str:
@@ -96,7 +96,7 @@ def claim_ageing_bucket(days_open: int) -> str:
     to a quarter is stale, and anything older is critical.  The
     band boundaries are inclusive of their upper day.
     """
-    require_non_negative("days_open", days_open)
+    validation.require_non_negative("days_open", days_open)
     if days_open <= 7:
         return "current"
     if days_open <= 30:
@@ -112,7 +112,7 @@ def manufacturer_recovery_rate_bp(recovered_cents: int, claimed_cents: int) -> i
     Recovery is measured in money, not unit count, so expensive
     failures weigh more.  Nothing claimed leaves the rate unknown.
     """
-    return ratio_bp("recovered_cents", recovered_cents, "claimed_cents", claimed_cents)
+    return validation.ratio_bp("recovered_cents", recovered_cents, "claimed_cents", claimed_cents)
 
 
 def backlog_clearance_days(backlog_units: int, daily_capacity: int) -> int | None:
@@ -123,13 +123,13 @@ def backlog_clearance_days(backlog_units: int, daily_capacity: int) -> int | Non
     never clears and the answer is unknown rather than infinite;
     an empty backlog needs no days regardless of capacity.
     """
-    require_non_negative("backlog_units", backlog_units)
-    require_non_negative("daily_capacity", daily_capacity)
+    validation.require_non_negative("backlog_units", backlog_units)
+    validation.require_non_negative("daily_capacity", daily_capacity)
     if backlog_units == 0:
         return 0
     if daily_capacity == 0:
         return None
-    return ceil_div(backlog_units, daily_capacity)
+    return validation.ceil_div(backlog_units, daily_capacity)
 
 
 def rma_unit_economics_cents(
@@ -145,10 +145,10 @@ def rma_unit_economics_cents(
     than it recovered, which is exactly the signal for tightening
     approval policy, so it is never floored at zero.
     """
-    require_non_negative("recovered_cents", recovered_cents)
-    require_non_negative("shipping_cents", shipping_cents)
-    require_non_negative("handling_cents", handling_cents)
-    require_non_negative("replacement_cents", replacement_cents)
+    validation.require_non_negative("recovered_cents", recovered_cents)
+    validation.require_non_negative("shipping_cents", shipping_cents)
+    validation.require_non_negative("handling_cents", handling_cents)
+    validation.require_non_negative("replacement_cents", replacement_cents)
     return recovered_cents - shipping_cents - handling_cents - replacement_cents
 
 
@@ -159,7 +159,7 @@ def repeat_return_rate_bp(repeat_units: int, total_units: int) -> int | None:
     faulty batch cycling through the fleet.  No returns at all
     leaves the rate unknown.
     """
-    return ratio_bp("repeat_units", repeat_units, "total_units", total_units)
+    return validation.ratio_bp("repeat_units", repeat_units, "total_units", total_units)
 
 
 def closure_rate_bp(closed: int, opened: int) -> int | None:
@@ -170,8 +170,8 @@ def closure_rate_bp(closed: int, opened: int) -> int | None:
     with nothing opened and no backlog implied are still counted
     only against a stated opening figure; zero openings is unknown.
     """
-    require_non_negative("closed", closed)
-    require_non_negative("opened", opened)
+    validation.require_non_negative("closed", closed)
+    validation.require_non_negative("opened", opened)
     if opened == 0:
         return None
     return closed * 10_000 // opened
@@ -184,10 +184,10 @@ def freight_per_unit_cents(total_freight_cents: int, units: int) -> int | None:
     freight bill.  Freight with no units to carry it is refused;
     neither freight nor units is unknown.
     """
-    require_non_negative("total_freight_cents", total_freight_cents)
-    require_non_negative("units", units)
+    validation.require_non_negative("total_freight_cents", total_freight_cents)
+    validation.require_non_negative("units", units)
     if units == 0:
         if total_freight_cents > 0:
             raise InputError("bad_value", "total_freight_cents given without units")
         return None
-    return ceil_div(total_freight_cents, units)
+    return validation.ceil_div(total_freight_cents, units)

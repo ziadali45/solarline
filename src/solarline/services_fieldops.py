@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import parse_date
 
 
 def complete_cleaning(
@@ -19,7 +18,7 @@ def complete_cleaning(
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    day = parse_date("completed_on", completed_on)
+    day = validation.parse_date("completed_on", completed_on)
     if soiling_after_bp < 0 or soiling_after_bp > 10000:
         raise RefusalError("bad_value", "soiling_after_bp out of range")
     with engine.store.transaction():
@@ -47,7 +46,7 @@ def open_vegetation_action(
     """Open the follow-up task an issued vegetation survey calls for."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    day = parse_date("due_on", due_on)
+    day = validation.parse_date("due_on", due_on)
     with engine.store.transaction():
         survey = engine.store.fetch_required("vegetation_survey", survey_id)
         if survey["state"] != "issued":

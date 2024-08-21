@@ -7,11 +7,10 @@ three records can never disagree about whether a claim is open.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError, not_found
 from solarline.store import Row
-from solarline.validation import format_cents
 
 
 def _fetch(engine: Engine, entity: str, record_id: str) -> Row:
@@ -83,7 +82,7 @@ def ship_rma(
                 "tracking_reference": tracking_reference,
                 "shipped_on": shipped_on,
                 "expected_on": expected_on,
-                "freight_cents": format_cents(freight_cents),
+                "freight_cents": validation.format_cents(freight_cents),
                 "units": "1",
             },
             actor,

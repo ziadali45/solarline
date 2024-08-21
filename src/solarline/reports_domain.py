@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import validation
 from solarline.store import Store
-from solarline.validation import parse_date
 
 Book = dict[str, Any]
 
 
 def contract_book(store: Store, as_of: str) -> Book:
     """Service contract exposure: fees, tiers, credits and renewals due."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     tiers = store.query(
         """
         SELECT tier, COUNT(*) AS contracts,
@@ -48,7 +48,7 @@ def contract_book(store: Store, as_of: str) -> Book:
 
 def procurement_book(store: Store, as_of: str) -> Book:
     """Open purchase orders, supplier exposure and receipt quality."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     suppliers = store.query(
         """
         SELECT category, COUNT(*) AS suppliers,
@@ -88,7 +88,7 @@ def procurement_book(store: Store, as_of: str) -> Book:
 
 def safety_book(store: Store, as_of: str) -> Book:
     """Open incidents, expiring training and overdue PPE inspections."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     incidents = store.query(
         """
         SELECT kind, severity, COUNT(*) AS incidents,
