@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
 
 __all__ = [
     "annual_shading_loss_wh",
@@ -93,7 +93,7 @@ def horizon_angle_obstruction_bp(elevation_millidegrees: int) -> int:
     comparing sites before a full horizon profile is surveyed.
     The division floors.
     """
-    require_non_negative("elevation_millidegrees", elevation_millidegrees)
+    validation.require_non_negative("elevation_millidegrees", elevation_millidegrees)
     if elevation_millidegrees > 90_000:
         raise InputError(
             "bad_value",
@@ -113,9 +113,9 @@ def row_shading_fraction_bp(
     modules, and coverage stops at the full module width however
     long the shadow grows.  The division floors.
     """
-    require_non_negative("shadow_length_mm", shadow_length_mm)
-    require_non_negative("row_gap_mm", row_gap_mm)
-    require_positive("module_width_mm", module_width_mm)
+    validation.require_non_negative("shadow_length_mm", shadow_length_mm)
+    validation.require_non_negative("row_gap_mm", row_gap_mm)
+    validation.require_positive("module_width_mm", module_width_mm)
     shaded_mm = shadow_length_mm - row_gap_mm
     if shaded_mm <= 0:
         return 0
@@ -136,9 +136,9 @@ def bypass_diode_substring_loss_wh(
     rather than tracking the shaded area smoothly.  The division
     floors.
     """
-    require_non_negative("module_yield_wh", module_yield_wh)
-    require_positive("substrings_total", substrings_total)
-    require_non_negative("substrings_bypassed", substrings_bypassed)
+    validation.require_non_negative("module_yield_wh", module_yield_wh)
+    validation.require_positive("substrings_total", substrings_total)
+    validation.require_non_negative("substrings_bypassed", substrings_bypassed)
     if substrings_bypassed > substrings_total:
         raise InputError(
             "bad_value",
@@ -158,7 +158,7 @@ def mismatch_loss_bp(string_currents_ma: Sequence[int]) -> int | None:
     if not string_currents_ma:
         raise InputError("bad_value", "string_currents_ma must not be empty")
     for current_ma in string_currents_ma:
-        require_non_negative("string_currents_ma", current_ma)
+        validation.require_non_negative("string_currents_ma", current_ma)
     strongest_ma = max(string_currents_ma)
     if strongest_ma == 0:
         return None
@@ -176,8 +176,8 @@ def annual_shading_loss_wh(
     loss itself, the figure that justifies tree work or a redesign.
     The division floors, never overstating the loss.
     """
-    require_non_negative("unshaded_annual_yield_wh", unshaded_annual_yield_wh)
-    require_bp("shading_loss_bp", shading_loss_bp)
+    validation.require_non_negative("unshaded_annual_yield_wh", unshaded_annual_yield_wh)
+    validation.require_bp("shading_loss_bp", shading_loss_bp)
     return unshaded_annual_yield_wh * shading_loss_bp // 10_000
 
 
@@ -188,8 +188,8 @@ def shade_adjusted_yield_wh(unshaded_yield_wh: int, shading_loss_bp: int) -> int
     subtracting the floored loss, so the two figures may differ by
     a watt-hour of rounding; each floors on its own terms.
     """
-    require_non_negative("unshaded_yield_wh", unshaded_yield_wh)
-    require_bp("shading_loss_bp", shading_loss_bp)
+    validation.require_non_negative("unshaded_yield_wh", unshaded_yield_wh)
+    validation.require_bp("shading_loss_bp", shading_loss_bp)
     return unshaded_yield_wh * (10_000 - shading_loss_bp) // 10_000
 
 
@@ -205,9 +205,9 @@ def tree_growth_shade_increase_bp_per_year(
     shade is not growth -- it implies pruning or felling, a
     different decision -- so it is refused.
     """
-    require_bp("current_shade_bp", current_shade_bp)
-    require_bp("projected_shade_bp", projected_shade_bp)
-    require_positive("years", years)
+    validation.require_bp("current_shade_bp", current_shade_bp)
+    validation.require_bp("projected_shade_bp", projected_shade_bp)
+    validation.require_positive("years", years)
     if projected_shade_bp < current_shade_bp:
         raise InputError(
             "bad_value",
@@ -229,8 +229,8 @@ def setback_distance_mm(
     below the horizon casts an endless shadow, so a zero elevation
     is refused rather than answered with a huge number.
     """
-    require_non_negative("obstruction_height_mm", obstruction_height_mm)
-    require_positive("sun_elevation_millidegrees", sun_elevation_millidegrees)
+    validation.require_non_negative("obstruction_height_mm", obstruction_height_mm)
+    validation.require_positive("sun_elevation_millidegrees", sun_elevation_millidegrees)
     if sun_elevation_millidegrees >= 90_000:
         raise InputError(
             "bad_value",
@@ -251,8 +251,8 @@ def diffuse_fraction_under_shade_bp(
     still produce.  No irradiance at all makes the share unknown.
     The division floors.
     """
-    require_non_negative("diffuse_irradiance_w_per_m2", diffuse_irradiance_w_per_m2)
-    require_non_negative("global_irradiance_w_per_m2", global_irradiance_w_per_m2)
+    validation.require_non_negative("diffuse_irradiance_w_per_m2", diffuse_irradiance_w_per_m2)
+    validation.require_non_negative("global_irradiance_w_per_m2", global_irradiance_w_per_m2)
     if diffuse_irradiance_w_per_m2 > global_irradiance_w_per_m2:
         raise InputError(
             "bad_value",
@@ -273,6 +273,6 @@ def effective_shading_loss_bp(
     shaded module under a diffuse sky loses far less than the
     geometric shade fraction suggests.  The division floors.
     """
-    require_bp("direct_shade_bp", direct_shade_bp)
-    require_bp("diffuse_fraction_bp", diffuse_fraction_bp)
+    validation.require_bp("direct_shade_bp", direct_shade_bp)
+    validation.require_bp("diffuse_fraction_bp", diffuse_fraction_bp)
     return direct_shade_bp * (10_000 - diffuse_fraction_bp) // 10_000

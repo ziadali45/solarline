@@ -9,11 +9,10 @@ committed, with the measured figure recorded either way.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import format_cents, parse_date, require_bp, require_non_negative
 
 
 def activate_plan(engine: Engine, plan_id: str, actor: str) -> Row:
@@ -80,9 +79,9 @@ def commit_saving(
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    require_non_negative("committed_saving_cents", committed_saving_cents)
-    require_bp("confidence_bp", confidence_bp)
-    day = parse_date("committed_on", committed_on)
+    validation.require_non_negative("committed_saving_cents", committed_saving_cents)
+    validation.require_bp("confidence_bp", confidence_bp)
+    day = validation.parse_date("committed_on", committed_on)
     with engine.store.transaction():
         run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] not in ("issued", "accepted"):
@@ -100,7 +99,7 @@ def commit_saving(
             {
                 "run_id": run_id,
                 "customer_id": str(site["customer_id"]),
-                "committed_saving_cents": format_cents(committed_saving_cents),
+                "committed_saving_cents": validation.format_cents(committed_saving_cents),
                 "confidence_bp": str(confidence_bp),
                 "committed_on": day,
             },
@@ -118,8 +117,8 @@ def measure_commitment(
     """Record the measured saving and judge the commitment met/missed."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    require_non_negative("measured_saving_cents", measured_saving_cents)
-    day = parse_date("measured_on", measured_on)
+    validation.require_non_negative("measured_saving_cents", measured_saving_cents)
+    day = validation.parse_date("measured_on", measured_on)
     with engine.store.transaction():
         commitment = engine.store.fetch_required("savings_commitment", commitment_id)
         if commitment["state"] != "committed":
@@ -131,7 +130,7 @@ def measure_commitment(
             "savings_commitment",
             commitment_id,
             {
-                "measured_saving_cents": format_cents(measured_saving_cents),
+                "measured_saving_cents": validation.format_cents(measured_saving_cents),
                 "measured_on": day,
             },
             actor,
