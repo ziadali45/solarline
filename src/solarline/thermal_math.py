@@ -14,8 +14,8 @@ of air, about 1200 joules per cubic metre per kelvin.
 
 from __future__ import annotations
 
+from solarline import validation
 from solarline.errors import InputError
-from solarline.validation import require_non_negative, require_positive
 
 _REFERENCE_X10 = 250
 
@@ -67,7 +67,7 @@ def _voltage_at_temperature_mv(
     voltage_mv: int, cell_x10: int, coefficient_bp_per_degree: int
 ) -> int:
     """A rated voltage shifted by cell heat or cold from 25 C."""
-    require_positive("voltage_mv", voltage_mv)
+    validation.require_positive("voltage_mv", voltage_mv)
     _require_temperature("cell_x10", cell_x10, 1200)
     _require_coefficient("coefficient_bp_per_degree", coefficient_bp_per_degree)
     shift_bp = (cell_x10 - _REFERENCE_X10) * coefficient_bp_per_degree // 10
@@ -117,7 +117,7 @@ def inverter_output_after_thermal_w(
     rated_w: int, ambient_x10: int, derate_start_x10: int, full_derate_x10: int
 ) -> int:
     """Watts still available from a heat-limited inverter."""
-    require_positive("rated_w", rated_w)
+    validation.require_positive("rated_w", rated_w)
     derate = inverter_thermal_derate_bp(ambient_x10, derate_start_x10, full_derate_x10)
     return rated_w * (10000 - derate) // 10000
 
@@ -139,7 +139,7 @@ def derated_ampacity_ma(
     coefficient_bp_per_degree: int,
 ) -> int:
     """Milliamps a cable may carry once ambient heat is accounted for."""
-    require_positive("base_ampacity_ma", base_ampacity_ma)
+    validation.require_positive("base_ampacity_ma", base_ampacity_ma)
     derate = cable_ampacity_derate_bp(ambient_x10, reference_x10, coefficient_bp_per_degree)
     return base_ampacity_ma * (10000 - derate) // 10000
 
@@ -161,22 +161,22 @@ def battery_thermal_window_adequacy_bp(temperature_x10: int, min_x10: int, max_x
 
 def heatsink_rise_x10(power_loss_w: int, thermal_resistance_x100: int) -> int:
     """Temperature climb across a heatsink shedding stated waste heat."""
-    require_non_negative("power_loss_w", power_loss_w)
-    require_positive("thermal_resistance_x100", thermal_resistance_x100)
+    validation.require_non_negative("power_loss_w", power_loss_w)
+    validation.require_positive("thermal_resistance_x100", thermal_resistance_x100)
     return power_loss_w * thermal_resistance_x100 // 10
 
 
 def enclosure_airflow_m3_per_hour(power_loss_w: int, allowed_rise_x10: int) -> int:
     """Ventilation volume holding an enclosure to its allowed rise."""
-    require_non_negative("power_loss_w", power_loss_w)
-    require_positive("allowed_rise_x10", allowed_rise_x10)
+    validation.require_non_negative("power_loss_w", power_loss_w)
+    validation.require_positive("allowed_rise_x10", allowed_rise_x10)
     return power_loss_w * 30 // allowed_rise_x10
 
 
 def freeze_protection_energy_wh(heater_w: int, hours_below_freezing: int, duty_bp: int) -> int:
     """Energy a trace heater spends keeping equipment above freezing."""
-    require_non_negative("heater_w", heater_w)
-    require_non_negative("hours_below_freezing", hours_below_freezing)
+    validation.require_non_negative("heater_w", heater_w)
+    validation.require_non_negative("hours_below_freezing", hours_below_freezing)
     if not 0 <= duty_bp <= 10000:
         raise InputError("bad_value", "duty_bp must be between 0 and 10000")
     return heater_w * hours_below_freezing * duty_bp // 10000
@@ -199,6 +199,6 @@ def heatwave_yield_loss_bp(
 
 def thermal_loss_wh(gross_wh: int, cell_x10: int, coefficient_bp_per_degree: int) -> int:
     """Watt-hours heat takes from a gross yield figure."""
-    require_non_negative("gross_wh", gross_wh)
+    validation.require_non_negative("gross_wh", gross_wh)
     derate = temperature_derate_bp(cell_x10, coefficient_bp_per_degree)
     return gross_wh * derate // 10000

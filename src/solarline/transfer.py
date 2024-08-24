@@ -12,10 +12,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from solarline import audit, contracts, permissions
+from solarline import audit, contracts, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import DomainError, InputError, RefusalError
-from solarline.validation import format_cents
 
 EXPORT_CAP = 100_000
 IMPORT_CAP_BYTES = 10_000_000
@@ -98,7 +97,7 @@ def import_records(
                                 "bad_value",
                                 f"{field.name} is not integer cents: {raw[field.name]}",
                             ) from None
-                        raw[field.name] = format_cents(cents)
+                        raw[field.name] = validation.format_cents(cents)
                 with engine.store.savepoint(f"import_row_{index}"):
                     engine.create(entity.name, record_id, raw, actor)
                 imported.append(record_id)
