@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions
+from solarline import audit, permissions, validation
 from solarline.engine import Engine
 from solarline.errors import RefusalError
 from solarline.store import Row
-from solarline.validation import parse_date
 
 
 def close_incident(engine: Engine, incident_id: str, actor: str) -> Row:
@@ -35,7 +34,7 @@ def expire_training(engine: Engine, as_of: str, actor: str) -> dict[str, object]
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     expired: list[str] = []
     with engine.store.transaction():
         rows = engine.store.query(
