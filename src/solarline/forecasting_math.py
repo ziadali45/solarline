@@ -5,8 +5,7 @@ Energy is watt-hours, power is watts and ratios are basis points (bp,
 absent denominator returns ``None`` instead of an invented figure.
 """
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "capacity_factor_bp",
@@ -186,7 +185,7 @@ def confidence_interval_width_wh(lower_wh: int, upper_wh: int) -> int:
     validation.require_non_negative("lower_wh", lower_wh)
     validation.require_non_negative("upper_wh", upper_wh)
     if upper_wh < lower_wh:
-        raise InputError("bad_value", "upper_wh must not be below lower_wh")
+        raise errors.InputError("bad_value", "upper_wh must not be below lower_wh")
     return upper_wh - lower_wh
 
 

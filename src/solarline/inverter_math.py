@@ -12,8 +12,7 @@ from __future__ import annotations
 from itertools import pairwise
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 _EFFICIENCY_CURVE: tuple[tuple[int, int], ...] = (
     (0, 0),
@@ -65,7 +64,7 @@ def mppt_window_adequacy_bp(string_v: int, mppt_min_v: int, mppt_max_v: int) -> 
     validation.require_positive("mppt_min_v", mppt_min_v)
     validation.require_positive("mppt_max_v", mppt_max_v)
     if mppt_max_v <= mppt_min_v:
-        raise InputError("mppt_window_inverted", "mppt_max_v must exceed mppt_min_v")
+        raise errors.InputError("mppt_window_inverted", "mppt_max_v must exceed mppt_min_v")
     margin_v = min(string_v - mppt_min_v, mppt_max_v - string_v)
     return margin_v * 10000 // (mppt_max_v - mppt_min_v)
 
@@ -94,7 +93,7 @@ def efficiency_at_load_bp(load_bp: int) -> int:
             span = high_load - low_load
             rise = (high_eff - low_eff) * (load_bp - low_load) // span
             return low_eff + rise
-    raise InputError("load_bp_out_of_curve", "load_bp is outside the efficiency curve")
+    raise errors.InputError("load_bp_out_of_curve", "load_bp is outside the efficiency curve")
 
 
 def standby_consumption_wh(standby_w: int, hours: int) -> int:
@@ -130,7 +129,7 @@ def fan_derated_output_w(
     """
     validation.require_positive("rated_w", rated_w)
     if ambient_c < -40 or ambient_c > 100:
-        raise InputError("ambient_c_out_of_range", "ambient_c must lie between -40 and 100")
+        raise errors.InputError("ambient_c_out_of_range", "ambient_c must lie between -40 and 100")
     validation.require_non_negative("derate_start_c", derate_start_c)
     validation.require_non_negative("coeff_bp_per_c", coeff_bp_per_c)
     excess_c = ambient_c - derate_start_c
@@ -138,7 +137,7 @@ def fan_derated_output_w(
         return rated_w
     factor_bp = 10000 - coeff_bp_per_c * excess_c
     if factor_bp <= 0:
-        raise InputError("derating_erases_output", "fan derating leaves no output")
+        raise errors.InputError("derating_erases_output", "fan derating leaves no output")
     return rated_w * factor_bp // 10000
 
 
@@ -152,7 +151,7 @@ def reactive_power_kvar_x10(apparent_kva_x10: int, active_kw_x10: int) -> int:
     validation.require_non_negative("apparent_kva_x10", apparent_kva_x10)
     validation.require_non_negative("active_kw_x10", active_kw_x10)
     if active_kw_x10 > apparent_kva_x10:
-        raise InputError("active_exceeds_apparent", "active power exceeds apparent power")
+        raise errors.InputError("active_exceeds_apparent", "active power exceeds apparent power")
     return isqrt(apparent_kva_x10**2 - active_kw_x10**2)
 
 
@@ -172,7 +171,7 @@ def power_factor_correction_kvar_x10(
     validation.require_positive("target_pf_bp", target_pf_bp)
     validation.require_bp("target_pf_bp", target_pf_bp)
     if target_pf_bp < current_pf_bp:
-        raise InputError("target_pf_below_current", "target power factor is below current")
+        raise errors.InputError("target_pf_below_current", "target power factor is below current")
 
     def tangent_x10000(pf_bp: int) -> int:
         return isqrt(10000**2 - pf_bp**2) * 10000 // pf_bp

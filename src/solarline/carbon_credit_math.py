@@ -13,8 +13,7 @@ contradiction and is refused.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "avoided_kg",
@@ -88,7 +87,7 @@ def remaining_buffer_credits(withheld_credits: int, released_credits: int) -> in
     validation.require_non_negative("withheld_credits", withheld_credits)
     validation.require_non_negative("released_credits", released_credits)
     if released_credits > withheld_credits:
-        raise InputError("bad_value", "released_credits must not exceed withheld_credits")
+        raise errors.InputError("bad_value", "released_credits must not exceed withheld_credits")
     return withheld_credits - released_credits
 
 

@@ -12,8 +12,7 @@ every result is reproducible by hand from the inputs.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "battery_capacity_fade_bp",
@@ -75,7 +74,7 @@ def warranty_output_floor_met(
     validation.require_non_negative("measured_w", measured_w)
     validation.require_bp("warranty_floor_bp", warranty_floor_bp)
     if measured_w > nameplate_w:
-        raise InputError("bad_value", "measured_w must not exceed nameplate_w")
+        raise errors.InputError("bad_value", "measured_w must not exceed nameplate_w")
     # Cross-multiply instead of dividing, so a panel exactly on the
     # floor passes and no rounding can move the boundary.
     return measured_w * validation.FULL_BP >= nameplate_w * warranty_floor_bp
@@ -148,7 +147,7 @@ def end_of_life_year(
     validation.require_bp("annual_rate_bp", annual_rate_bp)
     validation.require_bp("end_of_life_degradation_bp", end_of_life_degradation_bp)
     if end_of_life_degradation_bp == 0:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "end_of_life_degradation_bp must be positive",
         )

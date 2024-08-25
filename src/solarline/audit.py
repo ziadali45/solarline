@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any
 
-from solarline.errors import InputError
+from solarline import errors
 from solarline.store import Row, Store
 
 
@@ -16,7 +16,7 @@ def now_iso() -> str:
 
 def require_actor(actor: str | None) -> str:
     if actor is None or not actor.strip():
-        raise InputError("missing_actor", "an actor is required for every mutation")
+        raise errors.InputError("missing_actor", "an actor is required for every mutation")
     return actor.strip()
 
 

@@ -20,8 +20,7 @@ disputing the guarantee itself belongs to the contract layer.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "availability_bonus_cents",
@@ -66,7 +65,7 @@ def excused_downtime_adjustment_bp(
     validation.require_non_negative("downtime_minutes", downtime_minutes)
     validation.require_non_negative("excused_minutes", excused_minutes)
     if downtime_minutes > total_minutes or excused_minutes > downtime_minutes:
-        raise InputError("bad_value", "minutes must nest: excused <= downtime <= total")
+        raise errors.InputError("bad_value", "minutes must nest: excused <= downtime <= total")
     chargeable = downtime_minutes - excused_minutes
     return validation.ratio_bp(
         "up_minutes", total_minutes - chargeable, "total_minutes", total_minutes
@@ -144,9 +143,11 @@ def force_majeure_exclusion_minutes(
     validation.require_non_negative("force_majeure_minutes", force_majeure_minutes)
     validation.require_non_negative("already_excused_minutes", already_excused_minutes)
     if force_majeure_minutes > downtime_minutes:
-        raise InputError("bad_value", "force_majeure_minutes must not exceed downtime")
+        raise errors.InputError("bad_value", "force_majeure_minutes must not exceed downtime")
     if already_excused_minutes > force_majeure_minutes:
-        raise InputError("bad_value", "already_excused_minutes must not exceed force majeure")
+        raise errors.InputError(
+            "bad_value", "already_excused_minutes must not exceed force majeure"
+        )
     return downtime_minutes - (force_majeure_minutes - already_excused_minutes)
 
 
@@ -163,7 +164,7 @@ def grid_outage_carve_out_bp(
     validation.require_non_negative("downtime_minutes", downtime_minutes)
     validation.require_non_negative("grid_outage_minutes", grid_outage_minutes)
     if downtime_minutes > total_minutes or grid_outage_minutes > downtime_minutes:
-        raise InputError("bad_value", "minutes must nest: grid outage <= downtime <= total")
+        raise errors.InputError("bad_value", "minutes must nest: grid outage <= downtime <= total")
     judged_minutes = total_minutes - grid_outage_minutes
     up_minutes = judged_minutes - (downtime_minutes - grid_outage_minutes)
     return validation.ratio_bp("up_minutes", up_minutes, "judged_minutes", judged_minutes)

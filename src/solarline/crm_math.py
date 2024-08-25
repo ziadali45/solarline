@@ -12,8 +12,7 @@ typed error, never clamped to fit.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "campaign_roi_bp",
@@ -68,7 +67,7 @@ def funnel_dropoff_bp(advanced: int, entered: int) -> int | None:
     validation.require_non_negative("advanced", advanced)
     validation.require_non_negative("entered", entered)
     if advanced > entered:
-        raise InputError("bad_value", "advanced must not exceed entered")
+        raise errors.InputError("bad_value", "advanced must not exceed entered")
     if entered == 0:
         return None
     return (entered - advanced) * validation.FULL_BP // entered

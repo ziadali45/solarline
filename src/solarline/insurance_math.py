@@ -10,8 +10,7 @@ than clamped into a plausible-looking answer.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "aggregate_limit_erosion_bp",
@@ -198,7 +197,7 @@ def reinstatement_premium_cents(
     validation.require_non_negative("limit_cents", limit_cents)
     validation.require_bp("reinstatement_bp", reinstatement_bp)
     if claim_cents > limit_cents and limit_cents:
-        raise InputError("claim_over_limit", "claim_cents must not exceed limit_cents")
+        raise errors.InputError("claim_over_limit", "claim_cents must not exceed limit_cents")
     if limit_cents == 0:
         return None
     pro_rata_cents = annual_premium_cents * claim_cents // limit_cents

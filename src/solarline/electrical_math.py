@@ -8,8 +8,7 @@ these figures, never silently shortened.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def string_voc_mv(panel_voc_mv: int, panels_in_series: int) -> int:
@@ -23,7 +22,7 @@ def cold_voc_mv(voc_mv: int, temp_coeff_bp_per_c: int, delta_c: int) -> int:
     validation.require_positive("voc_mv", voc_mv)
     validation.require_non_negative("temp_coeff_bp_per_c", temp_coeff_bp_per_c)
     if delta_c < 0:
-        raise InputError("negative_delta_c", "delta_c is degrees below rating")
+        raise errors.InputError("negative_delta_c", "delta_c is degrees below rating")
     return voc_mv * (10000 + temp_coeff_bp_per_c * delta_c) // 10000
 
 

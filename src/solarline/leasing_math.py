@@ -10,8 +10,7 @@ keep their sign, and out-of-band inputs are refused, not clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "buyout_price_cents",
@@ -49,7 +48,7 @@ def lease_residual_value_cents(cost_cents: int, term_years: int, useful_life_yea
     validation.require_non_negative("term_years", term_years)
     validation.require_positive("useful_life_years", useful_life_years)
     if term_years > useful_life_years:
-        raise InputError("term_over_life", "term_years must not exceed useful_life_years")
+        raise errors.InputError("term_over_life", "term_years must not exceed useful_life_years")
     return cost_cents * (useful_life_years - term_years) // useful_life_years
 
 
@@ -80,7 +79,7 @@ def lease_vs_buy_difference_cents(
     validation.require_non_negative("buy_price_cents", buy_price_cents)
     validation.require_bp("monthly_discount_bp", monthly_discount_bp)
     if months > 600:
-        raise InputError("months_over_600", "months must not exceed 600")
+        raise errors.InputError("months_over_600", "months must not exceed 600")
     present_value_cents = 0
     for month in range(1, months + 1):
         payment_cents = monthly_lease_cents
@@ -99,7 +98,7 @@ def escalated_rent_cents(base_monthly_cents: int, escalation_bp: int, year: int)
     validation.require_bp("escalation_bp", escalation_bp)
     validation.require_positive("year", year)
     if year > 50:
-        raise InputError("year_over_50", "year must not exceed 50")
+        raise errors.InputError("year_over_50", "year must not exceed 50")
     rent_cents = base_monthly_cents
     for _ in range(year - 1):
         rent_cents = rent_cents * (10000 + escalation_bp) // 10000
@@ -173,7 +172,7 @@ def lease_term_remaining_value_cents(
     validation.require_non_negative("remaining_months", remaining_months)
     validation.require_bp("annual_discount_bp", annual_discount_bp)
     if remaining_months > 600:
-        raise InputError("remaining_months_over_600", "remaining_months must not exceed 600")
+        raise errors.InputError("remaining_months_over_600", "remaining_months must not exceed 600")
     total_cents = 0
     block_rent_cents = monthly_rent_cents
     for month in range(remaining_months):
@@ -216,7 +215,7 @@ def rent_abatement_cents(
     validation.require_range("days_in_month", days_in_month, 28, 31)
     validation.require_bp("abatement_bp", abatement_bp)
     if abatement_days > days_in_month:
-        raise InputError(
+        raise errors.InputError(
             "abatement_over_month",
             "abatement_days must not exceed days_in_month",
         )

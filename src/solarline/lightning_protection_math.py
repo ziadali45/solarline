@@ -9,8 +9,7 @@ from __future__ import annotations
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "air_terminal_height_margin_mm",
@@ -44,7 +43,7 @@ def protected_radius_mm(sphere_radius_mm: int, mast_height_mm: int) -> int:
     validation.require_positive("sphere_radius_mm", sphere_radius_mm)
     validation.require_non_negative("mast_height_mm", mast_height_mm)
     if mast_height_mm > sphere_radius_mm:
-        raise InputError("bad_value", "mast_height_mm must not exceed sphere_radius_mm")
+        raise errors.InputError("bad_value", "mast_height_mm must not exceed sphere_radius_mm")
     return isqrt(2 * sphere_radius_mm * mast_height_mm - mast_height_mm**2)
 
 
