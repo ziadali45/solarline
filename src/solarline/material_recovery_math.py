@@ -15,8 +15,7 @@ outcome, not an error to clamp away.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "avoided_landfill_cost_cents",
@@ -43,7 +42,7 @@ def _per_panel(amount: int, panel_count: int, amount_field: str) -> int | None:
     validation.require_non_negative("panel_count", panel_count)
     if panel_count == 0:
         if amount > 0:
-            raise InputError("bad_value", f"{amount_field} with no panels to spread over")
+            raise errors.InputError("bad_value", f"{amount_field} with no panels to spread over")
         return None
     return amount // panel_count
 
@@ -60,7 +59,7 @@ def residue_grams(input_grams: int, recovered_grams: int) -> int:
     validation.require_non_negative("input_grams", input_grams)
     validation.require_non_negative("recovered_grams", recovered_grams)
     if recovered_grams > input_grams:
-        raise InputError("bad_value", "recovered_grams must not exceed input_grams")
+        raise errors.InputError("bad_value", "recovered_grams must not exceed input_grams")
     return input_grams - recovered_grams
 
 

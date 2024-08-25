@@ -15,14 +15,13 @@ out-of-range angles and impossible layouts raise ``InputError``.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def _require_degrees(field: str, value: int, maximum: int) -> int:
     """Refuse an angle outside the closed range its caller allows."""
     if not 0 <= value <= maximum:
-        raise InputError("bad_value", f"{field} must be between 0 and {maximum}")
+        raise errors.InputError("bad_value", f"{field} must be between 0 and {maximum}")
     return value
 
 
@@ -68,7 +67,7 @@ def shadow_length_mm(obstacle_height_mm: int, sun_elevation_deg: int) -> int:
     """Shadow cast by a vertical obstacle at a stated sun elevation."""
     validation.require_non_negative("obstacle_height_mm", obstacle_height_mm)
     if not 1 <= sun_elevation_deg <= 89:
-        raise InputError("bad_value", "sun_elevation_deg must be between 1 and 89")
+        raise errors.InputError("bad_value", "sun_elevation_deg must be between 1 and 89")
     return obstacle_height_mm * (90 - sun_elevation_deg) // sun_elevation_deg
 
 
@@ -84,7 +83,7 @@ def ground_coverage_ratio_bp(panel_footprint_depth_mm_value: int, row_pitch_mm: 
     validation.require_non_negative("panel_footprint_depth_mm", panel_footprint_depth_mm_value)
     validation.require_positive("row_pitch_mm", row_pitch_mm)
     if panel_footprint_depth_mm_value > row_pitch_mm:
-        raise InputError("bad_value", "panel_footprint_depth_mm exceeds row_pitch_mm")
+        raise errors.InputError("bad_value", "panel_footprint_depth_mm exceeds row_pitch_mm")
     return panel_footprint_depth_mm_value * 10000 // row_pitch_mm
 
 
@@ -178,7 +177,7 @@ def snow_shedding_angle_adequacy_bp(tilt_deg: int, required_tilt_deg: int) -> in
     """How far the mounting tilt goes toward shedding snow unaided."""
     _require_degrees("tilt_deg", tilt_deg, 90)
     if not 1 <= required_tilt_deg <= 90:
-        raise InputError("bad_value", "required_tilt_deg must be between 1 and 90")
+        raise errors.InputError("bad_value", "required_tilt_deg must be between 1 and 90")
     if tilt_deg >= required_tilt_deg:
         return 10000
     return tilt_deg * 10000 // required_tilt_deg

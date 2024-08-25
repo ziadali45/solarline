@@ -6,8 +6,7 @@ is millilitres and durations are whole days or minutes as named.
 Models are stated per function; unknown denominators return None.
 """
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "break_even_days",
@@ -52,7 +51,7 @@ def cleaning_roi_bp(gain_cents: int, cost_cents: int) -> int | None:
     validation.require_non_negative("cost_cents", cost_cents)
     if cost_cents == 0:
         if gain_cents > 0:
-            raise InputError("bad_value", "gain_cents given without cleaning cost")
+            raise errors.InputError("bad_value", "gain_cents given without cleaning cost")
         return None
     return (gain_cents - cost_cents) * 10_000 // cost_cents
 
@@ -68,7 +67,7 @@ def water_per_panel_ml(total_water_ml: int, panel_count: int) -> int | None:
     validation.require_non_negative("panel_count", panel_count)
     if panel_count == 0:
         if total_water_ml > 0:
-            raise InputError("bad_value", "total_water_ml given without panels")
+            raise errors.InputError("bad_value", "total_water_ml given without panels")
         return None
     return validation.ceil_div(total_water_ml, panel_count)
 
@@ -173,7 +172,7 @@ def panel_count_per_day(
     validation.require_non_negative("break_minutes", break_minutes)
     productive = shift_minutes - break_minutes
     if productive <= 0:
-        raise InputError("bad_value", "break_minutes must be less than shift_minutes")
+        raise errors.InputError("bad_value", "break_minutes must be less than shift_minutes")
     return crew_size * panels_per_hour_each * productive // 60
 
 

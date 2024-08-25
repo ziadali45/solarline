@@ -16,10 +16,8 @@ Out-of-band readings are refused with a typed error, never clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-
 # Typed refusals and shared exact-integer guards, as elsewhere.
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "deductible_after_hail_cents",
@@ -148,7 +146,7 @@ def storm_return_period_years(storms_observed: int, observation_years: int) -> i
     if storms_observed == 0:
         return None
     if observation_years == 0:
-        raise InputError("bad_value", "storms_observed requires observation_years")
+        raise errors.InputError("bad_value", "storms_observed requires observation_years")
     return validation.ceil_div(observation_years, storms_observed)
 
 
@@ -175,7 +173,7 @@ def hail_inspection_sample_modules(total_modules: int, sample_bp: int, minimum_s
     validation.require_bp("sample_bp", sample_bp)
     validation.require_non_negative("minimum_sample", minimum_sample)
     if minimum_sample > total_modules:
-        raise InputError("bad_value", "minimum_sample must not exceed total_modules")
+        raise errors.InputError("bad_value", "minimum_sample must not exceed total_modules")
     sampled = validation.ceil_div(total_modules * sample_bp, validation.FULL_BP)
     return max(sampled, minimum_sample)
 

@@ -10,15 +10,14 @@ silently clamped into range.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def _require_years(field: str, value: int) -> int:
     """A project horizon is a positive span of at most fifty years."""
     validation.require_positive(field, value)
     if value > 50:
-        raise InputError(f"{field}_over_50", f"{field} must not exceed 50")
+        raise errors.InputError(f"{field}_over_50", f"{field} must not exceed 50")
     return value
 
 
@@ -31,9 +30,9 @@ def npv_cents(initial_cents: int, cashflows_cents: tuple[int, ...], discount_bp:
     """
     validation.require_non_negative("initial_cents", initial_cents)
     if not cashflows_cents:
-        raise InputError("empty_cashflows", "cashflows_cents must not be empty")
+        raise errors.InputError("empty_cashflows", "cashflows_cents must not be empty")
     if len(cashflows_cents) > 50:
-        raise InputError("cashflows_over_50", "cashflows_cents must hold at most 50 years")
+        raise errors.InputError("cashflows_over_50", "cashflows_cents must hold at most 50 years")
     validation.require_bp("discount_bp", discount_bp)
     total_cents = -initial_cents
     for year, cashflow_cents in enumerate(cashflows_cents, start=1):
@@ -132,9 +131,9 @@ def depreciation_year_value_cents(
     _require_years("life_years", life_years)
     validation.require_positive("year", year)
     if salvage_cents > cost_cents:
-        raise InputError("salvage_over_cost", "salvage_cents must not exceed cost_cents")
+        raise errors.InputError("salvage_over_cost", "salvage_cents must not exceed cost_cents")
     if year > life_years:
-        raise InputError("year_over_life", "year must not exceed life_years")
+        raise errors.InputError("year_over_life", "year must not exceed life_years")
     base_cents = cost_cents - salvage_cents
     annual_cents = base_cents // life_years
     if year < life_years:
@@ -152,7 +151,7 @@ def residual_value_cents(cost_cents: int, decline_bp: int, years: int) -> int:
     validation.require_bp("decline_bp", decline_bp)
     validation.require_non_negative("years", years)
     if years > 50:
-        raise InputError("years_over_50", "years must not exceed 50")
+        raise errors.InputError("years_over_50", "years must not exceed 50")
     value_cents = cost_cents
     for _ in range(years):
         value_cents = value_cents * (10000 - decline_bp) // 10000
@@ -180,7 +179,7 @@ def om_escalation_cents(base_cents: int, escalation_bp: int, years: int) -> int:
     validation.require_bp("escalation_bp", escalation_bp)
     validation.require_non_negative("years", years)
     if years > 50:
-        raise InputError("years_over_50", "years must not exceed 50")
+        raise errors.InputError("years_over_50", "years must not exceed 50")
     value_cents = base_cents
     for _ in range(years):
         value_cents = value_cents * (10000 + escalation_bp) // 10000

@@ -12,8 +12,7 @@ and is refused, never clamped to fit.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "availability_deduction_cents",
@@ -87,7 +86,7 @@ def remaining_obligation_hours(total_hours: int, elapsed_hours: int) -> int:
     validation.require_non_negative("total_hours", total_hours)
     validation.require_non_negative("elapsed_hours", elapsed_hours)
     if elapsed_hours > total_hours:
-        raise InputError("bad_value", "elapsed_hours must not exceed total_hours")
+        raise errors.InputError("bad_value", "elapsed_hours must not exceed total_hours")
     return total_hours - elapsed_hours
 
 

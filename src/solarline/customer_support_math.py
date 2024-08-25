@@ -11,8 +11,7 @@ backlog that shrank says so instead of reporting zero growth.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "agents_needed",
@@ -108,7 +107,7 @@ def agents_needed(expected_tickets: int, tickets_per_agent: int) -> int:
     validation.require_non_negative("expected_tickets", expected_tickets)
     validation.require_positive("tickets_per_agent", tickets_per_agent)
     if tickets_per_agent > 500:
-        raise InputError("bad_value", "tickets_per_agent must not exceed 500")
+        raise errors.InputError("bad_value", "tickets_per_agent must not exceed 500")
     return validation.ceil_div(expected_tickets, tickets_per_agent)
 
 

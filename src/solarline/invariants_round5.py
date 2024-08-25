@@ -8,9 +8,9 @@ site, and a session completes only with energy delivered.
 
 from __future__ import annotations
 
+from solarline import errors
 from solarline.declarations import Entity
 from solarline.engine import Catalog
-from solarline.errors import RefusalError
 from solarline.store import Row, Store
 
 
@@ -20,7 +20,7 @@ def _bill_community_matches(store: Store, entity: Entity, row: Row, actor: str) 
     if member is None or period is None:
         return
     if str(member["community_id"]) != str(period["community_id"]):
-        raise RefusalError(
+        raise errors.RefusalError(
             "bill_community_mismatch",
             "member bill period belongs to a different community",
         )
@@ -33,7 +33,7 @@ def _single_live_membership(store: Store, entity: Entity, row: Row, actor: str) 
         (row["community_id"], row["customer_id"], row["id"]),
     )
     if clash is not None:
-        raise RefusalError(
+        raise errors.RefusalError(
             "duplicate_membership",
             f"customer already holds membership {clash['id']} in this community",
         )
@@ -45,7 +45,7 @@ def _charge_point_code_unique_at_site(store: Store, entity: Entity, row: Row, ac
         (row["site_id"], row["code"], row["id"]),
     )
     if clash is not None:
-        raise RefusalError(
+        raise errors.RefusalError(
             "duplicate_charge_point_code",
             f"code {row['code']} already used at this site by {clash['id']}",
         )
@@ -53,12 +53,14 @@ def _charge_point_code_unique_at_site(store: Store, entity: Entity, row: Row, ac
 
 def _session_completion_delivers_energy(store: Store, entity: Entity, row: Row, actor: str) -> None:
     if int(row["energy_wh"]) <= 0:
-        raise RefusalError("session_without_energy", "a completed session delivered some energy")
+        raise errors.RefusalError(
+            "session_without_energy", "a completed session delivered some energy"
+        )
 
 
 def _allocation_within_generation(store: Store, entity: Entity, row: Row, actor: str) -> None:
     if int(row["allocated_wh"]) > int(row["generated_wh"]):
-        raise RefusalError(
+        raise errors.RefusalError(
             "allocation_exceeds_generation",
             "allocated energy exceeds generated energy",
         )

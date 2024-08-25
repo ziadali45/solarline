@@ -9,8 +9,7 @@ due is ``None`` (unknown), and contraction beyond the book is refused.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "average_contract_value_cents",
@@ -93,7 +92,7 @@ def net_revenue_retention_bp(
     validation.require_non_negative("contraction_cents", contraction_cents)
     retained = starting_cents + expansion_cents - contraction_cents
     if retained < 0:
-        raise InputError("bad_value", "contraction must not exceed starting plus expansion")
+        raise errors.InputError("bad_value", "contraction must not exceed starting plus expansion")
     if starting_cents == 0:
         return None
     return retained * validation.FULL_BP // starting_cents

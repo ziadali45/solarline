@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "access_pathway_area_m2",
@@ -48,7 +47,7 @@ def usable_roof_area_m2(roof_area: int, setback_loss: int, pathway_area: int) ->
     validation.require_non_negative("pathway_area", pathway_area)
     surrendered = setback_loss + pathway_area
     if surrendered > roof_area:
-        raise InputError("bad_value", "setback_loss plus pathway_area exceeds roof_area")
+        raise errors.InputError("bad_value", "setback_loss plus pathway_area exceeds roof_area")
     return roof_area - surrendered
 
 

@@ -13,8 +13,7 @@ more certificates than are held is refused, never clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "average_certificate_price_cents",
@@ -69,7 +68,7 @@ def banked_surplus_certificates(held: int, surrendered: int) -> int:
     validation.require_non_negative("held", held)
     validation.require_non_negative("surrendered", surrendered)
     if surrendered > held:
-        raise InputError("bad_value", "surrendered must not exceed held")
+        raise errors.InputError("bad_value", "surrendered must not exceed held")
     return held - surrendered
 
 

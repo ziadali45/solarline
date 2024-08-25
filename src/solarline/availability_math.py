@@ -7,8 +7,7 @@ unknown -- rather than a fabricated zero or a division failure.
 
 from collections.abc import Sequence
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "alert_precision_bp",
@@ -33,7 +32,7 @@ def capacity_weighted_uptime_bp(site_capacity_uptime: Sequence[tuple[int, int]])
     so a large plant's outage counts for more than a rooftop's.
     """
     if not site_capacity_uptime:
-        raise InputError("bad_value", "site_capacity_uptime must not be empty")
+        raise errors.InputError("bad_value", "site_capacity_uptime must not be empty")
     weighted_total = 0
     capacity_total_w = 0
     for capacity_w, uptime_bp in site_capacity_uptime:
@@ -87,7 +86,7 @@ def mean_time_to_repair_minutes(
     validation.require_non_negative("repair_count", repair_count)
     if repair_count == 0:
         if total_repair_minutes > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "total_repair_minutes given without any repairs",
             )
@@ -155,7 +154,7 @@ def inverter_availability_excluding_grid_bp(
     validation.require_non_negative("inverter_downtime_minutes", inverter_downtime_minutes)
     validation.require_non_negative("grid_outage_minutes", grid_outage_minutes)
     if inverter_downtime_minutes + grid_outage_minutes > total_minutes:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "downtime and grid outage minutes exceed total_minutes",
         )

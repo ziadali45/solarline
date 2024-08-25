@@ -36,8 +36,7 @@ from __future__ import annotations
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "conductor_mass_grams",
@@ -151,7 +150,7 @@ def next_standard_conductor_mm2(required_area_mm2_hundredths: int) -> int:
     for size_mm2 in _STANDARD_SIZES_MM2:
         if required_area_mm2_hundredths <= size_mm2 * 100:
             return size_mm2
-    raise InputError(
+    raise errors.InputError(
         "bad_value",
         "required_area_mm2_hundredths exceeds the largest standard conductor",
     )
