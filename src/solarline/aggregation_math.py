@@ -12,8 +12,7 @@ that costs more than it saves says so.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "aggregate_ramp_w_per_minute",
@@ -34,7 +33,7 @@ __all__ = [
 def _require_sites(field: str, values: tuple[int, ...]) -> tuple[int, ...]:
     """Refuse an empty fleet or a negative site figure within one."""
     if not values:
-        raise InputError("bad_value", f"{field} must name at least one site")
+        raise errors.InputError("bad_value", f"{field} must name at least one site")
     for value in values:
         validation.require_non_negative(field, value)
     return values
@@ -47,7 +46,9 @@ def _require_paired(
     _require_sites(first_field, first)
     _require_sites(second_field, second)
     if len(first) != len(second):
-        raise InputError("bad_value", f"{first_field} and {second_field} must cover the same sites")
+        raise errors.InputError(
+            "bad_value", f"{first_field} and {second_field} must cover the same sites"
+        )
 
 
 def portfolio_capacity_factor_bp(
@@ -64,10 +65,12 @@ def portfolio_capacity_factor_bp(
     ceiling_wh = total_capacity_w * hours
     if ceiling_wh == 0:
         if total_energy_wh > 0:
-            raise InputError("bad_value", "total_energy_wh given without capacity or hours")
+            raise errors.InputError("bad_value", "total_energy_wh given without capacity or hours")
         return None
     if total_energy_wh > ceiling_wh:
-        raise InputError("bad_value", "total_energy_wh exceeds flat-out output for the period")
+        raise errors.InputError(
+            "bad_value", "total_energy_wh exceeds flat-out output for the period"
+        )
     return total_energy_wh * validation.FULL_BP // ceiling_wh
 
 
@@ -113,7 +116,9 @@ def diversification_benefit_bp(standalone_risk_bp: int, portfolio_risk_bp: int) 
     validation.require_non_negative("portfolio_risk_bp", portfolio_risk_bp)
     if standalone_risk_bp == 0:
         if portfolio_risk_bp > 0:
-            raise InputError("bad_value", "portfolio_risk_bp given without standalone_risk_bp")
+            raise errors.InputError(
+                "bad_value", "portfolio_risk_bp given without standalone_risk_bp"
+            )
         return None
     return (standalone_risk_bp - portfolio_risk_bp) * validation.FULL_BP // standalone_risk_bp
 
@@ -198,10 +203,12 @@ def curtailment_allocation_wh(
     validation.require_non_negative("site_capacity_w", site_capacity_w)
     validation.require_non_negative("total_capacity_w", total_capacity_w)
     if site_capacity_w > total_capacity_w:
-        raise InputError("bad_value", "site_capacity_w must not exceed total_capacity_w")
+        raise errors.InputError("bad_value", "site_capacity_w must not exceed total_capacity_w")
     if total_capacity_w == 0:
         if total_curtailment_wh > 0:
-            raise InputError("bad_value", "total_curtailment_wh given without fleet capacity")
+            raise errors.InputError(
+                "bad_value", "total_curtailment_wh given without fleet capacity"
+            )
         return None
     return total_curtailment_wh * site_capacity_w // total_capacity_w
 

@@ -13,8 +13,7 @@ over the lifetime discharged energy the rating promises.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def _require_stored_within_capacity(stored_wh: int, capacity_wh: int) -> None:
@@ -22,7 +21,7 @@ def _require_stored_within_capacity(stored_wh: int, capacity_wh: int) -> None:
     validation.require_non_negative("stored_wh", stored_wh)
     validation.require_positive("capacity_wh", capacity_wh)
     if stored_wh > capacity_wh:
-        raise InputError("bad_value", "stored_wh exceeds capacity_wh")
+        raise errors.InputError("bad_value", "stored_wh exceeds capacity_wh")
 
 
 def charge_from_surplus_wh(surplus_wh: int, headroom_wh: int, max_charge_wh: int) -> int:
@@ -113,7 +112,7 @@ def optimal_reserve_wh(outage_hours: int, critical_load_w: int, capacity_wh: int
     validation.require_positive("capacity_wh", capacity_wh)
     needed = outage_hours * critical_load_w
     if needed > capacity_wh:
-        raise InputError("bad_value", "outage reserve exceeds capacity_wh")
+        raise errors.InputError("bad_value", "outage reserve exceeds capacity_wh")
     return needed
 
 
@@ -122,7 +121,7 @@ def solar_fraction_bp(solar_used_wh: int, total_load_wh: int) -> int | None:
     validation.require_non_negative("solar_used_wh", solar_used_wh)
     validation.require_non_negative("total_load_wh", total_load_wh)
     if solar_used_wh > total_load_wh:
-        raise InputError("bad_value", "solar_used_wh exceeds total_load_wh")
+        raise errors.InputError("bad_value", "solar_used_wh exceeds total_load_wh")
     if total_load_wh == 0:
         return None
     return solar_used_wh * 10000 // total_load_wh

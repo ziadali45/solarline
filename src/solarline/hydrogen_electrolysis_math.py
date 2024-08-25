@@ -11,8 +11,7 @@ pressure than the inlet, is a contradiction and is refused.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "avoided_co2_grams",
@@ -54,7 +53,7 @@ def electrolyser_efficiency_bp(hydrogen_grams_made: int, electricity_wh: int) ->
         return None
     efficiency = hydrogen_grams_made * 333_300 // electricity_wh
     if efficiency > validation.FULL_BP:
-        raise InputError("bad_value", "hydrogen made exceeds electricity supplied")
+        raise errors.InputError("bad_value", "hydrogen made exceeds electricity supplied")
     return efficiency
 
 
@@ -101,7 +100,7 @@ def compression_energy_wh(hydrogen_grams_made: int, inlet_bar: int, outlet_bar: 
     validation.require_range("inlet_bar", inlet_bar, 1, 1_000)
     validation.require_range("outlet_bar", outlet_bar, 1, 1_000)
     if outlet_bar < inlet_bar:
-        raise InputError("bad_value", "outlet_bar must not be below inlet_bar")
+        raise errors.InputError("bad_value", "outlet_bar must not be below inlet_bar")
     return hydrogen_grams_made * (outlet_bar - inlet_bar) * 12 // 1_000
 
 

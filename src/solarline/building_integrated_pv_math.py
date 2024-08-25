@@ -11,8 +11,7 @@ refused rather than scaled down to fit.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "avoided_cladding_cost_cents",
@@ -67,7 +66,7 @@ def thermal_gain_wh(
     validation.require_non_negative("irradiation_wh_per_m2", irradiation_wh_per_m2)
     validation.require_bp("shgc_bp", shgc_bp)
     if glazed_dm2 > facade_dm2:
-        raise InputError("bad_value", "glazed_dm2 must not exceed facade_dm2")
+        raise errors.InputError("bad_value", "glazed_dm2 must not exceed facade_dm2")
     return glazed_dm2 * irradiation_wh_per_m2 * shgc_bp // 1_000_000
 
 

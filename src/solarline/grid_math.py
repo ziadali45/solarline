@@ -14,8 +14,7 @@ from __future__ import annotations
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "anti_islanding_within_band",
@@ -229,12 +228,12 @@ def anti_islanding_within_band(
     validation.require_non_negative("min_frequency_millihertz", min_frequency_millihertz)
     validation.require_non_negative("max_frequency_millihertz", max_frequency_millihertz)
     if min_voltage_mv > max_voltage_mv:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "min_voltage_mv must not exceed max_voltage_mv",
         )
     if min_frequency_millihertz > max_frequency_millihertz:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "min_frequency_millihertz must not exceed max_frequency_millihertz",
         )

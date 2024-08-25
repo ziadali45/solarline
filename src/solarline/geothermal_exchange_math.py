@@ -12,8 +12,7 @@ is refused as a contradiction.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_heating_savings_cents",
@@ -79,7 +78,7 @@ def heat_pump_cop_bp(delivered_wh: int, electricity_wh: int) -> int | None:
     if electricity_wh == 0:
         return None
     if delivered_wh < electricity_wh:
-        raise InputError("bad_value", "delivered_wh must not be below electricity_wh")
+        raise errors.InputError("bad_value", "delivered_wh must not be below electricity_wh")
     return delivered_wh * validation.FULL_BP // electricity_wh
 
 

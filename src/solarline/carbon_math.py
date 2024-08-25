@@ -12,8 +12,7 @@ than was avoided is a real outcome.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "avoided_emissions_grams",
@@ -81,7 +80,7 @@ def carbon_intensity_grams_per_kwh(lifecycle_grams: int, lifetime_generation_wh:
     validation.require_non_negative("lifetime_generation_wh", lifetime_generation_wh)
     if lifetime_generation_wh == 0:
         if lifecycle_grams > 0:
-            raise InputError("bad_value", "lifecycle_grams given without generation")
+            raise errors.InputError("bad_value", "lifecycle_grams given without generation")
         return None
     return lifecycle_grams * 1_000 // lifetime_generation_wh
 
@@ -107,7 +106,7 @@ def offset_coverage_bp(offset_grams: int, emissions_grams: int) -> int | None:
     validation.require_non_negative("emissions_grams", emissions_grams)
     if emissions_grams == 0:
         if offset_grams > 0:
-            raise InputError("bad_value", "offset_grams given without emissions")
+            raise errors.InputError("bad_value", "offset_grams given without emissions")
         return None
     return offset_grams * validation.FULL_BP // emissions_grams
 
@@ -184,7 +183,7 @@ def scope_reduction_bp(baseline_grams: int, current_grams: int) -> int | None:
     validation.require_non_negative("current_grams", current_grams)
     if baseline_grams == 0:
         if current_grams > 0:
-            raise InputError("bad_value", "current_grams given without a baseline")
+            raise errors.InputError("bad_value", "current_grams given without a baseline")
         return None
     return (baseline_grams - current_grams) * validation.FULL_BP // baseline_grams
 
@@ -199,7 +198,7 @@ def embodied_per_watt_grams(embodied_grams: int, capacity_w: int) -> int | None:
     validation.require_non_negative("capacity_w", capacity_w)
     if capacity_w == 0:
         if embodied_grams > 0:
-            raise InputError("bad_value", "embodied_grams given without capacity")
+            raise errors.InputError("bad_value", "embodied_grams given without capacity")
         return None
     return validation.ceil_div(embodied_grams, capacity_w)
 

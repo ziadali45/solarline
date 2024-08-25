@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def usable_wh(capacity_wh: int, depth_of_discharge_bp: int) -> int:
     validation.require_positive("capacity_wh", capacity_wh)
     if not 0 <= depth_of_discharge_bp <= 10000:
-        raise InputError("bad_value", "depth_of_discharge_bp out of range")
+        raise errors.InputError("bad_value", "depth_of_discharge_bp out of range")
     return capacity_wh * depth_of_discharge_bp // 10000
 
 
@@ -23,7 +22,7 @@ def autonomy_hours(usable_wh_value: int, load_w: int) -> int:
 def round_trip_wh(charged_wh: int, efficiency_bp: int) -> int:
     validation.require_non_negative("charged_wh", charged_wh)
     if not 0 <= efficiency_bp <= 10000:
-        raise InputError("bad_value", "efficiency_bp out of range")
+        raise errors.InputError("bad_value", "efficiency_bp out of range")
     return charged_wh * efficiency_bp // 10000
 
 

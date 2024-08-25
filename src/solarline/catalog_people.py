@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from solarline import errors
 from solarline.declarations import Entity, cents, enum, integer, ref, text
 from solarline.engine import Catalog
-from solarline.errors import RefusalError
 from solarline.store import Row, Store
 
 STAFF = Entity(
@@ -87,7 +87,9 @@ SITE = Entity(
 def _first_staff_must_be_admin(store: Store, entity: Entity, row: Row, actor: str) -> None:
     """Bootstrap rule: the registry locks on an admin, never a viewer."""
     if store.count_rows("staff") == 0 and row["role"] != "admin":
-        raise RefusalError("bootstrap_admin", "the first staff member must have the admin role")
+        raise errors.RefusalError(
+            "bootstrap_admin", "the first staff member must have the admin role"
+        )
 
 
 ENTITIES = (

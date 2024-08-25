@@ -14,8 +14,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 @dataclass(frozen=True)
@@ -56,10 +55,10 @@ class DomainConfig:
                 values[field_name] = validation.parse_int(env_name, raw)
         try:
             return cls(**values)
-        except InputError:
+        except errors.InputError:
             raise
         except TypeError as error:  # pragma: no cover - field names are fixed above
-            raise InputError("bad_value", str(error)) from None
+            raise errors.InputError("bad_value", str(error)) from None
 
 
 _ENV_NAMES = {

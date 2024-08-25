@@ -21,8 +21,7 @@ billing layer, not to the arithmetic that feeds it.
 from __future__ import annotations
 
 # Shared guards keep refusal codes identical across the package.
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "billing_determinant_wh",
@@ -60,7 +59,9 @@ def meter_error_bp(measured_wh: int, true_wh: int) -> int | None:
     validation.require_non_negative("true_wh", true_wh)
     if true_wh == 0:
         if measured_wh > 0:
-            raise InputError("bad_value", "measured_wh given without true_wh to judge it against")
+            raise errors.InputError(
+                "bad_value", "measured_wh given without true_wh to judge it against"
+            )
         return None
     return (measured_wh - true_wh) * validation.FULL_BP // true_wh
 
@@ -75,7 +76,7 @@ def ct_ratio_corrected_wh(registered_wh: int, ct_primary_a: int, ct_secondary_a:
     validation.require_positive("ct_primary_a", ct_primary_a)
     validation.require_positive("ct_secondary_a", ct_secondary_a)
     if ct_primary_a < ct_secondary_a:
-        raise InputError("bad_value", "ct_primary_a must not be below ct_secondary_a")
+        raise errors.InputError("bad_value", "ct_primary_a must not be below ct_secondary_a")
     return registered_wh * ct_primary_a // ct_secondary_a
 
 
@@ -185,7 +186,9 @@ def billing_determinant_wh(measured_wh: int, multiplier: int, adjustment_wh: int
     validation.require_range("multiplier", multiplier, 1, _MAX_MULTIPLIER)
     determinant_wh = measured_wh * multiplier + adjustment_wh
     if determinant_wh < 0:
-        raise InputError("bad_value", "adjustment_wh takes the billing determinant below zero")
+        raise errors.InputError(
+            "bad_value", "adjustment_wh takes the billing determinant below zero"
+        )
     return determinant_wh
 
 

@@ -9,13 +9,12 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def _bp_of(amount_cents: int, rate_bp: int) -> int:
     if not 0 <= rate_bp <= 10000:
-        raise InputError("bad_value", "rate_bp must be between 0 and 10000")
+        raise errors.InputError("bad_value", "rate_bp must be between 0 and 10000")
     return amount_cents * rate_bp // 10000
 
 

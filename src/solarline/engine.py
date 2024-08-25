@@ -11,17 +11,9 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.declarations import Entity, Field
-from solarline.errors import (
-    ConflictError,
-    InputError,
-    RefusalError,
-    missing_field,
-    not_found,
-    unknown_field,
-)
 from solarline.store import Row, Store
 
 Hook = Callable[[Store, Entity, Row, str], None]
@@ -65,7 +57,7 @@ class Catalog:
     def get(self, name: str) -> Entity:
         entity = self._entities.get(name)
         if entity is None:
-            raise InputError("unknown_entity", f"unknown entity: {name}")
+            raise errors.InputError("unknown_entity", f"unknown entity: {name}")
         return entity
 
     def names(self) -> tuple[str, ...]:
@@ -82,7 +74,7 @@ def parse_value(field: Field, raw: str) -> Any:
         value = validation.parse_text(field.name, raw)
         if value not in field.choices:
             allowed = ", ".join(field.choices)
-            raise InputError("bad_value", f"{field.name} must be one of: {allowed}")
+            raise errors.InputError("bad_value", f"{field.name} must be one of: {allowed}")
         return value
     value = _PARSERS[field.kind](field.name, raw)
     if isinstance(value, int) and not isinstance(value, bool):
@@ -97,12 +89,12 @@ def parse_values(entity: Entity, raw: Mapping[str, str], *, partial: bool) -> di
     for key, item in raw.items():
         field = entity.field_named(key)
         if field is None:
-            raise unknown_field(key)
+            raise errors.unknown_field(key)
         values[key] = parse_value(field, item)
     if not partial:
         for field in entity.fields:
             if field.required and field.name not in values:
-                raise missing_field(field.name)
+                raise errors.missing_field(field.name)
     return values
 
 
@@ -130,7 +122,7 @@ class Engine:
             }
             for target_name, record_id in refs:
                 if record_id not in found:
-                    raise not_found(target_name, record_id)
+                    raise errors.not_found(target_name, record_id)
 
     def _check_unique(
         self, entity: Entity, values: Mapping[str, Any], exclude_id: str | None
@@ -141,7 +133,7 @@ class Engine:
             sql = f"SELECT id FROM {entity.table} WHERE {field.name} = ? AND (? IS NULL OR id != ?)"
             clash = self.store.query_one(sql, (values[field.name], exclude_id, exclude_id))
             if clash is not None:
-                raise ConflictError(
+                raise errors.ConflictError(
                     "duplicate_value",
                     f"{entity.name} {field.name} already used by {clash['id']}",
                 )
@@ -154,7 +146,7 @@ class Engine:
         values = parse_values(entity, raw, partial=False)
         with self.store.transaction():
             if self.store.fetch(entity.table, record_id) is not None:
-                raise ConflictError("duplicate_id", f"{entity.name} {record_id} exists")
+                raise errors.ConflictError("duplicate_id", f"{entity.name} {record_id} exists")
             self._check_refs(entity, values)
             self._check_unique(entity, values, exclude_id=None)
             stamp = audit.now_iso()
@@ -180,14 +172,14 @@ class Engine:
         permissions.authorize(self.store, actor, entity.update_permission)
         values = parse_values(entity, raw, partial=True)
         if not values:
-            raise InputError("bad_value", "nothing to update")
+            raise errors.InputError("bad_value", "nothing to update")
         for name in values:
             if name in entity.readonly_fields:
-                raise RefusalError("readonly_field", f"{name} cannot be updated")
+                raise errors.RefusalError("readonly_field", f"{name} cannot be updated")
         with self.store.transaction():
             current = self.store.fetch_required(entity.table, record_id)
             if entity.is_terminal(str(current["state"])):
-                raise RefusalError(
+                raise errors.RefusalError(
                     "terminal_state",
                     f"{entity.name} {record_id} is {current['state']} and cannot be updated",
                 )
@@ -204,12 +196,12 @@ class Engine:
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.manage_permission)
         if target not in entity.states:
-            raise InputError("bad_value", f"unknown state {target} for {entity.name}")
+            raise errors.InputError("bad_value", f"unknown state {target} for {entity.name}")
         with self.store.transaction():
             current = self.store.fetch_required(entity.table, record_id)
             state = str(current["state"])
             if target not in entity.allowed_from(state):
-                raise RefusalError(
+                raise errors.RefusalError(
                     "bad_transition",
                     f"{entity.name} cannot move {state} -> {target}",
                 )
@@ -244,9 +236,9 @@ class Engine:
         entity = self.catalog.get(entity_name)
         permissions.authorize_read(self.store, actor)
         if state is not None and state not in entity.states:
-            raise InputError("bad_value", f"unknown state {state} for {entity.name}")
+            raise errors.InputError("bad_value", f"unknown state {state} for {entity.name}")
         if limit < 1 or limit > 1000:
-            raise InputError("bad_value", "limit must be between 1 and 1000")
+            raise errors.InputError("bad_value", "limit must be between 1 and 1000")
         if offset < 0:
-            raise InputError("bad_value", "offset must not be negative")
+            raise errors.InputError("bad_value", "offset must not be negative")
         return self.store.list_rows(entity.table, state, limit, offset)

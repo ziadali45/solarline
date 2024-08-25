@@ -10,8 +10,7 @@ zeroed or skipped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "battery_discharge_needed_w",
@@ -63,7 +62,7 @@ def sheddable_load_w(total_w: int, critical_w: int) -> int:
     validation.require_non_negative("total_w", total_w)
     validation.require_non_negative("critical_w", critical_w)
     if critical_w > total_w:
-        raise InputError("bad_value", "critical_w must not exceed total_w")
+        raise errors.InputError("bad_value", "critical_w must not exceed total_w")
     return total_w - critical_w
 
 
@@ -139,7 +138,7 @@ def unserved_energy_wh(demand_wh: int, served_wh: int) -> int:
     validation.require_non_negative("demand_wh", demand_wh)
     validation.require_non_negative("served_wh", served_wh)
     if served_wh > demand_wh:
-        raise InputError("bad_value", "served_wh must not exceed demand_wh")
+        raise errors.InputError("bad_value", "served_wh must not exceed demand_wh")
     return demand_wh - served_wh
 
 
@@ -193,7 +192,7 @@ def reconnection_ramp_minutes(from_w: int, to_w: int, ramp_w_per_minute: int) ->
     validation.require_non_negative("to_w", to_w)
     validation.require_positive("ramp_w_per_minute", ramp_w_per_minute)
     if to_w < from_w:
-        raise InputError("bad_value", "to_w must not be below from_w")
+        raise errors.InputError("bad_value", "to_w must not be below from_w")
     return validation.ceil_div(to_w - from_w, ramp_w_per_minute)
 
 

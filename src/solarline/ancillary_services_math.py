@@ -12,8 +12,7 @@ and is refused rather than trimmed to fit.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "activation_energy_wh",
@@ -45,7 +44,7 @@ def headroom_after_reserve_w(rated_w: int, reserved_w: int) -> int:
     validation.require_non_negative("rated_w", rated_w)
     validation.require_non_negative("reserved_w", reserved_w)
     if reserved_w > rated_w:
-        raise InputError("bad_value", "reserved_w must not exceed rated_w")
+        raise errors.InputError("bad_value", "reserved_w must not exceed rated_w")
     return rated_w - reserved_w
 
 
@@ -108,7 +107,7 @@ def shortfall_energy_wh(instructed_wh: int, delivered_wh: int) -> int:
     validation.require_non_negative("instructed_wh", instructed_wh)
     validation.require_non_negative("delivered_wh", delivered_wh)
     if delivered_wh > instructed_wh:
-        raise InputError("bad_value", "delivered_wh must not exceed instructed_wh")
+        raise errors.InputError("bad_value", "delivered_wh must not exceed instructed_wh")
     return instructed_wh - delivered_wh
 
 

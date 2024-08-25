@@ -12,8 +12,7 @@ away.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "allocated_generation_wh",
@@ -110,7 +109,7 @@ def savings_bp(credit_cents: int, bill_without_cents: int) -> int | None:
     validation.require_non_negative("bill_without_cents", bill_without_cents)
     if bill_without_cents == 0:
         if credit_cents > 0:
-            raise InputError("bad_value", "credit_cents given without a bill")
+            raise errors.InputError("bad_value", "credit_cents given without a bill")
         return None
     return credit_cents * validation.FULL_BP // bill_without_cents
 
@@ -199,7 +198,7 @@ def average_subscription_w(subscribed_w: int, subscriber_count: int) -> int | No
     validation.require_non_negative("subscriber_count", subscriber_count)
     if subscriber_count == 0:
         if subscribed_w > 0:
-            raise InputError("bad_value", "subscribed_w given without subscribers")
+            raise errors.InputError("bad_value", "subscribed_w given without subscribers")
         return None
     return subscribed_w // subscriber_count
 
@@ -215,7 +214,7 @@ def oversubscription_bp(subscribed_w: int, array_capacity_w: int) -> int | None:
     validation.require_non_negative("array_capacity_w", array_capacity_w)
     if array_capacity_w == 0:
         if subscribed_w > 0:
-            raise InputError("bad_value", "subscribed_w given without an array")
+            raise errors.InputError("bad_value", "subscribed_w given without an array")
         return None
     return subscribed_w * validation.FULL_BP // array_capacity_w
 

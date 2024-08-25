@@ -38,8 +38,7 @@ is a data error, and a plausible-looking answer would hide it.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "expected_strikes_micro_per_year",
@@ -201,6 +200,6 @@ def separation_distance_mm(
     validation.require_positive("km_bp", km_bp)
     validation.require_bp("km_bp", km_bp)
     if ki_bp > validation.FULL_BP:
-        raise InputError("bad_value", "ki_bp must not exceed 10000 bp")
+        raise errors.InputError("bad_value", "ki_bp must not exceed 10000 bp")
     numerator = conductor_length_mm * ki_bp * kc_bp
     return validation.ceil_div(numerator, validation.FULL_BP * km_bp)

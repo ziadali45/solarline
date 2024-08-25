@@ -8,8 +8,7 @@ negative rather than being clamped to zero.
 
 from collections.abc import Sequence
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "earth_continuity_limit_milliohms",
@@ -84,7 +83,7 @@ def string_current_balance_bp(string_currents_ma: Sequence[int]) -> int | None:
     zero there is no strongest string, so balance is unknown.
     """
     if not string_currents_ma:
-        raise InputError("bad_value", "string_currents_ma must not be empty")
+        raise errors.InputError("bad_value", "string_currents_ma must not be empty")
     for current_ma in string_currents_ma:
         validation.require_non_negative("string_current_ma", current_ma)
     strongest_ma = max(string_currents_ma)
@@ -110,14 +109,14 @@ def iv_curve_fill_factor_bp(
     rectangle_microwatts = open_circuit_voltage_mv * short_circuit_current_ma
     if rectangle_microwatts == 0:
         if max_power_w > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "max_power_w given without voltage and current",
             )
         return None
     max_power_microwatts = max_power_w * 1_000_000
     if max_power_microwatts > rectangle_microwatts:
-        raise InputError("bad_value", "fill factor must not exceed 10000 bp")
+        raise errors.InputError("bad_value", "fill factor must not exceed 10000 bp")
     return max_power_microwatts * 10_000 // rectangle_microwatts
 
 
@@ -168,7 +167,7 @@ def handover_defect_density_bp(defects_found: int, inspected_items: int) -> int 
     validation.require_non_negative("inspected_items", inspected_items)
     if inspected_items == 0:
         if defects_found > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "defects_found given without inspected items",
             )
