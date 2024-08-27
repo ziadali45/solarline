@@ -7,15 +7,14 @@ only at the final integer watt-hour, never silently rounded up.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def apply_loss_bp(gross_wh: int, loss_bp: int) -> int:
     """Net energy after a basis-point loss."""
     validation.require_non_negative("gross_wh", gross_wh)
     if not 0 <= loss_bp <= 10000:
-        raise InputError("bad_value", "loss_bp must be between 0 and 10000")
+        raise errors.InputError("bad_value", "loss_bp must be between 0 and 10000")
     return gross_wh * (10000 - loss_bp) // 10000
 
 
@@ -50,7 +49,7 @@ def degraded_yield_wh(first_year_wh: int, degradation_bp: int, year: int) -> int
     """Yield in a later year under compounding annual degradation."""
     validation.require_non_negative("first_year_wh", first_year_wh)
     if not 0 <= degradation_bp <= 10000:
-        raise InputError("bad_value", "degradation_bp must be between 0 and 10000")
+        raise errors.InputError("bad_value", "degradation_bp must be between 0 and 10000")
     validation.require_positive("year", year)
     result = first_year_wh
     for _ in range(year - 1):

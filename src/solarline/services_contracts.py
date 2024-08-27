@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
 from solarline.store import Row
 
 
@@ -19,15 +18,15 @@ def accept_renewal(engine: Engine, renewal_id: str, actor: str) -> Row:
     with engine.store.transaction():
         renewal = engine.store.fetch_required("contract_renewal", renewal_id)
         if renewal["state"] != "offered":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "renewal_not_offered",
                 f"renewal {renewal_id} is {renewal['state']}, not offered",
             )
         contract = engine.store.fetch("service_contract", str(renewal["contract_id"]))
         if contract is None:
-            raise not_found("service_contract", str(renewal["contract_id"]))
+            raise errors.not_found("service_contract", str(renewal["contract_id"]))
         if contract["state"] not in ("active", "suspended"):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "contract_not_live",
                 f"contract {contract['id']} is {contract['state']}",
             )
@@ -51,12 +50,12 @@ def apply_sla_credit(engine: Engine, credit_id: str, actor: str) -> Row:
     with engine.store.transaction():
         credit = engine.store.fetch_required("sla_credit", credit_id)
         if credit["state"] != "approved":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "credit_not_approved",
                 f"credit {credit_id} is {credit['state']}, not approved",
             )
         if int(credit["measured_availability_bp"]) >= int(credit["target_availability_bp"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "credit_without_shortfall",
                 "measured availability met the target; nothing to credit",
             )

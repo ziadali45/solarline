@@ -11,7 +11,7 @@ import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from solarline.errors import InputError, bad_value
+from solarline import errors
 
 FULL_BP = 10_000
 """One hundred percent in basis points; the single home for the scale."""
@@ -23,20 +23,20 @@ _INT_RE = re.compile(r"^-?\d+$")
 def parse_code(field: str, raw: str) -> str:
     """Record identifiers: short, shell-safe, no whitespace."""
     if not _CODE_RE.match(raw):
-        raise bad_value(field, "must be 1-64 chars of letters, digits, '.', '_' or '-'")
+        raise errors.bad_value(field, "must be 1-64 chars of letters, digits, '.', '_' or '-'")
     return raw
 
 
 def parse_text(field: str, raw: str) -> str:
     text = raw.strip()
     if not text:
-        raise bad_value(field, "must not be blank")
+        raise errors.bad_value(field, "must not be blank")
     return text
 
 
 def parse_int(field: str, raw: str) -> int:
     if not _INT_RE.match(raw.strip()):
-        raise bad_value(field, "must be a whole number")
+        raise errors.bad_value(field, "must be a whole number")
     return int(raw)
 
 
@@ -45,10 +45,10 @@ def parse_cents(field: str, raw: str) -> int:
     try:
         amount = Decimal(raw.strip())
     except InvalidOperation:
-        raise bad_value(field, "must be a decimal amount") from None
+        raise errors.bad_value(field, "must be a decimal amount") from None
     cents = amount * 100
     if cents != cents.to_integral_value():
-        raise bad_value(field, "fractional cents are not accepted")
+        raise errors.bad_value(field, "fractional cents are not accepted")
     return int(cents)
 
 
@@ -63,7 +63,7 @@ def parse_bp(field: str, raw: str) -> int:
     """Basis points: 10000 bp is 100 percent."""
     value = parse_int(field, raw)
     if not 0 <= value <= FULL_BP:
-        raise bad_value(field, "basis points must be between 0 and 10000")
+        raise errors.bad_value(field, "basis points must be between 0 and 10000")
     return value
 
 
@@ -72,7 +72,7 @@ def parse_date(field: str, raw: str) -> str:
     try:
         parsed = date.fromisoformat(raw.strip())
     except ValueError:
-        raise InputError("bad_date", f"{field}: not an ISO date: {raw!r}") from None
+        raise errors.InputError("bad_date", f"{field}: not an ISO date: {raw!r}") from None
     return parsed.isoformat()
 
 
@@ -87,7 +87,7 @@ def parse_bool(field: str, raw: str) -> bool:
         return True
     if lowered in ("false", "no", "0"):
         return False
-    raise bad_value(field, "must be true or false")
+    raise errors.bad_value(field, "must be true or false")
 
 
 def escape_like(raw: str) -> str:
@@ -97,21 +97,21 @@ def escape_like(raw: str) -> str:
 
 def check_range(field: str, value: int, minimum: int | None, maximum: int | None) -> int:
     if minimum is not None and value < minimum:
-        raise bad_value(field, f"must be at least {minimum}")
+        raise errors.bad_value(field, f"must be at least {minimum}")
     if maximum is not None and value > maximum:
-        raise bad_value(field, f"must be at most {maximum}")
+        raise errors.bad_value(field, f"must be at most {maximum}")
     return value
 
 
 def require_non_negative(field: str, value: int) -> int:
     if value < 0:
-        raise InputError(f"negative_{field}", f"{field} must not be negative")
+        raise errors.InputError(f"negative_{field}", f"{field} must not be negative")
     return value
 
 
 def require_positive(field: str, value: int) -> int:
     if value <= 0:
-        raise InputError(f"non_positive_{field}", f"{field} must be positive")
+        raise errors.InputError(f"non_positive_{field}", f"{field} must be positive")
     return value
 
 
@@ -119,7 +119,7 @@ def require_bp(field: str, value: int, maximum: int = FULL_BP) -> int:
     """Basis-point figure inside its stated admissible band."""
     require_non_negative(field, value)
     if value > maximum:
-        raise InputError("bad_value", f"{field} must not exceed {maximum} bp")
+        raise errors.InputError("errors.bad_value", f"{field} must not exceed {maximum} bp")
     return value
 
 
@@ -137,8 +137,8 @@ def ratio_bp(
     require_non_negative(numerator_field, numerator)
     require_non_negative(denominator_field, denominator)
     if numerator > denominator:
-        raise InputError(
-            "bad_value",
+        raise errors.InputError(
+            "errors.bad_value",
             f"{numerator_field} must not exceed {denominator_field}",
         )
     if denominator == 0:
@@ -154,8 +154,8 @@ def ceil_div(numerator: int, denominator: int) -> int:
 def require_range(field: str, value: int, minimum: int, maximum: int) -> int:
     """Refuse a signed reading outside the band a model covers."""
     if value < minimum or value > maximum:
-        raise InputError(
-            "bad_value",
+        raise errors.InputError(
+            "errors.bad_value",
             f"{field} must be between {minimum} and {maximum}",
         )
     return value

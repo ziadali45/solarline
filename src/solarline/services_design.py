@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import DomainError, RefusalError, not_found
 from solarline.finance_math import quote_total_cents
 from solarline.store import Row
 
@@ -33,9 +32,9 @@ def build_quote(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
     if panel_count < 1:
-        raise RefusalError("bad_value", "panel_count must be positive")
+        raise errors.RefusalError("bad_value", "panel_count must be positive")
     if labour_cents < 0:
-        raise RefusalError("bad_value", "labour_cents must not be negative")
+        raise errors.RefusalError("bad_value", "labour_cents must not be negative")
     with engine.store.transaction():
         panel = engine.store.fetch_required("panel_model", panel_model_id)
         inverter = engine.store.fetch_required("inverter_model", inverter_model_id)
@@ -126,8 +125,8 @@ def import_telemetry_csv(
             day = validation.parse_date("reading_on", day_text)
             energy = validation.parse_int("energy_wh", energy_text)
             if energy < 0:
-                raise RefusalError("bad_value", "energy_wh negative")
-        except DomainError as error:
+                raise errors.RefusalError("bad_value", "energy_wh negative")
+        except errors.DomainError as error:
             code = error.code
             failures.append({"line": index + 1, "code": code})
             continue
@@ -135,13 +134,13 @@ def import_telemetry_csv(
     if not rows:
         # No period can be stated honestly; refuse rather than
         # fabricate one. Failures stay visible in the message.
-        raise RefusalError(
+        raise errors.RefusalError(
             "no_valid_rows",
             f"telemetry import has no valid rows ({len(failures)} failed)",
         )
     with engine.store.transaction():
         if engine.store.fetch("site", site_id) is None:
-            raise not_found("site", site_id)
+            raise errors.not_found("site", site_id)
         first = rows[0][0]
         last = rows[-1][0]
         engine.create(

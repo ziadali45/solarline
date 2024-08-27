@@ -20,8 +20,7 @@ application layer, not to the arithmetic that feeds its reports.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "account_activation_funnel_bp",
@@ -122,7 +121,7 @@ def notification_open_rate_bp(opened: int, sent: int, bounced: int) -> int | Non
     validation.require_non_negative("sent", sent)
     validation.require_non_negative("bounced", bounced)
     if bounced > sent:
-        raise InputError("bad_value", "bounced must not exceed sent")
+        raise errors.InputError("bad_value", "bounced must not exceed sent")
     return validation.ratio_bp("opened", opened, "delivered", sent - bounced)
 
 
@@ -151,7 +150,7 @@ def portal_uptime_bp(total_minutes: int, downtime_minutes: int) -> int | None:
     validation.require_non_negative("total_minutes", total_minutes)
     validation.require_non_negative("downtime_minutes", downtime_minutes)
     if downtime_minutes > total_minutes:
-        raise InputError("bad_value", "downtime_minutes must not exceed total_minutes")
+        raise errors.InputError("bad_value", "downtime_minutes must not exceed total_minutes")
     return validation.ratio_bp(
         "up_minutes", total_minutes - downtime_minutes, "total_minutes", total_minutes
     )
@@ -168,7 +167,9 @@ def account_activation_funnel_bp(invited: int, registered: int, activated: int) 
     validation.require_non_negative("registered", registered)
     validation.require_non_negative("activated", activated)
     if registered > invited or activated > registered:
-        raise InputError("bad_value", "funnel stages must nest: activated <= registered <= invited")
+        raise errors.InputError(
+            "bad_value", "funnel stages must nest: activated <= registered <= invited"
+        )
     return validation.ratio_bp("activated", activated, "invited", invited)
 
 
@@ -196,7 +197,7 @@ def export_row_limit_headroom_bp(rows_used: int, row_limit: int) -> int | None:
     validation.require_non_negative("row_limit", row_limit)
     if row_limit == 0:
         if rows_used > 0:
-            raise InputError("bad_value", "rows_used given without a row_limit")
+            raise errors.InputError("bad_value", "rows_used given without a row_limit")
         return None
     return (row_limit - rows_used) * validation.FULL_BP // row_limit
 
@@ -213,9 +214,9 @@ def session_error_rate_bp(error_events: int, sessions: int, tolerated_bp: int) -
     validation.require_bp("tolerated_bp", tolerated_bp, maximum=2 * validation.FULL_BP)
     if sessions == 0:
         if error_events > 0:
-            raise InputError("bad_value", "error_events given without sessions")
+            raise errors.InputError("bad_value", "error_events given without sessions")
         return None
     rate_bp = error_events * validation.FULL_BP // sessions
     if rate_bp > tolerated_bp:
-        raise InputError("bad_value", "session error rate exceeds tolerated_bp")
+        raise errors.InputError("bad_value", "session error rate exceeds tolerated_bp")
     return rate_bp

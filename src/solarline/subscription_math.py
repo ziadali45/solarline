@@ -14,8 +14,7 @@ so a quoted year payment is reproducible from the year before it.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_subscription_cents",
@@ -99,7 +98,7 @@ def remaining_payments_cents(
     validation.require_range("term_years", term_years, 1, _MAX_TERM_YEARS)
     validation.require_non_negative("elapsed_years", elapsed_years)
     if elapsed_years > term_years:
-        raise InputError("bad_value", "elapsed_years must not exceed term_years")
+        raise errors.InputError("bad_value", "elapsed_years must not exceed term_years")
     return sum(
         12 * escalated_monthly_payment_cents(base_monthly_cents, escalator_bp, year)
         for year in range(elapsed_years + 1, term_years + 1)

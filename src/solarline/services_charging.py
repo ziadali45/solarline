@@ -9,9 +9,8 @@ cannot be faulted out from under the driver using it.
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Row
 
 
@@ -22,11 +21,13 @@ def activate_charge_point(engine: Engine, charge_point_id: str, actor: str) -> R
     with engine.store.transaction():
         point = engine.store.fetch_required("charge_point", charge_point_id)
         if point["state"] != "planned":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "charge_point_not_planned", f"charge point {charge_point_id} is {point['state']}"
             )
         if int(point["rated_w"]) <= 0:
-            raise RefusalError("charge_point_unrated", "rated power must be positive to activate")
+            raise errors.RefusalError(
+                "charge_point_unrated", "rated power must be positive to activate"
+            )
         return engine.transition("charge_point", charge_point_id, "active", actor)
 
 
@@ -41,15 +42,19 @@ def complete_session(engine: Engine, session_id: str, tariff_id: str, actor: str
     with engine.store.transaction():
         session = engine.store.fetch_required("charging_session", session_id)
         if session["state"] != "open":
-            raise RefusalError("session_not_open", f"session {session_id} is {session['state']}")
+            raise errors.RefusalError(
+                "session_not_open", f"session {session_id} is {session['state']}"
+            )
         point = engine.store.fetch_required("charge_point", str(session["charge_point_id"]))
         if point["state"] != "active":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "charge_point_not_active", f"charge point {point['id']} is {point['state']}"
             )
         tariff = engine.store.fetch_required("charging_tariff", tariff_id)
         if tariff["state"] != "active":
-            raise RefusalError("tariff_not_active", f"tariff {tariff_id} is {tariff['state']}")
+            raise errors.RefusalError(
+                "tariff_not_active", f"tariff {tariff_id} is {tariff['state']}"
+            )
         energy_cents = int(session["energy_wh"]) * int(tariff["price_cents_per_kwh"]) // 1000
         idle_cents = int(session["idle_minutes"]) * int(tariff["idle_fee_cents_per_hour"]) // 60
         engine.update(
@@ -68,7 +73,7 @@ def bill_session(engine: Engine, session_id: str, actor: str) -> Row:
     with engine.store.transaction():
         session = engine.store.fetch_required("charging_session", session_id)
         if session["state"] != "completed":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "session_not_completed", f"session {session_id} is {session['state']}"
             )
         return engine.transition("charging_session", session_id, "billed", actor)
@@ -81,7 +86,7 @@ def fault_charge_point(engine: Engine, charge_point_id: str, actor: str) -> Row:
     with engine.store.transaction():
         point = engine.store.fetch_required("charge_point", charge_point_id)
         if point["state"] != "active":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "charge_point_not_active", f"charge point {charge_point_id} is {point['state']}"
             )
         open_sessions = engine.store.query(
@@ -89,7 +94,7 @@ def fault_charge_point(engine: Engine, charge_point_id: str, actor: str) -> Row:
             (charge_point_id,),
         )
         if open_sessions:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "charge_point_busy", f"{len(open_sessions)} session(s) still open on this point"
             )
         return engine.transition("charge_point", charge_point_id, "faulted", actor)
@@ -102,7 +107,7 @@ def restore_charge_point(engine: Engine, charge_point_id: str, actor: str) -> Ro
     with engine.store.transaction():
         point = engine.store.fetch_required("charge_point", charge_point_id)
         if point["state"] != "faulted":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "charge_point_not_faulted", f"charge point {charge_point_id} is {point['state']}"
             )
         return engine.transition("charge_point", charge_point_id, "active", actor)
@@ -115,9 +120,11 @@ def activate_charging_tariff(engine: Engine, tariff_id: str, actor: str) -> Row:
     with engine.store.transaction():
         tariff = engine.store.fetch_required("charging_tariff", tariff_id)
         if tariff["state"] != "draft":
-            raise RefusalError("tariff_not_draft", f"tariff {tariff_id} is {tariff['state']}")
+            raise errors.RefusalError(
+                "tariff_not_draft", f"tariff {tariff_id} is {tariff['state']}"
+            )
         if str(tariff["valid_until"]) < str(tariff["valid_from"]):
-            raise RefusalError("tariff_period_inverted", "tariff ends before it starts")
+            raise errors.RefusalError("tariff_period_inverted", "tariff ends before it starts")
         previous = engine.store.query(
             "SELECT id FROM charging_tariff WHERE name = ? AND state = 'active' AND id != ?",
             (str(tariff["name"]), tariff_id),

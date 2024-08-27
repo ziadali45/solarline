@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 from solarline.reliability_math import age_days, ageing_bucket
 from solarline.store import Store
 
@@ -372,7 +371,7 @@ def ageing_book(store: Store, as_of: str) -> Book:
 def export_book(store: Store, export_price_cents_per_kwh: int) -> Book:
     """Exported energy and its value at a stated feed-in price."""
     if export_price_cents_per_kwh < 0:
-        raise InputError("bad_value", "export price must not be negative")
+        raise errors.InputError("bad_value", "export price must not be negative")
     rows = store.query(
         """
         SELECT site_id, COALESCE(SUM(energy_wh), 0) AS export_wh

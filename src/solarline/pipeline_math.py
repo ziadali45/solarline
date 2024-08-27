@@ -13,8 +13,7 @@ deal order; paired series must line up deal for deal.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "average_cycle_days",
@@ -51,9 +50,11 @@ def weighted_pipeline_value_cents(
     blended rate would hide where the value actually sits.
     """
     if not deal_values_cents:
-        raise InputError("bad_value", "deal_values_cents must name at least one deal")
+        raise errors.InputError("bad_value", "deal_values_cents must name at least one deal")
     if len(deal_values_cents) != len(win_bps):
-        raise InputError("bad_value", "deal_values_cents and win_bps must cover the same deals")
+        raise errors.InputError(
+            "bad_value", "deal_values_cents and win_bps must cover the same deals"
+        )
     total = 0
     for value, win_bp in zip(deal_values_cents, win_bps, strict=True):
         total += weighted_deal_value_cents(value, win_bp)

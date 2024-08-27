@@ -7,9 +7,8 @@ the executed event and its audit land in one transaction.
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Row
 
 
@@ -34,16 +33,16 @@ def execute_dispatch(
     with engine.store.transaction():
         schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
             )
         if not str(schedule["valid_from"]) <= day <= str(schedule["valid_until"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "event_outside_validity",
                 f"{day} outside {schedule['valid_from']}..{schedule['valid_until']}",
             )
         if direction == "discharge" and ending_soc_bp < int(schedule["reserve_floor_bp"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "reserve_floor_breach",
                 f"ending SoC {ending_soc_bp}bp below reserve floor "
                 f"{schedule['reserve_floor_bp']}bp",
@@ -57,7 +56,7 @@ def execute_dispatch(
         if direction == "discharge" and int(todays.get("n") or 0) >= int(
             schedule["max_cycles_per_day"]
         ):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "cycle_budget_exhausted",
                 f"daily discharge budget {schedule['max_cycles_per_day']} reached",
             )
@@ -87,7 +86,7 @@ def suspend_schedule(engine: Engine, schedule_id: str, actor: str) -> Row:
     with engine.store.transaction():
         schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
             )
         return engine.transition("dispatch_schedule", schedule_id, "suspended", actor)

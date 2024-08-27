@@ -5,8 +5,7 @@ basis points (bp, where 10_000 bp is 100%).  No result is silently clamped;
 a physically impossible or out-of-range input raises a typed error instead.
 """
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "arc_fault_energy_joules",
@@ -57,7 +56,7 @@ def breaker_size_a(continuous_current_a: int) -> int:
     for size_a in _STANDARD_BREAKER_SIZES_A:
         if size_a >= required_a:
             return size_a
-    raise InputError(
+    raise errors.InputError(
         "bad_value",
         f"continuous_current_a {continuous_current_a} exceeds the largest standard breaker",
     )
@@ -88,7 +87,7 @@ def earth_fault_loop_impedance_limit_milliohms(
     validation.require_positive("device_rating_a", device_rating_a)
     validation.require_positive("trip_multiple", trip_multiple)
     if trip_multiple > 20:
-        raise InputError("bad_value", "trip_multiple must not exceed 20")
+        raise errors.InputError("bad_value", "trip_multiple must not exceed 20")
     return supply_voltage_v * 1_000 // (device_rating_a * trip_multiple)
 
 
@@ -101,7 +100,7 @@ def rcd_trip_threshold_adequate(rated_residual_ma: int, measured_trip_ma: int) -
     validation.require_positive("rated_residual_ma", rated_residual_ma)
     validation.require_positive("measured_trip_ma", measured_trip_ma)
     if rated_residual_ma > 1_000:
-        raise InputError("bad_value", "rated_residual_ma must not exceed 1000 mA")
+        raise errors.InputError("bad_value", "rated_residual_ma must not exceed 1000 mA")
     return rated_residual_ma // 2 <= measured_trip_ma <= rated_residual_ma
 
 
@@ -147,7 +146,7 @@ def insulation_resistance_minimum_kiloohms(system_voltage_v: int) -> int:
     """
     validation.require_positive("system_voltage_v", system_voltage_v)
     if system_voltage_v > 1_500:
-        raise InputError("bad_value", "system_voltage_v must not exceed 1500 V")
+        raise errors.InputError("bad_value", "system_voltage_v must not exceed 1500 V")
     if system_voltage_v <= 120:
         return 250
     if system_voltage_v <= 500:
@@ -217,10 +216,10 @@ def lightning_risk_index(
     validation.require_positive("exposed_area_m2", exposed_area_m2)
     validation.require_positive("structure_height_m", structure_height_m)
     if ground_flash_density_per_km2_year_x10 > 1_000:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "ground_flash_density_per_km2_year_x10 must not exceed 1000",
         )
     if structure_height_m > 200:
-        raise InputError("bad_value", "structure_height_m must not exceed 200 m")
+        raise errors.InputError("bad_value", "structure_height_m must not exceed 200 m")
     return ground_flash_density_per_km2_year_x10 * exposed_area_m2 * structure_height_m // 10_000

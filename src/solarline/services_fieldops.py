@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Row
 
 
@@ -20,15 +19,15 @@ def complete_cleaning(
     permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("completed_on", completed_on)
     if soiling_after_bp < 0 or soiling_after_bp > 10000:
-        raise RefusalError("bad_value", "soiling_after_bp out of range")
+        raise errors.RefusalError("bad_value", "soiling_after_bp out of range")
     with engine.store.transaction():
         visit = engine.store.fetch_required("cleaning_visit", visit_id)
         if visit["state"] not in ("scheduled", "in_progress"):
-            raise RefusalError("visit_not_open", f"cleaning visit {visit_id} is not open")
+            raise errors.RefusalError("visit_not_open", f"cleaning visit {visit_id} is not open")
         if day < str(visit["scheduled_on"]):
-            raise RefusalError("completed_before_scheduled", "completion precedes schedule")
+            raise errors.RefusalError("completed_before_scheduled", "completion precedes schedule")
         if soiling_after_bp > int(visit["soiling_before_bp"]):
-            raise RefusalError("soiling_worsened", "after measure exceeds before measure")
+            raise errors.RefusalError("soiling_worsened", "after measure exceeds before measure")
         if visit["state"] == "scheduled":
             engine.transition("cleaning_visit", visit_id, "in_progress", actor)
         engine.update(
@@ -50,11 +49,13 @@ def open_vegetation_action(
     with engine.store.transaction():
         survey = engine.store.fetch_required("vegetation_survey", survey_id)
         if survey["state"] != "issued":
-            raise RefusalError("survey_not_issued", f"vegetation survey {survey_id} not issued")
+            raise errors.RefusalError(
+                "survey_not_issued", f"vegetation survey {survey_id} not issued"
+            )
         if survey["action"] not in ("trim", "remove"):
-            raise RefusalError("no_action_required", "survey calls for no cutting work")
+            raise errors.RefusalError("no_action_required", "survey calls for no cutting work")
         if day < str(survey["surveyed_on"]):
-            raise RefusalError("due_before_survey", "task due before the survey date")
+            raise errors.RefusalError("due_before_survey", "task due before the survey date")
         task = engine.create(
             "task",
             task_id,

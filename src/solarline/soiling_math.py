@@ -7,8 +7,7 @@ is stated in its docstring; nothing is silently clamped to fit a range.
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "bird_fouling_hotspot_loss_bp",
@@ -36,7 +35,7 @@ def soiling_loss_bp(days_since_cleaning: int, dust_rate_bp_per_day: int) -> int:
     validation.require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
     loss_bp = days_since_cleaning * dust_rate_bp_per_day
     if loss_bp > 10_000:
-        raise InputError("bad_value", "accumulated soiling loss exceeds 10000 bp")
+        raise errors.InputError("bad_value", "accumulated soiling loss exceeds 10000 bp")
     return loss_bp
 
 
@@ -86,7 +85,7 @@ def optimal_cleaning_interval_days(
         2 * cleaning_cost_cents * 10_000 // (daily_yield_value_cents * dust_rate_bp_per_day)
     )
     if interval_days == 0:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "cleaning economics imply an interval below one day",
         )
@@ -103,7 +102,7 @@ def rain_wash_recovery_bp(rainfall_mm_x10: int, current_soiling_loss_bp: int) ->
     validation.require_non_negative("rainfall_mm_x10", rainfall_mm_x10)
     validation.require_bp("current_soiling_loss_bp", current_soiling_loss_bp)
     if rainfall_mm_x10 > 2_000:
-        raise InputError("bad_value", "rainfall_mm_x10 must not exceed 2000")
+        raise errors.InputError("bad_value", "rainfall_mm_x10 must not exceed 2000")
     return current_soiling_loss_bp * rainfall_mm_x10 // (rainfall_mm_x10 + 50)
 
 
@@ -117,7 +116,7 @@ def pollen_season_loss_bp(base_loss_bp: int, pollen_factor_bp: int) -> int:
     validation.require_bp("pollen_factor_bp", pollen_factor_bp, maximum=20_000)
     loss_bp = base_loss_bp * (10_000 + pollen_factor_bp) // 10_000
     if loss_bp > 10_000:
-        raise InputError("bad_value", "pollen-adjusted loss exceeds 10000 bp")
+        raise errors.InputError("bad_value", "pollen-adjusted loss exceeds 10000 bp")
     return loss_bp
 
 
@@ -135,7 +134,7 @@ def bird_fouling_hotspot_loss_bp(
     validation.require_positive("total_panels", total_panels)
     validation.require_bp("hotspot_derate_bp", hotspot_derate_bp)
     if affected_panels > total_panels:
-        raise InputError("bad_value", "affected_panels must not exceed total_panels")
+        raise errors.InputError("bad_value", "affected_panels must not exceed total_panels")
     return affected_panels * hotspot_derate_bp // total_panels
 
 
@@ -148,7 +147,7 @@ def cleaning_water_litres(panel_count: int, litres_per_panel_x10: int) -> int:
     validation.require_positive("panel_count", panel_count)
     validation.require_positive("litres_per_panel_x10", litres_per_panel_x10)
     if litres_per_panel_x10 > 1_000:
-        raise InputError("bad_value", "litres_per_panel_x10 must not exceed 1000")
+        raise errors.InputError("bad_value", "litres_per_panel_x10 must not exceed 1000")
     return validation.ceil_div(panel_count * litres_per_panel_x10, 10)
 
 
@@ -166,7 +165,7 @@ def crew_cleaning_productivity_panels_per_day(
     validation.require_positive("panels_per_person_hour_x10", panels_per_person_hour_x10)
     validation.require_positive("shift_hours", shift_hours)
     if shift_hours > 24:
-        raise InputError("bad_value", "shift_hours must not exceed 24")
+        raise errors.InputError("bad_value", "shift_hours must not exceed 24")
     return crew_size * panels_per_person_hour_x10 * shift_hours // 10
 
 
@@ -194,7 +193,7 @@ def cleaning_frequency_per_year(interval_days: int) -> int:
     """
     validation.require_positive("interval_days", interval_days)
     if interval_days > 365:
-        raise InputError("bad_value", "interval_days must not exceed 365")
+        raise errors.InputError("bad_value", "interval_days must not exceed 365")
     return validation.ceil_div(365, interval_days)
 
 

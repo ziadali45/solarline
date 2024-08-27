@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_shading_loss_wh",
@@ -78,7 +77,7 @@ def _tan_scaled(elevation_millidegrees: int) -> int:
             x, y = x + (y >> step), y - (x >> step)
             remaining_microdegrees += atan_microdegrees
     if x <= 0:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "elevation_millidegrees must be below a right angle",
         )
@@ -95,7 +94,7 @@ def horizon_angle_obstruction_bp(elevation_millidegrees: int) -> int:
     """
     validation.require_non_negative("elevation_millidegrees", elevation_millidegrees)
     if elevation_millidegrees > 90_000:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "elevation_millidegrees must not exceed 90000",
         )
@@ -140,7 +139,7 @@ def bypass_diode_substring_loss_wh(
     validation.require_positive("substrings_total", substrings_total)
     validation.require_non_negative("substrings_bypassed", substrings_bypassed)
     if substrings_bypassed > substrings_total:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "substrings_bypassed must not exceed substrings_total",
         )
@@ -156,7 +155,7 @@ def mismatch_loss_bp(string_currents_ma: Sequence[int]) -> int | None:
     was generating, so the loss is unknown.  The division floors.
     """
     if not string_currents_ma:
-        raise InputError("bad_value", "string_currents_ma must not be empty")
+        raise errors.InputError("bad_value", "string_currents_ma must not be empty")
     for current_ma in string_currents_ma:
         validation.require_non_negative("string_currents_ma", current_ma)
     strongest_ma = max(string_currents_ma)
@@ -209,7 +208,7 @@ def tree_growth_shade_increase_bp_per_year(
     validation.require_bp("projected_shade_bp", projected_shade_bp)
     validation.require_positive("years", years)
     if projected_shade_bp < current_shade_bp:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "projected_shade_bp must not be below current_shade_bp",
         )
@@ -232,7 +231,7 @@ def setback_distance_mm(
     validation.require_non_negative("obstruction_height_mm", obstruction_height_mm)
     validation.require_positive("sun_elevation_millidegrees", sun_elevation_millidegrees)
     if sun_elevation_millidegrees >= 90_000:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "sun_elevation_millidegrees must be below 90000",
         )
@@ -254,7 +253,7 @@ def diffuse_fraction_under_shade_bp(
     validation.require_non_negative("diffuse_irradiance_w_per_m2", diffuse_irradiance_w_per_m2)
     validation.require_non_negative("global_irradiance_w_per_m2", global_irradiance_w_per_m2)
     if diffuse_irradiance_w_per_m2 > global_irradiance_w_per_m2:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "diffuse_irradiance_w_per_m2 must not exceed global irradiance",
         )

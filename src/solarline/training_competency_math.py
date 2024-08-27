@@ -11,8 +11,7 @@ more skills held than the role requires is a surplus, not an error.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "average_score_bp",
@@ -108,7 +107,7 @@ def average_score_bp(total_score_bp: int, learners: int) -> int | None:
     validation.require_non_negative("total_score_bp", total_score_bp)
     validation.require_non_negative("learners", learners)
     if total_score_bp > learners * validation.FULL_BP:
-        raise InputError("bad_value", "total_score_bp exceeds a perfect score per learner")
+        raise errors.InputError("bad_value", "total_score_bp exceeds a perfect score per learner")
     if learners == 0:
         return None
     return total_score_bp // learners

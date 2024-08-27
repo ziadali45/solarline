@@ -11,8 +11,7 @@ solar share with no heat demand, return ``None``.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "absorption_heat_input_wh",
@@ -84,7 +83,7 @@ def backup_heat_wh(heat_needed_wh: int, solar_heat_wh: int) -> int:
     validation.require_non_negative("heat_needed_wh", heat_needed_wh)
     validation.require_non_negative("solar_heat_wh", solar_heat_wh)
     if solar_heat_wh > heat_needed_wh:
-        raise InputError("bad_value", "solar_heat_wh must not exceed heat_needed_wh")
+        raise errors.InputError("bad_value", "solar_heat_wh must not exceed heat_needed_wh")
     return heat_needed_wh - solar_heat_wh
 
 
