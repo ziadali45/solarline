@@ -11,8 +11,7 @@ the shift they were worked in are refused, never clamped to fit.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "absence_rate_bp",
@@ -105,7 +104,7 @@ def idle_minutes(rostered_minutes: int, billable_minutes: int, travel_minutes: i
     validation.require_non_negative("billable_minutes", billable_minutes)
     validation.require_non_negative("travel_minutes", travel_minutes)
     if billable_minutes + travel_minutes > rostered_minutes:
-        raise InputError("bad_value", "billable plus travel must not exceed rostered")
+        raise errors.InputError("bad_value", "billable plus travel must not exceed rostered")
     return rostered_minutes - billable_minutes - travel_minutes
 
 

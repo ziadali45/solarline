@@ -30,8 +30,7 @@ by hauling modules across a continent shows that cost too.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "landfill_cost_cents",
@@ -197,6 +196,6 @@ def transport_emissions_grams(
     validation.require_non_negative("distance_metres", distance_metres)
     validation.require_positive("emission_grams_per_tonne_km", emission_grams_per_tonne_km)
     if mass_grams == 0 and distance_metres == 0:
-        raise InputError("bad_value", "mass_grams and distance_metres are both zero")
+        raise errors.InputError("bad_value", "mass_grams and distance_metres are both zero")
     hauled = mass_grams * distance_metres * emission_grams_per_tonne_km
     return validation.ceil_div(hauled, 1_000_000_000)

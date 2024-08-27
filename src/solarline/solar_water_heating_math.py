@@ -11,8 +11,7 @@ above the load it serves is refused, never clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_solar_yield_wh",
@@ -63,7 +62,7 @@ def backup_energy_wh(load_wh: int, solar_wh: int) -> int:
     validation.require_non_negative("load_wh", load_wh)
     validation.require_non_negative("solar_wh", solar_wh)
     if solar_wh > load_wh:
-        raise InputError("bad_value", "solar_wh must not exceed load_wh")
+        raise errors.InputError("bad_value", "solar_wh must not exceed load_wh")
     return load_wh - solar_wh
 
 

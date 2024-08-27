@@ -8,8 +8,7 @@ silently and no float ever enters a calculation.
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "bulk_discount_bp_for_quantity",
@@ -133,7 +132,7 @@ def supplier_score_bp(
     validation.require_bp("price_weight_bp", price_weight_bp)
     total_weight_bp = quality_weight_bp + delivery_weight_bp + price_weight_bp
     if total_weight_bp != 10_000:
-        raise InputError("bad_value", "supplier weights must sum to 10000 bp")
+        raise errors.InputError("bad_value", "supplier weights must sum to 10000 bp")
     weighted = (
         quality_bp * quality_weight_bp
         + delivery_bp * delivery_weight_bp
@@ -152,7 +151,7 @@ def warranty_claim_rate_bp(claims: int, units_sold: int) -> int | None:
     validation.require_non_negative("units_sold", units_sold)
     if units_sold == 0:
         if claims > 0:
-            raise InputError("bad_value", "claims given without units sold")
+            raise errors.InputError("bad_value", "claims given without units sold")
         return None
     return claims * 10_000 // units_sold
 
@@ -167,7 +166,7 @@ def spare_ratio_bp(spare_units: int, installed_units: int) -> int | None:
     validation.require_non_negative("installed_units", installed_units)
     if installed_units == 0:
         if spare_units > 0:
-            raise InputError("bad_value", "spare_units given without installed units")
+            raise errors.InputError("bad_value", "spare_units given without installed units")
         return None
     return spare_units * 10_000 // installed_units
 

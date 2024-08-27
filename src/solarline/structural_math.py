@@ -10,15 +10,14 @@ yields None instead of a fabricated ratio.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def _require_factor_bp(field: str, value: int) -> int:
     """A load factor may exceed unity but not twice the stated load."""
     validation.require_non_negative(field, value)
     if value > 20000:
-        raise InputError(f"factor_over_20000_{field}", f"{field} must not exceed 20000 bp")
+        raise errors.InputError(f"factor_over_20000_{field}", f"{field} must not exceed 20000 bp")
     return value
 
 
@@ -43,7 +42,7 @@ def snow_load_n(area_m2_x10: int, snow_pa: int, slope_bp: int) -> int:
     validation.require_non_negative("snow_pa", snow_pa)
     validation.require_non_negative("slope_bp", slope_bp)
     if slope_bp > 10000:
-        raise InputError("bp_over_10000_slope_bp", "slope_bp must not exceed 10000 bp")
+        raise errors.InputError("bp_over_10000_slope_bp", "slope_bp must not exceed 10000 bp")
     return area_m2_x10 * snow_pa * slope_bp // (10 * 10000)
 
 
@@ -127,7 +126,9 @@ def torque_preload_n(torque_nm_x10: int, bolt_diameter_mm: int, nut_factor_bp: i
     validation.require_positive("bolt_diameter_mm", bolt_diameter_mm)
     validation.require_positive("nut_factor_bp", nut_factor_bp)
     if nut_factor_bp > 10000:
-        raise InputError("bp_over_10000_nut_factor_bp", "nut_factor_bp must not exceed 10000")
+        raise errors.InputError(
+            "bp_over_10000_nut_factor_bp", "nut_factor_bp must not exceed 10000"
+        )
     return torque_nm_x10 * 1_000_000 // (nut_factor_bp * bolt_diameter_mm)
 
 
@@ -176,7 +177,7 @@ def seismic_coefficient_bp(site_accel_bp_of_g: int, importance_bp: int) -> int:
     """
     validation.require_non_negative("site_accel_bp_of_g", site_accel_bp_of_g)
     if site_accel_bp_of_g > 10000:
-        raise InputError("accel_over_g", "site_accel_bp_of_g must not exceed 10000")
+        raise errors.InputError("accel_over_g", "site_accel_bp_of_g must not exceed 10000")
     validation.require_positive("importance_bp", importance_bp)
     _require_factor_bp("importance_bp", importance_bp)
     return site_accel_bp_of_g * importance_bp // 10000

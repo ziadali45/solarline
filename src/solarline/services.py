@@ -7,10 +7,9 @@ a failure anywhere leaves no partial workflow behind.
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.electrical_math import cold_voc_mv, dc_ac_ratio_bp
 from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
 from solarline.finance_math import quote_total_cents
 from solarline.reliability_math import next_due_date
 from solarline.store import Row
@@ -32,7 +31,9 @@ def accept_quote_to_project(
     with engine.store.transaction():
         quote = engine.store.fetch_required("quote", quote_id)
         if quote["state"] != "sent":
-            raise RefusalError("quote_not_sent", f"quote {quote_id} is {quote['state']}, not sent")
+            raise errors.RefusalError(
+                "quote_not_sent", f"quote {quote_id} is {quote['state']}, not sent"
+            )
         engine.transition("quote", quote_id, "accepted", actor)
         project = engine.create(
             "project",
@@ -68,7 +69,7 @@ def generate_milestones(
     permissions.authorize(engine.store, actor, "finance.manage")
     total_share = sum(share for _, share, _, _ in shares)
     if total_share != 10000:
-        raise RefusalError(
+        raise errors.RefusalError(
             "milestone_shares_exceed",
             f"shares sum to {total_share} bp, must be exactly 10000",
         )
@@ -106,12 +107,12 @@ def schedule_maintenance_visits(engine: Engine, plan_id: str, count: int, actor:
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     if count < 1 or count > 24:
-        raise RefusalError("bad_value", "count must be between 1 and 24")
+        raise errors.RefusalError("bad_value", "count must be between 1 and 24")
     created: list[Row] = []
     with engine.store.transaction():
         plan = engine.store.fetch_required("maintenance_plan", plan_id)
         if plan["state"] != "active":
-            raise RefusalError("plan_not_active", f"plan {plan_id} is {plan['state']}")
+            raise errors.RefusalError("plan_not_active", f"plan {plan_id} is {plan['state']}")
         due = str(plan["next_due_on"])
         for index in range(count):
             created.append(
@@ -136,7 +137,7 @@ def raise_fault_from_alert(
     with engine.store.transaction():
         alert = engine.store.fetch_required("monitoring_alert", alert_id)
         if alert["state"] == "cleared":
-            raise RefusalError("alert_cleared", f"alert {alert_id} already cleared")
+            raise errors.RefusalError("alert_cleared", f"alert {alert_id} already cleared")
         category = {
             "offline": "monitoring",
             "underperformance": "panel",
@@ -144,7 +145,9 @@ def raise_fault_from_alert(
             "grid_fault": "wiring",
         }.get(str(alert["kind"]))
         if category is None:
-            raise RefusalError("alert_kind_unknown", f"no fault category for {alert['kind']}")
+            raise errors.RefusalError(
+                "alert_kind_unknown", f"no fault category for {alert['kind']}"
+            )
         ticket = engine.create(
             "fault_ticket",
             ticket_id,
@@ -180,7 +183,7 @@ def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
         panel = engine.store.fetch("panel_model", str(layout["panel_model_id"]))
         inverter = engine.store.fetch("inverter_model", str(layout["inverter_model_id"]))
         if panel is None or inverter is None:
-            raise not_found("equipment", layout_id)
+            raise errors.not_found("equipment", layout_id)
         cold_mv = cold_voc_mv(
             int(layout["string_voc_mv"]),
             engine.config.cold_voc_bp_per_degree_c,
@@ -188,13 +191,13 @@ def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
         )
         limit_mv = int(inverter["max_dc_v"]) * 1000
         if cold_mv > limit_mv:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "string_overvoltage",
                 f"cold Voc {cold_mv} mV exceeds inverter limit {limit_mv} mV",
             )
         ratio = dc_ac_ratio_bp(int(layout["array_w"]), int(inverter["rated_w"]))
         if ratio > engine.config.dc_ac_ratio_limit_bp:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "dc_ac_ratio_excessive",
                 f"DC/AC ratio {ratio} bp exceeds {engine.config.dc_ac_ratio_limit_bp} bp bound",
             )
@@ -218,14 +221,14 @@ def invoice_milestone(
     with engine.store.transaction():
         milestone = engine.store.fetch_required("milestone", milestone_id)
         if milestone["state"] != "reached":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "milestone_not_reached",
                 f"milestone {milestone_id} is {milestone['state']}",
             )
         project = engine.store.fetch("project", str(milestone["project_id"]))
         site = engine.store.fetch("site", str(project["site_id"])) if project is not None else None
         if project is None or site is None:
-            raise not_found("project", str(milestone["project_id"]))
+            raise errors.not_found("project", str(milestone["project_id"]))
         subtotal = int(milestone["amount_cents"])
         total = quote_total_cents(subtotal, 0, tax_bp)
         invoice = engine.create(
@@ -263,7 +266,9 @@ def record_payment(
     with engine.store.transaction():
         invoice = engine.store.fetch_required("invoice", invoice_id)
         if invoice["state"] not in ("issued", "part_paid", "overdue"):
-            raise RefusalError("invoice_not_open", f"invoice {invoice_id} is {invoice['state']}")
+            raise errors.RefusalError(
+                "invoice_not_open", f"invoice {invoice_id} is {invoice['state']}"
+            )
         payment = engine.create(
             "payment",
             payment_id,
@@ -306,7 +311,7 @@ def assess_performance(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "engineering.manage")
     if not 0 <= threshold_bp <= 10000:
-        raise RefusalError("bad_value", "threshold_bp out of range")
+        raise errors.RefusalError("bad_value", "threshold_bp out of range")
     with engine.store.transaction():
         engine.store.fetch_required("site", site_id)
         generation = engine.store.aggregate(

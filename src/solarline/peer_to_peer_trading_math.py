@@ -12,8 +12,7 @@ buyer carrying any remainder cent so the split always reconciles.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "average_trade_price_cents_per_kwh",
@@ -45,7 +44,7 @@ def unmatched_offer_wh(offer_wh: int, matched_wh: int) -> int:
     validation.require_non_negative("offer_wh", offer_wh)
     validation.require_non_negative("matched_wh", matched_wh)
     if matched_wh > offer_wh:
-        raise InputError("bad_value", "matched_wh must not exceed offer_wh")
+        raise errors.InputError("bad_value", "matched_wh must not exceed offer_wh")
     return offer_wh - matched_wh
 
 
@@ -54,7 +53,7 @@ def unmatched_demand_wh(demand_wh: int, matched_wh: int) -> int:
     validation.require_non_negative("demand_wh", demand_wh)
     validation.require_non_negative("matched_wh", matched_wh)
     if matched_wh > demand_wh:
-        raise InputError("bad_value", "matched_wh must not exceed demand_wh")
+        raise errors.InputError("bad_value", "matched_wh must not exceed demand_wh")
     return demand_wh - matched_wh
 
 

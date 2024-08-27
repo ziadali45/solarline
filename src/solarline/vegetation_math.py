@@ -6,8 +6,7 @@ heights and widths are millimetres, areas are square metres
 and durations are whole days.  Signed margins stay signed.
 """
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "biomass_yield_kg",
@@ -109,7 +108,7 @@ def vegetation_shading_loss_bp(
     validation.require_non_negative("total_panels", total_panels)
     validation.require_bp("severity_bp", severity_bp)
     if shaded_panels > total_panels:
-        raise InputError("bad_value", "shaded_panels must not exceed total_panels")
+        raise errors.InputError("bad_value", "shaded_panels must not exceed total_panels")
     if total_panels == 0:
         return None
     return shaded_panels * severity_bp // total_panels
@@ -193,5 +192,5 @@ def regrowth_days(cut_height_mm: int, target_height_mm: int, growth_mm_per_day: 
     validation.require_positive("target_height_mm", target_height_mm)
     validation.require_positive("growth_mm_per_day", growth_mm_per_day)
     if target_height_mm <= cut_height_mm:
-        raise InputError("bad_value", "target_height_mm must exceed cut_height_mm")
+        raise errors.InputError("bad_value", "target_height_mm must exceed cut_height_mm")
     return validation.ceil_div(target_height_mm - cut_height_mm, growth_mm_per_day)

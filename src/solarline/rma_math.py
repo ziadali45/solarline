@@ -6,8 +6,7 @@ durations are whole days.  Models are stated per function; a
 rate with no denominator is unknown, never a fabricated zero.
 """
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "approval_rate_bp",
@@ -35,7 +34,7 @@ def turnaround_days(received_day: int, closed_day: int) -> int:
     validation.require_non_negative("received_day", received_day)
     validation.require_non_negative("closed_day", closed_day)
     if closed_day < received_day:
-        raise InputError("bad_value", "closed_day must not precede received_day")
+        raise errors.InputError("bad_value", "closed_day must not precede received_day")
     return closed_day - received_day
 
 
@@ -188,6 +187,6 @@ def freight_per_unit_cents(total_freight_cents: int, units: int) -> int | None:
     validation.require_non_negative("units", units)
     if units == 0:
         if total_freight_cents > 0:
-            raise InputError("bad_value", "total_freight_cents given without units")
+            raise errors.InputError("bad_value", "total_freight_cents given without units")
         return None
     return validation.ceil_div(total_freight_cents, units)

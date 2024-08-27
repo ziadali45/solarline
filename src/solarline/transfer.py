@@ -12,9 +12,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from solarline import audit, contracts, permissions, validation
+from solarline import audit, contracts, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import DomainError, InputError, RefusalError
 
 EXPORT_CAP = 100_000
 IMPORT_CAP_BYTES = 10_000_000
@@ -25,7 +24,7 @@ def export_entity(engine: Engine, entity_name: str, actor: str | None) -> dict[s
     permissions.authorize_read(engine.store, actor)
     total = engine.store.count_rows(entity.table)
     if total > EXPORT_CAP:
-        raise RefusalError(
+        raise errors.RefusalError(
             "export_too_large", f"{entity.name} has {total} rows, cap is {EXPORT_CAP}"
         )
     rows = engine.store.list_rows(entity.table, None, EXPORT_CAP, 0)
@@ -93,7 +92,7 @@ def import_records(
                         try:
                             cents = int(raw[field.name])
                         except ValueError:
-                            raise InputError(
+                            raise errors.InputError(
                                 "bad_value",
                                 f"{field.name} is not integer cents: {raw[field.name]}",
                             ) from None
@@ -101,7 +100,7 @@ def import_records(
                 with engine.store.savepoint(f"import_row_{index}"):
                     engine.create(entity.name, record_id, raw, actor)
                 imported.append(record_id)
-            except DomainError as error:
+            except errors.DomainError as error:
                 failures.append(
                     {"index": index, "id": record_id, "code": error.code, "message": error.message}
                 )
@@ -135,17 +134,17 @@ def import_records(
 def read_import(engine: Engine, entity_name: str, path: str, actor: str) -> dict[str, Any]:
     source = Path(path)
     if not source.exists():
-        raise InputError("bad_value", f"import file not found: {path}")
+        raise errors.InputError("bad_value", f"import file not found: {path}")
     if source.stat().st_size > IMPORT_CAP_BYTES:
-        raise RefusalError(
+        raise errors.RefusalError(
             "import_too_large",
             f"import file exceeds {IMPORT_CAP_BYTES} bytes; split it instead",
         )
     try:
         payload = json.loads(source.read_text())
     except json.JSONDecodeError as error:
-        raise InputError("bad_value", f"import file is not JSON: {error}") from None
+        raise errors.InputError("bad_value", f"import file is not JSON: {error}") from None
     records = payload.get("records") if isinstance(payload, dict) else payload
     if not isinstance(records, list):
-        raise InputError("bad_value", "import payload needs a records list")
+        raise errors.InputError("bad_value", "import payload needs a records list")
     return import_records(engine, entity_name, records, actor, source=path)

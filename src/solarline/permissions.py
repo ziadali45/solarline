@@ -9,7 +9,7 @@ registry permanently and seats become real.
 
 from __future__ import annotations
 
-from solarline.errors import PermissionDeniedError
+from solarline import errors
 from solarline.store import Store
 
 ROLES: dict[str, frozenset[str]] = {
@@ -63,7 +63,7 @@ def permissions_of(store: Store, actor: str) -> frozenset[str]:
 
 def authorize(store: Store, actor: str, permission: str) -> None:
     if permission not in permissions_of(store, actor):
-        raise PermissionDeniedError(
+        raise errors.PermissionDeniedError(
             "permission_denied", f"actor {actor} lacks permission {permission}"
         )
 
@@ -73,5 +73,7 @@ def authorize_read(store: Store, actor: str | None) -> None:
     if not registry_locked(store):
         return
     if actor is None:
-        raise PermissionDeniedError("permission_denied", "an actor with the read seat is required")
+        raise errors.PermissionDeniedError(
+            "permission_denied", "an actor with the read seat is required"
+        )
     authorize(store, actor, "read")

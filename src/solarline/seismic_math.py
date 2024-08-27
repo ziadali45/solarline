@@ -17,10 +17,8 @@ from __future__ import annotations
 
 from math import isqrt
 
-from solarline import validation
-
 # Typed refusals and shared exact-integer guards, as elsewhere.
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "anchor_pullout_margin_n",
@@ -163,7 +161,7 @@ def ductility_factor_bp(ultimate_displacement_mm: int, yield_displacement_mm: in
     if yield_displacement_mm == 0:
         return None
     if ultimate_displacement_mm < yield_displacement_mm:
-        raise InputError(
+        raise errors.InputError(
             "bad_value", "ultimate_displacement_mm must not be below yield_displacement_mm"
         )
     return ultimate_displacement_mm * validation.FULL_BP // yield_displacement_mm

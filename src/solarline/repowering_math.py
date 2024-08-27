@@ -20,8 +20,7 @@ whether repowering is worth doing at all.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "capacity_increase_limit_w",
@@ -56,7 +55,7 @@ def repowering_gain_bp(old_capacity_w: int, new_capacity_w: int) -> int | None:
     validation.require_non_negative("new_capacity_w", new_capacity_w)
     if old_capacity_w == 0:
         if new_capacity_w > 0:
-            raise InputError("bad_value", "new_capacity_w given without an old plant")
+            raise errors.InputError("bad_value", "new_capacity_w given without an old plant")
         return None
     return (new_capacity_w - old_capacity_w) * validation.FULL_BP // old_capacity_w
 

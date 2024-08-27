@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from datetime import date
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def availability_bp(uptime_hours: int, period_hours: int) -> int:
     validation.require_non_negative("uptime_hours", uptime_hours)
     validation.require_positive("period_hours", period_hours)
     if uptime_hours > period_hours:
-        raise InputError("bad_value", "uptime cannot exceed the period")
+        raise errors.InputError("bad_value", "uptime cannot exceed the period")
     return uptime_hours * 10000 // period_hours
 
 
@@ -48,7 +47,7 @@ def sla_met_bp(resolved_within_sla: int, resolved_total: int) -> int | None:
     if resolved_total == 0:
         return None
     if resolved_within_sla > resolved_total:
-        raise InputError("bad_value", "within-SLA cannot exceed resolved total")
+        raise errors.InputError("bad_value", "within-SLA cannot exceed resolved total")
     return resolved_within_sla * 10000 // resolved_total
 
 

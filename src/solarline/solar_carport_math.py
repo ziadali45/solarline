@@ -11,8 +11,7 @@ return with no capital, come back ``None``.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_generation_wh",
@@ -105,7 +104,7 @@ def export_energy_wh(generated_wh: int, self_consumed_wh: int) -> int:
     validation.require_non_negative("generated_wh", generated_wh)
     validation.require_non_negative("self_consumed_wh", self_consumed_wh)
     if self_consumed_wh > generated_wh:
-        raise InputError("bad_value", "self_consumed_wh must not exceed generated_wh")
+        raise errors.InputError("bad_value", "self_consumed_wh must not exceed generated_wh")
     return generated_wh - self_consumed_wh
 
 
