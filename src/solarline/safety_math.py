@@ -8,8 +8,7 @@ do not replace the site's own risk assessment.
 
 from math import isqrt
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "arc_flash_boundary_mm",
@@ -59,9 +58,9 @@ def ladder_angle_is_adequate(
     validation.require_non_negative("minimum_degrees", minimum_degrees)
     validation.require_non_negative("maximum_degrees", maximum_degrees)
     if angle_degrees > 90 or minimum_degrees > 90 or maximum_degrees > 90:
-        raise InputError("bad_value", "ladder angles must not exceed 90 degrees")
+        raise errors.InputError("bad_value", "ladder angles must not exceed 90 degrees")
     if minimum_degrees > maximum_degrees:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "minimum_degrees must not exceed maximum_degrees",
         )
@@ -86,7 +85,7 @@ def electrical_safe_distance_mm(voltage_volts: int) -> int:
         return 2000
     if voltage_volts <= 132_000:
         return 3000
-    raise InputError("bad_value", "voltage_volts above 132000 is out of scope")
+    raise errors.InputError("bad_value", "voltage_volts above 132000 is out of scope")
 
 
 def arc_flash_boundary_mm(reference_boundary_mm: int, incident_energy_ratio_bp: int) -> int:
@@ -123,7 +122,7 @@ def incident_rate_per_100k_hours(incident_count: int, hours_worked: int) -> int 
     validation.require_non_negative("hours_worked", hours_worked)
     if hours_worked == 0:
         if incident_count > 0:
-            raise InputError("bad_value", "incident_count given without hours worked")
+            raise errors.InputError("bad_value", "incident_count given without hours worked")
         return None
     return incident_count * 100_000 // hours_worked
 
@@ -164,9 +163,9 @@ def permit_validity_overlap_days(
     validation.require_non_negative("second_start_day", second_start_day)
     validation.require_non_negative("second_end_day", second_end_day)
     if first_start_day > first_end_day:
-        raise InputError("bad_value", "first_start_day must not exceed first_end_day")
+        raise errors.InputError("bad_value", "first_start_day must not exceed first_end_day")
     if second_start_day > second_end_day:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "second_start_day must not exceed second_end_day",
         )

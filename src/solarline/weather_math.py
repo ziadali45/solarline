@@ -13,8 +13,7 @@ weather neither helped nor hurt.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "altitude_irradiance_gain_bp",
@@ -63,7 +62,7 @@ def plane_of_array_factor_bp(
     _require_irradiance("horizontal_irradiance_w_m2", horizontal_irradiance_w_m2)
     if horizontal_irradiance_w_m2 == 0:
         if plane_irradiance_w_m2 > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "plane_irradiance_w_m2 given without horizontal irradiance",
             )
@@ -82,7 +81,7 @@ def clear_sky_index_bp(
     _require_irradiance("clear_sky_irradiance_w_m2", clear_sky_irradiance_w_m2)
     if clear_sky_irradiance_w_m2 == 0:
         if measured_irradiance_w_m2 > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "measured_irradiance_w_m2 given without clear-sky irradiance",
             )
@@ -197,13 +196,13 @@ def seasonal_yield_index_bp(month_yield_wh: int, annual_yield_wh: int) -> int | 
     validation.require_non_negative("annual_yield_wh", annual_yield_wh)
     if annual_yield_wh == 0:
         if month_yield_wh > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "month_yield_wh given without annual_yield_wh",
             )
         return None
     if month_yield_wh > annual_yield_wh:
-        raise InputError("bad_value", "month_yield_wh must not exceed annual_yield_wh")
+        raise errors.InputError("bad_value", "month_yield_wh must not exceed annual_yield_wh")
     # Twelve average months make the year, so an average month is
     # exactly 10_000 bp and a strong summer month sits above it.
     return month_yield_wh * 12 * validation.FULL_BP // annual_yield_wh

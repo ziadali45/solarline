@@ -13,8 +13,7 @@ it still lacks.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "autonomy_days",
@@ -172,7 +171,7 @@ def outage_coverage_bp(backup_minutes: int, outage_minutes: int) -> int | None:
     validation.require_non_negative("outage_minutes", outage_minutes)
     if outage_minutes == 0:
         if backup_minutes > 0:
-            raise InputError("bad_value", "backup_minutes given without an outage")
+            raise errors.InputError("bad_value", "backup_minutes given without an outage")
         return None
     return backup_minutes * validation.FULL_BP // outage_minutes
 

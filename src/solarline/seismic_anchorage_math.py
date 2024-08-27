@@ -8,8 +8,7 @@ truncates toward zero.  A per-anchor figure with no anchors returns
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "anchor_margin_bp",
@@ -111,7 +110,7 @@ def residual_capacity_newtons(capacity_each: int, total: int, failed: int) -> in
     validation.require_non_negative("total", total)
     validation.require_non_negative("failed", failed)
     if failed > total:
-        raise InputError("bad_value", "failed must not exceed total")
+        raise errors.InputError("bad_value", "failed must not exceed total")
     return capacity_each * (total - failed)
 
 
@@ -121,7 +120,7 @@ def component_force_newtons(weight: int, height_mm: int, total_mm: int) -> int |
     validation.require_non_negative("height_mm", height_mm)
     validation.require_non_negative("total_mm", total_mm)
     if height_mm > total_mm:
-        raise InputError("bad_value", "height_mm must not exceed total_mm")
+        raise errors.InputError("bad_value", "height_mm must not exceed total_mm")
     if total_mm == 0:
         return None
     return weight * height_mm // total_mm

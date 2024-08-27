@@ -14,8 +14,7 @@ negative saving under a positive name.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 
 def _energy_value_cents(energy_wh: int, price_cents_per_kwh: int) -> int:
@@ -47,7 +46,7 @@ def self_consumption_saving_cents(
     validation.require_non_negative("import_price_cents_per_kwh", import_price_cents_per_kwh)
     validation.require_non_negative("export_rate_cents_per_kwh", export_rate_cents_per_kwh)
     if export_rate_cents_per_kwh > import_price_cents_per_kwh:
-        raise InputError("bad_value", "export rate exceeds import price; no saving premise")
+        raise errors.InputError("bad_value", "export rate exceeds import price; no saving premise")
     spread = import_price_cents_per_kwh - export_rate_cents_per_kwh
     return self_consumed_wh * spread // 1000
 
@@ -100,7 +99,7 @@ def standing_charge_for_period_cents(
     validation.require_non_negative("monthly_cents", monthly_cents)
     validation.require_positive("days_in_period", days_in_period)
     if not 28 <= days_in_month <= 31:
-        raise InputError("bad_value", "days_in_month must be between 28 and 31")
+        raise errors.InputError("bad_value", "days_in_month must be between 28 and 31")
     return monthly_cents * days_in_period // days_in_month
 
 
@@ -131,7 +130,7 @@ def battery_arbitrage_margin_cents_per_cycle(
     validation.require_non_negative("charge_price_cents_per_kwh", charge_price_cents_per_kwh)
     validation.require_non_negative("discharge_price_cents_per_kwh", discharge_price_cents_per_kwh)
     if not 1 <= round_trip_efficiency_bp <= 10000:
-        raise InputError("bad_value", "round_trip_efficiency_bp must be between 1 and 10000")
+        raise errors.InputError("bad_value", "round_trip_efficiency_bp must be between 1 and 10000")
     discharged_wh = capacity_wh * round_trip_efficiency_bp // 10000
     earned = discharged_wh * discharge_price_cents_per_kwh // 1000
     spent = capacity_wh * charge_price_cents_per_kwh // 1000
@@ -194,7 +193,7 @@ def _share_of_generation_bp(part_wh: int, generation_wh: int, part_field: str) -
     validation.require_non_negative(part_field, part_wh)
     validation.require_non_negative("generation_wh", generation_wh)
     if part_wh > generation_wh:
-        raise InputError("bad_value", f"{part_field} exceeds generation_wh")
+        raise errors.InputError("bad_value", f"{part_field} exceeds generation_wh")
     if generation_wh == 0:
         return None
     return part_wh * 10000 // generation_wh

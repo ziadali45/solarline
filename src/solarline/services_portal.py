@@ -10,9 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Row
 
 # Export queries are scoped to the requesting customer (and site when
@@ -62,9 +61,9 @@ def generate_export(
     start = validation.parse_date("period_start", period_start)
     end = validation.parse_date("period_end", period_end)
     if end < start:
-        raise RefusalError("period_inverted", f"{end} is before {start}")
+        raise errors.RefusalError("period_inverted", f"{end} is before {start}")
     if kind not in _KIND_QUERIES:
-        raise RefusalError("unknown_export_kind", f"unknown export kind: {kind}")
+        raise errors.RefusalError("unknown_export_kind", f"unknown export kind: {kind}")
     with engine.store.transaction():
         access = engine.store.aggregate(
             "SELECT COUNT(*) AS n FROM portal_access "
@@ -72,7 +71,7 @@ def generate_export(
             (customer_id, generated_on),
         )
         if int(access.get("n") or 0) == 0:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "no_active_portal_access",
                 f"customer {customer_id} has no active portal access",
             )

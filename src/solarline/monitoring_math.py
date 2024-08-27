@@ -3,13 +3,12 @@
 Ratios are integer basis points (bp, 10_000 bp is 100%), power is watts
 and energy is watt-hours.  A ratio whose denominator is absent returns
 ``None`` -- unknown -- rather than a fabricated zero.  Out-of-range
-inputs are refused with :class:`InputError`, never clamped.
+inputs are refused with :class:`errors.InputError`, never clamped.
 """
 
 from collections.abc import Sequence
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "aggregated_interval_energy_wh",
@@ -113,7 +112,7 @@ def stale_reading_age_minutes(now_epoch_minutes: int, last_reading_epoch_minutes
     validation.require_non_negative("now_epoch_minutes", now_epoch_minutes)
     validation.require_non_negative("last_reading_epoch_minutes", last_reading_epoch_minutes)
     if last_reading_epoch_minutes > now_epoch_minutes:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "last_reading_epoch_minutes must not be after now_epoch_minutes",
         )
@@ -142,7 +141,7 @@ def aggregated_interval_energy_wh(intervals: Sequence[tuple[int, int]]) -> int:
     to premature rounding.
     """
     if not intervals:
-        raise InputError("bad_value", "intervals must not be empty")
+        raise errors.InputError("bad_value", "intervals must not be empty")
     watt_minutes = 0
     for power_w, minutes in intervals:
         validation.require_non_negative("power_w", power_w)

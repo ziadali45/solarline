@@ -11,8 +11,7 @@ feed that supplied it is a contradiction and is refused.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_output_litres",
@@ -48,7 +47,7 @@ def brine_volume_litres(feed_litres: int, permeate_litres: int) -> int:
     validation.require_non_negative("feed_litres", feed_litres)
     validation.require_non_negative("permeate_litres", permeate_litres)
     if permeate_litres > feed_litres:
-        raise InputError("bad_value", "permeate_litres must not exceed feed_litres")
+        raise errors.InputError("bad_value", "permeate_litres must not exceed feed_litres")
     return feed_litres - permeate_litres
 
 
@@ -98,7 +97,7 @@ def salt_removal_bp(feed_ppm: int, permeate_ppm: int) -> int | None:
     validation.require_non_negative("feed_ppm", feed_ppm)
     validation.require_non_negative("permeate_ppm", permeate_ppm)
     if permeate_ppm > feed_ppm:
-        raise InputError("bad_value", "permeate_ppm must not exceed feed_ppm")
+        raise errors.InputError("bad_value", "permeate_ppm must not exceed feed_ppm")
     if feed_ppm == 0:
         return None
     return (feed_ppm - permeate_ppm) * validation.FULL_BP // feed_ppm

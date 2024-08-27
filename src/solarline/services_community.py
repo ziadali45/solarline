@@ -11,9 +11,8 @@ admission rather than diluted silently afterwards.
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Row
 
 
@@ -24,7 +23,7 @@ def activate_community(engine: Engine, community_id: str, actor: str) -> Row:
     with engine.store.transaction():
         community = engine.store.fetch_required("energy_community", community_id)
         if community["state"] != "forming":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "community_not_forming", f"community {community_id} is {community['state']}"
             )
         members = engine.store.query(
@@ -32,7 +31,7 @@ def activate_community(engine: Engine, community_id: str, actor: str) -> Row:
             (community_id,),
         )
         if not members:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "community_without_members", "an active community needs an active member"
             )
         return engine.transition("energy_community", community_id, "active", actor)
@@ -50,14 +49,16 @@ def admit_member(engine: Engine, member_id: str, actor: str) -> Row:
     with engine.store.transaction():
         member = engine.store.fetch_required("community_member", member_id)
         if member["state"] != "applicant":
-            raise RefusalError("member_not_applicant", f"member {member_id} is {member['state']}")
+            raise errors.RefusalError(
+                "member_not_applicant", f"member {member_id} is {member['state']}"
+            )
         totals = engine.store.aggregate(
             "SELECT COALESCE(SUM(allocation_bp), 0) AS allocated_bp "
             "FROM community_member WHERE community_id = ? AND state = 'active'",
             (str(member["community_id"]),),
         )
         if int(totals.get("allocated_bp") or 0) + int(member["allocation_bp"]) > validation.FULL_BP:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "allocation_oversubscribed",
                 "active allocations would exceed the whole community",
             )
@@ -78,16 +79,18 @@ def allocate_period(
     issued = validation.parse_date("issued_on", issued_on)
     due = validation.parse_date("due_on", due_on)
     if due < issued:
-        raise RefusalError("bill_due_before_issue", "due date precedes the issue date")
+        raise errors.RefusalError("bill_due_before_issue", "due date precedes the issue date")
     with engine.store.transaction():
         period = engine.store.fetch_required("allocation_period", period_id)
         if period["state"] != "draft":
-            raise RefusalError("period_not_draft", f"period {period_id} is {period['state']}")
+            raise errors.RefusalError(
+                "period_not_draft", f"period {period_id} is {period['state']}"
+            )
         if str(period["period_end"]) < str(period["period_start"]):
-            raise RefusalError("period_inverted", "period ends before it starts")
+            raise errors.RefusalError("period_inverted", "period ends before it starts")
         generated = int(period["generated_wh"])
         if int(period["allocated_wh"]) > generated:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "allocation_exceeds_generation", "allocated energy exceeds generated energy"
             )
         members = engine.store.query(
@@ -96,7 +99,9 @@ def allocate_period(
             (str(period["community_id"]),),
         )
         if not members:
-            raise RefusalError("period_without_members", "no active member can receive energy")
+            raise errors.RefusalError(
+                "period_without_members", "no active member can receive energy"
+            )
         price = int(period["price_cents_per_kwh"])
         bills: list[Row] = []
         billed_wh = 0
@@ -136,13 +141,15 @@ def settle_period(engine: Engine, period_id: str, actor: str) -> Row:
     with engine.store.transaction():
         period = engine.store.fetch_required("allocation_period", period_id)
         if period["state"] != "allocated":
-            raise RefusalError("period_not_allocated", f"period {period_id} is {period['state']}")
+            raise errors.RefusalError(
+                "period_not_allocated", f"period {period_id} is {period['state']}"
+            )
         open_bills = engine.store.query(
             "SELECT id FROM member_bill WHERE period_id = ? AND state IN ('issued', 'overdue')",
             (period_id,),
         )
         if open_bills:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "period_open_bills", f"{len(open_bills)} member bill(s) are still open"
             )
         return engine.transition("allocation_period", period_id, "settled", actor)
@@ -156,8 +163,8 @@ def pay_member_bill(engine: Engine, bill_id: str, paid_on: str, actor: str) -> R
     with engine.store.transaction():
         bill = engine.store.fetch_required("member_bill", bill_id)
         if bill["state"] not in ("issued", "overdue"):
-            raise RefusalError("bill_not_open", f"bill {bill_id} is {bill['state']}")
+            raise errors.RefusalError("bill_not_open", f"bill {bill_id} is {bill['state']}")
         if day < str(bill["issued_on"]):
-            raise RefusalError("paid_before_issue", "payment day precedes the issue day")
+            raise errors.RefusalError("paid_before_issue", "payment day precedes the issue day")
         engine.update("member_bill", bill_id, {"paid_on": day}, actor)
         return engine.transition("member_bill", bill_id, "paid", actor)

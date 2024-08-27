@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline.errors import InputError
+from solarline import errors
 from solarline.migrations import MIGRATIONS, Migration
 from solarline.store import Store
 
@@ -17,7 +17,7 @@ def schema_version(store: Store) -> int:
 def check_contiguous(migrations: list[Migration]) -> None:
     versions = [version for version, _ in migrations]
     if versions != list(range(1, len(versions) + 1)):
-        raise InputError("bad_schema", f"migration versions not contiguous: {versions}")
+        raise errors.InputError("bad_schema", f"migration versions not contiguous: {versions}")
 
 
 def migrate(store: Store) -> int:

@@ -9,9 +9,8 @@ the same boundary.
 
 from __future__ import annotations
 
-from solarline import audit, permissions, validation
+from solarline import audit, errors, permissions, validation
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Row
 
 
@@ -27,9 +26,9 @@ def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str
     with engine.store.transaction():
         lead = engine.store.fetch_required("lead", lead_id)
         if lead["state"] not in ("new", "nurture"):
-            raise RefusalError("lead_not_qualifiable", f"lead {lead_id} is {lead['state']}")
+            raise errors.RefusalError("lead_not_qualifiable", f"lead {lead_id} is {lead['state']}")
         if int(lead["score_bp"]) < minimum_score_bp:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "lead_score_too_low",
                 f"lead score {lead['score_bp']} bp is below {minimum_score_bp} bp",
             )
@@ -60,10 +59,10 @@ def convert_lead(
     with engine.store.transaction():
         lead = engine.store.fetch_required("lead", lead_id)
         if lead["state"] != "qualified":
-            raise RefusalError("lead_not_qualified", f"lead {lead_id} is {lead['state']}")
+            raise errors.RefusalError("lead_not_qualified", f"lead {lead_id} is {lead['state']}")
         linked = lead["customer_id"]
         if linked is not None and str(linked) != customer_id:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "lead_customer_mismatch",
                 f"lead is linked to customer {linked}, not {customer_id}",
             )
@@ -105,11 +104,11 @@ def complete_activity(
     permissions.authorize(engine.store, actor, "commercial.write")
     done_on = validation.parse_date("completed_on", completed_on)
     if not outcome.strip():
-        raise RefusalError("bad_value", "outcome must not be blank")
+        raise errors.RefusalError("bad_value", "outcome must not be blank")
     with engine.store.transaction():
         activity = engine.store.fetch_required("sales_activity", activity_id)
         if activity["state"] != "planned":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "activity_not_planned", f"activity {activity_id} is {activity['state']}"
             )
         engine.update(
@@ -128,7 +127,7 @@ def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> Row:
     with engine.store.transaction():
         opportunity = engine.store.fetch_required("opportunity", opportunity_id)
         if opportunity["state"] != "negotiation":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "opportunity_not_negotiating",
                 f"opportunity {opportunity_id} is {opportunity['state']}",
             )
@@ -136,7 +135,7 @@ def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> Row:
         if customer["state"] == "prospect":
             engine.transition("customer", str(customer["id"]), "active", actor)
         elif customer["state"] == "closed":
-            raise RefusalError("customer_closed", "a closed customer cannot win work")
+            raise errors.RefusalError("customer_closed", "a closed customer cannot win work")
         return engine.transition("opportunity", opportunity_id, "won", actor)
 
 
@@ -148,12 +147,12 @@ def record_campaign_spend(engine: Engine, campaign_id: str, amount_cents: int, a
     with engine.store.transaction():
         campaign = engine.store.fetch_required("campaign", campaign_id)
         if campaign["state"] != "running":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "campaign_not_running", f"campaign {campaign_id} is {campaign['state']}"
             )
         spent = int(campaign["spent_cents"]) + amount_cents
         if spent > int(campaign["budget_cents"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "campaign_budget_exceeded",
                 f"spend {spent} cents exceeds budget {campaign['budget_cents']} cents",
             )

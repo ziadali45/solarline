@@ -20,8 +20,7 @@ what the drives consume against what following the sun earns.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "backtracking_angle_millidegrees",
@@ -66,7 +65,7 @@ def usable_rotation_range_millidegrees(
     )
     validation.require_non_negative("safety_margin_millidegrees", safety_margin_millidegrees)
     if safety_margin_millidegrees >= mechanical_limit_millidegrees:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "safety_margin_millidegrees must be below mechanical_limit_millidegrees",
         )

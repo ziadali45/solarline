@@ -14,8 +14,7 @@ of air, about 1200 joules per cubic metre per kelvin.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 _REFERENCE_X10 = 250
 
@@ -23,14 +22,14 @@ _REFERENCE_X10 = 250
 def _require_temperature(field: str, value_x10: int, maximum_x10: int) -> int:
     """Refuse a temperature outside the physical range being modelled."""
     if not -600 <= value_x10 <= maximum_x10:
-        raise InputError("bad_value", f"{field} must be between -600 and {maximum_x10}")
+        raise errors.InputError("bad_value", f"{field} must be between -600 and {maximum_x10}")
     return value_x10
 
 
 def _require_coefficient(field: str, coefficient_bp_per_degree: int) -> int:
     """Refuse a per-degree coefficient no real device exhibits."""
     if not 0 <= coefficient_bp_per_degree <= 200:
-        raise InputError("bad_value", f"{field} must be between 0 and 200")
+        raise errors.InputError("bad_value", f"{field} must be between 0 and 200")
     return coefficient_bp_per_degree
 
 
@@ -42,7 +41,7 @@ def _derate_above_bp(
         return 0
     derate = (temperature_x10 - reference_x10) * coefficient_bp_per_degree // 10
     if derate > 10000:
-        raise InputError("bad_value", "derate exceeds 10000 bp; check inputs")
+        raise errors.InputError("bad_value", "derate exceeds 10000 bp; check inputs")
     return derate
 
 
@@ -50,9 +49,9 @@ def cell_temperature_x10(ambient_x10: int, irradiance_w_m2: int, noct_x10: int) 
     """Module cell heat under sun, from ambient and the NOCT rating."""
     _require_temperature("ambient_x10", ambient_x10, 600)
     if not 0 <= irradiance_w_m2 <= 1500:
-        raise InputError("bad_value", "irradiance_w_m2 must be between 0 and 1500")
+        raise errors.InputError("bad_value", "irradiance_w_m2 must be between 0 and 1500")
     if not 300 <= noct_x10 <= 600:
-        raise InputError("bad_value", "noct_x10 must be between 300 and 600")
+        raise errors.InputError("bad_value", "noct_x10 must be between 300 and 600")
     return ambient_x10 + irradiance_w_m2 * (noct_x10 - 200) // 800
 
 
@@ -73,7 +72,7 @@ def _voltage_at_temperature_mv(
     shift_bp = (cell_x10 - _REFERENCE_X10) * coefficient_bp_per_degree // 10
     factor_bp = 10000 - shift_bp
     if factor_bp <= 0:
-        raise InputError("bad_value", "temperature shift would erase the voltage")
+        raise errors.InputError("bad_value", "temperature shift would erase the voltage")
     return voltage_mv * factor_bp // 10000
 
 
@@ -104,7 +103,7 @@ def inverter_thermal_derate_bp(
     _require_temperature("derate_start_x10", derate_start_x10, 900)
     _require_temperature("full_derate_x10", full_derate_x10, 900)
     if full_derate_x10 <= derate_start_x10:
-        raise InputError("bad_value", "full_derate_x10 must exceed derate_start_x10")
+        raise errors.InputError("bad_value", "full_derate_x10 must exceed derate_start_x10")
     if ambient_x10 <= derate_start_x10:
         return 0
     if ambient_x10 >= full_derate_x10:
@@ -150,7 +149,7 @@ def battery_thermal_window_adequacy_bp(temperature_x10: int, min_x10: int, max_x
     _require_temperature("min_x10", min_x10, 900)
     _require_temperature("max_x10", max_x10, 900)
     if max_x10 <= min_x10:
-        raise InputError("bad_value", "max_x10 must exceed min_x10")
+        raise errors.InputError("bad_value", "max_x10 must exceed min_x10")
     if min_x10 <= temperature_x10 <= max_x10:
         return 10000
     distance = min_x10 - temperature_x10 if temperature_x10 < min_x10 else temperature_x10 - max_x10
@@ -178,7 +177,7 @@ def freeze_protection_energy_wh(heater_w: int, hours_below_freezing: int, duty_b
     validation.require_non_negative("heater_w", heater_w)
     validation.require_non_negative("hours_below_freezing", hours_below_freezing)
     if not 0 <= duty_bp <= 10000:
-        raise InputError("bad_value", "duty_bp must be between 0 and 10000")
+        raise errors.InputError("bad_value", "duty_bp must be between 0 and 10000")
     return heater_w * hours_below_freezing * duty_bp // 10000
 
 
@@ -193,7 +192,7 @@ def heatwave_yield_loss_bp(
         return 0
     loss = (heatwave_cell_x10 - baseline_cell_x10) * coefficient_bp_per_degree // 10
     if loss > 10000:
-        raise InputError("bad_value", "heatwave loss exceeds 10000 bp; check inputs")
+        raise errors.InputError("bad_value", "heatwave loss exceeds 10000 bp; check inputs")
     return loss
 
 

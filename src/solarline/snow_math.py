@@ -12,10 +12,8 @@ clearing benefit is a real answer, never floored at zero.
 
 from __future__ import annotations
 
-from solarline import validation
-
 # Typed refusals and shared exact-integer guards, as elsewhere.
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "freeze_thaw_damage_index",
@@ -78,7 +76,7 @@ def snow_shedding_days(snow_depth_mm: int, tilt_degrees: int, melt_mm_per_day: i
     if snow_depth_mm == 0:
         return 0
     if melt_mm_per_day == 0:
-        raise InputError("bad_value", "melt_mm_per_day must be positive while snow remains")
+        raise errors.InputError("bad_value", "melt_mm_per_day must be positive while snow remains")
     return validation.ceil_div(snow_depth_mm * 90, melt_mm_per_day * (90 + tilt_degrees))
 
 
@@ -160,7 +158,9 @@ def snow_structural_margin_bp(design_load_kg_per_m2: int, actual_load_kg_per_m2:
     validation.require_non_negative("actual_load_kg_per_m2", actual_load_kg_per_m2)
     if design_load_kg_per_m2 == 0:
         if actual_load_kg_per_m2 > 0:
-            raise InputError("bad_value", "actual_load_kg_per_m2 given without a design load")
+            raise errors.InputError(
+                "bad_value", "actual_load_kg_per_m2 given without a design load"
+            )
         return None
     return (
         (design_load_kg_per_m2 - actual_load_kg_per_m2)

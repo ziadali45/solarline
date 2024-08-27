@@ -9,10 +9,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
+from solarline import errors, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Catalog
-from solarline.errors import InputError
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
 from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_community import allocation_book, community_book
@@ -304,7 +303,7 @@ def diary(store: Store, as_of: str) -> Book:
 def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
     """Literal substring search over summary fields, one query per entity."""
     if not text.strip():
-        raise InputError("bad_value", "search text must not be blank")
+        raise errors.InputError("bad_value", "search text must not be blank")
     pattern = f"%{validation.escape_like(text.strip())}%"
     hits: list[Row] = []
     for entity in catalog.entities():
@@ -394,5 +393,5 @@ def run_report(
 ) -> Book:
     book = _BOOKS.get(name)
     if book is None:
-        raise InputError("unknown_report", f"unknown report: {name}")
+        raise errors.InputError("unknown_report", f"unknown report: {name}")
     return book(store, catalog, as_of, config)  # type: ignore[no-any-return]

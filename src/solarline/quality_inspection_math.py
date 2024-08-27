@@ -11,8 +11,7 @@ over nothing inspected is ``None`` (unknown), never a clean zero.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "defect_rate_bp",
@@ -93,7 +92,7 @@ def sample_size_for_batch(batch_units: int, sampling_bp: int) -> int:
     validation.require_non_negative("batch_units", batch_units)
     validation.require_bp("sampling_bp", sampling_bp)
     if sampling_bp == 0:
-        raise InputError("bad_value", "sampling_bp must be positive")
+        raise errors.InputError("bad_value", "sampling_bp must be positive")
     return validation.ceil_div(batch_units * sampling_bp, validation.FULL_BP)
 
 
