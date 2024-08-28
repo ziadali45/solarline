@@ -9,18 +9,18 @@ member.  Member bills price allocated energy at the period price.
 
 from __future__ import annotations
 
-from solarline.declarations import bp, cents, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-ENERGY_COMMUNITY = seated(
+ENERGY_COMMUNITY = declarations.seated(
     "commercial",
     name="energy_community",
     fields=(
-        text("name"),
-        text("region"),
-        enum("legal_form", ("cooperative", "company", "association")),
-        integer("capacity_w", minimum=0),
-        cents("share_price_cents", minimum=0),
-        day("founded_on"),
+        declarations.text("name"),
+        declarations.text("region"),
+        declarations.enum("legal_form", ("cooperative", "company", "association")),
+        declarations.integer("capacity_w", minimum=0),
+        declarations.cents("share_price_cents", minimum=0),
+        declarations.day("founded_on"),
     ),
     states=("forming", "active", "suspended", "dissolved"),
     transitions={
@@ -33,16 +33,16 @@ ENERGY_COMMUNITY = seated(
     summary_fields=("name", "region", "capacity_w"),
 )
 
-COMMUNITY_MEMBER = seated(
+COMMUNITY_MEMBER = declarations.seated(
     "commercial",
     name="community_member",
     fields=(
-        ref("community_id", "energy_community"),
-        ref("customer_id", "customer"),
-        integer("shares", minimum=0),
-        bp("allocation_bp"),
-        day("joined_on"),
-        day("exited_on", required=False),
+        declarations.ref("community_id", "energy_community"),
+        declarations.ref("customer_id", "customer"),
+        declarations.integer("shares", minimum=0),
+        declarations.bp("allocation_bp"),
+        declarations.day("joined_on"),
+        declarations.day("exited_on", required=False),
     ),
     states=("applicant", "active", "suspended", "exited"),
     transitions={
@@ -55,16 +55,16 @@ COMMUNITY_MEMBER = seated(
     summary_fields=("community_id", "customer_id", "shares", "allocation_bp"),
 )
 
-ALLOCATION_PERIOD = seated(
+ALLOCATION_PERIOD = declarations.seated(
     "commercial",
     name="allocation_period",
     fields=(
-        ref("community_id", "energy_community"),
-        day("period_start"),
-        day("period_end"),
-        integer("generated_wh", minimum=0),
-        integer("allocated_wh", minimum=0),
-        cents("price_cents_per_kwh", minimum=0),
+        declarations.ref("community_id", "energy_community"),
+        declarations.day("period_start"),
+        declarations.day("period_end"),
+        declarations.integer("generated_wh", minimum=0),
+        declarations.integer("allocated_wh", minimum=0),
+        declarations.cents("price_cents_per_kwh", minimum=0),
     ),
     states=("draft", "allocated", "settled", "cancelled"),
     transitions={
@@ -77,17 +77,17 @@ ALLOCATION_PERIOD = seated(
     summary_fields=("community_id", "generated_wh", "allocated_wh"),
 )
 
-MEMBER_BILL = seated(
+MEMBER_BILL = declarations.seated(
     "finance",
     name="member_bill",
     fields=(
-        ref("member_id", "community_member"),
-        ref("period_id", "allocation_period"),
-        integer("energy_wh", minimum=0),
-        cents("amount_cents", minimum=0),
-        day("issued_on"),
-        day("due_on"),
-        day("paid_on", required=False),
+        declarations.ref("member_id", "community_member"),
+        declarations.ref("period_id", "allocation_period"),
+        declarations.integer("energy_wh", minimum=0),
+        declarations.cents("amount_cents", minimum=0),
+        declarations.day("issued_on"),
+        declarations.day("due_on"),
+        declarations.day("paid_on", required=False),
     ),
     states=("issued", "paid", "overdue", "written_off"),
     transitions={

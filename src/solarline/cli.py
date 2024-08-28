@@ -18,6 +18,7 @@ from solarline import (
     audit,
     backup,
     checks,
+    declarations,
     diagnostics,
     errors,
     observability,
@@ -30,7 +31,6 @@ from solarline import (
 from solarline.catalog import build_catalog
 from solarline.cli_services import SERVICE_CALLS, add_service_parsers
 from solarline.config import DomainConfig
-from solarline.declarations import Entity
 from solarline.engine import Engine
 from solarline.store import Row, Store
 
@@ -88,7 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _add_entity_commands(sub: Any, entity: Entity) -> None:
+def _add_entity_commands(sub: Any, entity: declarations.Entity) -> None:
     group = sub.add_parser(entity.name, help=f"{entity.name} records")
     actions = group.add_subparsers(dest="action", required=True)
 

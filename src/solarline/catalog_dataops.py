@@ -8,17 +8,17 @@ reconstructed from terminal output.
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, day, integer, ref, text
+from solarline import declarations
 
-IMPORT_RUN = Entity(
+IMPORT_RUN = declarations.Entity(
     name="import_run",
     fields=(
-        text("entity_name"),
-        text("source"),
-        day("started_on"),
-        integer("rows_received", minimum=0),
-        integer("rows_imported", minimum=0),
-        integer("rows_quarantined", minimum=0),
+        declarations.text("entity_name"),
+        declarations.text("source"),
+        declarations.day("started_on"),
+        declarations.integer("rows_received", minimum=0),
+        declarations.integer("rows_imported", minimum=0),
+        declarations.integer("rows_quarantined", minimum=0),
     ),
     states=("running", "completed", "partial", "failed", "cancelled"),
     transitions={
@@ -32,14 +32,14 @@ IMPORT_RUN = Entity(
     summary_fields=("entity_name", "started_on", "rows_imported", "rows_quarantined"),
 )
 
-QUARANTINE_RECORD = Entity(
+QUARANTINE_RECORD = declarations.Entity(
     name="quarantine_record",
     fields=(
-        ref("run_id", "import_run"),
-        text("entity_name"),
-        text("record_ref"),
-        text("error_code"),
-        text("detail"),
+        declarations.ref("run_id", "import_run"),
+        declarations.text("entity_name"),
+        declarations.text("record_ref"),
+        declarations.text("error_code"),
+        declarations.text("detail"),
     ),
     states=("quarantined", "reviewed", "replayed", "discarded", "cancelled"),
     transitions={

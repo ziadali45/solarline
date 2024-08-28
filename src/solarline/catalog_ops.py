@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, boolean, day, enum, ref, seated, text
+from solarline import declarations
 
-DOCUMENT = Entity(
+DOCUMENT = declarations.Entity(
     name="document",
     fields=(
-        ref("site_id", "site", required=False),
-        enum(
+        declarations.ref("site_id", "site", required=False),
+        declarations.enum(
             "kind",
             ("contract", "design", "permit", "certificate", "manual", "photo", "other"),
         ),
-        text("title"),
-        text("storage_ref"),
-        text("checksum", required=False),
+        declarations.text("title"),
+        declarations.text("storage_ref"),
+        declarations.text("checksum", required=False),
     ),
     states=("filed", "superseded", "archived"),
     transitions={
@@ -25,14 +25,14 @@ DOCUMENT = Entity(
     summary_fields=("kind", "title"),
 )
 
-TASK = Entity(
+TASK = declarations.Entity(
     name="task",
     fields=(
-        text("title"),
-        ref("site_id", "site", required=False),
-        ref("assignee_id", "staff", required=False),
-        day("due_on"),
-        enum("priority", ("low", "normal", "high", "urgent")),
+        declarations.text("title"),
+        declarations.ref("site_id", "site", required=False),
+        declarations.ref("assignee_id", "staff", required=False),
+        declarations.day("due_on"),
+        declarations.enum("priority", ("low", "normal", "high", "urgent")),
     ),
     states=("open", "doing", "done", "cancelled"),
     transitions={
@@ -44,16 +44,18 @@ TASK = Entity(
     summary_fields=("title", "due_on", "priority"),
 )
 
-SAFETY_PERMIT = seated(
+SAFETY_PERMIT = declarations.seated(
     "engineering",
     name="safety_permit",
     fields=(
-        ref("project_id", "project"),
-        enum("kind", ("working_at_height", "electrical_isolation", "hot_work", "excavation")),
-        ref("issued_by_id", "staff"),
-        day("valid_from"),
-        day("valid_until"),
-        boolean("risk_assessment_done"),
+        declarations.ref("project_id", "project"),
+        declarations.enum(
+            "kind", ("working_at_height", "electrical_isolation", "hot_work", "excavation")
+        ),
+        declarations.ref("issued_by_id", "staff"),
+        declarations.day("valid_from"),
+        declarations.day("valid_until"),
+        declarations.boolean("risk_assessment_done"),
     ),
     states=("draft", "active", "closed", "revoked"),
     transitions={

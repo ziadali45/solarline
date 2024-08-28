@@ -9,18 +9,18 @@ on a stated date by a named valuer.
 
 from __future__ import annotations
 
-from solarline.declarations import cents, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-ASSET_COMPONENT = seated(
+ASSET_COMPONENT = declarations.seated(
     "ops",
     name="asset_component",
     fields=(
-        ref("asset_id", "installed_asset"),
-        enum("kind", ("module", "inverter_board", "fan", "sensor", "cable", "mount")),
-        text("serial_number", required=False),
-        day("installed_on"),
-        integer("expected_life_days", minimum=1),
-        cents("replacement_cost_cents", minimum=0),
+        declarations.ref("asset_id", "installed_asset"),
+        declarations.enum("kind", ("module", "inverter_board", "fan", "sensor", "cable", "mount")),
+        declarations.text("serial_number", required=False),
+        declarations.day("installed_on"),
+        declarations.integer("expected_life_days", minimum=1),
+        declarations.cents("replacement_cost_cents", minimum=0),
     ),
     states=("in_service", "degraded", "failed", "replaced", "removed"),
     transitions={
@@ -34,16 +34,16 @@ ASSET_COMPONENT = seated(
     summary_fields=("asset_id", "kind", "expected_life_days"),
 )
 
-ASSET_TRANSFER = seated(
+ASSET_TRANSFER = declarations.seated(
     "ops",
     name="asset_transfer",
     fields=(
-        ref("asset_id", "installed_asset"),
-        ref("from_site_id", "site"),
-        ref("to_site_id", "site"),
-        day("moved_on"),
-        enum("reason", ("redeploy", "repair", "upgrade", "decommission")),
-        cents("transport_cost_cents", minimum=0),
+        declarations.ref("asset_id", "installed_asset"),
+        declarations.ref("from_site_id", "site"),
+        declarations.ref("to_site_id", "site"),
+        declarations.day("moved_on"),
+        declarations.enum("reason", ("redeploy", "repair", "upgrade", "decommission")),
+        declarations.cents("transport_cost_cents", minimum=0),
     ),
     states=("planned", "in_transit", "completed", "cancelled"),
     transitions={
@@ -56,16 +56,16 @@ ASSET_TRANSFER = seated(
     summary_fields=("asset_id", "from_site_id", "to_site_id", "moved_on"),
 )
 
-ASSET_RETIREMENT = seated(
+ASSET_RETIREMENT = declarations.seated(
     "ops",
     name="asset_retirement",
     fields=(
-        ref("asset_id", "installed_asset"),
-        day("retired_on"),
-        enum("method", ("recycled", "resold", "scrapped", "returned")),
-        cents("residual_value_cents", minimum=0),
-        cents("disposal_cost_cents", minimum=0),
-        text("certificate_reference", required=False),
+        declarations.ref("asset_id", "installed_asset"),
+        declarations.day("retired_on"),
+        declarations.enum("method", ("recycled", "resold", "scrapped", "returned")),
+        declarations.cents("residual_value_cents", minimum=0),
+        declarations.cents("disposal_cost_cents", minimum=0),
+        declarations.text("certificate_reference", required=False),
     ),
     states=("proposed", "approved", "completed", "rejected"),
     transitions={
@@ -78,16 +78,16 @@ ASSET_RETIREMENT = seated(
     summary_fields=("asset_id", "method", "retired_on", "residual_value_cents"),
 )
 
-ASSET_VALUATION = seated(
+ASSET_VALUATION = declarations.seated(
     "finance",
     name="asset_valuation",
     fields=(
-        ref("asset_id", "installed_asset"),
-        ref("valuer_id", "staff"),
-        day("valued_on"),
-        cents("book_value_cents", minimum=0),
-        cents("market_value_cents", minimum=0),
-        enum("basis", ("cost", "market", "insurance", "impairment")),
+        declarations.ref("asset_id", "installed_asset"),
+        declarations.ref("valuer_id", "staff"),
+        declarations.day("valued_on"),
+        declarations.cents("book_value_cents", minimum=0),
+        declarations.cents("market_value_cents", minimum=0),
+        declarations.enum("basis", ("cost", "market", "insurance", "impairment")),
     ),
     states=("draft", "issued", "superseded"),
     transitions={
