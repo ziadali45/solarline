@@ -8,13 +8,14 @@ site, and a session completes only with energy delivered.
 
 from __future__ import annotations
 
-from solarline import errors
-from solarline.declarations import Entity
+from solarline import declarations, errors
 from solarline.engine import Catalog
 from solarline.store import Row, Store
 
 
-def _bill_community_matches(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _bill_community_matches(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     member = store.fetch("community_member", str(row["member_id"]))
     period = store.fetch("allocation_period", str(row["period_id"]))
     if member is None or period is None:
@@ -26,7 +27,9 @@ def _bill_community_matches(store: Store, entity: Entity, row: Row, actor: str) 
         )
 
 
-def _single_live_membership(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _single_live_membership(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     clash = store.query_one(
         "SELECT id FROM community_member WHERE community_id = ? AND customer_id = ? "
         "AND state IN ('applicant', 'active', 'suspended') AND id != ? LIMIT 1",
@@ -39,7 +42,9 @@ def _single_live_membership(store: Store, entity: Entity, row: Row, actor: str) 
         )
 
 
-def _charge_point_code_unique_at_site(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _charge_point_code_unique_at_site(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     clash = store.query_one(
         "SELECT id FROM charge_point WHERE site_id = ? AND code = ? AND id != ? LIMIT 1",
         (row["site_id"], row["code"], row["id"]),
@@ -51,14 +56,18 @@ def _charge_point_code_unique_at_site(store: Store, entity: Entity, row: Row, ac
         )
 
 
-def _session_completion_delivers_energy(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _session_completion_delivers_energy(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     if int(row["energy_wh"]) <= 0:
         raise errors.RefusalError(
             "session_without_energy", "a completed session delivered some energy"
         )
 
 
-def _allocation_within_generation(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _allocation_within_generation(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     if int(row["allocated_wh"]) > int(row["generated_wh"]):
         raise errors.RefusalError(
             "allocation_exceeds_generation",

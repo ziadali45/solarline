@@ -9,19 +9,19 @@ refused -- with the assessed value stated before money moves.
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, day, enum, integer, ref, text
+from solarline import declarations
 
-RMA_SHIPMENT = Entity(
+RMA_SHIPMENT = declarations.Entity(
     name="rma_shipment",
     fields=(
-        ref("rma_id", "rma"),
-        enum("direction", ("outbound", "inbound")),
-        text("carrier"),
-        text("tracking_reference"),
-        day("shipped_on"),
-        day("expected_on"),
-        cents("freight_cents", minimum=0),
-        integer("units", minimum=1),
+        declarations.ref("rma_id", "rma"),
+        declarations.enum("direction", ("outbound", "inbound")),
+        declarations.text("carrier"),
+        declarations.text("tracking_reference"),
+        declarations.day("shipped_on"),
+        declarations.day("expected_on"),
+        declarations.cents("freight_cents", minimum=0),
+        declarations.integer("units", minimum=1),
     ),
     states=("booked", "in_transit", "delivered", "lost", "returned"),
     transitions={
@@ -35,17 +35,17 @@ RMA_SHIPMENT = Entity(
     summary_fields=("rma_id", "direction", "carrier", "expected_on"),
 )
 
-CLAIM_ASSESSMENT = Entity(
+CLAIM_ASSESSMENT = declarations.Entity(
     name="claim_assessment",
     fields=(
-        ref("warranty_id", "warranty"),
-        ref("rma_id", "rma", required=False),
-        ref("assessor_id", "staff"),
-        day("assessed_on"),
-        enum("decision", ("covered", "part_covered", "refused")),
-        cents("assessed_value_cents", minimum=0),
-        cents("deductible_cents", minimum=0),
-        text("rationale"),
+        declarations.ref("warranty_id", "warranty"),
+        declarations.ref("rma_id", "rma", required=False),
+        declarations.ref("assessor_id", "staff"),
+        declarations.day("assessed_on"),
+        declarations.enum("decision", ("covered", "part_covered", "refused")),
+        declarations.cents("assessed_value_cents", minimum=0),
+        declarations.cents("deductible_cents", minimum=0),
+        declarations.text("rationale"),
     ),
     states=("draft", "issued", "disputed", "settled", "withdrawn"),
     transitions={

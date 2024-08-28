@@ -9,13 +9,14 @@ at create time, not only in the workflow services.
 
 from __future__ import annotations
 
-from solarline import errors
-from solarline.declarations import Entity
+from solarline import declarations, errors
 from solarline.engine import Catalog
 from solarline.store import Row, Store
 
 
-def _converted_lead_has_opportunity(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _converted_lead_has_opportunity(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     found = store.query_one("SELECT id FROM opportunity WHERE lead_id = ? LIMIT 1", (row["id"],))
     if found is None:
         raise errors.RefusalError(
@@ -24,19 +25,23 @@ def _converted_lead_has_opportunity(store: Store, entity: Entity, row: Row, acto
         )
 
 
-def _campaign_dates_ordered(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _campaign_dates_ordered(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     if str(row["ends_on"]) < str(row["starts_on"]):
         raise errors.RefusalError("campaign_period_inverted", "campaign ends before it starts")
     if int(row["spent_cents"]) > int(row["budget_cents"]):
         raise errors.RefusalError("campaign_budget_exceeded", "campaign spend exceeds its budget")
 
 
-def _transfer_sites_differ(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _transfer_sites_differ(store: Store, entity: declarations.Entity, row: Row, actor: str) -> None:
     if str(row["from_site_id"]) == str(row["to_site_id"]):
         raise errors.RefusalError("transfer_same_site", "transfer destination is the origin site")
 
 
-def _tariff_period_window_ordered(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _tariff_period_window_ordered(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     if int(row["ends_minute"]) <= int(row["starts_minute"]):
         raise errors.RefusalError("tariff_window_inverted", "tariff window ends before it starts")
     clash = store.query_one(
@@ -53,7 +58,7 @@ def _tariff_period_window_ordered(store: Store, entity: Entity, row: Row, actor:
 
 
 def _tariff_period_activation_no_overlap(
-    store: Store, entity: Entity, row: Row, actor: str
+    store: Store, entity: declarations.Entity, row: Row, actor: str
 ) -> None:
     clash = store.query_one(
         "SELECT id FROM tariff_period WHERE plan_id = ? AND state = 'active' "
@@ -66,7 +71,9 @@ def _tariff_period_activation_no_overlap(
         )
 
 
-def _commitment_within_model(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _commitment_within_model(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     run = store.fetch("optimisation_run", str(row["run_id"]))
     if run is None:
         return
@@ -78,7 +85,9 @@ def _commitment_within_model(store: Store, entity: Entity, row: Row, actor: str)
         )
 
 
-def _opportunity_customer_matches_lead(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _opportunity_customer_matches_lead(
+    store: Store, entity: declarations.Entity, row: Row, actor: str
+) -> None:
     lead = store.fetch("lead", str(row["lead_id"]))
     if lead is None or lead["customer_id"] is None:
         return

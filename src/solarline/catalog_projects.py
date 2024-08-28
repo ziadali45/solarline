@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, bp, cents, day, enum, integer, ref, text
+from solarline import declarations
 
-PROJECT = Entity(
+PROJECT = declarations.Entity(
     name="project",
     fields=(
-        ref("site_id", "site"),
-        ref("quote_id", "quote", required=False),
-        ref("manager_id", "staff"),
-        integer("capacity_w", minimum=1),
-        day("planned_start"),
-        day("planned_finish"),
-        cents("budget_cents", minimum=0),
-        bp("progress_bp"),
+        declarations.ref("site_id", "site"),
+        declarations.ref("quote_id", "quote", required=False),
+        declarations.ref("manager_id", "staff"),
+        declarations.integer("capacity_w", minimum=1),
+        declarations.day("planned_start"),
+        declarations.day("planned_finish"),
+        declarations.cents("budget_cents", minimum=0),
+        declarations.bp("progress_bp"),
     ),
     states=(
         "planned",
@@ -38,13 +38,13 @@ PROJECT = Entity(
     summary_fields=("site_id", "capacity_w", "progress_bp"),
 )
 
-CREW = Entity(
+CREW = declarations.Entity(
     name="crew",
     fields=(
-        text("name", unique=True),
-        ref("lead_id", "staff"),
-        integer("size", minimum=1),
-        enum("specialism", ("roof", "ground", "electrical", "battery", "general")),
+        declarations.text("name", unique=True),
+        declarations.ref("lead_id", "staff"),
+        declarations.integer("size", minimum=1),
+        declarations.enum("specialism", ("roof", "ground", "electrical", "battery", "general")),
     ),
     states=("active", "stood_down", "disbanded"),
     transitions={
@@ -55,14 +55,14 @@ CREW = Entity(
     summary_fields=("name", "specialism", "size"),
 )
 
-ASSIGNMENT = Entity(
+ASSIGNMENT = declarations.Entity(
     name="assignment",
     fields=(
-        ref("project_id", "project"),
-        ref("crew_id", "crew"),
-        day("starts_on"),
-        day("ends_on"),
-        enum("role", ("install", "electrical", "commissioning", "inspection")),
+        declarations.ref("project_id", "project"),
+        declarations.ref("crew_id", "crew"),
+        declarations.day("starts_on"),
+        declarations.day("ends_on"),
+        declarations.enum("role", ("install", "electrical", "commissioning", "inspection")),
     ),
     states=("booked", "on_site", "done", "cancelled"),
     transitions={

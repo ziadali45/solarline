@@ -9,19 +9,19 @@ measured figure recorded beside it rather than over it.
 
 from __future__ import annotations
 
-from solarline.declarations import bp, cents, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-TARIFF_PLAN = seated(
+TARIFF_PLAN = declarations.seated(
     "commercial",
     name="tariff_plan",
     fields=(
-        ref("customer_id", "customer"),
-        text("supplier_name"),
-        text("plan_code"),
-        cents("standing_charge_cents_per_day", minimum=0),
-        cents("export_price_cents_per_kwh", minimum=0),
-        day("valid_from"),
-        day("valid_until"),
+        declarations.ref("customer_id", "customer"),
+        declarations.text("supplier_name"),
+        declarations.text("plan_code"),
+        declarations.cents("standing_charge_cents_per_day", minimum=0),
+        declarations.cents("export_price_cents_per_kwh", minimum=0),
+        declarations.day("valid_from"),
+        declarations.day("valid_until"),
     ),
     states=("draft", "active", "superseded", "expired"),
     transitions={
@@ -34,15 +34,15 @@ TARIFF_PLAN = seated(
     summary_fields=("customer_id", "supplier_name", "plan_code", "valid_until"),
 )
 
-TARIFF_PERIOD = seated(
+TARIFF_PERIOD = declarations.seated(
     "commercial",
     name="tariff_period",
     fields=(
-        ref("plan_id", "tariff_plan"),
-        enum("window", ("peak", "shoulder", "offpeak", "super_offpeak")),
-        integer("starts_minute", minimum=0, maximum=1439),
-        integer("ends_minute", minimum=1, maximum=1440),
-        cents("import_price_cents_per_kwh", minimum=0),
+        declarations.ref("plan_id", "tariff_plan"),
+        declarations.enum("window", ("peak", "shoulder", "offpeak", "super_offpeak")),
+        declarations.integer("starts_minute", minimum=0, maximum=1439),
+        declarations.integer("ends_minute", minimum=1, maximum=1440),
+        declarations.cents("import_price_cents_per_kwh", minimum=0),
     ),
     states=("draft", "active", "superseded"),
     transitions={
@@ -54,18 +54,20 @@ TARIFF_PERIOD = seated(
     summary_fields=("plan_id", "window", "import_price_cents_per_kwh"),
 )
 
-OPTIMISATION_RUN = seated(
+OPTIMISATION_RUN = declarations.seated(
     "engineering",
     name="optimisation_run",
     fields=(
-        ref("site_id", "site"),
-        ref("plan_id", "tariff_plan"),
-        enum("strategy", ("load_shift", "peak_shave", "battery_arbitrage", "export_cap")),
-        day("period_start"),
-        day("period_end"),
-        integer("baseline_cost_cents", minimum=0),
-        integer("optimised_cost_cents", minimum=0),
-        integer("shifted_wh", minimum=0),
+        declarations.ref("site_id", "site"),
+        declarations.ref("plan_id", "tariff_plan"),
+        declarations.enum(
+            "strategy", ("load_shift", "peak_shave", "battery_arbitrage", "export_cap")
+        ),
+        declarations.day("period_start"),
+        declarations.day("period_end"),
+        declarations.integer("baseline_cost_cents", minimum=0),
+        declarations.integer("optimised_cost_cents", minimum=0),
+        declarations.integer("shifted_wh", minimum=0),
     ),
     states=("draft", "issued", "accepted", "rejected", "superseded"),
     transitions={
@@ -79,17 +81,17 @@ OPTIMISATION_RUN = seated(
     summary_fields=("site_id", "strategy", "baseline_cost_cents", "optimised_cost_cents"),
 )
 
-SAVINGS_COMMITMENT = seated(
+SAVINGS_COMMITMENT = declarations.seated(
     "commercial",
     name="savings_commitment",
     fields=(
-        ref("run_id", "optimisation_run"),
-        ref("customer_id", "customer"),
-        cents("committed_saving_cents", minimum=0),
-        cents("measured_saving_cents", required=False),
-        bp("confidence_bp"),
-        day("committed_on"),
-        day("measured_on", required=False),
+        declarations.ref("run_id", "optimisation_run"),
+        declarations.ref("customer_id", "customer"),
+        declarations.cents("committed_saving_cents", minimum=0),
+        declarations.cents("measured_saving_cents", required=False),
+        declarations.bp("confidence_bp"),
+        declarations.day("committed_on"),
+        declarations.day("measured_on", required=False),
     ),
     states=("committed", "measured", "met", "missed", "withdrawn"),
     transitions={
