@@ -8,17 +8,17 @@ customer download can be reproduced and audited later.
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, boolean, day, enum, integer, ref, text
+from solarline import declarations
 
-PORTAL_ACCESS = Entity(
+PORTAL_ACCESS = declarations.Entity(
     name="portal_access",
     fields=(
-        ref("customer_id", "customer"),
-        text("contact_email"),
-        enum("scope", ("site_view", "billing", "full")),
-        day("granted_on"),
-        day("expires_on"),
-        boolean("mfa_enrolled"),
+        declarations.ref("customer_id", "customer"),
+        declarations.text("contact_email"),
+        declarations.enum("scope", ("site_view", "billing", "full")),
+        declarations.day("granted_on"),
+        declarations.day("expires_on"),
+        declarations.boolean("mfa_enrolled"),
     ),
     states=("invited", "active", "suspended", "revoked", "expired"),
     transitions={
@@ -32,17 +32,17 @@ PORTAL_ACCESS = Entity(
     summary_fields=("customer_id", "contact_email", "scope", "expires_on"),
 )
 
-PORTAL_EXPORT = Entity(
+PORTAL_EXPORT = declarations.Entity(
     name="portal_export",
     fields=(
-        ref("customer_id", "customer"),
-        ref("site_id", "site", required=False),
-        enum("kind", ("generation", "billing", "maintenance", "documents")),
-        day("period_start"),
-        day("period_end"),
-        integer("row_count", minimum=0),
-        text("checksum"),
-        day("generated_on"),
+        declarations.ref("customer_id", "customer"),
+        declarations.ref("site_id", "site", required=False),
+        declarations.enum("kind", ("generation", "billing", "maintenance", "documents")),
+        declarations.day("period_start"),
+        declarations.day("period_end"),
+        declarations.integer("row_count", minimum=0),
+        declarations.text("checksum"),
+        declarations.day("generated_on"),
     ),
     states=("queued", "generated", "downloaded", "expired", "failed"),
     transitions={

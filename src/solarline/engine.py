@@ -11,12 +11,11 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, declarations, errors, permissions, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
-from solarline.declarations import Entity, Field
 from solarline.store import Row, Store
 
-Hook = Callable[[Store, Entity, Row, str], None]
+Hook = Callable[[Store, declarations.Entity, Row, str], None]
 
 _PARSERS: dict[str, Callable[[str, str], Any]] = {
     "text": validation.parse_text,
@@ -32,11 +31,11 @@ class Catalog:
     """Registry of declared entities, keyed by CLI name."""
 
     def __init__(self) -> None:
-        self._entities: dict[str, Entity] = {}
+        self._entities: dict[str, declarations.Entity] = {}
         self._hooks: dict[str, list[Hook]] = {}
         self._transition_hooks: dict[tuple[str, str], list[Hook]] = {}
 
-    def register(self, entity: Entity) -> Entity:
+    def register(self, entity: declarations.Entity) -> declarations.Entity:
         if entity.name in self._entities:
             raise ValueError(f"duplicate entity {entity.name}")
         self._entities[entity.name] = entity
@@ -54,7 +53,7 @@ class Catalog:
     def transition_hooks_for(self, entity_name: str, target: str) -> list[Hook]:
         return list(self._transition_hooks.get((entity_name, target), ()))
 
-    def get(self, name: str) -> Entity:
+    def get(self, name: str) -> declarations.Entity:
         entity = self._entities.get(name)
         if entity is None:
             raise errors.InputError("unknown_entity", f"unknown entity: {name}")
@@ -63,11 +62,11 @@ class Catalog:
     def names(self) -> tuple[str, ...]:
         return tuple(sorted(self._entities))
 
-    def entities(self) -> tuple[Entity, ...]:
+    def entities(self) -> tuple[declarations.Entity, ...]:
         return tuple(self._entities[name] for name in self.names())
 
 
-def parse_value(field: Field, raw: str) -> Any:
+def parse_value(field: declarations.Field, raw: str) -> Any:
     if field.kind == "ref":
         return validation.parse_code(field.name, raw)
     if field.kind == "enum":
@@ -84,7 +83,9 @@ def parse_value(field: Field, raw: str) -> Any:
     return value
 
 
-def parse_values(entity: Entity, raw: Mapping[str, str], *, partial: bool) -> dict[str, Any]:
+def parse_values(
+    entity: declarations.Entity, raw: Mapping[str, str], *, partial: bool
+) -> dict[str, Any]:
     values: dict[str, Any] = {}
     for key, item in raw.items():
         field = entity.field_named(key)
@@ -108,7 +109,7 @@ class Engine:
         self.catalog = catalog
         self.config = config
 
-    def _check_refs(self, entity: Entity, values: Mapping[str, Any]) -> None:
+    def _check_refs(self, entity: declarations.Entity, values: Mapping[str, Any]) -> None:
         """Batch reference checks: one query per target table."""
         wanted: dict[str, list[tuple[str, str]]] = {}
         for field in entity.fields:
@@ -125,7 +126,7 @@ class Engine:
                     raise errors.not_found(target_name, record_id)
 
     def _check_unique(
-        self, entity: Entity, values: Mapping[str, Any], exclude_id: str | None
+        self, entity: declarations.Entity, values: Mapping[str, Any], exclude_id: str | None
     ) -> None:
         for field in entity.fields:
             if not field.unique or field.name not in values:

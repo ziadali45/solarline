@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from solarline.declarations import bp, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-COMMISSIONING_TEST = seated(
+COMMISSIONING_TEST = declarations.seated(
     "engineering",
     name="commissioning_test",
     fields=(
-        ref("project_id", "project"),
-        ref("tester_id", "staff"),
-        enum(
+        declarations.ref("project_id", "project"),
+        declarations.ref("tester_id", "staff"),
+        declarations.enum(
             "kind",
             (
                 "insulation_resistance",
@@ -22,10 +22,10 @@ COMMISSIONING_TEST = seated(
                 "rcd_trip",
             ),
         ),
-        integer("measured_value", minimum=0),
-        text("unit"),
-        integer("pass_threshold", minimum=0),
-        day("tested_on"),
+        declarations.integer("measured_value", minimum=0),
+        declarations.text("unit"),
+        declarations.integer("pass_threshold", minimum=0),
+        declarations.day("tested_on"),
     ),
     states=("recorded", "passed", "failed", "retest"),
     transitions={
@@ -38,17 +38,17 @@ COMMISSIONING_TEST = seated(
     summary_fields=("project_id", "kind", "measured_value"),
 )
 
-INSPECTION = seated(
+INSPECTION = declarations.seated(
     "engineering",
     name="inspection",
     fields=(
-        ref("site_id", "site"),
-        ref("inspector_id", "staff"),
-        enum("kind", ("handover", "annual", "post_fault", "warranty", "safety")),
-        day("inspected_on"),
-        bp("soiling_loss_bp"),
-        integer("hotspots_found", minimum=0),
-        text("findings", required=False),
+        declarations.ref("site_id", "site"),
+        declarations.ref("inspector_id", "staff"),
+        declarations.enum("kind", ("handover", "annual", "post_fault", "warranty", "safety")),
+        declarations.day("inspected_on"),
+        declarations.bp("soiling_loss_bp"),
+        declarations.integer("hotspots_found", minimum=0),
+        declarations.text("findings", required=False),
     ),
     states=("scheduled", "complete", "actions_raised", "closed", "cancelled"),
     transitions={

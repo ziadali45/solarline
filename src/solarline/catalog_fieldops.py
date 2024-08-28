@@ -7,21 +7,21 @@ so the recovered energy can be priced against the visit cost.
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, day, enum, integer, ref, seated
+from solarline import declarations
 
-CLEANING_VISIT = seated(
+CLEANING_VISIT = declarations.seated(
     "ops",
     name="cleaning_visit",
     fields=(
-        ref("site_id", "site"),
-        ref("crew_id", "crew", required=False),
-        day("scheduled_on"),
-        day("completed_on", required=False),
-        enum("method", ("water", "dry", "robotic")),
-        integer("water_litres", minimum=0),
-        integer("soiling_before_bp", minimum=0, maximum=10000),
-        integer("soiling_after_bp", minimum=0, maximum=10000, required=False),
-        cents("cost_cents"),
+        declarations.ref("site_id", "site"),
+        declarations.ref("crew_id", "crew", required=False),
+        declarations.day("scheduled_on"),
+        declarations.day("completed_on", required=False),
+        declarations.enum("method", ("water", "dry", "robotic")),
+        declarations.integer("water_litres", minimum=0),
+        declarations.integer("soiling_before_bp", minimum=0, maximum=10000),
+        declarations.integer("soiling_after_bp", minimum=0, maximum=10000, required=False),
+        declarations.cents("cost_cents"),
     ),
     states=("scheduled", "in_progress", "completed", "verified", "cancelled"),
     transitions={
@@ -35,16 +35,16 @@ CLEANING_VISIT = seated(
     summary_fields=("site_id", "scheduled_on", "method", "cost_cents"),
 )
 
-VEGETATION_SURVEY = Entity(
+VEGETATION_SURVEY = declarations.Entity(
     name="vegetation_survey",
     fields=(
-        ref("site_id", "site"),
-        ref("surveyor_id", "staff"),
-        day("surveyed_on"),
-        integer("max_height_mm", minimum=0),
-        integer("shading_loss_bp", minimum=0, maximum=10000),
-        enum("action", ("none", "monitor", "trim", "remove")),
-        day("next_survey_on"),
+        declarations.ref("site_id", "site"),
+        declarations.ref("surveyor_id", "staff"),
+        declarations.day("surveyed_on"),
+        declarations.integer("max_height_mm", minimum=0),
+        declarations.integer("shading_loss_bp", minimum=0, maximum=10000),
+        declarations.enum("action", ("none", "monitor", "trim", "remove")),
+        declarations.day("next_survey_on"),
     ),
     states=("draft", "issued", "action_open", "closed", "cancelled"),
     transitions={
