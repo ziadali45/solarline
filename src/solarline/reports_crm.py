@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def pipeline_book(store: Store, as_of: str) -> Book:
+def pipeline_book(store: store.Store, as_of: str) -> Book:
     """Open pipeline by state with probability-weighted value.
 
     Weighted value truncates per opportunity toward zero, the same
@@ -59,7 +58,7 @@ def pipeline_book(store: Store, as_of: str) -> Book:
     }
 
 
-def lead_funnel_book(store: Store, as_of: str) -> Book:
+def lead_funnel_book(store: store.Store, as_of: str) -> Book:
     """Leads by source and state, conversion and stale next actions."""
     day = validation.parse_date("as_of", as_of)
     by_source = store.query(
@@ -97,7 +96,7 @@ def lead_funnel_book(store: Store, as_of: str) -> Book:
     }
 
 
-def campaign_book(store: Store, as_of: str) -> Book:
+def campaign_book(store: store.Store, as_of: str) -> Book:
     """Campaign budget burn against target, spend never above budget."""
     day = validation.parse_date("as_of", as_of)
     campaigns = store.query(
@@ -131,7 +130,7 @@ def campaign_book(store: Store, as_of: str) -> Book:
     }
 
 
-def activity_book(store: Store, as_of: str) -> Book:
+def activity_book(store: store.Store, as_of: str) -> Book:
     """Planned sales activities due, overdue and completed by kind."""
     day = validation.parse_date("as_of", as_of)
     by_kind = store.query(

@@ -9,12 +9,11 @@ the same boundary.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 
-def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str) -> Row:
+def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str) -> store.Row:
     """Qualify a lead whose score meets the stated threshold.
 
     A lead below the threshold is refused with its score, never
@@ -44,7 +43,7 @@ def convert_lead(
     probability_bp: int,
     expected_close_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Convert a qualified lead into a customer opportunity atomically.
 
     The customer is created as a prospect when it does not exist
@@ -98,7 +97,7 @@ def convert_lead(
 
 def complete_activity(
     engine: Engine, activity_id: str, completed_on: str, outcome: str, actor: str
-) -> Row:
+) -> store.Row:
     """Complete a planned sales activity with its outcome recorded."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.write")
@@ -120,7 +119,7 @@ def complete_activity(
         return engine.transition("sales_activity", activity_id, "done", actor)
 
 
-def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> Row:
+def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> store.Row:
     """Win a negotiating opportunity and activate its customer."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -139,7 +138,9 @@ def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> Row:
         return engine.transition("opportunity", opportunity_id, "won", actor)
 
 
-def record_campaign_spend(engine: Engine, campaign_id: str, amount_cents: int, actor: str) -> Row:
+def record_campaign_spend(
+    engine: Engine, campaign_id: str, amount_cents: int, actor: str
+) -> store.Row:
     """Add spend to a running campaign, refusing past its budget."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.write")

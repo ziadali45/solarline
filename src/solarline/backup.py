@@ -13,8 +13,7 @@ import shutil
 import sqlite3
 from pathlib import Path
 
-from solarline import audit, errors, permissions
-from solarline.store import Store
+from solarline import audit, errors, permissions, store
 
 
 def _integrity_ok(path: Path) -> bool:
@@ -29,7 +28,7 @@ def _integrity_ok(path: Path) -> bool:
         return False
 
 
-def create_backup(store: Store, destination: str, actor: str) -> dict[str, object]:
+def create_backup(store: store.Store, destination: str, actor: str) -> dict[str, object]:
     actor = audit.require_actor(actor)
     permissions.authorize(store, actor, "staff.manage")
     dest = Path(destination)
@@ -47,7 +46,7 @@ def create_backup(store: Store, destination: str, actor: str) -> dict[str, objec
     return {"path": str(dest), "bytes": dest.stat().st_size}
 
 
-def restore_backup(store: Store, source: str, actor: str) -> dict[str, object]:
+def restore_backup(store: store.Store, source: str, actor: str) -> dict[str, object]:
     actor = audit.require_actor(actor)
     src = Path(source)
     if not src.exists():
@@ -69,7 +68,7 @@ def restore_backup(store: Store, source: str, actor: str) -> dict[str, object]:
     for suffix in ("-wal", "-shm"):
         Path(str(destination) + suffix).unlink(missing_ok=True)
     os.replace(staging, destination)
-    reopened = Store(destination)
+    reopened = store.Store(destination)
     try:
         with reopened.transaction():
             audit.record(reopened, actor, "backup", src.name, "restore", {"path": str(src)})

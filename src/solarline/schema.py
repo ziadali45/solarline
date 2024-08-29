@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from solarline import errors
+from solarline import errors, store
 from solarline.migrations import MIGRATIONS, Migration
-from solarline.store import Store
 
 __all__ = ["MIGRATIONS", "Migration", "latest_version", "migrate", "schema_version"]
 
 
-def schema_version(store: Store) -> int:
+def schema_version(store: store.Store) -> int:
     row = store.query_one("PRAGMA user_version")
     return int(row["user_version"]) if row else 0
 
@@ -20,7 +19,7 @@ def check_contiguous(migrations: list[Migration]) -> None:
         raise errors.InputError("bad_schema", f"migration versions not contiguous: {versions}")
 
 
-def migrate(store: Store) -> int:
+def migrate(store: store.Store) -> int:
     """Apply pending migrations in one transaction; return new version."""
     check_contiguous(MIGRATIONS)
     current = schema_version(store)

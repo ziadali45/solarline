@@ -7,12 +7,11 @@ a failure anywhere leaves no partial workflow behind.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.electrical_math import cold_voc_mv, dc_ac_ratio_bp
 from solarline.engine import Engine
 from solarline.finance_math import quote_total_cents
 from solarline.reliability_math import next_due_date
-from solarline.store import Row
 from solarline.yield_math import performance_ratio_bp
 
 
@@ -24,7 +23,7 @@ def accept_quote_to_project(
     planned_start: str,
     planned_finish: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Accept a sent quote and open its installation project atomically."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -58,7 +57,7 @@ def generate_milestones(
     project_id: str,
     shares: list[tuple[str, int, str, str]],
     actor: str,
-) -> list[Row]:
+) -> list[store.Row]:
     """Create payment milestones whose shares sum to exactly 100 percent.
 
     ``shares`` is (label, share_bp, due_on, trigger) per milestone.
@@ -73,7 +72,7 @@ def generate_milestones(
             "milestone_shares_exceed",
             f"shares sum to {total_share} bp, must be exactly 10000",
         )
-    created: list[Row] = []
+    created: list[store.Row] = []
     with engine.store.transaction():
         project = engine.store.fetch_required("project", project_id)
         budget = int(project["budget_cents"])
@@ -102,13 +101,15 @@ def generate_milestones(
     return created
 
 
-def schedule_maintenance_visits(engine: Engine, plan_id: str, count: int, actor: str) -> list[Row]:
+def schedule_maintenance_visits(
+    engine: Engine, plan_id: str, count: int, actor: str
+) -> list[store.Row]:
     """Book the next ``count`` visits from a plan's interval and due date."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     if count < 1 or count > 24:
         raise errors.RefusalError("bad_value", "count must be between 1 and 24")
-    created: list[Row] = []
+    created: list[store.Row] = []
     with engine.store.transaction():
         plan = engine.store.fetch_required("maintenance_plan", plan_id)
         if plan["state"] != "active":
@@ -130,7 +131,7 @@ def schedule_maintenance_visits(engine: Engine, plan_id: str, count: int, actor:
 
 def raise_fault_from_alert(
     engine: Engine, alert_id: str, ticket_id: str, due_on: str, actor: str
-) -> Row:
+) -> store.Row:
     """Escalate a monitoring alert into a fault ticket, linked both ways."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -168,7 +169,7 @@ def raise_fault_from_alert(
     return ticket
 
 
-def check_string_layout(engine: Engine, layout_id: str, actor: str) -> Row:
+def check_string_layout(engine: Engine, layout_id: str, actor: str) -> store.Row:
     """Verify a string layout against cold Voc and inverter limits.
 
     The layout moves draft -> checked only when cold open-circuit
@@ -214,7 +215,7 @@ def invoice_milestone(
     issued_on: str,
     due_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Raise an invoice for a reached milestone and mark it invoiced."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
@@ -259,7 +260,7 @@ def record_payment(
     received_on: str,
     method: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Record a cleared payment and settle the invoice state from cover."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
@@ -362,11 +363,11 @@ def assess_performance(
         }
 
 
-def overdue_invoices(engine: Engine, as_of: str, actor: str) -> list[Row]:
+def overdue_invoices(engine: Engine, as_of: str, actor: str) -> list[store.Row]:
     """Move issued/part-paid invoices past due date to overdue, audited."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
-    moved: list[Row] = []
+    moved: list[store.Row] = []
     with engine.store.transaction():
         rows = engine.store.query(
             "SELECT id FROM invoice WHERE state IN ('issued', 'part_paid') "
@@ -378,11 +379,11 @@ def overdue_invoices(engine: Engine, as_of: str, actor: str) -> list[Row]:
     return moved
 
 
-def expire_warranties(engine: Engine, as_of: str, actor: str) -> list[Row]:
+def expire_warranties(engine: Engine, as_of: str, actor: str) -> list[store.Row]:
     """Expire active warranties and approved permits past their dates."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    moved: list[Row] = []
+    moved: list[store.Row] = []
     with engine.store.transaction():
         warranties = engine.store.query(
             "SELECT id FROM warranty WHERE state = 'active' AND expires_on < ?",

@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 
-def close_incident(engine: Engine, incident_id: str, actor: str) -> Row:
+def close_incident(engine: Engine, incident_id: str, actor: str) -> store.Row:
     """Close an incident only once its actions are complete.
 
     An incident still reported or investigating cannot skip straight

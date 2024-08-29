@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def dispatch_book(store: Store, as_of: str) -> Book:
+def dispatch_book(store: store.Store, as_of: str) -> Book:
     """Executed dispatch by direction with revenue and success rate."""
     day = validation.parse_date("as_of", as_of)
     by_direction = store.query(

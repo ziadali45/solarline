@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
 from solarline.finance_math import quote_total_cents
-from solarline.store import Row
 
 
 def build_quote(
@@ -22,7 +21,7 @@ def build_quote(
     tax_bp: int,
     valid_until: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Price a system from catalogue equipment into a draft quote.
 
     Lines are created from catalogue unit prices, capacity derives

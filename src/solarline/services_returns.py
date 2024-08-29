@@ -7,19 +7,18 @@ three records can never disagree about whether a claim is open.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 
-def _fetch(engine: Engine, entity: str, record_id: str) -> Row:
+def _fetch(engine: Engine, entity: str, record_id: str) -> store.Row:
     row = engine.store.fetch(entity, record_id)
     if row is None:
         raise errors.not_found(entity, record_id)
     return row
 
 
-def approve_rma(engine: Engine, rma_id: str, assessment_id: str, actor: str) -> Row:
+def approve_rma(engine: Engine, rma_id: str, assessment_id: str, actor: str) -> store.Row:
     """Approve a raised RMA against an issued covered assessment.
 
     The warranty moves to claim_open in the same transaction; a
@@ -63,7 +62,7 @@ def ship_rma(
     expected_on: str,
     freight_cents: int,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Book the outbound shipment and move the RMA to shipped atomically."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -91,7 +90,7 @@ def ship_rma(
         return shipment
 
 
-def settle_assessment(engine: Engine, assessment_id: str, actor: str) -> Row:
+def settle_assessment(engine: Engine, assessment_id: str, actor: str) -> store.Row:
     """Settle an issued assessment and close its RMA when replaced.
 
     A covered claim settles only once the replacement landed (RMA

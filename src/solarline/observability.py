@@ -9,8 +9,7 @@ from typing import Any
 import sentry_sdk
 import structlog
 
-from solarline import __version__, schema, secrets
-from solarline.store import Store
+from solarline import __version__, schema, secrets, store
 
 log = structlog.get_logger("solarline")
 _configured = False
@@ -35,7 +34,7 @@ def configure() -> None:
         sentry_sdk.init(dsn=dsn, release=f"solarline@{__version__}")
 
 
-def health(store: Store) -> dict[str, Any]:
+def health(store: store.Store) -> dict[str, Any]:
     """Health answer that survives a broken log sink."""
     version = schema.schema_version(store)
     result: dict[str, Any] = {
@@ -49,7 +48,7 @@ def health(store: Store) -> dict[str, Any]:
     return result
 
 
-def metrics(store: Store, catalog: Any) -> dict[str, Any]:
+def metrics(store: store.Store, catalog: Any) -> dict[str, Any]:
     """Operational gauges: schema, record counts and open work.
 
     Counts come from aggregate queries only. A figure with no
