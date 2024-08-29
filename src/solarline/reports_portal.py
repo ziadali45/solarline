@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def portal_book(store: Store, as_of: str) -> Book:
+def portal_book(store: store.Store, as_of: str) -> Book:
     """Portal access by scope and exports by kind at the as-of date."""
     day = validation.parse_date("as_of", as_of)
     access = store.query(

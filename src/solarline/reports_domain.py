@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def contract_book(store: Store, as_of: str) -> Book:
+def contract_book(store: store.Store, as_of: str) -> Book:
     """Service contract exposure: fees, tiers, credits and renewals due."""
     day = validation.parse_date("as_of", as_of)
     tiers = store.query(
@@ -46,7 +45,7 @@ def contract_book(store: Store, as_of: str) -> Book:
     }
 
 
-def procurement_book(store: Store, as_of: str) -> Book:
+def procurement_book(store: store.Store, as_of: str) -> Book:
     """Open purchase orders, supplier exposure and receipt quality."""
     day = validation.parse_date("as_of", as_of)
     suppliers = store.query(
@@ -86,7 +85,7 @@ def procurement_book(store: Store, as_of: str) -> Book:
     }
 
 
-def safety_book(store: Store, as_of: str) -> Book:
+def safety_book(store: store.Store, as_of: str) -> Book:
     """Open incidents, expiring training and overdue PPE inspections."""
     day = validation.parse_date("as_of", as_of)
     incidents = store.query(

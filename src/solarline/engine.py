@@ -11,11 +11,10 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from solarline import audit, declarations, errors, permissions, validation
+from solarline import audit, declarations, errors, permissions, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
-from solarline.store import Row, Store
 
-Hook = Callable[[Store, declarations.Entity, Row, str], None]
+Hook = Callable[[store.Store, declarations.Entity, store.Row, str], None]
 
 _PARSERS: dict[str, Callable[[str, str], Any]] = {
     "text": validation.parse_text,
@@ -103,7 +102,7 @@ class Engine:
     """Record operations bound to one store and catalog."""
 
     def __init__(
-        self, store: Store, catalog: Catalog, config: DomainConfig = DEFAULT_CONFIG
+        self, store: store.Store, catalog: Catalog, config: DomainConfig = DEFAULT_CONFIG
     ) -> None:
         self.store = store
         self.catalog = catalog
@@ -139,7 +138,9 @@ class Engine:
                     f"{entity.name} {field.name} already used by {clash['id']}",
                 )
 
-    def create(self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str) -> Row:
+    def create(
+        self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str
+    ) -> store.Row:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.create_permission)
@@ -151,7 +152,7 @@ class Engine:
             self._check_refs(entity, values)
             self._check_unique(entity, values, exclude_id=None)
             stamp = audit.now_iso()
-            row: Row = {
+            row: store.Row = {
                 "id": record_id,
                 "state": entity.initial_state,
                 **{f.name: values.get(f.name) for f in entity.fields},
@@ -167,7 +168,9 @@ class Engine:
             )
         return self.show(entity_name, record_id, actor)
 
-    def update(self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str) -> Row:
+    def update(
+        self, entity_name: str, record_id: str, raw: Mapping[str, str], actor: str
+    ) -> store.Row:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.update_permission)
@@ -192,7 +195,7 @@ class Engine:
             audit.record(self.store, actor, entity.name, record_id, "update", changed)
         return self.show(entity_name, record_id, actor)
 
-    def transition(self, entity_name: str, record_id: str, target: str, actor: str) -> Row:
+    def transition(self, entity_name: str, record_id: str, target: str, actor: str) -> store.Row:
         entity = self.catalog.get(entity_name)
         actor = audit.require_actor(actor)
         permissions.authorize(self.store, actor, entity.manage_permission)
@@ -221,7 +224,7 @@ class Engine:
             )
         return self.show(entity_name, record_id, actor)
 
-    def show(self, entity_name: str, record_id: str, actor: str | None) -> Row:
+    def show(self, entity_name: str, record_id: str, actor: str | None) -> store.Row:
         entity = self.catalog.get(entity_name)
         permissions.authorize_read(self.store, actor)
         return self.store.fetch_required(entity.table, record_id)
@@ -233,7 +236,7 @@ class Engine:
         state: str | None = None,
         limit: int = 100,
         offset: int = 0,
-    ) -> list[Row]:
+    ) -> list[store.Row]:
         entity = self.catalog.get(entity_name)
         permissions.authorize_read(self.store, actor)
         if state is not None and state not in entity.states:

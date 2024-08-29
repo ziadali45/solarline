@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def charging_book(store: Store, as_of: str) -> Book:
+def charging_book(store: store.Store, as_of: str) -> Book:
     """Charge points by state with session energy and billed revenue."""
     day = validation.parse_date("as_of", as_of)
     points = store.query(
@@ -50,7 +49,7 @@ def charging_book(store: Store, as_of: str) -> Book:
     }
 
 
-def roaming_book(store: Store, as_of: str) -> Book:
+def roaming_book(store: store.Store, as_of: str) -> Book:
     """Roaming partners with live tariffs and fee exposure."""
     day = validation.parse_date("as_of", as_of)
     partners = store.query(
