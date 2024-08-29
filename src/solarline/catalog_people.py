@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from solarline import declarations, errors
+from solarline import declarations, errors, store
 from solarline.engine import Catalog
-from solarline.store import Row, Store
 
 STAFF = declarations.Entity(
     name="staff",
@@ -86,7 +85,7 @@ SITE = declarations.Entity(
 
 
 def _first_staff_must_be_admin(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     """Bootstrap rule: the registry locks on an admin, never a viewer."""
     if store.count_rows("staff") == 0 and row["role"] != "admin":

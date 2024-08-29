@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 
 def complete_cleaning(
     engine: Engine, visit_id: str, completed_on: str, soiling_after_bp: int, actor: str
-) -> Row:
+) -> store.Row:
     """Complete a cleaning visit with its measured soiling recovery.
 
     The after measure must not exceed the before measure: a visit that
@@ -41,7 +40,7 @@ def complete_cleaning(
 
 def open_vegetation_action(
     engine: Engine, survey_id: str, task_id: str, due_on: str, actor: str
-) -> Row:
+) -> store.Row:
     """Open the follow-up task an issued vegetation survey calls for."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")

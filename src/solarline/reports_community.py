@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def community_book(store: Store, as_of: str) -> Book:
+def community_book(store: store.Store, as_of: str) -> Book:
     """Communities with active members, shares and allocation cover."""
     day = validation.parse_date("as_of", as_of)
     communities = store.query(
@@ -41,7 +40,7 @@ def community_book(store: Store, as_of: str) -> Book:
     }
 
 
-def allocation_book(store: Store, as_of: str) -> Book:
+def allocation_book(store: store.Store, as_of: str) -> Book:
     """Allocation periods with generated, allocated and billed energy."""
     day = validation.parse_date("as_of", as_of)
     periods = store.query(

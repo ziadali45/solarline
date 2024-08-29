@@ -9,12 +9,11 @@ committed, with the measured figure recorded either way.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 
-def activate_plan(engine: Engine, plan_id: str, actor: str) -> Row:
+def activate_plan(engine: Engine, plan_id: str, actor: str) -> store.Row:
     """Activate a draft plan, superseding the customer's active plan.
 
     The plan must carry at least one active priced period; a plan
@@ -43,7 +42,7 @@ def activate_plan(engine: Engine, plan_id: str, actor: str) -> Row:
         return engine.transition("tariff_plan", plan_id, "active", actor)
 
 
-def issue_run(engine: Engine, run_id: str, actor: str) -> Row:
+def issue_run(engine: Engine, run_id: str, actor: str) -> store.Row:
     """Issue a draft optimisation run that beats its baseline."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "engineering.manage")
@@ -70,7 +69,7 @@ def commit_saving(
     confidence_bp: int,
     committed_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Commit to a saving figure against an issued or accepted run.
 
     The committed figure may not exceed the run's modelled saving:
@@ -112,7 +111,7 @@ def measure_commitment(
     measured_saving_cents: int,
     measured_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Record the measured saving and judge the commitment met/missed."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")

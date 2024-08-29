@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def fieldops_book(store: Store, as_of: str) -> Book:
+def fieldops_book(store: store.Store, as_of: str) -> Book:
     """Cleaning visits by state with measured recovery, surveys due."""
     day = validation.parse_date("as_of", as_of)
     cleaning = store.aggregate(

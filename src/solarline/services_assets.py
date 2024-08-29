@@ -9,12 +9,11 @@ issued valuation for the same asset, never leaving two live.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 
-def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> Row:
+def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> store.Row:
     """Complete an in-transit transfer and move the asset's site."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -55,7 +54,7 @@ def complete_transfer(engine: Engine, transfer_id: str, actor: str) -> Row:
         return engine.transition("asset_transfer", transfer_id, "completed", actor)
 
 
-def complete_retirement(engine: Engine, retirement_id: str, actor: str) -> Row:
+def complete_retirement(engine: Engine, retirement_id: str, actor: str) -> store.Row:
     """Complete an approved retirement and remove the asset."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -76,7 +75,7 @@ def complete_retirement(engine: Engine, retirement_id: str, actor: str) -> Row:
         return engine.transition("asset_retirement", retirement_id, "completed", actor)
 
 
-def issue_valuation(engine: Engine, valuation_id: str, actor: str) -> Row:
+def issue_valuation(engine: Engine, valuation_id: str, actor: str) -> store.Row:
     """Issue a draft valuation, superseding the previous issued one."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
@@ -96,7 +95,9 @@ def issue_valuation(engine: Engine, valuation_id: str, actor: str) -> Row:
         return engine.transition("asset_valuation", valuation_id, "issued", actor)
 
 
-def replace_component(engine: Engine, component_id: str, replacement_id: str, actor: str) -> Row:
+def replace_component(
+    engine: Engine, component_id: str, replacement_id: str, actor: str
+) -> store.Row:
     """Replace a failed or degraded component with a new record.
 
     The replacement inherits asset, kind and expected life from the

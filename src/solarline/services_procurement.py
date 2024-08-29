@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions
+from solarline import audit, errors, permissions, store
 from solarline.engine import Engine
-from solarline.store import Row
 
 
 def receive_goods(
@@ -15,7 +14,7 @@ def receive_goods(
     units_received: int,
     units_rejected: int,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Record a verified receipt and advance the order state.
 
     The order moves to part_received while ordered units remain

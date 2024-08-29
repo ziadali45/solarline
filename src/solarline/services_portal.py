@@ -10,9 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 
-from solarline import audit, errors, permissions, validation
+from solarline import audit, errors, permissions, store, validation
 from solarline.engine import Engine
-from solarline.store import Row
 
 # Export queries are scoped to the requesting customer (and site when
 # given): one customer's export never contains another's record ids.
@@ -50,7 +49,7 @@ def generate_export(
     period_end: str,
     generated_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Generate a portal export artefact over a stated period.
 
     Generation requires an active portal access for the customer;

@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import errors, validation
+from solarline import errors, store, validation
 from solarline.reliability_math import age_days, ageing_bucket
-from solarline.store import Store
 
 Book = dict[str, Any]
 
 
-def crew_book(store: Store, as_of: str) -> Book:
+def crew_book(store: store.Store, as_of: str) -> Book:
     """Crew capacity and booked assignment load at the as-of date."""
     day = validation.parse_date("as_of", as_of)
     crews = store.query(
@@ -34,7 +33,7 @@ def crew_book(store: Store, as_of: str) -> Book:
     }
 
 
-def project_book(store: Store, as_of: str) -> Book:
+def project_book(store: store.Store, as_of: str) -> Book:
     """Project pipeline: capacity, budget and progress by state."""
     day = validation.parse_date("as_of", as_of)
     by_state = store.query(
@@ -56,7 +55,7 @@ def project_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_state": by_state, "overdue_projects": overdue}
 
 
-def billing_book(store: Store, as_of: str) -> Book:
+def billing_book(store: store.Store, as_of: str) -> Book:
     """Receivables: invoiced, received and overdue by customer kind."""
     day = validation.parse_date("as_of", as_of)
     by_kind = store.query(
@@ -85,7 +84,7 @@ def billing_book(store: Store, as_of: str) -> Book:
     }
 
 
-def metering_book(store: Store, as_of: str) -> Book:
+def metering_book(store: store.Store, as_of: str) -> Book:
     """Metered energy by channel and quality at the as-of date."""
     day = validation.parse_date("as_of", as_of)
     channels = store.query(
@@ -107,7 +106,7 @@ def metering_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_channel_quality": channels, "telemetry_imports": imports}
 
 
-def quote_book(store: Store, as_of: str) -> Book:
+def quote_book(store: store.Store, as_of: str) -> Book:
     """Quote pipeline: counts and value by state, win rate unknown-safe."""
     day = validation.parse_date("as_of", as_of)
     by_state = store.query(
@@ -135,7 +134,7 @@ def quote_book(store: Store, as_of: str) -> Book:
     }
 
 
-def maintenance_due_book(store: Store, as_of: str) -> Book:
+def maintenance_due_book(store: store.Store, as_of: str) -> Book:
     """Maintenance plans due within thirty days of the as-of date."""
     day = validation.parse_date("as_of", as_of)
     due = store.query(
@@ -154,7 +153,7 @@ def maintenance_due_book(store: Store, as_of: str) -> Book:
     }
 
 
-def fault_age_book(store: Store, as_of: str) -> Book:
+def fault_age_book(store: store.Store, as_of: str) -> Book:
     """Open faults by severity with oldest age in days."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -168,7 +167,7 @@ def fault_age_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_severity": rows}
 
 
-def supplier_book(store: Store, as_of: str) -> Book:
+def supplier_book(store: store.Store, as_of: str) -> Book:
     """Supplier exposure: approved credit and open order value."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -190,7 +189,7 @@ def supplier_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "suppliers": rows}
 
 
-def contract_expiry_book(store: Store, as_of: str) -> Book:
+def contract_expiry_book(store: store.Store, as_of: str) -> Book:
     """Active contracts expiring within ninety days, fee at risk."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -207,7 +206,7 @@ def contract_expiry_book(store: Store, as_of: str) -> Book:
     }
 
 
-def training_book(store: Store, as_of: str) -> Book:
+def training_book(store: store.Store, as_of: str) -> Book:
     """Training currency by course: verified, expiring and expired."""
     day = validation.parse_date("as_of", as_of)
     by_course = store.query(
@@ -223,7 +222,7 @@ def training_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_course_state": by_course, "expiring": expiring}
 
 
-def incident_book(store: Store, as_of: str) -> Book:
+def incident_book(store: store.Store, as_of: str) -> Book:
     """Incident load by kind and severity, open and closed."""
     day = validation.parse_date("as_of", as_of)
     by_kind = store.query(
@@ -243,7 +242,7 @@ def incident_book(store: Store, as_of: str) -> Book:
     }
 
 
-def alert_book(store: Store, as_of: str) -> Book:
+def alert_book(store: store.Store, as_of: str) -> Book:
     """Monitoring alerts by kind and state with lost yield."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -257,7 +256,7 @@ def alert_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_kind_state": rows, "open_alerts": int(open_rows.get("n") or 0)}
 
 
-def document_book(store: Store, as_of: str) -> Book:
+def document_book(store: store.Store, as_of: str) -> Book:
     """Documents by kind and state, with filed count."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -268,7 +267,7 @@ def document_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_kind_state": rows, "filed": int(filed.get("n") or 0)}
 
 
-def task_book(store: Store, as_of: str) -> Book:
+def task_book(store: store.Store, as_of: str) -> Book:
     """Open tasks by priority with overdue count."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -283,7 +282,7 @@ def task_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_priority_state": rows, "overdue": int(overdue.get("n") or 0)}
 
 
-def permit_book(store: Store, as_of: str) -> Book:
+def permit_book(store: store.Store, as_of: str) -> Book:
     """Permits by kind and state with expiring approved count."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -300,7 +299,7 @@ def permit_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_kind_state": rows, "expiring": int(expiring.get("n") or 0)}
 
 
-def customer_book(store: Store, as_of: str) -> Book:
+def customer_book(store: store.Store, as_of: str) -> Book:
     """Customers by kind and state with credit exposure."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -312,7 +311,7 @@ def customer_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_kind_state": rows, "sites": int(sites.get("n") or 0)}
 
 
-def staff_book(store: Store, as_of: str) -> Book:
+def staff_book(store: store.Store, as_of: str) -> Book:
     """Staff by role and state, with verified training holders."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -346,14 +345,14 @@ _CATALOG_QUERIES = {
 }
 
 
-def catalog_book(store: Store, as_of: str) -> Book:
+def catalog_book(store: store.Store, as_of: str) -> Book:
     """Equipment catalog: listed models by family with price span."""
     day = validation.parse_date("as_of", as_of)
     families = {label: store.aggregate(sql) for label, sql in _CATALOG_QUERIES.items()}
     return {"as_of": day, "families": families}
 
 
-def ageing_book(store: Store, as_of: str) -> Book:
+def ageing_book(store: store.Store, as_of: str) -> Book:
     """Open invoice totals by ageing bucket at the as-of date."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -368,7 +367,7 @@ def ageing_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "buckets": buckets}
 
 
-def export_book(store: Store, export_price_cents_per_kwh: int) -> Book:
+def export_book(store: store.Store, export_price_cents_per_kwh: int) -> Book:
     """Exported energy and its value at a stated feed-in price."""
     if export_price_cents_per_kwh < 0:
         raise errors.InputError("bad_value", "export price must not be negative")
@@ -391,7 +390,7 @@ def export_book(store: Store, export_price_cents_per_kwh: int) -> Book:
     }
 
 
-def maintenance_book(store: Store, as_of: str) -> Book:
+def maintenance_book(store: store.Store, as_of: str) -> Book:
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
@@ -407,7 +406,7 @@ def maintenance_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "plans_by_kind": rows, "visits_by_state": visits}
 
 
-def asset_book(store: Store) -> Book:
+def asset_book(store: store.Store) -> Book:
     rows = store.query(
         """
         SELECT kind, state, COUNT(*) AS assets,
@@ -423,7 +422,7 @@ def asset_book(store: Store) -> Book:
     return {"assets": rows, "open_alerts": alerts}
 
 
-def survey_book(store: Store, as_of: str) -> Book:
+def survey_book(store: store.Store, as_of: str) -> Book:
     """Surveys by structure and state, with shading exposure."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -434,7 +433,7 @@ def survey_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_structure_state": rows}
 
 
-def grid_book(store: Store, as_of: str) -> Book:
+def grid_book(store: store.Store, as_of: str) -> Book:
     """Grid connections by type and state, export capacity total."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
@@ -447,7 +446,7 @@ def grid_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_type_state": rows}
 
 
-def rma_book(store: Store, as_of: str) -> Book:
+def rma_book(store: store.Store, as_of: str) -> Book:
     """Returns by warranty component and state, claim value open."""
     day = validation.parse_date("as_of", as_of)
     rows = store.query(

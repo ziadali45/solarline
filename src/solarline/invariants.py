@@ -6,13 +6,12 @@ writers cannot slip past a check-then-write gap.
 
 from __future__ import annotations
 
-from solarline import declarations, errors
+from solarline import declarations, errors, store
 from solarline.engine import Catalog
-from solarline.store import Row, Store
 
 
 def _safety_permit_needs_assessment(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if not row["risk_assessment_done"]:
         raise errors.RefusalError(
@@ -22,7 +21,7 @@ def _safety_permit_needs_assessment(
 
 
 def _invoice_paid_needs_cover(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     paid = store.aggregate(
         "SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM payment "
@@ -36,7 +35,9 @@ def _invoice_paid_needs_cover(
         )
 
 
-def _stock_never_negative(store: Store, entity: declarations.Entity, row: Row, actor: str) -> None:
+def _stock_never_negative(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
     balance = store.aggregate(
         "SELECT COALESCE(SUM(quantity_delta), 0) AS balance FROM stock_movement "
         "WHERE part_id = ? AND state IN ('recorded', 'verified')",
@@ -49,7 +50,9 @@ def _stock_never_negative(store: Store, entity: declarations.Entity, row: Row, a
         )
 
 
-def _assignment_no_overlap(store: Store, entity: declarations.Entity, row: Row, actor: str) -> None:
+def _assignment_no_overlap(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
     clash = store.query_one(
         "SELECT id FROM assignment WHERE crew_id = ? "
         "AND state IN ('booked', 'on_site') "
@@ -64,7 +67,7 @@ def _assignment_no_overlap(store: Store, entity: declarations.Entity, row: Row, 
 
 
 def _milestone_shares_within_whole(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     total = store.aggregate(
         "SELECT COALESCE(SUM(share_bp), 0) AS shares FROM milestone "
@@ -79,7 +82,7 @@ def _milestone_shares_within_whole(
 
 
 def _project_commissioning_needs_tests(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     failed = store.aggregate(
         "SELECT COUNT(*) AS n FROM commissioning_test "
@@ -98,7 +101,7 @@ def _project_commissioning_needs_tests(
 
 
 def _contract_dates_ordered(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if str(row["ends_on"]) <= str(row["starts_on"]):
         raise errors.RefusalError(
@@ -108,7 +111,7 @@ def _contract_dates_ordered(
 
 
 def _purchase_total_matches_parts(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     expected = int(row["subtotal_cents"]) + int(row["freight_cents"])
     if int(row["total_cents"]) != expected:
@@ -119,7 +122,7 @@ def _purchase_total_matches_parts(
 
 
 def _training_expiry_after_completion(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if str(row["expires_on"]) <= str(row["completed_on"]):
         raise errors.RefusalError(
@@ -129,7 +132,7 @@ def _training_expiry_after_completion(
 
 
 def _renewal_extends_contract(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     contract = store.fetch("service_contract", str(row["contract_id"]))
     if contract is not None and str(row["new_ends_on"]) <= str(contract["ends_on"]):
@@ -140,7 +143,7 @@ def _renewal_extends_contract(
 
 
 def _incident_lost_days_match_severity(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if row["severity"] == "minor" and int(row["lost_days"]) > 0:
         raise errors.RefusalError(
@@ -150,7 +153,7 @@ def _incident_lost_days_match_severity(
 
 
 def _toolbox_attendees_positive(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if int(row["attendees"]) < 1:
         raise errors.RefusalError(
@@ -160,7 +163,7 @@ def _toolbox_attendees_positive(
 
 
 def _goods_receipt_units_positive(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if int(row["units_received"]) + int(row["units_rejected"]) < 1:
         raise errors.RefusalError(
@@ -170,7 +173,7 @@ def _goods_receipt_units_positive(
 
 
 def _sla_credit_period_ordered(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     if str(row["period_end"]) < str(row["period_start"]):
         raise errors.RefusalError(
@@ -180,7 +183,7 @@ def _sla_credit_period_ordered(
 
 
 def _purchase_line_total_matches(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     expected = int(row["quantity"]) * int(row["unit_price_cents"])
     if int(row["line_total_cents"]) != expected:
@@ -191,7 +194,7 @@ def _purchase_line_total_matches(
 
 
 def _quote_line_total_matches(
-    store: Store, entity: declarations.Entity, row: Row, actor: str
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
     expected = int(row["quantity"]) * int(row["unit_price_cents"])
     if int(row["line_total_cents"]) != expected:

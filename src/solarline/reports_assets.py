@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def component_book(store: Store, as_of: str) -> Book:
+def component_book(store: store.Store, as_of: str) -> Book:
     """Components by kind and state, end-of-life exposure by date.
 
     A component is past expected life when installed_on plus its
@@ -51,7 +50,7 @@ def component_book(store: Store, as_of: str) -> Book:
     }
 
 
-def transfer_book(store: Store, as_of: str) -> Book:
+def transfer_book(store: store.Store, as_of: str) -> Book:
     """Transfers by reason and state, transport spend, stuck in transit."""
     day = validation.parse_date("as_of", as_of)
     by_reason = store.query(
@@ -75,7 +74,7 @@ def transfer_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_reason": by_reason, "stuck_in_transit": stuck}
 
 
-def retirement_book(store: Store, as_of: str) -> Book:
+def retirement_book(store: store.Store, as_of: str) -> Book:
     """Retirements by method with net residual after disposal cost."""
     day = validation.parse_date("as_of", as_of)
     by_method = store.query(
@@ -98,7 +97,7 @@ def retirement_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_method": by_method, "pending": pending}
 
 
-def valuation_book(store: Store, as_of: str) -> Book:
+def valuation_book(store: store.Store, as_of: str) -> Book:
     """Issued valuations: book against market, impairment exposure."""
     day = validation.parse_date("as_of", as_of)
     issued = store.query(

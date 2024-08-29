@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from solarline import store
 from solarline.engine import Catalog
 from solarline.reports import Book
 from solarline.schema import latest_version, schema_version
-from solarline.store import Store
 
 
-def integrity(store: Store) -> Book:
+def integrity(store: store.Store) -> Book:
     """SQLite integrity and foreign-key checks, reported not assumed."""
     rows = store.query("PRAGMA integrity_check")
     messages = [str(row.get("integrity_check")) for row in rows]
@@ -20,7 +20,7 @@ def integrity(store: Store) -> Book:
     }
 
 
-def schema_status(store: Store) -> Book:
+def schema_status(store: store.Store) -> Book:
     """Current schema version against the latest migration."""
     current = schema_version(store)
     latest = latest_version()
@@ -31,7 +31,7 @@ def schema_status(store: Store) -> Book:
     }
 
 
-def backlog(store: Store, as_of: str) -> Book:
+def backlog(store: store.Store, as_of: str) -> Book:
     """Open operational backlog counts at the as-of date."""
     queries = {
         "open_faults": (
@@ -114,7 +114,7 @@ def backlog(store: Store, as_of: str) -> Book:
     return result
 
 
-def record_counts(store: Store, catalog: Catalog) -> Book:
+def record_counts(store: store.Store, catalog: Catalog) -> Book:
     """Total records per entity, for capacity and migration checks."""
     counts: dict[str, int] = {}
     for entity in catalog.entities():
@@ -123,7 +123,7 @@ def record_counts(store: Store, catalog: Catalog) -> Book:
     return {"counts": counts, "total": sum(counts.values())}
 
 
-def audit_summary(store: Store) -> Book:
+def audit_summary(store: store.Store) -> Book:
     """Audit trail volume by action and actor, for support calls."""
     by_action = store.query(
         "SELECT action, COUNT(*) AS entries FROM audit_log GROUP BY action ORDER BY action"
@@ -140,7 +140,7 @@ def audit_summary(store: Store) -> Book:
     }
 
 
-def storage_summary(store: Store) -> Book:
+def storage_summary(store: store.Store) -> Book:
     """Database page geometry, reported from SQLite pragmas."""
     page_size = store.query_one("PRAGMA page_size")
     page_count = store.query_one("PRAGMA page_count")
@@ -155,7 +155,7 @@ def storage_summary(store: Store) -> Book:
     }
 
 
-def diagnose(store: Store, catalog: Catalog, as_of: str) -> Book:
+def diagnose(store: store.Store, catalog: Catalog, as_of: str) -> Book:
     """One diagnostic bundle for runbooks and support calls."""
     return {
         "integrity": integrity(store),

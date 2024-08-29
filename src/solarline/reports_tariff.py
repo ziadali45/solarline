@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import validation
-from solarline.store import Store
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def tariff_book(store: Store, as_of: str) -> Book:
+def tariff_book(store: store.Store, as_of: str) -> Book:
     """Active plans with their priced windows and expiry exposure."""
     day = validation.parse_date("as_of", as_of)
     plans = store.query(
@@ -31,7 +30,7 @@ def tariff_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "active_plans": plans, "expired_but_active": expiring}
 
 
-def optimisation_book(store: Store, as_of: str) -> Book:
+def optimisation_book(store: store.Store, as_of: str) -> Book:
     """Modelled savings by strategy from issued and accepted runs."""
     day = validation.parse_date("as_of", as_of)
     by_strategy = store.query(
@@ -69,7 +68,7 @@ def optimisation_book(store: Store, as_of: str) -> Book:
     }
 
 
-def commitment_book(store: Store, as_of: str) -> Book:
+def commitment_book(store: store.Store, as_of: str) -> Book:
     """Savings commitments: promised against measured, hit rate."""
     day = validation.parse_date("as_of", as_of)
     commitments = store.query(

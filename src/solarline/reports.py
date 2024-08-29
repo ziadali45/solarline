@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import errors, validation
+from solarline import errors, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Catalog
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
@@ -50,13 +50,12 @@ from solarline.reports_ops import (
 from solarline.reports_portal import portal_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
-from solarline.store import Row, Store
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
 
 
-def pipeline(store: Store, catalog: Catalog) -> Book:
+def pipeline(store: store.Store, catalog: Catalog) -> Book:
     """Record counts by entity and state across the whole catalog."""
     result: Book = {}
     for entity in catalog.entities():
@@ -65,7 +64,7 @@ def pipeline(store: Store, catalog: Catalog) -> Book:
     return result
 
 
-def quote_conversion(store: Store) -> Book:
+def quote_conversion(store: store.Store) -> Book:
     rows = store.query("SELECT state, COUNT(*) AS n FROM quote GROUP BY state")
     counts = {str(r["state"]): int(r["n"]) for r in rows}
     decided = counts.get("accepted", 0) + counts.get("declined", 0)
@@ -73,7 +72,7 @@ def quote_conversion(store: Store) -> Book:
     return {"by_state": counts, "conversion_bp": rate}
 
 
-def capacity_book(store: Store) -> Book:
+def capacity_book(store: store.Store) -> Book:
     row = store.aggregate(
         "SELECT COALESCE(SUM(capacity_w), 0) AS quoted_w FROM quote WHERE state = 'accepted'"
     )
@@ -94,7 +93,7 @@ def capacity_book(store: Store) -> Book:
     }
 
 
-def performance_book(store: Store) -> Book:
+def performance_book(store: store.Store) -> Book:
     """Generation per site against its issued yield estimate."""
     rows = store.query(
         """
@@ -119,7 +118,7 @@ def performance_book(store: Store) -> Book:
     return {"sites": rows}
 
 
-def fault_book(store: Store, as_of: str) -> Book:
+def fault_book(store: store.Store, as_of: str) -> Book:
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
@@ -135,7 +134,7 @@ def fault_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_severity": rows}
 
 
-def warranty_book(store: Store, as_of: str) -> Book:
+def warranty_book(store: store.Store, as_of: str) -> Book:
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
@@ -150,7 +149,7 @@ def warranty_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_component": rows}
 
 
-def stock_book(store: Store) -> Book:
+def stock_book(store: store.Store) -> Book:
     rows = store.query(
         """
         SELECT p.id AS part_id, p.sku, p.reorder_level,
@@ -167,7 +166,7 @@ def stock_book(store: Store) -> Book:
     return {"parts": rows}
 
 
-def invoice_book(store: Store, as_of: str) -> Book:
+def invoice_book(store: store.Store, as_of: str) -> Book:
     day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
@@ -191,7 +190,7 @@ def invoice_book(store: Store, as_of: str) -> Book:
     }
 
 
-def diary(store: Store, as_of: str) -> Book:
+def diary(store: store.Store, as_of: str) -> Book:
     """Everything due on or before the date, across operational areas."""
     day = validation.parse_date("as_of", as_of)
     sources = [
@@ -292,7 +291,7 @@ def diary(store: Store, as_of: str) -> Book:
             "AND next_action_on <= ?",
         ),
     ]
-    items: list[Row] = []
+    items: list[store.Row] = []
     for entity, sql in sources:
         for row in store.query(sql, (day,)):
             items.append({"entity": entity, **row})
@@ -300,12 +299,12 @@ def diary(store: Store, as_of: str) -> Book:
     return {"as_of": day, "items": items}
 
 
-def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
+def search(store: store.Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
     """Literal substring search over summary fields, one query per entity."""
     if not text.strip():
         raise errors.InputError("bad_value", "search text must not be blank")
     pattern = f"%{validation.escape_like(text.strip())}%"
-    hits: list[Row] = []
+    hits: list[store.Row] = []
     for entity in catalog.entities():
         fields = entity.summary_fields or ("id",)
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
@@ -385,7 +384,7 @@ REPORTS = tuple(_BOOKS)
 
 
 def run_report(
-    store: Store,
+    store: store.Store,
     catalog: Catalog,
     name: str,
     as_of: str,
