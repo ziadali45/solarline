@@ -5,9 +5,8 @@ import stat
 
 import pytest
 
-from solarline import backup, observability
+from solarline import backup, errors, observability
 from solarline.engine import Engine
-from solarline.errors import InputError, PermissionDeniedError, RefusalError
 from solarline.store import Store
 from tests.conftest import create
 
@@ -37,20 +36,20 @@ def test_backup_create_and_restore_round_trip(
 
 
 def test_backup_refuses_live_database(store: Store) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         backup.create_backup(store, str(store.path), "boss")
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         backup.restore_backup(store, str(store.path), "boss")
 
 
 def test_restore_missing_and_corrupt(
     seeded_engine: Engine, store: Store, tmp_path: pathlib.Path
 ) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         backup.restore_backup(store, str(tmp_path / "no.db"), "boss")
     corrupt = tmp_path / "corrupt.db"
     corrupt.write_bytes(b"not a database at all")
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         backup.restore_backup(store, str(corrupt), "boss")
 
 
@@ -67,9 +66,9 @@ def test_viewer_cannot_backup_or_restore(
     )
     dest = tmp_path / "snap.db"
     backup.create_backup(store, str(dest), "boss")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         backup.create_backup(store, str(tmp_path / "v.db"), "vera")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         backup.restore_backup(store, str(dest), "vera")
 
 

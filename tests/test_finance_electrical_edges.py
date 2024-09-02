@@ -3,22 +3,22 @@
 import pytest
 
 from solarline import electrical_math as e
+from solarline import errors
 from solarline import finance_math as f
-from solarline.errors import InputError
 
 
 def test_quote_total_discount_then_tax() -> None:
     assert f.quote_total_cents(1000000, 1000, 2000) == 1080000
     assert f.quote_total_cents(1000000, 0, 0) == 1000000
     assert f.quote_total_cents(0, 1000, 2000) == 0
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         f.quote_total_cents(1000, 10001, 0)
 
 
 def test_line_and_price_per_watt() -> None:
     assert f.line_total_cents(19, 12000) == 228000
     assert f.price_per_watt_cents(1080000, 10000) == 108
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         f.line_total_cents(0, 12000)
 
 
@@ -33,7 +33,7 @@ def test_loan_payment() -> None:
     assert f.loan_payment_cents(120000, 0, 12) == 10000
     payment = f.loan_payment_cents(1000000, 600, 60)
     assert 19000 < payment < 19500
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         f.loan_payment_cents(1000, 600, 0)
 
 
@@ -47,7 +47,7 @@ def test_string_and_cold_voc() -> None:
     assert e.string_voc_mv(49800, 19) == 946200
     assert e.cold_voc_mv(946200, 27, 20) == 997294
     assert e.max_series_panels(1000, 49800) == 20
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         e.cold_voc_mv(946200, 27, -5)
 
 

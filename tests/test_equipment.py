@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import ConflictError, InputError
 from tests.conftest import create, make_admin, make_battery, make_inverter, make_panel
 
 
@@ -22,13 +22,13 @@ def test_catalogue_round_trip(engine: Engine) -> None:
 def test_model_code_unique(engine: Engine) -> None:
     make_admin(engine)
     make_panel(engine)
-    with pytest.raises(ConflictError):
+    with pytest.raises(errors.ConflictError):
         make_panel(engine, "p550b")  # same model_code as the seeded panel
 
 
 def test_efficiency_bp_bounded(engine: Engine) -> None:
     make_admin(engine)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         create(
             engine,
             "panel_model",

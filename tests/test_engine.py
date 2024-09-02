@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import audit
+from solarline import audit, errors
 from solarline.engine import Engine
-from solarline.errors import InputError, PermissionDeniedError, RefusalError
 from solarline.store import Store
 from tests.conftest import create, make_admin, make_panel, make_staff_member, make_task
 
@@ -35,24 +34,24 @@ def test_list_state_filter_and_bounds(seeded_engine: Engine) -> None:
     make_task(seeded_engine, "t2", title="Two", priority="low")
     seeded_engine.transition("task", "t2", "done", "boss")
     assert [r["id"] for r in seeded_engine.list("task", "boss", state="open")] == ["t1"]
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         seeded_engine.list("task", "boss", state="bogus")
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         seeded_engine.list("task", "boss", offset=-1)
 
 
 def test_update_unknown_and_readonly(seeded_engine: Engine) -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         seeded_engine.update("customer", "acme", {"bogus": "x"}, "boss")
     assert caught.value.code == "unknown_field"
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         seeded_engine.update("customer", "acme", {}, "boss")
     row = seeded_engine.update("customer", "acme", {"phone": "555-0100"}, "boss")
     assert row["phone"] == "555-0100"
 
 
 def test_create_missing_required(seeded_engine: Engine) -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         seeded_engine.create("customer", "x1", {"name": "X"}, "boss")
     assert caught.value.code == "missing_field"
 
@@ -77,7 +76,7 @@ def test_seat_enforcement_by_discipline(engine: Engine) -> None:
         role="finance",
         email="fin@example.com",
     )
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         create(
             engine,
             "customer",
@@ -88,12 +87,12 @@ def test_seat_enforcement_by_discipline(engine: Engine) -> None:
             email="a@acme.example",
             credit_limit_cents="0",
         )
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         make_panel(engine, "p1", actor="fin", model_code="H-1")
 
 
 def test_transition_unknown_state(engine: Engine) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         engine.transition("customer", "acme", "bogus", "boss")
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         engine.transition("customer", "acme", "on_hold", "boss")

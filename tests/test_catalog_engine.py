@@ -3,9 +3,9 @@
 import pytest
 
 from solarline import declarations as d
+from solarline import errors
 from solarline.catalog import build_catalog
 from solarline.engine import Catalog, Engine
-from solarline.errors import ConflictError, InputError, RefusalError
 from tests.conftest import create
 
 
@@ -25,13 +25,13 @@ def test_duplicate_registration_refused() -> None:
 
 
 def test_unknown_entity_typed() -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         build_catalog().get("nope")
     assert caught.value.code == "unknown_entity"
 
 
 def test_duplicate_id_conflict(seeded_engine: Engine) -> None:
-    with pytest.raises(ConflictError) as caught:
+    with pytest.raises(errors.ConflictError) as caught:
         create(
             seeded_engine,
             "customer",
@@ -45,7 +45,7 @@ def test_duplicate_id_conflict(seeded_engine: Engine) -> None:
 
 
 def test_unique_field_conflict(seeded_engine: Engine) -> None:
-    with pytest.raises(ConflictError):
+    with pytest.raises(errors.ConflictError):
         create(
             seeded_engine,
             "customer",
@@ -72,17 +72,17 @@ def test_illegal_transition_refused(seeded_engine: Engine) -> None:
         valid_until="2027-01-31",
         finance="cash",
     )
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         seeded_engine.transition("quote", "q1", "accepted", "boss")
     row = seeded_engine.transition("quote", "q1", "sent", "boss")
     assert row["state"] == "sent"
     row = seeded_engine.transition("quote", "q1", "accepted", "boss")
     assert row["state"] == "accepted"
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         seeded_engine.transition("quote", "q1", "sent", "boss")
 
 
 def test_readonly_field_update_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.update("site", "site1", {"customer_id": "globex"}, "boss")
     assert caught.value.code == "readonly_field"
