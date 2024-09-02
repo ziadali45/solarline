@@ -5,15 +5,14 @@ import stat
 
 import pytest
 
-from solarline import schema
-from solarline.errors import InputError
+from solarline import errors, schema
 from solarline.store import Store, check_identifier
 
 
 def test_identifier_allowlist() -> None:
     assert check_identifier("customer") == "customer"
     for bad in ("customer; DROP TABLE x", "a b", "1abc", "", "a-b"):
-        with pytest.raises(InputError):
+        with pytest.raises(errors.InputError):
             check_identifier(bad)
 
 

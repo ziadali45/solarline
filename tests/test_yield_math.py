@@ -2,7 +2,7 @@
 
 import pytest
 
-from solarline.errors import InputError
+from solarline import errors
 from solarline.yield_math import (
     annual_yield_wh,
     apply_loss_bp,
@@ -28,7 +28,7 @@ def test_loss_truncates_never_rounds_up() -> None:
 
 def test_performance_ratio_exact() -> None:
     assert performance_ratio_bp(11610, 12000) == 9675
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         performance_ratio_bp(100, 0)
 
 
@@ -57,5 +57,5 @@ def test_negative_inputs_refused() -> None:
         lambda: degraded_yield_wh(100, 50, 0),
         lambda: panels_needed(100, 0),
     ):
-        with pytest.raises(InputError):
+        with pytest.raises(errors.InputError):
             call()
