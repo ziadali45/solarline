@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import transfer
+from solarline import errors, transfer
 from solarline.engine import Engine
-from solarline.errors import InputError
 from solarline.store import Store
 from tests.conftest import seed_payload
 
@@ -27,14 +26,14 @@ def test_sequence_rolls_back_with_transaction(store: Store) -> None:
 
 
 def test_sequence_refuses_outside_transaction(store: Store) -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         store.next_sequence("probe")
     assert caught.value.code == "bad_value"
     assert caught.value.exit_code == 2
 
 
 def test_sequence_refuses_unsafe_name(store: Store) -> None:
-    with store.transaction(), pytest.raises(InputError) as caught:
+    with store.transaction(), pytest.raises(errors.InputError) as caught:
         store.next_sequence("probe; DROP TABLE staff")
     assert caught.value.code == "bad_identifier"
 

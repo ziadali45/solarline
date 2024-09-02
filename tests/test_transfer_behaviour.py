@@ -5,9 +5,8 @@ import pathlib
 
 import pytest
 
-from solarline import transfer
+from solarline import errors, transfer
 from solarline.engine import Engine
-from solarline.errors import InputError
 
 
 def test_export_shape_and_count(seeded_engine: Engine) -> None:
@@ -75,15 +74,15 @@ def test_file_round_trip(seeded_engine: Engine, tmp_path: pathlib.Path) -> None:
 
 
 def test_read_import_missing_and_bad_json(seeded_engine: Engine, tmp_path: pathlib.Path) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         transfer.read_import(seeded_engine, "customer", str(tmp_path / "no.json"), "boss")
     bad = tmp_path / "bad.json"
     bad.write_text("not json")
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         transfer.read_import(seeded_engine, "customer", str(bad), "boss")
     shape = tmp_path / "shape.json"
     shape.write_text(json.dumps({"nope": 1}))
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         transfer.read_import(seeded_engine, "customer", str(shape), "boss")
 
 

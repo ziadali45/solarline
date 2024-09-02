@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services_procurement
+from solarline import errors, services_procurement
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import RunCli, bootstrap_cli, make_purchase_line
 from tests.test_procurement import make_order
 
@@ -33,13 +32,13 @@ def test_partial_then_full_receipt(seeded_engine: Engine) -> None:
 
 def test_receive_against_draft_refused(seeded_engine: Engine) -> None:
     make_order(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services_procurement.receive_goods(seeded_engine, "po1", "gr1", "2027-02-20", 1, 0, "boss")
 
 
 def test_receive_negative_units_refused(seeded_engine: Engine) -> None:
     _acknowledged(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services_procurement.receive_goods(seeded_engine, "po1", "gr1", "2027-02-20", -1, 0, "boss")
 
 

@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services_contracts
+from solarline import errors, services_contracts
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import RunCli, bootstrap_cli, make_contract_renewal, make_sla_credit
 from tests.test_contracts import make_contract
 
@@ -26,7 +25,7 @@ def test_accept_renewal_extends_contract(seeded_engine: Engine) -> None:
 def test_accept_renewal_twice_refused(seeded_engine: Engine) -> None:
     _renewal(seeded_engine)
     services_contracts.accept_renewal(seeded_engine, "cr1", "boss")
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services_contracts.accept_renewal(seeded_engine, "cr1", "boss")
 
 
@@ -42,7 +41,7 @@ def test_apply_credit_without_shortfall_refused(seeded_engine: Engine) -> None:
     make_contract(seeded_engine)
     make_sla_credit(seeded_engine, "sla1", measured_availability_bp="9950", reason="No shortfall")
     seeded_engine.transition("sla_credit", "sla1", "approved", "boss")
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services_contracts.apply_sla_credit(seeded_engine, "sla1", "boss")
 
 

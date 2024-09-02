@@ -2,7 +2,7 @@
 
 import pytest
 
-from solarline.errors import InputError
+from solarline import errors
 from solarline.reliability_math import (
     age_days,
     ageing_bucket,
@@ -16,7 +16,7 @@ from solarline.reliability_math import (
 
 def test_availability_and_mtbf() -> None:
     assert availability_bp(8600, 8760) == 9817
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         availability_bp(9000, 8760)
     assert mtbf_hours(10000, 4) == 2500
     assert mtbf_hours(10000, 0) is None

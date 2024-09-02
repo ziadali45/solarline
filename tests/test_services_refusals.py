@@ -2,15 +2,14 @@
 
 import pytest
 
-from solarline import services, services_design
+from solarline import errors, services, services_design
 from solarline.engine import Engine
-from solarline.errors import NotFoundError, RefusalError
 from tests.conftest import make_maintenance_plan, make_project, make_quote
 
 
 def test_accept_quote_requires_sent(seeded_engine: Engine) -> None:
     make_quote(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services.accept_quote_to_project(
             seeded_engine,
             "q1",
@@ -25,7 +24,7 @@ def test_accept_quote_requires_sent(seeded_engine: Engine) -> None:
 
 
 def test_accept_missing_quote(seeded_engine: Engine) -> None:
-    with pytest.raises(NotFoundError):
+    with pytest.raises(errors.NotFoundError):
         services.accept_quote_to_project(
             seeded_engine,
             "nope",
@@ -39,7 +38,7 @@ def test_accept_missing_quote(seeded_engine: Engine) -> None:
 
 def test_milestone_shares_must_sum_whole(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services.generate_milestones(
             seeded_engine,
             "pr1",
@@ -69,7 +68,7 @@ def test_milestones_sum_to_budget_exactly(seeded_engine: Engine) -> None:
 def test_schedule_visits_bounds(seeded_engine: Engine) -> None:
     make_maintenance_plan(seeded_engine, "mp1", next_due_on="2027-08-01")
     for bad in (0, 25):
-        with pytest.raises(RefusalError):
+        with pytest.raises(errors.RefusalError):
             services.schedule_maintenance_visits(seeded_engine, "mp1", bad, "boss")
     rows = services.schedule_maintenance_visits(seeded_engine, "mp1", 2, "boss")
     assert len(rows) == 2
@@ -78,7 +77,7 @@ def test_schedule_visits_bounds(seeded_engine: Engine) -> None:
 
 
 def test_build_quote_refuses_bad_inputs(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services_design.build_quote(
             seeded_engine,
             "q1",
@@ -94,7 +93,7 @@ def test_build_quote_refuses_bad_inputs(seeded_engine: Engine) -> None:
             "2027-01-31",
             "boss",
         )
-    with pytest.raises(NotFoundError):
+    with pytest.raises(errors.NotFoundError):
         services_design.build_quote(
             seeded_engine,
             "q1",
