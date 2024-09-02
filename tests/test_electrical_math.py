@@ -2,6 +2,7 @@
 
 import pytest
 
+from solarline import errors
 from solarline.electrical_math import (
     cable_loss_bp,
     clipping_loss_wh,
@@ -12,7 +13,6 @@ from solarline.electrical_math import (
     parallel_isc_ma,
     string_voc_mv,
 )
-from solarline.errors import InputError
 
 
 def test_string_voltage_and_limit() -> None:
@@ -24,7 +24,7 @@ def test_string_voltage_and_limit() -> None:
 def test_cold_voltage_rises() -> None:
     # 27 bp per degree, 20 degrees below rating: +5.4 percent.
     assert cold_voc_mv(49800, 27, 20) == 52489
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         cold_voc_mv(49800, 27, -1)
 
 

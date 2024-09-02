@@ -2,11 +2,11 @@
 
 import pytest
 
+from solarline import errors
 from solarline import fleet_logistics_math as fleet
 from solarline import solar_desalination_math as desal
 from solarline import solar_water_heating_math as water
 from solarline import workforce_scheduling_math as workforce
-from solarline.errors import InputError
 
 
 @pytest.mark.parametrize(
@@ -27,14 +27,14 @@ from solarline.errors import InputError
     ],
 )
 def test_thermal_and_operations_refusals(call: object) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         call()  # type: ignore[operator]
 
 
 def test_refusal_codes_are_stable() -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         water.daily_hot_water_energy_wh(-1, 300)
     assert caught.value.code.startswith("negative_")
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         workforce.backlog_days(10, 0)
     assert caught.value.code.startswith("non_positive_")
