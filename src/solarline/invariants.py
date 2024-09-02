@@ -6,8 +6,7 @@ writers cannot slip past a check-then-write gap.
 
 from __future__ import annotations
 
-from solarline import declarations, errors, store
-from solarline.engine import Catalog
+from solarline import declarations, engine, errors, store
 
 
 def _safety_permit_needs_assessment(
@@ -204,7 +203,7 @@ def _quote_line_total_matches(
         )
 
 
-def register(catalog: Catalog) -> None:
+def register(catalog: engine.Catalog) -> None:
     catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
     catalog.on_transition("project", "handover", _project_commissioning_needs_tests)

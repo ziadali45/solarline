@@ -11,13 +11,12 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
-from solarline import audit, permissions, validation
-from solarline.engine import Engine
+from solarline import audit, engine, permissions, validation
 
 Sweep = dict[str, Any]
 
 
-def _open_task(engine: Engine, task_id: str, title: str, due_on: str, actor: str) -> bool:
+def _open_task(engine: engine.Engine, task_id: str, title: str, due_on: str, actor: str) -> bool:
     if engine.store.fetch("task", task_id) is not None:
         return False
     engine.create(
@@ -29,7 +28,7 @@ def _open_task(engine: Engine, task_id: str, title: str, due_on: str, actor: str
     return True
 
 
-def nurture_stale_leads(engine: Engine, as_of: str, stale_days: int, actor: str) -> Sweep:
+def nurture_stale_leads(engine: engine.Engine, as_of: str, stale_days: int, actor: str) -> Sweep:
     """Move untouched new leads whose next action is long overdue."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -47,7 +46,7 @@ def nurture_stale_leads(engine: Engine, as_of: str, stale_days: int, actor: str)
     return {"as_of": day, "cutoff": cutoff, "nurtured": len(stale)}
 
 
-def escalate_overdue_activities(engine: Engine, as_of: str, actor: str) -> Sweep:
+def escalate_overdue_activities(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Open one escalation task per overdue planned sales activity."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -69,7 +68,7 @@ def escalate_overdue_activities(engine: Engine, as_of: str, actor: str) -> Sweep
     return {"as_of": day, "overdue": len(overdue), "tasks_opened": opened}
 
 
-def expire_tariff_plans(engine: Engine, as_of: str, actor: str) -> Sweep:
+def expire_tariff_plans(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Expire active tariff plans past their validity end."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -85,7 +84,7 @@ def expire_tariff_plans(engine: Engine, as_of: str, actor: str) -> Sweep:
     return {"as_of": day, "expired": len(lapsed)}
 
 
-def flag_components_past_life(engine: Engine, as_of: str, actor: str) -> Sweep:
+def flag_components_past_life(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Open replacement tasks for live components past expected life."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -106,7 +105,7 @@ def flag_components_past_life(engine: Engine, as_of: str, actor: str) -> Sweep:
     return {"as_of": day, "past_life": len(aged), "tasks_opened": opened}
 
 
-def overdue_member_bills(engine: Engine, as_of: str, actor: str) -> Sweep:
+def overdue_member_bills(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Move issued member bills past their due day to overdue.
 
     Idempotent because the sweep selects only issued bills; a second
@@ -125,7 +124,7 @@ def overdue_member_bills(engine: Engine, as_of: str, actor: str) -> Sweep:
     return {"as_of": day, "overdue": len(late)}
 
 
-def expire_charging_tariffs(engine: Engine, as_of: str, actor: str) -> Sweep:
+def expire_charging_tariffs(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Expire active charging tariffs past their validity end."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -141,7 +140,7 @@ def expire_charging_tariffs(engine: Engine, as_of: str, actor: str) -> Sweep:
     return {"as_of": day, "expired": len(lapsed)}
 
 
-def flag_stale_open_sessions(engine: Engine, as_of: str, actor: str) -> Sweep:
+def flag_stale_open_sessions(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Open one task per charging session left open before the date.
 
     A session still open from an earlier day is either a driver who

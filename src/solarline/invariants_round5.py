@@ -8,8 +8,7 @@ site, and a session completes only with energy delivered.
 
 from __future__ import annotations
 
-from solarline import declarations, errors, store
-from solarline.engine import Catalog
+from solarline import declarations, engine, errors, store
 
 
 def _bill_community_matches(
@@ -74,7 +73,7 @@ def _allocation_within_generation(
         )
 
 
-def register(catalog: Catalog) -> None:
+def register(catalog: engine.Catalog) -> None:
     catalog.on_create("member_bill", _bill_community_matches)
     catalog.on_create("community_member", _single_live_membership)
     catalog.on_create("charge_point", _charge_point_code_unique_at_site)

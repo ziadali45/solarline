@@ -12,14 +12,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from solarline import audit, contracts, errors, permissions, validation
-from solarline.engine import Engine
+from solarline import audit, contracts, engine, errors, permissions, validation
 
 EXPORT_CAP = 100_000
 IMPORT_CAP_BYTES = 10_000_000
 
 
-def export_entity(engine: Engine, entity_name: str, actor: str | None) -> dict[str, Any]:
+def export_entity(engine: engine.Engine, entity_name: str, actor: str | None) -> dict[str, Any]:
     entity = engine.catalog.get(entity_name)
     permissions.authorize_read(engine.store, actor)
     total = engine.store.count_rows(entity.table)
@@ -31,14 +30,16 @@ def export_entity(engine: Engine, entity_name: str, actor: str | None) -> dict[s
     return {"entity": entity.name, "count": len(rows), "records": rows}
 
 
-def write_export(engine: Engine, entity_name: str, path: str, actor: str | None) -> dict[str, Any]:
+def write_export(
+    engine: engine.Engine, entity_name: str, path: str, actor: str | None
+) -> dict[str, Any]:
     payload = export_entity(engine, entity_name, actor)
     Path(path).write_text(json.dumps(payload, indent=2, sort_keys=True, default=str))
     return {"entity": entity_name, "count": payload["count"], "path": path}
 
 
 def import_records(
-    engine: Engine,
+    engine: engine.Engine,
     entity_name: str,
     records: list[dict[str, Any]],
     actor: str,
@@ -131,7 +132,7 @@ def import_records(
     return {"entity": entity.name, "run_id": run_id, "imported": imported, "failures": failures}
 
 
-def read_import(engine: Engine, entity_name: str, path: str, actor: str) -> dict[str, Any]:
+def read_import(engine: engine.Engine, entity_name: str, path: str, actor: str) -> dict[str, Any]:
     source = Path(path)
     if not source.exists():
         raise errors.InputError("bad_value", f"import file not found: {path}")

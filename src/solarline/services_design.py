@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 from solarline.finance_math import quote_total_cents
 
 
 def build_quote(
-    engine: Engine,
+    engine: engine.Engine,
     quote_id: str,
     customer_id: str,
     site_id: str,
@@ -101,7 +100,7 @@ def build_quote(
 
 
 def import_telemetry_csv(
-    engine: Engine, site_id: str, import_id: str, text: str, actor: str
+    engine: engine.Engine, site_id: str, import_id: str, text: str, actor: str
 ) -> dict[str, object]:
     """Import daily generation rows: ``date,energy_wh`` per line.
 

@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store
 
 
 def receive_goods(
-    engine: Engine,
+    engine: engine.Engine,
     order_id: str,
     receipt_id: str,
     received_on: str,

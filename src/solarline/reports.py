@@ -9,9 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import errors, store, validation
+from solarline import engine, errors, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
-from solarline.engine import Catalog
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
 from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_community import allocation_book, community_book
@@ -55,7 +54,7 @@ from solarline.yield_math import performance_ratio_bp
 Book = dict[str, Any]
 
 
-def pipeline(store: store.Store, catalog: Catalog) -> Book:
+def pipeline(store: store.Store, catalog: engine.Catalog) -> Book:
     """Record counts by entity and state across the whole catalog."""
     result: Book = {}
     for entity in catalog.entities():
@@ -299,7 +298,7 @@ def diary(store: store.Store, as_of: str) -> Book:
     return {"as_of": day, "items": items}
 
 
-def search(store: store.Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
+def search(store: store.Store, catalog: engine.Catalog, text: str, limit: int = 20) -> Book:
     """Literal substring search over summary fields, one query per entity."""
     if not text.strip():
         raise errors.InputError("bad_value", "search text must not be blank")
@@ -385,7 +384,7 @@ REPORTS = tuple(_BOOKS)
 
 def run_report(
     store: store.Store,
-    catalog: Catalog,
+    catalog: engine.Catalog,
     name: str,
     as_of: str,
     config: DomainConfig = DEFAULT_CONFIG,

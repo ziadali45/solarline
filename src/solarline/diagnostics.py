@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import store
-from solarline.engine import Catalog
+from solarline import engine, store
 from solarline.reports import Book
 from solarline.schema import latest_version, schema_version
 
@@ -114,7 +113,7 @@ def backlog(store: store.Store, as_of: str) -> Book:
     return result
 
 
-def record_counts(store: store.Store, catalog: Catalog) -> Book:
+def record_counts(store: store.Store, catalog: engine.Catalog) -> Book:
     """Total records per entity, for capacity and migration checks."""
     counts: dict[str, int] = {}
     for entity in catalog.entities():
@@ -155,7 +154,7 @@ def storage_summary(store: store.Store) -> Book:
     }
 
 
-def diagnose(store: store.Store, catalog: Catalog, as_of: str) -> Book:
+def diagnose(store: store.Store, catalog: engine.Catalog, as_of: str) -> Book:
     """One diagnostic bundle for runbooks and support calls."""
     return {
         "integrity": integrity(store),
