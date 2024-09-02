@@ -68,7 +68,7 @@ def restore_backup(store: store.Store, source: str, actor: str) -> dict[str, obj
     for suffix in ("-wal", "-shm"):
         Path(str(destination) + suffix).unlink(missing_ok=True)
     os.replace(staging, destination)
-    reopened = store.Store(destination)
+    reopened = type(store)(destination)
     try:
         with reopened.transaction():
             audit.record(reopened, actor, "backup", src.name, "restore", {"path": str(src)})

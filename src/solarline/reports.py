@@ -291,7 +291,7 @@ def diary(store: store.Store, as_of: str) -> Book:
             "AND next_action_on <= ?",
         ),
     ]
-    items: list[store.Row] = []
+    items: list[dict[str, Any]] = []
     for entity, sql in sources:
         for row in store.query(sql, (day,)):
             items.append({"entity": entity, **row})
@@ -304,7 +304,7 @@ def search(store: store.Store, catalog: Catalog, text: str, limit: int = 20) -> 
     if not text.strip():
         raise errors.InputError("bad_value", "search text must not be blank")
     pattern = f"%{validation.escape_like(text.strip())}%"
-    hits: list[store.Row] = []
+    hits: list[dict[str, Any]] = []
     for entity in catalog.entities():
         fields = entity.summary_fields or ("id",)
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
