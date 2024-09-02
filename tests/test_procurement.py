@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import InputError, PermissionDeniedError
 from tests.conftest import (
     RunCli,
     bootstrap_cli,
@@ -47,7 +47,7 @@ def test_purchase_order_receipt_flow(seeded_engine: Engine) -> None:
 
 
 def test_procurement_refusals(seeded_engine: Engine) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         create(
             seeded_engine,
             "supplier",
@@ -60,7 +60,7 @@ def test_procurement_refusals(seeded_engine: Engine) -> None:
             credit_limit_cents="0",
         )
     make_supplier(seeded_engine)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         create(
             seeded_engine,
             "purchase_order",
@@ -79,7 +79,7 @@ def test_procurement_refusals(seeded_engine: Engine) -> None:
 def test_viewer_cannot_order(seeded_engine: Engine) -> None:
     make_supplier(seeded_engine)
     create(seeded_engine, "staff", "vic", full_name="Vic", role="viewer", email="vic@example.com")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         seeded_engine.create(
             "purchase_order",
             "pov",

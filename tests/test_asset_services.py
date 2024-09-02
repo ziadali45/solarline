@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services_assets
+from solarline import errors, services_assets
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import (
     make_asset_component,
     make_asset_retirement,
@@ -32,7 +31,7 @@ def test_complete_transfer_moves_asset(seeded_engine: Engine) -> None:
 def test_complete_transfer_same_site_refused(seeded_engine: Engine) -> None:
     make_installed_asset(seeded_engine)
     make_asset_transfer(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.transition("asset_transfer", "xfer1", "in_transit", "boss")
     assert caught.value.code == "transfer_same_site"
 
@@ -41,7 +40,7 @@ def test_complete_transfer_requires_in_transit(seeded_engine: Engine) -> None:
     make_installed_asset(seeded_engine)
     _second_site(seeded_engine)
     make_asset_transfer(seeded_engine, to_site_id="site2")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_assets.complete_transfer(seeded_engine, "xfer1", "boss")
     assert caught.value.code == "transfer_not_in_transit"
 
@@ -58,7 +57,7 @@ def test_complete_retirement_removes_asset(seeded_engine: Engine) -> None:
 def test_complete_retirement_requires_approval(seeded_engine: Engine) -> None:
     make_installed_asset(seeded_engine)
     make_asset_retirement(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_assets.complete_retirement(seeded_engine, "ret1", "boss")
     assert caught.value.code == "retirement_not_approved"
 
@@ -77,7 +76,7 @@ def test_issue_valuation_requires_draft(seeded_engine: Engine) -> None:
     make_installed_asset(seeded_engine)
     make_asset_valuation(seeded_engine)
     services_assets.issue_valuation(seeded_engine, "val1", "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_assets.issue_valuation(seeded_engine, "val1", "boss")
     assert caught.value.code == "valuation_not_draft"
 
@@ -95,6 +94,6 @@ def test_replace_failed_component(seeded_engine: Engine) -> None:
 def test_replace_healthy_component_refused(seeded_engine: Engine) -> None:
     make_installed_asset(seeded_engine)
     make_asset_component(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_assets.replace_component(seeded_engine, "comp1", "comp2", "boss")
     assert caught.value.code == "component_not_replaceable"

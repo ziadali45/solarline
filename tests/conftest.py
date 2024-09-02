@@ -880,10 +880,10 @@ def make_admin(engine: Engine, actor: str = "boss") -> None:
 
 
 def refuses(call: Callable[[], object]) -> None:
-    """Assert a call raises a typed InputError, whatever its code."""
-    from solarline.errors import InputError
+    """Assert a call raises a typed errors.InputError, whatever its code."""
+    from solarline import errors
 
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         call()
 
 

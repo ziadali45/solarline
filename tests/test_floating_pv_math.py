@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline import floating_pv_math as fpv
-from solarline.errors import InputError
 
 
 def test_array_mass_and_displacement() -> None:
@@ -26,7 +26,7 @@ def test_draft_and_freeboard() -> None:
 
 def test_float_count_rounds_up() -> None:
     assert fpv.float_count_needed(4001, 1000) == 5
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         fpv.float_count_needed(4000, 0)
 
 
@@ -45,7 +45,7 @@ def test_density_and_cooling_gain() -> None:
 def test_tilt_factor() -> None:
     assert fpv.tilt_yield_factor_bp(15, 15) == 10000
     assert fpv.tilt_yield_factor_bp(10, 15) == 9990
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         fpv.tilt_yield_factor_bp(91, 15)
 
 
