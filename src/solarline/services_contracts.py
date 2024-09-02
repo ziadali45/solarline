@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def accept_renewal(engine: Engine, renewal_id: str, actor: str) -> store.Row:
+def accept_renewal(engine: engine.Engine, renewal_id: str, actor: str) -> store.Row:
     """Accept an offered renewal and extend its contract atomically.
 
     The contract end date and annual fee move to the offered terms;
@@ -42,7 +41,7 @@ def accept_renewal(engine: Engine, renewal_id: str, actor: str) -> store.Row:
     return updated
 
 
-def apply_sla_credit(engine: Engine, credit_id: str, actor: str) -> store.Row:
+def apply_sla_credit(engine: engine.Engine, credit_id: str, actor: str) -> store.Row:
     """Apply an approved SLA credit, refusing a credit with no shortfall."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")

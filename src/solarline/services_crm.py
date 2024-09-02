@@ -9,11 +9,12 @@ the same boundary.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str) -> store.Row:
+def qualify_lead(
+    engine: engine.Engine, lead_id: str, minimum_score_bp: int, actor: str
+) -> store.Row:
     """Qualify a lead whose score meets the stated threshold.
 
     A lead below the threshold is refused with its score, never
@@ -35,7 +36,7 @@ def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str
 
 
 def convert_lead(
-    engine: Engine,
+    engine: engine.Engine,
     lead_id: str,
     customer_id: str,
     opportunity_id: str,
@@ -96,7 +97,7 @@ def convert_lead(
 
 
 def complete_activity(
-    engine: Engine, activity_id: str, completed_on: str, outcome: str, actor: str
+    engine: engine.Engine, activity_id: str, completed_on: str, outcome: str, actor: str
 ) -> store.Row:
     """Complete a planned sales activity with its outcome recorded."""
     actor = audit.require_actor(actor)
@@ -119,7 +120,7 @@ def complete_activity(
         return engine.transition("sales_activity", activity_id, "done", actor)
 
 
-def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> store.Row:
+def win_opportunity(engine: engine.Engine, opportunity_id: str, actor: str) -> store.Row:
     """Win a negotiating opportunity and activate its customer."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -139,7 +140,7 @@ def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> store.Ro
 
 
 def record_campaign_spend(
-    engine: Engine, campaign_id: str, amount_cents: int, actor: str
+    engine: engine.Engine, campaign_id: str, amount_cents: int, actor: str
 ) -> store.Row:
     """Add spend to a running campaign, refusing past its budget."""
     actor = audit.require_actor(actor)

@@ -10,8 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 
 # Export queries are scoped to the requesting customer (and site when
 # given): one customer's export never contains another's record ids.
@@ -40,7 +39,7 @@ _KIND_QUERIES = {
 
 
 def generate_export(
-    engine: Engine,
+    engine: engine.Engine,
     export_id: str,
     customer_id: str,
     site_id: str | None,
@@ -91,7 +90,7 @@ def generate_export(
         return engine.transition("portal_export", export_id, "generated", actor)
 
 
-def expire_portal_access(engine: Engine, as_of: str, actor: str) -> dict[str, object]:
+def expire_portal_access(engine: engine.Engine, as_of: str, actor: str) -> dict[str, object]:
     """Expire active portal grants whose expiry date has passed."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")

@@ -9,11 +9,10 @@ cannot be faulted out from under the driver using it.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def activate_charge_point(engine: Engine, charge_point_id: str, actor: str) -> store.Row:
+def activate_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Activate a planned charge point that states a real rated power."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -30,7 +29,9 @@ def activate_charge_point(engine: Engine, charge_point_id: str, actor: str) -> s
         return engine.transition("charge_point", charge_point_id, "active", actor)
 
 
-def complete_session(engine: Engine, session_id: str, tariff_id: str, actor: str) -> store.Row:
+def complete_session(
+    engine: engine.Engine, session_id: str, tariff_id: str, actor: str
+) -> store.Row:
     """Complete an open session, pricing energy and idle time from a tariff.
 
     The tariff must be active; pricing from a draft or superseded
@@ -65,7 +66,7 @@ def complete_session(engine: Engine, session_id: str, tariff_id: str, actor: str
         return engine.transition("charging_session", session_id, "completed", actor)
 
 
-def bill_session(engine: Engine, session_id: str, actor: str) -> store.Row:
+def bill_session(engine: engine.Engine, session_id: str, actor: str) -> store.Row:
     """Bill a completed session; an open session has no final amount."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
@@ -78,7 +79,7 @@ def bill_session(engine: Engine, session_id: str, actor: str) -> store.Row:
         return engine.transition("charging_session", session_id, "billed", actor)
 
 
-def fault_charge_point(engine: Engine, charge_point_id: str, actor: str) -> store.Row:
+def fault_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Fault an active charge point with no session still open on it."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -99,7 +100,7 @@ def fault_charge_point(engine: Engine, charge_point_id: str, actor: str) -> stor
         return engine.transition("charge_point", charge_point_id, "faulted", actor)
 
 
-def restore_charge_point(engine: Engine, charge_point_id: str, actor: str) -> store.Row:
+def restore_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Return a faulted charge point to active service."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
@@ -112,7 +113,7 @@ def restore_charge_point(engine: Engine, charge_point_id: str, actor: str) -> st
         return engine.transition("charge_point", charge_point_id, "active", actor)
 
 
-def activate_charging_tariff(engine: Engine, tariff_id: str, actor: str) -> store.Row:
+def activate_charging_tariff(engine: engine.Engine, tariff_id: str, actor: str) -> store.Row:
     """Activate a draft charging tariff, superseding its active namesake."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
