@@ -1,4 +1,4 @@
-"""Catalog assembly: every area declares ENTITIES, registered here."""
+"""engine.Catalog assembly: every area declares ENTITIES, registered here."""
 
 from __future__ import annotations
 
@@ -30,11 +30,11 @@ from solarline import (
     catalog_survey,
     catalog_tariff,
     catalog_warranty,
+    engine,
     invariants,
     invariants_round4,
     invariants_round5,
 )
-from solarline.engine import Catalog
 
 AREAS = (
     catalog_assets,
@@ -67,8 +67,8 @@ AREAS = (
 )
 
 
-def build_catalog() -> Catalog:
-    catalog = Catalog()
+def build_catalog() -> engine.Catalog:
+    catalog = engine.Catalog()
     for area in AREAS:
         for entity in area.ENTITIES:
             catalog.register(entity)

@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import declarations, errors, store
-from solarline.engine import Catalog
+from solarline import declarations, engine, errors, store
 
 STAFF = declarations.Entity(
     name="staff",
@@ -101,5 +100,5 @@ ENTITIES = (
 )
 
 
-def register_hooks(catalog: Catalog) -> None:
+def register_hooks(catalog: engine.Catalog) -> None:
     catalog.on_create("staff", _first_staff_must_be_admin)

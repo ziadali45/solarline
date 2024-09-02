@@ -9,8 +9,7 @@ at create time, not only in the workflow services.
 
 from __future__ import annotations
 
-from solarline import declarations, errors, store
-from solarline.engine import Catalog
+from solarline import declarations, engine, errors, store
 
 
 def _converted_lead_has_opportunity(
@@ -99,7 +98,7 @@ def _opportunity_customer_matches_lead(
         )
 
 
-def register(catalog: Catalog) -> None:
+def register(catalog: engine.Catalog) -> None:
     catalog.on_transition("lead", "converted", _converted_lead_has_opportunity)
     catalog.on_create("campaign", _campaign_dates_ordered)
     catalog.on_transition("asset_transfer", "in_transit", _transfer_sites_differ)

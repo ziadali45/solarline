@@ -11,11 +11,10 @@ admission rather than diluted silently afterwards.
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def activate_community(engine: Engine, community_id: str, actor: str) -> store.Row:
+def activate_community(engine: engine.Engine, community_id: str, actor: str) -> store.Row:
     """Activate a forming community that has at least one active member."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
@@ -36,7 +35,7 @@ def activate_community(engine: Engine, community_id: str, actor: str) -> store.R
         return engine.transition("energy_community", community_id, "active", actor)
 
 
-def admit_member(engine: Engine, member_id: str, actor: str) -> store.Row:
+def admit_member(engine: engine.Engine, member_id: str, actor: str) -> store.Row:
     """Admit an applicant member if the allocation whole still fits.
 
     Active allocations plus the applicant's share may not exceed
@@ -65,7 +64,7 @@ def admit_member(engine: Engine, member_id: str, actor: str) -> store.Row:
 
 
 def allocate_period(
-    engine: Engine, period_id: str, issued_on: str, due_on: str, actor: str
+    engine: engine.Engine, period_id: str, issued_on: str, due_on: str, actor: str
 ) -> dict[str, object]:
     """Allocate a draft period and bill every active member for their share.
 
@@ -133,7 +132,7 @@ def allocate_period(
         }
 
 
-def settle_period(engine: Engine, period_id: str, actor: str) -> store.Row:
+def settle_period(engine: engine.Engine, period_id: str, actor: str) -> store.Row:
     """Settle an allocated period once no member bill is still open."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")
@@ -154,7 +153,7 @@ def settle_period(engine: Engine, period_id: str, actor: str) -> store.Row:
         return engine.transition("allocation_period", period_id, "settled", actor)
 
 
-def pay_member_bill(engine: Engine, bill_id: str, paid_on: str, actor: str) -> store.Row:
+def pay_member_bill(engine: engine.Engine, bill_id: str, paid_on: str, actor: str) -> store.Row:
     """Record payment of an issued or overdue member bill on a stated day."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "finance.manage")

@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from solarline import audit, errors, permissions, store, validation
-from solarline.engine import Engine
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def close_incident(engine: Engine, incident_id: str, actor: str) -> store.Row:
+def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store.Row:
     """Close an incident only once its actions are complete.
 
     An incident still reported or investigating cannot skip straight
@@ -24,7 +23,7 @@ def close_incident(engine: Engine, incident_id: str, actor: str) -> store.Row:
     return engine.transition("incident_report", incident_id, "closed", actor)
 
 
-def expire_training(engine: Engine, as_of: str, actor: str) -> dict[str, object]:
+def expire_training(engine: engine.Engine, as_of: str, actor: str) -> dict[str, object]:
     """Expire verified training records past their expiry date.
 
     Each record transitions in its own audited step inside one
