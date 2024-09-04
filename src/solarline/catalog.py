@@ -1,4 +1,4 @@
-"""engine.Catalog assembly: every area declares ENTITIES, registered here."""
+"""Catalog assembly: every area declares ENTITIES, registered here."""
 
 from __future__ import annotations
 
