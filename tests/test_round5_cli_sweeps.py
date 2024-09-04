@@ -1,6 +1,6 @@
 """Round-five sweeps answer through the CLI with counts."""
 
-from tests.conftest import RunCli, cli_seed_record, seed_cli
+from tests.conftest import RunCli, as_json, cli_seed_record, seed_cli
 
 
 def _community(run_cli: RunCli) -> None:
@@ -60,12 +60,12 @@ def _community(run_cli: RunCli) -> None:
 
 def test_overdue_sweep_cli(run_cli: RunCli) -> None:
     _community(run_cli)
-    code, out, _ = run_cli("overdue-member-bills", "--as-of", "2027-04-20")
+    code, out, _ = run_cli("--json", "overdue-member-bills", "--as-of", "2027-04-20")
     assert code == 0
-    assert "1" in out
-    code, out, _ = run_cli("overdue-member-bills", "--as-of", "2027-04-20")
+    assert as_json(out) == {"as_of": "2027-04-20", "overdue": 1}
+    code, out, _ = run_cli("--json", "overdue-member-bills", "--as-of", "2027-04-20")
     assert code == 0
-    assert "0" in out
+    assert as_json(out) == {"as_of": "2027-04-20", "overdue": 0}
     code, out, _ = run_cli("report", "allocations", "--as-of", "2027-04-20")
     assert code == 0
     assert "alloc1-member1" in out
@@ -108,9 +108,9 @@ def test_charging_sweeps_cli(run_cli: RunCli) -> None:
         "0",
     )
     assert code == 0, err
-    code, out, _ = run_cli("flag-stale-sessions", "--as-of", "2027-03-12")
+    code, out, _ = run_cli("--json", "flag-stale-sessions", "--as-of", "2027-03-12")
     assert code == 0
-    assert "1" in out
-    code, out, _ = run_cli("expire-charging-tariffs", "--as-of", "2028-01-01")
+    assert as_json(out) == {"as_of": "2027-03-12", "stale": 1, "tasks_opened": 1}
+    code, out, _ = run_cli("--json", "expire-charging-tariffs", "--as-of", "2028-01-01")
     assert code == 0
-    assert "0" in out
+    assert as_json(out) == {"as_of": "2028-01-01", "expired": 0}

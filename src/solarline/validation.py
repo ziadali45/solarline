@@ -119,7 +119,7 @@ def require_bp(field: str, value: int, maximum: int = FULL_BP) -> int:
     """Basis-point figure inside its stated admissible band."""
     require_non_negative(field, value)
     if value > maximum:
-        raise errors.InputError("errors.bad_value", f"{field} must not exceed {maximum} bp")
+        raise errors.InputError("bad_value", f"{field} must not exceed {maximum} bp")
     return value
 
 
@@ -138,7 +138,7 @@ def ratio_bp(
     require_non_negative(denominator_field, denominator)
     if numerator > denominator:
         raise errors.InputError(
-            "errors.bad_value",
+            "bad_value",
             f"{numerator_field} must not exceed {denominator_field}",
         )
     if denominator == 0:
@@ -155,7 +155,7 @@ def require_range(field: str, value: int, minimum: int, maximum: int) -> int:
     """Refuse a signed reading outside the band a model covers."""
     if value < minimum or value > maximum:
         raise errors.InputError(
-            "errors.bad_value",
+            "bad_value",
             f"{field} must be between {minimum} and {maximum}",
         )
     return value
