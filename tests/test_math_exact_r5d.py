@@ -75,3 +75,19 @@ def test_cleaning_cost_worked_example() -> None:
     # Rain resetting soiling by 20 bp per millimetre over 5 mm.
     assert cleaning.rain_reset_soiling_bp(300, 5, 20) == 200
     assert cleaning.rain_reset_soiling_bp(80, 5, 20) == 0
+
+
+def test_field_operations_worked_example() -> None:
+    # Mowing two hectares for 500.00 is 250.00 a hectare.
+    assert vegetation.mowing_cost_per_hectare_cents(50_000, 20_000) == 25_000
+    # A metre of fuel on flat ground needs a three-metre fire break.
+    assert vegetation.fire_break_width_mm(1000, 0) == 3000
+    # Panel edge at 800 mm, vegetation at 300 mm, 400 mm required.
+    assert vegetation.clearance_margin_mm(800, 300, 400) == 100
+    assert vegetation.clearance_margin_mm(800, 500, 400) == -100
+    # Recovering 90% of a 300 bp loss on 1,000 kWh of expected yield.
+    assert soiling.cleaning_recovery_wh(1_000_000, 300, 9000) == 27_000
+    # That energy at 20 cents a kWh against a 250.00 clean.
+    assert soiling.net_cleaning_benefit_cents(27_000, 20, 25_000) == -24_460
+    # A clean that recovers 2,000 kWh at the same price pays.
+    assert soiling.net_cleaning_benefit_cents(2_000_000, 20, 25_000) == 15_000
