@@ -63,3 +63,15 @@ def test_cleaning_worked_example() -> None:
     # A 100.00 clean gaining 5.00 a day breaks even in twenty days.
     assert cleaning.break_even_days(10_000, 500) == 20
     assert cleaning.break_even_days(0, 500) == 0
+
+
+def test_cleaning_cost_worked_example() -> None:
+    # A 250.00 clean across a thousand panels is 25 cents a panel.
+    assert soiling.cleaning_cost_per_panel_cents(25_000, 1000) == 25
+    # Rain of 10.0 mm recovering 200 bp of a 300 bp soiling loss.
+    assert soiling.rain_wash_recovery_bp(100, 300) == 200
+    # Cost per megawatt: 250.00 spread over 500 kW of capacity.
+    assert cleaning.cost_per_mw_cents(25_000, 500) == 50_000
+    # Rain resetting soiling by 20 bp per millimetre over 5 mm.
+    assert cleaning.rain_reset_soiling_bp(300, 5, 20) == 200
+    assert cleaning.rain_reset_soiling_bp(80, 5, 20) == 0
