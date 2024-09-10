@@ -91,3 +91,16 @@ def test_field_operations_worked_example() -> None:
     assert soiling.net_cleaning_benefit_cents(27_000, 20, 25_000) == -24_460
     # A clean that recovers 2,000 kWh at the same price pays.
     assert soiling.net_cleaning_benefit_cents(2_000_000, 20, 25_000) == 15_000
+
+
+def test_soiling_bounds() -> None:
+    # No days since cleaning means no accumulated soiling loss.
+    assert soiling.soiling_loss_bp(0, 25) == 0
+    # A full recovery leaves no residual loss behind.
+    assert soiling.residual_soiling_after_cleaning_bp(450, 10_000) == 0
+    # No recovery leaves the whole loss in place.
+    assert soiling.residual_soiling_after_cleaning_bp(450, 0) == 450
+    # Cleaning daily is 365 cleans a year.
+    assert soiling.cleaning_frequency_per_year(1) == 365
+    # Weekly cleaning rounds up to 53 cleans a year.
+    assert soiling.cleaning_frequency_per_year(7) == 53
