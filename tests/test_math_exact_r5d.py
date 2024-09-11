@@ -104,3 +104,12 @@ def test_soiling_bounds() -> None:
     assert soiling.cleaning_frequency_per_year(1) == 365
     # Weekly cleaning rounds up to 53 cleans a year.
     assert soiling.cleaning_frequency_per_year(7) == 53
+
+
+def test_vegetation_bounds() -> None:
+    # No fence means no clearing area.
+    assert vegetation.fence_line_clearing_m2(0, 3000) == 0
+    # No area means no biomass yield.
+    assert vegetation.biomass_yield_kg(0, 500) == 0
+    # Exact clearance margin is zero, not unknown.
+    assert vegetation.clearance_margin_mm(700, 300, 400) == 0
