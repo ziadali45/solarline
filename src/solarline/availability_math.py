@@ -7,8 +7,7 @@ unknown -- rather than a fabricated zero or a division failure.
 
 from collections.abc import Sequence
 
-from solarline.errors import InputError
-from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "alert_precision_bp",
@@ -33,12 +32,12 @@ def capacity_weighted_uptime_bp(site_capacity_uptime: Sequence[tuple[int, int]])
     so a large plant's outage counts for more than a rooftop's.
     """
     if not site_capacity_uptime:
-        raise InputError("bad_value", "site_capacity_uptime must not be empty")
+        raise errors.InputError("bad_value", "site_capacity_uptime must not be empty")
     weighted_total = 0
     capacity_total_w = 0
     for capacity_w, uptime_bp in site_capacity_uptime:
-        require_positive("capacity_w", capacity_w)
-        require_bp("uptime_bp", uptime_bp)
+        validation.require_positive("capacity_w", capacity_w)
+        validation.require_bp("uptime_bp", uptime_bp)
         weighted_total += capacity_w * uptime_bp
         capacity_total_w += capacity_w
     return weighted_total // capacity_total_w
@@ -54,9 +53,9 @@ def lost_yield_from_downtime_wh(
     The irradiance factor is the period's mean output as a share of name
     plate, so a night outage correctly loses nothing.
     """
-    require_positive("capacity_w", capacity_w)
-    require_non_negative("downtime_minutes", downtime_minutes)
-    require_bp("irradiance_factor_bp", irradiance_factor_bp)
+    validation.require_positive("capacity_w", capacity_w)
+    validation.require_non_negative("downtime_minutes", downtime_minutes)
+    validation.require_bp("irradiance_factor_bp", irradiance_factor_bp)
     return capacity_w * downtime_minutes * irradiance_factor_bp // 600_000
 
 
@@ -69,7 +68,9 @@ def fault_response_compliance_bp(
     With no faults in the period there is nothing to judge, so the
     result is unknown rather than perfect.
     """
-    return ratio_bp("responses_within_target", responses_within_target, "total", total_faults)
+    return validation.ratio_bp(
+        "responses_within_target", responses_within_target, "total", total_faults
+    )
 
 
 def mean_time_to_repair_minutes(
@@ -81,11 +82,11 @@ def mean_time_to_repair_minutes(
     Rounding up keeps a service-level report from flattering the crew;
     no completed repairs means the average is unknown.
     """
-    require_non_negative("total_repair_minutes", total_repair_minutes)
-    require_non_negative("repair_count", repair_count)
+    validation.require_non_negative("total_repair_minutes", total_repair_minutes)
+    validation.require_non_negative("repair_count", repair_count)
     if repair_count == 0:
         if total_repair_minutes > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "total_repair_minutes given without any repairs",
             )
@@ -99,7 +100,7 @@ def repeat_fault_rate_bp(repeat_faults: int, total_faults: int) -> int | None:
     A rising rate points at root causes being patched rather than fixed,
     even when headline availability still looks acceptable.
     """
-    return ratio_bp("repeat_faults", repeat_faults, "total", total_faults)
+    return validation.ratio_bp("repeat_faults", repeat_faults, "total", total_faults)
 
 
 def alert_precision_bp(true_alerts: int, total_alerts: int) -> int | None:
@@ -108,7 +109,7 @@ def alert_precision_bp(true_alerts: int, total_alerts: int) -> int | None:
     Low precision trains operators to ignore the alarm stream, so it is
     tracked separately from how many faults were detected at all.
     """
-    return ratio_bp("true_alerts", true_alerts, "total", total_alerts)
+    return validation.ratio_bp("true_alerts", true_alerts, "total", total_alerts)
 
 
 def monitoring_coverage_bp(
@@ -120,7 +121,9 @@ def monitoring_coverage_bp(
     Unmonitored capacity cannot raise alerts, so coverage bounds every
     other availability figure the platform produces.
     """
-    return ratio_bp("monitored_capacity_w", monitored_capacity_w, "total", total_capacity_w)
+    return validation.ratio_bp(
+        "monitored_capacity_w", monitored_capacity_w, "total", total_capacity_w
+    )
 
 
 def data_completeness_bp(
@@ -132,7 +135,9 @@ def data_completeness_bp(
     Gaps are counted against the reporting schedule, not against the
     intervals that happened to be delivered.
     """
-    return ratio_bp("received_intervals", received_intervals, "total", expected_intervals)
+    return validation.ratio_bp(
+        "received_intervals", received_intervals, "total", expected_intervals
+    )
 
 
 def inverter_availability_excluding_grid_bp(
@@ -145,11 +150,11 @@ def inverter_availability_excluding_grid_bp(
     Grid outage minutes leave the denominator entirely, so a utility
     failure is not charged to the equipment maintainer.
     """
-    require_positive("total_minutes", total_minutes)
-    require_non_negative("inverter_downtime_minutes", inverter_downtime_minutes)
-    require_non_negative("grid_outage_minutes", grid_outage_minutes)
+    validation.require_positive("total_minutes", total_minutes)
+    validation.require_non_negative("inverter_downtime_minutes", inverter_downtime_minutes)
+    validation.require_non_negative("grid_outage_minutes", grid_outage_minutes)
     if inverter_downtime_minutes + grid_outage_minutes > total_minutes:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "downtime and grid outage minutes exceed total_minutes",
         )
@@ -165,8 +170,8 @@ def contractual_availability_shortfall_bp(actual_bp: int, guaranteed_bp: int) ->
     Beating the guarantee yields zero shortfall: the contract pays
     damages on the deficit only, never a bonus for the surplus.
     """
-    require_bp("actual_bp", actual_bp)
-    require_bp("guaranteed_bp", guaranteed_bp)
+    validation.require_bp("actual_bp", actual_bp)
+    validation.require_bp("guaranteed_bp", guaranteed_bp)
     if actual_bp >= guaranteed_bp:
         return 0
     return guaranteed_bp - actual_bp
@@ -182,9 +187,9 @@ def liquidated_damages_cents(
     The cap is an explicit contract term applied after the rate, so the
     payable amount stops growing once the ceiling is reached.
     """
-    require_bp("shortfall_bp", shortfall_bp)
-    require_non_negative("rate_cents_per_bp", rate_cents_per_bp)
-    require_non_negative("cap_cents", cap_cents)
+    validation.require_bp("shortfall_bp", shortfall_bp)
+    validation.require_non_negative("rate_cents_per_bp", rate_cents_per_bp)
+    validation.require_non_negative("cap_cents", cap_cents)
     damages_cents = shortfall_bp * rate_cents_per_bp
     if damages_cents > cap_cents:
         return cap_cents
@@ -197,6 +202,6 @@ def downtime_budget_minutes(period_minutes: int, guaranteed_bp: int) -> int:
     This is the error budget a maintenance team can spend in the period
     before contractual damages begin to accrue.
     """
-    require_positive("period_minutes", period_minutes)
-    require_bp("guaranteed_bp", guaranteed_bp)
+    validation.require_positive("period_minutes", period_minutes)
+    validation.require_bp("guaranteed_bp", guaranteed_bp)
     return period_minutes * (10_000 - guaranteed_bp) // 10_000

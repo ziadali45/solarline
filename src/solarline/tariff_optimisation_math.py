@@ -15,8 +15,7 @@ typed error, never clamped to what happens to be available.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "battery_discharge_needed_wh",
@@ -52,7 +51,7 @@ def load_shift_saving_cents(
     validation.require_non_negative("peak_price_cents_per_kwh", peak_price_cents_per_kwh)
     validation.require_non_negative("offpeak_price_cents_per_kwh", offpeak_price_cents_per_kwh)
     if offpeak_price_cents_per_kwh > peak_price_cents_per_kwh:
-        raise InputError("bad_value", "off-peak price exceeds peak price; no saving premise")
+        raise errors.InputError("bad_value", "off-peak price exceeds peak price; no saving premise")
     spread = peak_price_cents_per_kwh - offpeak_price_cents_per_kwh
     return shifted_wh * spread // 1000
 
@@ -80,7 +79,7 @@ def shaved_peak_w(peak_w: int, shaving_w: int) -> int:
     validation.require_non_negative("peak_w", peak_w)
     validation.require_non_negative("shaving_w", shaving_w)
     if shaving_w > peak_w:
-        raise InputError("bad_value", "shaving_w must not exceed peak_w")
+        raise errors.InputError("bad_value", "shaving_w must not exceed peak_w")
     return peak_w - shaving_w
 
 
@@ -94,7 +93,7 @@ def battery_discharge_needed_wh(peak_w: int, target_peak_w: int, duration_minute
     validation.require_non_negative("target_peak_w", target_peak_w)
     validation.require_positive("duration_minutes", duration_minutes)
     if target_peak_w > peak_w:
-        raise InputError("bad_value", "target_peak_w must not exceed peak_w")
+        raise errors.InputError("bad_value", "target_peak_w must not exceed peak_w")
     return (peak_w - target_peak_w) * duration_minutes // 60
 
 

@@ -14,13 +14,7 @@ so a quoted year payment is reproducible from the year before it.
 
 from __future__ import annotations
 
-from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    require_bp,
-    require_non_negative,
-    require_range,
-)
+from solarline import errors, validation
 
 __all__ = [
     "annual_subscription_cents",
@@ -46,8 +40,8 @@ _MAX_TERM_YEARS = 40
 def _signed_share_bp(difference: int, denominator: int) -> int:
     """Signed share in bp, truncated toward zero so sign is never inflated."""
     if difference >= 0:
-        return difference * FULL_BP // denominator
-    return -((-difference) * FULL_BP // denominator)
+        return difference * validation.FULL_BP // denominator
+    return -((-difference) * validation.FULL_BP // denominator)
 
 
 def monthly_subscription_cents(capacity_w: int, rate_cents_per_kw_month: int) -> int:
@@ -55,15 +49,15 @@ def monthly_subscription_cents(capacity_w: int, rate_cents_per_kw_month: int) ->
 
     Floors to whole cents: a part cent of contracted capacity is not billed.
     """
-    require_non_negative("capacity_w", capacity_w)
-    require_non_negative("rate_cents_per_kw_month", rate_cents_per_kw_month)
+    validation.require_non_negative("capacity_w", capacity_w)
+    validation.require_non_negative("rate_cents_per_kw_month", rate_cents_per_kw_month)
     return capacity_w * rate_cents_per_kw_month // 1_000
 
 
 def annual_subscription_cents(monthly_cents: int, months_billed: int) -> int:
     """Payments over the billed months of one contract year."""
-    require_non_negative("monthly_cents", monthly_cents)
-    require_range("months_billed", months_billed, 1, 12)
+    validation.require_non_negative("monthly_cents", monthly_cents)
+    validation.require_range("months_billed", months_billed, 1, 12)
     return monthly_cents * months_billed
 
 
@@ -73,12 +67,12 @@ def escalated_monthly_payment_cents(base_monthly_cents: int, escalator_bp: int, 
     Year 1 is the base payment; each later year applies the escalator once,
     flooring, so the schedule never drifts from annual repricing.
     """
-    require_non_negative("base_monthly_cents", base_monthly_cents)
-    require_bp("escalator_bp", escalator_bp)
-    require_range("year", year, 1, _MAX_TERM_YEARS)
+    validation.require_non_negative("base_monthly_cents", base_monthly_cents)
+    validation.require_bp("escalator_bp", escalator_bp)
+    validation.require_range("year", year, 1, _MAX_TERM_YEARS)
     payment = base_monthly_cents
     for _ in range(year - 1):
-        payment = payment * (FULL_BP + escalator_bp) // FULL_BP
+        payment = payment * (validation.FULL_BP + escalator_bp) // validation.FULL_BP
     return payment
 
 
@@ -86,9 +80,9 @@ def total_contract_payments_cents(
     base_monthly_cents: int, escalator_bp: int, term_years: int
 ) -> int:
     """Every monthly payment across the full term, escalator included."""
-    require_non_negative("base_monthly_cents", base_monthly_cents)
-    require_bp("escalator_bp", escalator_bp)
-    require_range("term_years", term_years, 1, _MAX_TERM_YEARS)
+    validation.require_non_negative("base_monthly_cents", base_monthly_cents)
+    validation.require_bp("escalator_bp", escalator_bp)
+    validation.require_range("term_years", term_years, 1, _MAX_TERM_YEARS)
     return sum(
         12 * escalated_monthly_payment_cents(base_monthly_cents, escalator_bp, year)
         for year in range(1, term_years + 1)
@@ -99,12 +93,12 @@ def remaining_payments_cents(
     base_monthly_cents: int, escalator_bp: int, term_years: int, elapsed_years: int
 ) -> int:
     """Payments still owed after whole elapsed years; zero at term end."""
-    require_non_negative("base_monthly_cents", base_monthly_cents)
-    require_bp("escalator_bp", escalator_bp)
-    require_range("term_years", term_years, 1, _MAX_TERM_YEARS)
-    require_non_negative("elapsed_years", elapsed_years)
+    validation.require_non_negative("base_monthly_cents", base_monthly_cents)
+    validation.require_bp("escalator_bp", escalator_bp)
+    validation.require_range("term_years", term_years, 1, _MAX_TERM_YEARS)
+    validation.require_non_negative("elapsed_years", elapsed_years)
     if elapsed_years > term_years:
-        raise InputError("bad_value", "elapsed_years must not exceed term_years")
+        raise errors.InputError("bad_value", "elapsed_years must not exceed term_years")
     return sum(
         12 * escalated_monthly_payment_cents(base_monthly_cents, escalator_bp, year)
         for year in range(elapsed_years + 1, term_years + 1)
@@ -119,10 +113,12 @@ def subscription_buyout_price_cents(
     The discount floors, so the buyer never pays a fraction of a cent above
     the discounted fair market value; arrears are owed in full.
     """
-    require_non_negative("fair_market_value_cents", fair_market_value_cents)
-    require_bp("buyout_discount_bp", buyout_discount_bp)
-    require_non_negative("arrears_cents", arrears_cents)
-    discounted = fair_market_value_cents * (FULL_BP - buyout_discount_bp) // FULL_BP
+    validation.require_non_negative("fair_market_value_cents", fair_market_value_cents)
+    validation.require_bp("buyout_discount_bp", buyout_discount_bp)
+    validation.require_non_negative("arrears_cents", arrears_cents)
+    discounted = (
+        fair_market_value_cents * (validation.FULL_BP - buyout_discount_bp) // validation.FULL_BP
+    )
     return discounted + arrears_cents
 
 
@@ -130,9 +126,11 @@ def early_termination_charge_cents(
     remaining_payments_value_cents: int, termination_share_bp: int
 ) -> int:
     """Contracted share of remaining payments owed on early exit, floored."""
-    require_non_negative("remaining_payments_value_cents", remaining_payments_value_cents)
-    require_bp("termination_share_bp", termination_share_bp)
-    return remaining_payments_value_cents * termination_share_bp // FULL_BP
+    validation.require_non_negative(
+        "remaining_payments_value_cents", remaining_payments_value_cents
+    )
+    validation.require_bp("termination_share_bp", termination_share_bp)
+    return remaining_payments_value_cents * termination_share_bp // validation.FULL_BP
 
 
 def production_guarantee_credit_cents(
@@ -143,9 +141,9 @@ def production_guarantee_credit_cents(
     Meeting or beating the guarantee earns no credit and no debit; only the
     shortfall is priced, flooring to whole cents.
     """
-    require_non_negative("guaranteed_wh", guaranteed_wh)
-    require_non_negative("actual_wh", actual_wh)
-    require_non_negative("credit_rate_cents_per_kwh", credit_rate_cents_per_kwh)
+    validation.require_non_negative("guaranteed_wh", guaranteed_wh)
+    validation.require_non_negative("actual_wh", actual_wh)
+    validation.require_non_negative("credit_rate_cents_per_kwh", credit_rate_cents_per_kwh)
     if actual_wh >= guaranteed_wh:
         return 0
     return (guaranteed_wh - actual_wh) * credit_rate_cents_per_kwh // 1_000
@@ -156,8 +154,8 @@ def production_shortfall_bp(guaranteed_wh: int, actual_wh: int) -> int | None:
 
     Unknown when nothing was guaranteed, since no share can be stated.
     """
-    require_non_negative("guaranteed_wh", guaranteed_wh)
-    require_non_negative("actual_wh", actual_wh)
+    validation.require_non_negative("guaranteed_wh", guaranteed_wh)
+    validation.require_non_negative("actual_wh", actual_wh)
     if guaranteed_wh == 0:
         return None
     return _signed_share_bp(guaranteed_wh - actual_wh, guaranteed_wh)
@@ -170,8 +168,8 @@ def effective_rate_cents_per_kwh(
 
     Unknown in a month with no generation; floors otherwise.
     """
-    require_non_negative("monthly_payment_cents", monthly_payment_cents)
-    require_non_negative("monthly_generation_wh", monthly_generation_wh)
+    validation.require_non_negative("monthly_payment_cents", monthly_payment_cents)
+    validation.require_non_negative("monthly_generation_wh", monthly_generation_wh)
     if monthly_generation_wh == 0:
         return None
     return monthly_payment_cents * 1_000 // monthly_generation_wh
@@ -179,8 +177,8 @@ def effective_rate_cents_per_kwh(
 
 def subscription_saving_cents(avoided_bill_cents: int, payment_cents: int) -> int:
     """Bill avoided minus subscription paid; negative means it cost more."""
-    require_non_negative("avoided_bill_cents", avoided_bill_cents)
-    require_non_negative("payment_cents", payment_cents)
+    validation.require_non_negative("avoided_bill_cents", avoided_bill_cents)
+    validation.require_non_negative("payment_cents", payment_cents)
     return avoided_bill_cents - payment_cents
 
 
@@ -189,8 +187,8 @@ def subscription_saving_share_bp(avoided_bill_cents: int, payment_cents: int) ->
 
     Unknown when no bill was avoided; truncated toward zero either way.
     """
-    require_non_negative("avoided_bill_cents", avoided_bill_cents)
-    require_non_negative("payment_cents", payment_cents)
+    validation.require_non_negative("avoided_bill_cents", avoided_bill_cents)
+    validation.require_non_negative("payment_cents", payment_cents)
     if avoided_bill_cents == 0:
         return None
     return _signed_share_bp(avoided_bill_cents - payment_cents, avoided_bill_cents)
@@ -198,9 +196,9 @@ def subscription_saving_share_bp(avoided_bill_cents: int, payment_cents: int) ->
 
 def prepaid_discount_cents(prepaid_cents: int, discount_bp: int) -> int:
     """Discount earned by prepaying, floored to whole cents."""
-    require_non_negative("prepaid_cents", prepaid_cents)
-    require_bp("discount_bp", discount_bp)
-    return prepaid_cents * discount_bp // FULL_BP
+    validation.require_non_negative("prepaid_cents", prepaid_cents)
+    validation.require_bp("discount_bp", discount_bp)
+    return prepaid_cents * discount_bp // validation.FULL_BP
 
 
 def transfer_fee_cents(
@@ -210,10 +208,12 @@ def transfer_fee_cents(
 
     The cap is a term of the contract, applied after the share is floored.
     """
-    require_non_negative("remaining_contract_value_cents", remaining_contract_value_cents)
-    require_bp("transfer_fee_bp", transfer_fee_bp)
-    require_non_negative("cap_cents", cap_cents)
-    fee = remaining_contract_value_cents * transfer_fee_bp // FULL_BP
+    validation.require_non_negative(
+        "remaining_contract_value_cents", remaining_contract_value_cents
+    )
+    validation.require_bp("transfer_fee_bp", transfer_fee_bp)
+    validation.require_non_negative("cap_cents", cap_cents)
+    fee = remaining_contract_value_cents * transfer_fee_bp // validation.FULL_BP
     return min(fee, cap_cents)
 
 
@@ -222,8 +222,8 @@ def deposit_cover_bp(deposit_cents: int, monthly_payment_cents: int) -> int | No
 
     Unknown when the monthly payment is zero, since cover cannot be stated.
     """
-    require_non_negative("deposit_cents", deposit_cents)
-    require_non_negative("monthly_payment_cents", monthly_payment_cents)
+    validation.require_non_negative("deposit_cents", deposit_cents)
+    validation.require_non_negative("monthly_payment_cents", monthly_payment_cents)
     if monthly_payment_cents == 0:
         return None
-    return deposit_cents * FULL_BP // monthly_payment_cents
+    return deposit_cents * validation.FULL_BP // monthly_payment_cents

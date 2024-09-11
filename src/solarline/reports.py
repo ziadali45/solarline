@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from solarline import engine, errors, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
-from solarline.engine import Catalog
-from solarline.errors import InputError
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
+from solarline.reports_charging import charging_book, roaming_book
+from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
@@ -48,14 +49,12 @@ from solarline.reports_ops import (
 from solarline.reports_portal import portal_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
-from solarline.store import Row, Store
-from solarline.validation import escape_like, parse_date
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
 
 
-def pipeline(store: Store, catalog: Catalog) -> Book:
+def pipeline(store: store.Store, catalog: engine.Catalog) -> Book:
     """Record counts by entity and state across the whole catalog."""
     result: Book = {}
     for entity in catalog.entities():
@@ -64,7 +63,7 @@ def pipeline(store: Store, catalog: Catalog) -> Book:
     return result
 
 
-def quote_conversion(store: Store) -> Book:
+def quote_conversion(store: store.Store) -> Book:
     rows = store.query("SELECT state, COUNT(*) AS n FROM quote GROUP BY state")
     counts = {str(r["state"]): int(r["n"]) for r in rows}
     decided = counts.get("accepted", 0) + counts.get("declined", 0)
@@ -72,7 +71,7 @@ def quote_conversion(store: Store) -> Book:
     return {"by_state": counts, "conversion_bp": rate}
 
 
-def capacity_book(store: Store) -> Book:
+def capacity_book(store: store.Store) -> Book:
     row = store.aggregate(
         "SELECT COALESCE(SUM(capacity_w), 0) AS quoted_w FROM quote WHERE state = 'accepted'"
     )
@@ -93,7 +92,7 @@ def capacity_book(store: Store) -> Book:
     }
 
 
-def performance_book(store: Store) -> Book:
+def performance_book(store: store.Store) -> Book:
     """Generation per site against its issued yield estimate."""
     rows = store.query(
         """
@@ -118,8 +117,8 @@ def performance_book(store: Store) -> Book:
     return {"sites": rows}
 
 
-def fault_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+def fault_book(store: store.Store, as_of: str) -> Book:
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT severity, COUNT(*) AS open_tickets,
@@ -134,8 +133,8 @@ def fault_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_severity": rows}
 
 
-def warranty_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+def warranty_book(store: store.Store, as_of: str) -> Book:
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT component, COUNT(*) AS warranties,
@@ -149,7 +148,7 @@ def warranty_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_component": rows}
 
 
-def stock_book(store: Store) -> Book:
+def stock_book(store: store.Store) -> Book:
     rows = store.query(
         """
         SELECT p.id AS part_id, p.sku, p.reorder_level,
@@ -166,8 +165,8 @@ def stock_book(store: Store) -> Book:
     return {"parts": rows}
 
 
-def invoice_book(store: Store, as_of: str) -> Book:
-    day = parse_date("as_of", as_of)
+def invoice_book(store: store.Store, as_of: str) -> Book:
+    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT state, COUNT(*) AS invoices,
@@ -190,9 +189,9 @@ def invoice_book(store: Store, as_of: str) -> Book:
     }
 
 
-def diary(store: Store, as_of: str) -> Book:
+def diary(store: store.Store, as_of: str) -> Book:
     """Everything due on or before the date, across operational areas."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     sources = [
         (
             "task",
@@ -270,13 +269,28 @@ def diary(store: Store, as_of: str) -> Book:
             "FROM tariff_plan WHERE state = 'active' AND valid_until <= ?",
         ),
         (
+            "member_bill",
+            "SELECT id, member_id AS label, due_on FROM member_bill "
+            "WHERE state IN ('issued', 'overdue') AND due_on <= ?",
+        ),
+        (
+            "charging_tariff",
+            "SELECT id, name AS label, valid_until AS due_on "
+            "FROM charging_tariff WHERE state = 'active' AND valid_until <= ?",
+        ),
+        (
+            "allocation_period",
+            "SELECT id, community_id AS label, period_end AS due_on "
+            "FROM allocation_period WHERE state = 'draft' AND period_end <= ?",
+        ),
+        (
             "lead",
             "SELECT id, contact_name AS label, next_action_on AS due_on "
             "FROM lead WHERE state IN ('new', 'nurture', 'qualified') "
             "AND next_action_on <= ?",
         ),
     ]
-    items: list[Row] = []
+    items: list[dict[str, Any]] = []
     for entity, sql in sources:
         for row in store.query(sql, (day,)):
             items.append({"entity": entity, **row})
@@ -284,12 +298,12 @@ def diary(store: Store, as_of: str) -> Book:
     return {"as_of": day, "items": items}
 
 
-def search(store: Store, catalog: Catalog, text: str, limit: int = 20) -> Book:
+def search(store: store.Store, catalog: engine.Catalog, text: str, limit: int = 20) -> Book:
     """Literal substring search over summary fields, one query per entity."""
     if not text.strip():
-        raise InputError("bad_value", "search text must not be blank")
-    pattern = f"%{escape_like(text.strip())}%"
-    hits: list[Row] = []
+        raise errors.InputError("bad_value", "search text must not be blank")
+    pattern = f"%{validation.escape_like(text.strip())}%"
+    hits: list[dict[str, Any]] = []
     for entity in catalog.entities():
         fields = entity.summary_fields or ("id",)
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
@@ -359,19 +373,23 @@ _BOOKS: dict[str, Any] = {
     "tariffs": lambda store, catalog, as_of, config: tariff_book(store, as_of),
     "optimisation": lambda store, catalog, as_of, config: optimisation_book(store, as_of),
     "commitments": lambda store, catalog, as_of, config: commitment_book(store, as_of),
+    "communities": lambda store, catalog, as_of, config: community_book(store, as_of),
+    "allocations": lambda store, catalog, as_of, config: allocation_book(store, as_of),
+    "charging": lambda store, catalog, as_of, config: charging_book(store, as_of),
+    "roaming": lambda store, catalog, as_of, config: roaming_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
 
 
 def run_report(
-    store: Store,
-    catalog: Catalog,
+    store: store.Store,
+    catalog: engine.Catalog,
     name: str,
     as_of: str,
     config: DomainConfig = DEFAULT_CONFIG,
 ) -> Book:
     book = _BOOKS.get(name)
     if book is None:
-        raise InputError("unknown_report", f"unknown report: {name}")
+        raise errors.InputError("unknown_report", f"unknown report: {name}")
     return book(store, catalog, as_of, config)  # type: ignore[no-any-return]

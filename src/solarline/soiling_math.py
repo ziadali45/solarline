@@ -7,8 +7,7 @@ is stated in its docstring; nothing is silently clamped to fit a range.
 
 from math import isqrt
 
-from solarline.errors import InputError
-from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "bird_fouling_hotspot_loss_bp",
@@ -32,11 +31,11 @@ def soiling_loss_bp(days_since_cleaning: int, dust_rate_bp_per_day: int) -> int:
     The linear model is only meaningful while the accumulated loss stays
     below total output, so a product beyond 10_000 bp is refused.
     """
-    require_non_negative("days_since_cleaning", days_since_cleaning)
-    require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
+    validation.require_non_negative("days_since_cleaning", days_since_cleaning)
+    validation.require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
     loss_bp = days_since_cleaning * dust_rate_bp_per_day
     if loss_bp > 10_000:
-        raise InputError("bad_value", "accumulated soiling loss exceeds 10000 bp")
+        raise errors.InputError("bad_value", "accumulated soiling loss exceeds 10000 bp")
     return loss_bp
 
 
@@ -50,9 +49,9 @@ def cleaning_recovery_wh(
     Only the recovered fraction of the loss is credited; the remainder is
     the residual film a single pass leaves behind.
     """
-    require_non_negative("expected_yield_wh", expected_yield_wh)
-    require_bp("soiling_loss_bp_value", soiling_loss_bp_value)
-    require_bp("recovery_bp", recovery_bp)
+    validation.require_non_negative("expected_yield_wh", expected_yield_wh)
+    validation.require_bp("soiling_loss_bp_value", soiling_loss_bp_value)
+    validation.require_bp("recovery_bp", recovery_bp)
     return expected_yield_wh * soiling_loss_bp_value * recovery_bp // 100_000_000
 
 
@@ -62,9 +61,9 @@ def cleaning_cost_per_panel_cents(total_cost_cents: int, panel_count: int) -> in
     Ceiling division keeps the per-panel figure from understating the
     invoice when it does not divide evenly.
     """
-    require_non_negative("total_cost_cents", total_cost_cents)
-    require_positive("panel_count", panel_count)
-    return ceil_div(total_cost_cents, panel_count)
+    validation.require_non_negative("total_cost_cents", total_cost_cents)
+    validation.require_positive("panel_count", panel_count)
+    return validation.ceil_div(total_cost_cents, panel_count)
 
 
 def optimal_cleaning_interval_days(
@@ -78,15 +77,15 @@ def optimal_cleaning_interval_days(
     days is value * rate * T / 20_000 and cleaning costs cost / T per
     day; equating the two gives T as the integer square root below.
     """
-    require_positive("daily_yield_value_cents", daily_yield_value_cents)
-    require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
-    require_positive("dust_rate_bp_per_day", dust_rate_bp_per_day)
-    require_positive("cleaning_cost_cents", cleaning_cost_cents)
+    validation.require_positive("daily_yield_value_cents", daily_yield_value_cents)
+    validation.require_bp("dust_rate_bp_per_day", dust_rate_bp_per_day, maximum=1_000)
+    validation.require_positive("dust_rate_bp_per_day", dust_rate_bp_per_day)
+    validation.require_positive("cleaning_cost_cents", cleaning_cost_cents)
     interval_days = isqrt(
         2 * cleaning_cost_cents * 10_000 // (daily_yield_value_cents * dust_rate_bp_per_day)
     )
     if interval_days == 0:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "cleaning economics imply an interval below one day",
         )
@@ -100,10 +99,10 @@ def rain_wash_recovery_bp(rainfall_mm_x10: int, current_soiling_loss_bp: int) ->
     little, and each further millimetre matters less than the one before.
     The result is basis points of output regained, not a fraction.
     """
-    require_non_negative("rainfall_mm_x10", rainfall_mm_x10)
-    require_bp("current_soiling_loss_bp", current_soiling_loss_bp)
+    validation.require_non_negative("rainfall_mm_x10", rainfall_mm_x10)
+    validation.require_bp("current_soiling_loss_bp", current_soiling_loss_bp)
     if rainfall_mm_x10 > 2_000:
-        raise InputError("bad_value", "rainfall_mm_x10 must not exceed 2000")
+        raise errors.InputError("bad_value", "rainfall_mm_x10 must not exceed 2000")
     return current_soiling_loss_bp * rainfall_mm_x10 // (rainfall_mm_x10 + 50)
 
 
@@ -113,11 +112,11 @@ def pollen_season_loss_bp(base_loss_bp: int, pollen_factor_bp: int) -> int:
     The factor is an uplift on top of the base loss, so 5_000 bp means
     half again as much loss during the pollen peak.
     """
-    require_bp("base_loss_bp", base_loss_bp)
-    require_bp("pollen_factor_bp", pollen_factor_bp, maximum=20_000)
+    validation.require_bp("base_loss_bp", base_loss_bp)
+    validation.require_bp("pollen_factor_bp", pollen_factor_bp, maximum=20_000)
     loss_bp = base_loss_bp * (10_000 + pollen_factor_bp) // 10_000
     if loss_bp > 10_000:
-        raise InputError("bad_value", "pollen-adjusted loss exceeds 10000 bp")
+        raise errors.InputError("bad_value", "pollen-adjusted loss exceeds 10000 bp")
     return loss_bp
 
 
@@ -131,11 +130,11 @@ def bird_fouling_hotspot_loss_bp(
     A fouled panel drags its string down by the stated derate; spreading
     that over the whole array gives the fleet-level loss.
     """
-    require_non_negative("affected_panels", affected_panels)
-    require_positive("total_panels", total_panels)
-    require_bp("hotspot_derate_bp", hotspot_derate_bp)
+    validation.require_non_negative("affected_panels", affected_panels)
+    validation.require_positive("total_panels", total_panels)
+    validation.require_bp("hotspot_derate_bp", hotspot_derate_bp)
     if affected_panels > total_panels:
-        raise InputError("bad_value", "affected_panels must not exceed total_panels")
+        raise errors.InputError("bad_value", "affected_panels must not exceed total_panels")
     return affected_panels * hotspot_derate_bp // total_panels
 
 
@@ -145,11 +144,11 @@ def cleaning_water_litres(panel_count: int, litres_per_panel_x10: int) -> int:
     Per-panel usage arrives in tenths of a litre so low-water methods
     stay exact; the total rounds up because part-litres are still drawn.
     """
-    require_positive("panel_count", panel_count)
-    require_positive("litres_per_panel_x10", litres_per_panel_x10)
+    validation.require_positive("panel_count", panel_count)
+    validation.require_positive("litres_per_panel_x10", litres_per_panel_x10)
     if litres_per_panel_x10 > 1_000:
-        raise InputError("bad_value", "litres_per_panel_x10 must not exceed 1000")
-    return ceil_div(panel_count * litres_per_panel_x10, 10)
+        raise errors.InputError("bad_value", "litres_per_panel_x10 must not exceed 1000")
+    return validation.ceil_div(panel_count * litres_per_panel_x10, 10)
 
 
 def crew_cleaning_productivity_panels_per_day(
@@ -162,11 +161,11 @@ def crew_cleaning_productivity_panels_per_day(
     The hourly rate is in tenths of a panel to keep slow, careful work
     on fragile modules representable without fractions.
     """
-    require_positive("crew_size", crew_size)
-    require_positive("panels_per_person_hour_x10", panels_per_person_hour_x10)
-    require_positive("shift_hours", shift_hours)
+    validation.require_positive("crew_size", crew_size)
+    validation.require_positive("panels_per_person_hour_x10", panels_per_person_hour_x10)
+    validation.require_positive("shift_hours", shift_hours)
     if shift_hours > 24:
-        raise InputError("bad_value", "shift_hours must not exceed 24")
+        raise errors.InputError("bad_value", "shift_hours must not exceed 24")
     return crew_size * panels_per_person_hour_x10 * shift_hours // 10
 
 
@@ -180,9 +179,9 @@ def net_cleaning_benefit_cents(
     A negative result is a genuine finding: the wash cost more than the
     energy it bought back at the stated price.
     """
-    require_non_negative("recovered_energy_wh", recovered_energy_wh)
-    require_non_negative("energy_price_cents_per_kwh", energy_price_cents_per_kwh)
-    require_non_negative("cleaning_cost_cents", cleaning_cost_cents)
+    validation.require_non_negative("recovered_energy_wh", recovered_energy_wh)
+    validation.require_non_negative("energy_price_cents_per_kwh", energy_price_cents_per_kwh)
+    validation.require_non_negative("cleaning_cost_cents", cleaning_cost_cents)
     return recovered_energy_wh * energy_price_cents_per_kwh // 1_000 - cleaning_cost_cents
 
 
@@ -192,10 +191,10 @@ def cleaning_frequency_per_year(interval_days: int) -> int:
     A partial final interval still needs its visit, hence ceiling
     division over the 365-day year.
     """
-    require_positive("interval_days", interval_days)
+    validation.require_positive("interval_days", interval_days)
     if interval_days > 365:
-        raise InputError("bad_value", "interval_days must not exceed 365")
-    return ceil_div(365, interval_days)
+        raise errors.InputError("bad_value", "interval_days must not exceed 365")
+    return validation.ceil_div(365, interval_days)
 
 
 def residual_soiling_after_cleaning_bp(loss_bp: int, recovery_bp: int) -> int:
@@ -204,6 +203,6 @@ def residual_soiling_after_cleaning_bp(loss_bp: int, recovery_bp: int) -> int:
     This residual becomes the starting point for the next accumulation
     period instead of assuming a perfectly clean module.
     """
-    require_bp("loss_bp", loss_bp)
-    require_bp("recovery_bp", recovery_bp)
+    validation.require_bp("loss_bp", loss_bp)
+    validation.require_bp("recovery_bp", recovery_bp)
     return loss_bp * (10_000 - recovery_bp) // 10_000

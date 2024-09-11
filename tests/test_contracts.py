@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import InputError, PermissionDeniedError, RefusalError
 from tests.conftest import (
     create,
     make_contract_renewal,
@@ -35,12 +35,12 @@ def test_contract_lifecycle_and_readonly_site(seeded_engine: Engine) -> None:
     row = seeded_engine.transition("service_contract", "sc1", "active", "boss")
     assert row["state"] == "active"
     assert row["annual_fee_cents"] == 240000
-    with pytest.raises((InputError, RefusalError)):
+    with pytest.raises((errors.InputError, errors.RefusalError)):
         seeded_engine.update("service_contract", "sc1", {"site_id": "elsewhere"}, "boss")
 
 
 def test_contract_bad_tier_and_bp_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         create(
             seeded_engine,
             "service_contract",
@@ -56,7 +56,7 @@ def test_contract_bad_tier_and_bp_refused(seeded_engine: Engine) -> None:
             included_visits="0",
             auto_renew="false",
         )
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         create(
             seeded_engine,
             "service_contract",
@@ -93,7 +93,7 @@ def test_guarantee_and_renewal(seeded_engine: Engine) -> None:
 
 
 def test_contract_unknown_customer_refused(seeded_engine: Engine) -> None:
-    with pytest.raises((InputError, RefusalError)):
+    with pytest.raises((errors.InputError, errors.RefusalError)):
         create(
             seeded_engine,
             "service_contract",
@@ -113,7 +113,7 @@ def test_contract_unknown_customer_refused(seeded_engine: Engine) -> None:
 
 def test_viewer_cannot_create_contract(seeded_engine: Engine) -> None:
     create(seeded_engine, "staff", "vic", full_name="Vic", role="viewer", email="vic@example.com")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         seeded_engine.create(
             "service_contract",
             "scv",

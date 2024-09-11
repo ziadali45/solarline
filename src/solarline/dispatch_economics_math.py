@@ -12,8 +12,7 @@ Market clearing and bidding belong to the dispatch layer.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "ancillary_service_stacking_cents",
@@ -50,7 +49,7 @@ def arbitrage_margin_cents(
     validation.require_non_negative("charge_price_cents_per_kwh", charge_price_cents_per_kwh)
     validation.require_non_negative("discharge_price_cents_per_kwh", discharge_price_cents_per_kwh)
     if discharge_wh > charge_wh:
-        raise InputError("bad_value", "discharge_wh must not exceed charge_wh")
+        raise errors.InputError("bad_value", "discharge_wh must not exceed charge_wh")
     revenue = discharge_wh * discharge_price_cents_per_kwh // _WH_PER_KWH
     cost = charge_wh * charge_price_cents_per_kwh // _WH_PER_KWH
     return revenue - cost
@@ -114,10 +113,10 @@ def dispatch_efficiency_net_bp(
     validation.require_non_negative("discharged_wh", discharged_wh)
     validation.require_non_negative("auxiliary_wh", auxiliary_wh)
     if discharged_wh > charged_wh:
-        raise InputError("bad_value", "discharged_wh must not exceed charged_wh")
+        raise errors.InputError("bad_value", "discharged_wh must not exceed charged_wh")
     if charged_wh == 0:
         if auxiliary_wh > 0:
-            raise InputError("bad_value", "auxiliary_wh given without charged_wh")
+            raise errors.InputError("bad_value", "auxiliary_wh given without charged_wh")
         return None
     return (discharged_wh - auxiliary_wh) * validation.FULL_BP // charged_wh
 
@@ -138,7 +137,7 @@ def price_spread_capture_bp(
         "available_spread_cents_per_kwh", available_spread_cents_per_kwh
     )
     if realised_spread_cents_per_kwh > available_spread_cents_per_kwh:
-        raise InputError("bad_value", "realised spread must not exceed available spread")
+        raise errors.InputError("bad_value", "realised spread must not exceed available spread")
     if available_spread_cents_per_kwh == 0:
         return None
     return realised_spread_cents_per_kwh * validation.FULL_BP // available_spread_cents_per_kwh

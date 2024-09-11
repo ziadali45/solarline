@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline.store import Store
-from solarline.validation import parse_date
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def dataops_book(store: Store, as_of: str) -> Book:
+def dataops_book(store: store.Store, as_of: str) -> Book:
     """Import runs by outcome with quarantine awaiting review."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     runs = store.query(
         "SELECT state, COUNT(*) AS runs, "
         "COALESCE(SUM(rows_received), 0) AS received, "

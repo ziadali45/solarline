@@ -2,6 +2,7 @@
 
 import pytest
 
+from solarline import errors
 from solarline.bifacial_math import (
     albedo_after_soiling_bp,
     bifacial_yield_wh,
@@ -10,7 +11,6 @@ from solarline.bifacial_math import (
     rear_irradiance_w_per_m2,
     rear_side_gain_bp,
 )
-from solarline.errors import InputError
 
 
 def test_rear_side_gain_multiplies_three_shares() -> None:
@@ -26,13 +26,13 @@ def test_rear_side_gain_zero_and_ceiling_boundaries() -> None:
 
 
 def test_rear_side_gain_refusals() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         rear_side_gain_bp(10_000, 10_000, 10_000)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         rear_side_gain_bp(10_001, 8_000, 5_000)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         rear_side_gain_bp(3_000, -1, 5_000)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         rear_side_gain_bp(3_000, 8_000, 10_001)
 
 
@@ -48,11 +48,11 @@ def test_bifacial_yield_boundaries() -> None:
 
 
 def test_bifacial_yield_refusals() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         bifacial_yield_wh(-1, 1_200)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         bifacial_yield_wh(500_000, 5_001)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         bifacial_yield_wh(500_000, -1)
 
 
@@ -65,9 +65,9 @@ def test_rear_irradiance_boundaries_and_refusals() -> None:
     assert rear_irradiance_w_per_m2(0, 3_000, 5_000) == 0
     assert rear_irradiance_w_per_m2(1_000, 0, 5_000) == 0
     assert rear_irradiance_w_per_m2(1_000, 10_000, 10_000) == 1_000
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         rear_irradiance_w_per_m2(-1, 3_000, 5_000)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         rear_irradiance_w_per_m2(1_000, 10_001, 5_000)
 
 
@@ -81,11 +81,11 @@ def test_elevated_racking_gain_scales_then_saturates() -> None:
 def test_elevated_racking_gain_boundaries_and_refusals() -> None:
     assert elevated_racking_gain_bp(0, 2_000, 800) == 0
     assert elevated_racking_gain_bp(1_000, 2_000, 0) == 0
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         elevated_racking_gain_bp(-1, 2_000, 800)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         elevated_racking_gain_bp(1_000, 0, 800)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         elevated_racking_gain_bp(1_000, 2_000, 5_001)
 
 
@@ -99,9 +99,9 @@ def test_mismatch_loss_boundaries_and_refusals() -> None:
     assert mismatch_loss_bp(0, 5_000, 20) == 0
     assert mismatch_loss_bp(1_000, 0, 20) == 0
     assert mismatch_loss_bp(10_000, 10_000, 20) == 10_000
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         mismatch_loss_bp(10_001, 5_000, 20)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         mismatch_loss_bp(1_000, 5_000, 0)
 
 
@@ -114,7 +114,7 @@ def test_albedo_after_soiling_boundaries_and_refusals() -> None:
     assert albedo_after_soiling_bp(4_000, 0) == 4_000
     assert albedo_after_soiling_bp(4_000, 10_000) == 0
     assert albedo_after_soiling_bp(0, 2_500) == 0
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         albedo_after_soiling_bp(10_001, 2_500)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         albedo_after_soiling_bp(4_000, -1)

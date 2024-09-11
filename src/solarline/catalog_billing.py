@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from solarline.declarations import bp, cents, day, enum, ref, seated, text
+from solarline import declarations
 
-MILESTONE = seated(
+MILESTONE = declarations.seated(
     "finance",
     name="milestone",
     fields=(
-        ref("project_id", "project"),
-        text("label"),
-        bp("share_bp"),
-        cents("amount_cents", minimum=0),
-        day("due_on"),
-        enum("trigger", ("signing", "delivery", "install_start", "commissioning", "handover")),
+        declarations.ref("project_id", "project"),
+        declarations.text("label"),
+        declarations.bp("share_bp"),
+        declarations.cents("amount_cents", minimum=0),
+        declarations.day("due_on"),
+        declarations.enum(
+            "trigger", ("signing", "delivery", "install_start", "commissioning", "handover")
+        ),
     ),
     states=("pending", "reached", "invoiced", "paid", "cancelled"),
     transitions={
@@ -27,18 +29,18 @@ MILESTONE = seated(
     summary_fields=("project_id", "label", "amount_cents", "due_on"),
 )
 
-INVOICE = seated(
+INVOICE = declarations.seated(
     "finance",
     name="invoice",
     fields=(
-        ref("customer_id", "customer"),
-        ref("milestone_id", "milestone", required=False),
-        text("number", unique=True),
-        cents("subtotal_cents", minimum=0),
-        bp("tax_bp"),
-        cents("total_cents", minimum=0),
-        day("issued_on"),
-        day("due_on"),
+        declarations.ref("customer_id", "customer"),
+        declarations.ref("milestone_id", "milestone", required=False),
+        declarations.text("number", unique=True),
+        declarations.cents("subtotal_cents", minimum=0),
+        declarations.bp("tax_bp"),
+        declarations.cents("total_cents", minimum=0),
+        declarations.day("issued_on"),
+        declarations.day("due_on"),
     ),
     states=("draft", "issued", "part_paid", "paid", "overdue", "void"),
     transitions={
@@ -53,15 +55,15 @@ INVOICE = seated(
     summary_fields=("customer_id", "number", "total_cents", "due_on"),
 )
 
-PAYMENT = seated(
+PAYMENT = declarations.seated(
     "finance",
     name="payment",
     fields=(
-        ref("invoice_id", "invoice"),
-        cents("amount_cents", minimum=1),
-        day("received_on"),
-        enum("method", ("bank_transfer", "card", "cash", "direct_debit")),
-        text("reference", required=False),
+        declarations.ref("invoice_id", "invoice"),
+        declarations.cents("amount_cents", minimum=1),
+        declarations.day("received_on"),
+        declarations.enum("method", ("bank_transfer", "card", "cash", "direct_debit")),
+        declarations.text("reference", required=False),
     ),
     states=("recorded", "cleared", "bounced", "refunded"),
     transitions={

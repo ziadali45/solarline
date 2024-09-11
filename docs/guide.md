@@ -382,3 +382,58 @@ Sweeps are idempotent: re-running one on the same date changes
 nothing twice. Generated escalation tasks carry deterministic ids,
 so a second run reports zero tasks opened instead of duplicating
 the queue.
+
+## 31. Community energy
+
+```bash
+solarline --db $DB --actor boss energy_community create comm1 --name "Riverside Solar Cooperative" --region south --legal-form cooperative --capacity-w 250000 --share-price-cents 250.00 --founded-on 2026-06-01
+solarline --db $DB --actor boss community_member create member1 --community-id comm1 --customer-id acme --shares 10 --allocation-bp 400 --joined-on 2026-07-01
+solarline --db $DB --actor boss admit-member member1
+solarline --db $DB --actor boss activate-community comm1
+solarline --db $DB --actor boss allocation_period create alloc1 --community-id comm1 --period-start 2027-03-01 --period-end 2027-03-31 --generated-wh 18000000 --allocated-wh 17100000 --price-cents-per-kwh 0.14
+solarline --db $DB --actor boss allocate-period alloc1 --issued-on 2027-04-05 --due-on 2027-04-19
+solarline --db $DB --actor boss report communities --as-of 2027-04-20
+solarline --db $DB --actor boss report allocations --as-of 2027-04-20
+solarline --db $DB --actor boss pay-member-bill alloc1-member1 --paid-on 2027-04-12
+solarline --db $DB --actor boss settle-period alloc1
+```
+
+Admission refuses allocations that would exceed the whole community,
+and allocating a period bills every active member for their stated
+share of generated energy in the same transaction.
+
+## 32. EV charging
+
+```bash
+solarline --db $DB --actor boss charge_point create cp1 --site-id site1 --code CP-01 --rated-w 22000 --connector type2 --installed-on 2027-01-15
+solarline --db $DB --actor boss activate-charge-point cp1
+solarline --db $DB --actor boss roaming_partner create roam1 --name EuroCharge --country-code DE --fee-bp 800 --joined-on 2026-09-01
+solarline --db $DB --actor boss charging_tariff create ctariff1 --partner-id roam1 --name "Standard 2027" --price-cents-per-kwh 0.45 --idle-fee-cents-per-hour 6.00 --valid-from 2027-01-01 --valid-until 2027-12-31
+solarline --db $DB --actor boss activate-charging-tariff ctariff1
+solarline --db $DB --actor boss charging_session create sess1 --charge-point-id cp1 --customer-id acme --started-on 2027-03-10 --energy-wh 38500 --idle-minutes 12 --amount-cents 0
+solarline --db $DB --actor boss complete-session sess1 --tariff-id ctariff1
+solarline --db $DB --actor boss bill-session sess1
+solarline --db $DB --actor boss report charging --as-of 2027-04-20
+solarline --db $DB --actor boss report roaming --as-of 2027-04-20
+```
+
+Completing a session prices energy and idle time separately from
+the active tariff; a charge point with an open session cannot be
+faulted out from under the driver using it.
+
+## 33. Community and charging sweeps
+
+```bash
+solarline --db $DB --actor boss overdue-member-bills --as-of 2027-04-20
+solarline --db $DB --actor boss expire-charging-tariffs --as-of 2028-01-01
+solarline --db $DB --actor boss flag-stale-sessions --as-of 2027-03-12
+solarline --db $DB --actor boss report diary --as-of 2027-04-20
+```
+
+The member-bill sweep moves issued bills past their due day to
+overdue, the tariff sweep expires active charging tariffs past
+their validity end, and the session sweep opens one deterministic
+task per session left open from an earlier day. The diary lists
+member bills, charging tariffs and draft allocation periods
+alongside the operational deadlines, so a morning run shows every
+community and charging item that needs a decision.

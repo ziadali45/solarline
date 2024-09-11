@@ -7,6 +7,8 @@ from typing import Any
 from solarline import (
     services,
     services_assets,
+    services_charging,
+    services_community,
     services_contracts,
     services_crm,
     services_design,
@@ -146,6 +148,44 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         services_sweeps.flag_components_past_life,
         ("as_of",),
     ),
+    "activate-community": (
+        services_community.activate_community,
+        ("community_id",),
+    ),
+    "admit-member": (services_community.admit_member, ("member_id",)),
+    "allocate-period": (
+        services_community.allocate_period,
+        ("period_id", "issued_on", "due_on"),
+    ),
+    "settle-period": (services_community.settle_period, ("period_id",)),
+    "pay-member-bill": (
+        services_community.pay_member_bill,
+        ("bill_id", "paid_on"),
+    ),
+    "activate-charge-point": (
+        services_charging.activate_charge_point,
+        ("charge_point_id",),
+    ),
+    "complete-session": (
+        services_charging.complete_session,
+        ("session_id", "tariff_id"),
+    ),
+    "bill-session": (services_charging.bill_session, ("session_id",)),
+    "fault-charge-point": (
+        services_charging.fault_charge_point,
+        ("charge_point_id",),
+    ),
+    "restore-charge-point": (
+        services_charging.restore_charge_point,
+        ("charge_point_id",),
+    ),
+    "activate-charging-tariff": (
+        services_charging.activate_charging_tariff,
+        ("tariff_id",),
+    ),
+    "overdue-member-bills": (services_sweeps.overdue_member_bills, ("as_of",)),
+    "expire-charging-tariffs": (services_sweeps.expire_charging_tariffs, ("as_of",)),
+    "flag-stale-sessions": (services_sweeps.flag_stale_open_sessions, ("as_of",)),
     "execute-dispatch": (
         services_dispatch.execute_dispatch,
         (
@@ -300,6 +340,20 @@ _PARSER_SPECS: dict[
         {},
         (),
     ),
+    "activate-community": ("activate a forming energy community", ("community_id",), (), {}, ()),
+    "admit-member": ("admit an applicant community member", ("member_id",), (), {}, ()),
+    "allocate-period": ("allocate a period and bill members", ("period_id",), (), {}, ()),
+    "settle-period": ("settle an allocated period", ("period_id",), (), {}, ()),
+    "pay-member-bill": ("record a member bill payment", ("bill_id",), (), {}, ()),
+    "activate-charge-point": ("activate a planned charge point", ("charge_point_id",), (), {}, ()),
+    "complete-session": ("complete and price a charging session", ("session_id",), (), {}, ()),
+    "bill-session": ("bill a completed charging session", ("session_id",), (), {}, ()),
+    "fault-charge-point": ("fault an idle charge point", ("charge_point_id",), (), {}, ()),
+    "restore-charge-point": ("restore a faulted charge point", ("charge_point_id",), (), {}, ()),
+    "activate-charging-tariff": ("activate a charging tariff", ("tariff_id",), (), {}, ()),
+    "overdue-member-bills": ("sweep overdue member bills", (), (), {}, ()),
+    "expire-charging-tariffs": ("expire lapsed charging tariffs", (), (), {}, ()),
+    "flag-stale-sessions": ("flag stale open charging sessions", (), (), {}, ()),
     "execute-dispatch": (
         "execute a dispatch event",
         ("schedule_id", "event_id"),

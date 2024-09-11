@@ -22,8 +22,7 @@ this module prices the agricultural side of the bargain.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "crop_shading_fraction_bp",
@@ -56,7 +55,7 @@ def crop_shading_fraction_bp(panel_area_mm2: int, field_area_mm2: int) -> int:
         "panel_area_mm2", panel_area_mm2, "field_area_mm2", field_area_mm2
     )
     if fraction is None:  # pragma: no cover - field area is positive
-        raise InputError("bad_value", "field_area_mm2 must be positive")
+        raise errors.InputError("bad_value", "field_area_mm2 must be positive")
     return fraction
 
 
@@ -109,7 +108,7 @@ def panel_clearance_mm(
     validation.require_non_negative("safety_margin_mm", safety_margin_mm)
     clearance = panel_low_edge_mm - crop_height_mm - safety_margin_mm
     if clearance < 0:
-        raise InputError(
+        raise errors.InputError(
             "insufficient_clearance",
             "panel_low_edge_mm does not clear crop_height_mm plus safety_margin_mm",
         )
@@ -195,7 +194,7 @@ def usable_crop_area_mm2(
     validation.require_non_negative("access_area_mm2", access_area_mm2)
     usable = field_area_mm2 - panel_footprint_mm2 - access_area_mm2
     if usable < 0:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "panel_footprint_mm2 plus access_area_mm2 exceeds field_area_mm2",
         )

@@ -2,10 +2,9 @@
 
 import pytest
 
-from solarline import reports, services
+from solarline import errors, reports, services
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Engine
-from solarline.errors import InputError, RefusalError
 from solarline.store import Store
 from tests.conftest import make_inverter, make_meter_reading, make_panel, make_string_layout
 
@@ -26,17 +25,17 @@ def test_from_mapping_overrides_and_defaults() -> None:
 
 
 def test_from_mapping_refuses_malformed_value() -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         DomainConfig.from_mapping({"SOLARLINE_DC_AC_RATIO_LIMIT_BP": "lots"})
     assert caught.value.exit_code == 2
 
 
 def test_config_refuses_out_of_band_values() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         DomainConfig(export_price_cents_per_kwh=-1)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         DomainConfig(dc_ac_ratio_limit_bp=0)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         DomainConfig(cold_voc_reference_degree_c=100)
 
 
@@ -64,7 +63,7 @@ def test_string_check_uses_injected_ratio_limit(seeded_engine: Engine) -> None:
         seeded_engine.catalog,
         DomainConfig(dc_ac_ratio_limit_bp=1),
     )
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services.check_string_layout(strict, "sl1", "boss")
     assert caught.value.code == "dc_ac_ratio_excessive"
     assert caught.value.exit_code == 1

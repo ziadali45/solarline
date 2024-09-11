@@ -2,37 +2,37 @@
 
 from __future__ import annotations
 
-from solarline.declarations import bp, day, enum, integer, ref, seated_linear, text
+from solarline import declarations
 
-SURVEY = seated_linear(
+SURVEY = declarations.seated_linear(
     "engineering",
     name="survey",
     fields=(
-        ref("site_id", "site"),
-        ref("surveyor_id", "staff"),
-        day("surveyed_on"),
-        integer("roof_pitch_deg", minimum=0, maximum=90),
-        integer("azimuth_deg", minimum=0, maximum=359),
-        bp("shading_loss_bp"),
-        enum("structure", ("sound", "reinforce", "unsuitable")),
-        text("notes", required=False),
+        declarations.ref("site_id", "site"),
+        declarations.ref("surveyor_id", "staff"),
+        declarations.day("surveyed_on"),
+        declarations.integer("roof_pitch_deg", minimum=0, maximum=90),
+        declarations.integer("azimuth_deg", minimum=0, maximum=359),
+        declarations.bp("shading_loss_bp"),
+        declarations.enum("structure", ("sound", "reinforce", "unsuitable")),
+        declarations.text("notes", required=False),
     ),
     states=("draft", "complete", "approved", "superseded"),
     readonly_fields=("site_id",),
     summary_fields=("site_id", "structure"),
 )
 
-YIELD_ESTIMATE = seated_linear(
+YIELD_ESTIMATE = declarations.seated_linear(
     "engineering",
     name="yield_estimate",
     fields=(
-        ref("site_id", "site"),
-        ref("survey_id", "survey"),
-        integer("capacity_w", minimum=1),
-        integer("specific_yield_wh_per_w", minimum=1),
-        bp("system_loss_bp"),
-        integer("annual_yield_wh", minimum=0),
-        bp("confidence_bp"),
+        declarations.ref("site_id", "site"),
+        declarations.ref("survey_id", "survey"),
+        declarations.integer("capacity_w", minimum=1),
+        declarations.integer("specific_yield_wh_per_w", minimum=1),
+        declarations.bp("system_loss_bp"),
+        declarations.integer("annual_yield_wh", minimum=0),
+        declarations.bp("confidence_bp"),
     ),
     states=("draft", "issued", "accepted", "superseded"),
     readonly_fields=("site_id", "survey_id"),

@@ -7,19 +7,21 @@ not.
 
 from __future__ import annotations
 
-from solarline.declarations import boolean, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-INCIDENT_REPORT = seated(
+INCIDENT_REPORT = declarations.seated(
     "ops",
     name="incident_report",
     fields=(
-        ref("site_id", "site", required=False),
-        ref("reported_by_id", "staff"),
-        day("occurred_on"),
-        enum("kind", ("injury", "near_miss", "property_damage", "environmental", "electrical")),
-        enum("severity", ("minor", "major", "critical")),
-        text("summary"),
-        integer("lost_days", minimum=0),
+        declarations.ref("site_id", "site", required=False),
+        declarations.ref("reported_by_id", "staff"),
+        declarations.day("occurred_on"),
+        declarations.enum(
+            "kind", ("injury", "near_miss", "property_damage", "environmental", "electrical")
+        ),
+        declarations.enum("severity", ("minor", "major", "critical")),
+        declarations.text("summary"),
+        declarations.integer("lost_days", minimum=0),
     ),
     states=("reported", "investigating", "actions_open", "closed", "cancelled"),
     transitions={
@@ -33,12 +35,12 @@ INCIDENT_REPORT = seated(
     summary_fields=("kind", "severity", "occurred_on"),
 )
 
-TRAINING_RECORD = seated(
+TRAINING_RECORD = declarations.seated(
     "ops",
     name="training_record",
     fields=(
-        ref("staff_id", "staff"),
-        enum(
+        declarations.ref("staff_id", "staff"),
+        declarations.enum(
             "course",
             (
                 "working_at_height",
@@ -49,10 +51,10 @@ TRAINING_RECORD = seated(
                 "battery_handling",
             ),
         ),
-        day("completed_on"),
-        day("expires_on"),
-        text("provider"),
-        boolean("passed"),
+        declarations.day("completed_on"),
+        declarations.day("expires_on"),
+        declarations.text("provider"),
+        declarations.boolean("passed"),
     ),
     states=("recorded", "verified", "expired", "cancelled"),
     transitions={
@@ -65,16 +67,16 @@ TRAINING_RECORD = seated(
     summary_fields=("staff_id", "course", "expires_on"),
 )
 
-TOOLBOX_TALK = seated(
+TOOLBOX_TALK = declarations.seated(
     "ops",
     name="toolbox_talk",
     fields=(
-        ref("project_id", "project", required=False),
-        ref("led_by_id", "staff"),
-        day("held_on"),
-        text("topic"),
-        integer("attendees", minimum=0),
-        boolean("signoff_complete"),
+        declarations.ref("project_id", "project", required=False),
+        declarations.ref("led_by_id", "staff"),
+        declarations.day("held_on"),
+        declarations.text("topic"),
+        declarations.integer("attendees", minimum=0),
+        declarations.boolean("signoff_complete"),
     ),
     states=("planned", "held", "cancelled"),
     transitions={
@@ -85,16 +87,18 @@ TOOLBOX_TALK = seated(
     summary_fields=("topic", "held_on", "attendees"),
 )
 
-PPE_ITEM = seated(
+PPE_ITEM = declarations.seated(
     "ops",
     name="ppe_item",
     fields=(
-        ref("staff_id", "staff"),
-        enum("kind", ("harness", "helmet", "gloves", "eye_protection", "boots", "hi_vis")),
-        text("serial_number", required=False),
-        day("issued_on"),
-        day("inspection_due_on"),
-        boolean("fit_checked"),
+        declarations.ref("staff_id", "staff"),
+        declarations.enum(
+            "kind", ("harness", "helmet", "gloves", "eye_protection", "boots", "hi_vis")
+        ),
+        declarations.text("serial_number", required=False),
+        declarations.day("issued_on"),
+        declarations.day("inspection_due_on"),
+        declarations.boolean("fit_checked"),
     ),
     states=("issued", "in_inspection", "condemned", "returned", "cancelled"),
     transitions={

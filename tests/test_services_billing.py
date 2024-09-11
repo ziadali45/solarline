@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services
+from solarline import errors, services
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import make_inverter, make_panel, make_project, make_string_layout
 
 
@@ -22,7 +21,7 @@ def test_string_overvoltage_refused(seeded_engine: Engine) -> None:
     make_string_layout(
         seeded_engine, "sl1", panels_in_series="20", string_voc_mv="996000", array_w="11000"
     )
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services.check_string_layout(seeded_engine, "sl1", "boss")
     assert caught.value.code == "string_overvoltage"
     assert seeded_engine.show("string_layout", "sl1", "boss")["state"] == "draft"

@@ -9,14 +9,12 @@ the same boundary.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
-from solarline.engine import Engine
-from solarline.errors import RefusalError
-from solarline.store import Row
-from solarline.validation import format_cents, parse_date, require_bp, require_non_negative
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str) -> Row:
+def qualify_lead(
+    engine: engine.Engine, lead_id: str, minimum_score_bp: int, actor: str
+) -> store.Row:
     """Qualify a lead whose score meets the stated threshold.
 
     A lead below the threshold is refused with its score, never
@@ -24,13 +22,13 @@ def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    require_bp("minimum_score_bp", minimum_score_bp)
+    validation.require_bp("minimum_score_bp", minimum_score_bp)
     with engine.store.transaction():
         lead = engine.store.fetch_required("lead", lead_id)
         if lead["state"] not in ("new", "nurture"):
-            raise RefusalError("lead_not_qualifiable", f"lead {lead_id} is {lead['state']}")
+            raise errors.RefusalError("lead_not_qualifiable", f"lead {lead_id} is {lead['state']}")
         if int(lead["score_bp"]) < minimum_score_bp:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "lead_score_too_low",
                 f"lead score {lead['score_bp']} bp is below {minimum_score_bp} bp",
             )
@@ -38,7 +36,7 @@ def qualify_lead(engine: Engine, lead_id: str, minimum_score_bp: int, actor: str
 
 
 def convert_lead(
-    engine: Engine,
+    engine: engine.Engine,
     lead_id: str,
     customer_id: str,
     opportunity_id: str,
@@ -46,7 +44,7 @@ def convert_lead(
     probability_bp: int,
     expected_close_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Convert a qualified lead into a customer opportunity atomically.
 
     The customer is created as a prospect when it does not exist
@@ -55,16 +53,16 @@ def convert_lead(
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    require_non_negative("value_cents", value_cents)
-    require_bp("probability_bp", probability_bp)
-    close_on = parse_date("expected_close_on", expected_close_on)
+    validation.require_non_negative("value_cents", value_cents)
+    validation.require_bp("probability_bp", probability_bp)
+    close_on = validation.parse_date("expected_close_on", expected_close_on)
     with engine.store.transaction():
         lead = engine.store.fetch_required("lead", lead_id)
         if lead["state"] != "qualified":
-            raise RefusalError("lead_not_qualified", f"lead {lead_id} is {lead['state']}")
+            raise errors.RefusalError("lead_not_qualified", f"lead {lead_id} is {lead['state']}")
         linked = lead["customer_id"]
         if linked is not None and str(linked) != customer_id:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "lead_customer_mismatch",
                 f"lead is linked to customer {linked}, not {customer_id}",
             )
@@ -87,7 +85,7 @@ def convert_lead(
                 "lead_id": lead_id,
                 "customer_id": customer_id,
                 "owner_id": str(lead["owner_id"]),
-                "value_cents": format_cents(value_cents),
+                "value_cents": validation.format_cents(value_cents),
                 "probability_bp": str(probability_bp),
                 "capacity_w": str(lead["estimated_capacity_w"]),
                 "expected_close_on": close_on,
@@ -99,18 +97,18 @@ def convert_lead(
 
 
 def complete_activity(
-    engine: Engine, activity_id: str, completed_on: str, outcome: str, actor: str
-) -> Row:
+    engine: engine.Engine, activity_id: str, completed_on: str, outcome: str, actor: str
+) -> store.Row:
     """Complete a planned sales activity with its outcome recorded."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.write")
-    done_on = parse_date("completed_on", completed_on)
+    done_on = validation.parse_date("completed_on", completed_on)
     if not outcome.strip():
-        raise RefusalError("bad_value", "outcome must not be blank")
+        raise errors.RefusalError("bad_value", "outcome must not be blank")
     with engine.store.transaction():
         activity = engine.store.fetch_required("sales_activity", activity_id)
         if activity["state"] != "planned":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "activity_not_planned", f"activity {activity_id} is {activity['state']}"
             )
         engine.update(
@@ -122,14 +120,14 @@ def complete_activity(
         return engine.transition("sales_activity", activity_id, "done", actor)
 
 
-def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> Row:
+def win_opportunity(engine: engine.Engine, opportunity_id: str, actor: str) -> store.Row:
     """Win a negotiating opportunity and activate its customer."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
     with engine.store.transaction():
         opportunity = engine.store.fetch_required("opportunity", opportunity_id)
         if opportunity["state"] != "negotiation":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "opportunity_not_negotiating",
                 f"opportunity {opportunity_id} is {opportunity['state']}",
             )
@@ -137,25 +135,29 @@ def win_opportunity(engine: Engine, opportunity_id: str, actor: str) -> Row:
         if customer["state"] == "prospect":
             engine.transition("customer", str(customer["id"]), "active", actor)
         elif customer["state"] == "closed":
-            raise RefusalError("customer_closed", "a closed customer cannot win work")
+            raise errors.RefusalError("customer_closed", "a closed customer cannot win work")
         return engine.transition("opportunity", opportunity_id, "won", actor)
 
 
-def record_campaign_spend(engine: Engine, campaign_id: str, amount_cents: int, actor: str) -> Row:
+def record_campaign_spend(
+    engine: engine.Engine, campaign_id: str, amount_cents: int, actor: str
+) -> store.Row:
     """Add spend to a running campaign, refusing past its budget."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.write")
-    require_non_negative("amount_cents", amount_cents)
+    validation.require_non_negative("amount_cents", amount_cents)
     with engine.store.transaction():
         campaign = engine.store.fetch_required("campaign", campaign_id)
         if campaign["state"] != "running":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "campaign_not_running", f"campaign {campaign_id} is {campaign['state']}"
             )
         spent = int(campaign["spent_cents"]) + amount_cents
         if spent > int(campaign["budget_cents"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "campaign_budget_exceeded",
                 f"spend {spent} cents exceeds budget {campaign['budget_cents']} cents",
             )
-        return engine.update("campaign", campaign_id, {"spent_cents": format_cents(spent)}, actor)
+        return engine.update(
+            "campaign", campaign_id, {"spent_cents": validation.format_cents(spent)}, actor
+        )

@@ -148,5 +148,10 @@ warranties and RMA; spare parts and stock movements; milestones,
 invoices and payments; export/feed-in metering; compliance and
 safety permits; documents, diary and tasks; reporting books,
 reconciliation checks, diagnostics, import/export, backup/restore
-and a full audit trail. Staff seats segregate operations,
+and a full audit trail. Community energy schemes allocate
+generation to members in basis points and bill each member for
+their share in watt-hours at the period price; EV charging
+points price sessions from energy plus idle time under tariffs
+that supersede by name, with roaming partners tracked alongside.
+Staff seats segregate operations,
 engineering, commercial and finance work once the registry locks.

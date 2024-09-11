@@ -10,8 +10,7 @@ than clamped into a plausible-looking answer.
 
 from __future__ import annotations
 
-from solarline.errors import InputError
-from solarline.validation import ceil_div, ratio_bp, require_bp, require_non_negative
+from solarline import errors, validation
 
 __all__ = [
     "aggregate_limit_erosion_bp",
@@ -37,8 +36,8 @@ def premium_per_mw_cents(annual_premium_cents: int, capacity_w: int) -> int | No
     premium scales by a million before dividing; unknown capacity
     has no denominator and returns None.
     """
-    require_non_negative("annual_premium_cents", annual_premium_cents)
-    require_non_negative("capacity_w", capacity_w)
+    validation.require_non_negative("annual_premium_cents", annual_premium_cents)
+    validation.require_non_negative("capacity_w", capacity_w)
     if capacity_w == 0:
         return None
     return annual_premium_cents * 1_000_000 // capacity_w
@@ -53,9 +52,9 @@ def deductible_exposure_cents(
     the claim, but never more than the claim itself: a small loss
     inside the deductible is borne whole, not owed back.
     """
-    require_non_negative("claim_cents", claim_cents)
-    require_non_negative("flat_deductible_cents", flat_deductible_cents)
-    require_bp("deductible_bp", deductible_bp)
+    validation.require_non_negative("claim_cents", claim_cents)
+    validation.require_non_negative("flat_deductible_cents", flat_deductible_cents)
+    validation.require_bp("deductible_bp", deductible_bp)
     share_cents = claim_cents * deductible_bp // 10000
     return min(claim_cents, max(flat_deductible_cents, share_cents))
 
@@ -73,10 +72,10 @@ def business_interruption_indemnity_cents(
     the agreed share of daily revenue. A short outage inside the
     wait therefore pays zero, which is the clause working.
     """
-    require_non_negative("daily_revenue_cents", daily_revenue_cents)
-    require_non_negative("outage_days", outage_days)
-    require_non_negative("waiting_days", waiting_days)
-    require_bp("indemnity_bp", indemnity_bp)
+    validation.require_non_negative("daily_revenue_cents", daily_revenue_cents)
+    validation.require_non_negative("outage_days", outage_days)
+    validation.require_non_negative("waiting_days", waiting_days)
+    validation.require_bp("indemnity_bp", indemnity_bp)
     if outage_days <= waiting_days:
         return 0
     lost_cents = daily_revenue_cents * (outage_days - waiting_days)
@@ -90,9 +89,9 @@ def expected_loss_cents(exposure_cents: int, probability_bp: int, severity_bp: i
     event destroys, matching how underwriters build the figure:
     how often, then how bad. Each step floors on its own.
     """
-    require_non_negative("exposure_cents", exposure_cents)
-    require_bp("probability_bp", probability_bp)
-    require_bp("severity_bp", severity_bp)
+    validation.require_non_negative("exposure_cents", exposure_cents)
+    validation.require_bp("probability_bp", probability_bp)
+    validation.require_bp("severity_bp", severity_bp)
     frequency_cents = exposure_cents * probability_bp // 10000
     return frequency_cents * severity_bp // 10000
 
@@ -105,9 +104,9 @@ def risk_loading_cents(expected_loss: int, loading_bp: int, expense_cents: int) 
     them separate shows how much of the premium is risk and how
     much is overhead when the renewal is negotiated.
     """
-    require_non_negative("expected_loss", expected_loss)
-    require_bp("loading_bp", loading_bp, maximum=50000)
-    require_non_negative("expense_cents", expense_cents)
+    validation.require_non_negative("expected_loss", expected_loss)
+    validation.require_bp("loading_bp", loading_bp, maximum=50000)
+    validation.require_non_negative("expense_cents", expense_cents)
     return expected_loss * loading_bp // 10000 + expense_cents
 
 
@@ -119,9 +118,9 @@ def claim_reserve_cents(reported_cents: int, development_bp: int, paid_cents: in
     paid. Overpayment drives it negative, a recovery to pursue,
     and that sign is kept instead of flooring at zero.
     """
-    require_non_negative("reported_cents", reported_cents)
-    require_bp("development_bp", development_bp, maximum=50000)
-    require_non_negative("paid_cents", paid_cents)
+    validation.require_non_negative("reported_cents", reported_cents)
+    validation.require_bp("development_bp", development_bp, maximum=50000)
+    validation.require_non_negative("paid_cents", paid_cents)
     developed_cents = reported_cents * (10000 + development_bp) // 10000
     return developed_cents - paid_cents
 
@@ -135,9 +134,9 @@ def subrogation_recovery_cents(
     and expert costs of pursuing it. Costs can exceed a weak
     recovery, and the negative net is reported as it stands.
     """
-    require_non_negative("paid_claim_cents", paid_claim_cents)
-    require_bp("recovery_bp", recovery_bp)
-    require_non_negative("recovery_costs_cents", recovery_costs_cents)
+    validation.require_non_negative("paid_claim_cents", paid_claim_cents)
+    validation.require_bp("recovery_bp", recovery_bp)
+    validation.require_non_negative("recovery_costs_cents", recovery_costs_cents)
     recovered_cents = paid_claim_cents * recovery_bp // 10000
     return recovered_cents - recovery_costs_cents
 
@@ -155,10 +154,10 @@ def parametric_payout_cents(
     pays the stated rate until the cap. At or below the trigger
     nothing is owed, however unlucky the season felt.
     """
-    require_non_negative("trigger_units", trigger_units)
-    require_non_negative("measured_units", measured_units)
-    require_non_negative("payout_per_unit_cents", payout_per_unit_cents)
-    require_non_negative("cap_cents", cap_cents)
+    validation.require_non_negative("trigger_units", trigger_units)
+    validation.require_non_negative("measured_units", measured_units)
+    validation.require_non_negative("payout_per_unit_cents", payout_per_unit_cents)
+    validation.require_non_negative("cap_cents", cap_cents)
     if measured_units <= trigger_units:
         return 0
     payout_cents = (measured_units - trigger_units) * payout_per_unit_cents
@@ -173,8 +172,8 @@ def aggregate_limit_erosion_bp(paid_claims_cents: int, aggregate_limit_cents: in
     outside it; the excess reports rather than trimming. A policy
     with no aggregate limit has no erosion to measure.
     """
-    require_non_negative("paid_claims_cents", paid_claims_cents)
-    require_non_negative("aggregate_limit_cents", aggregate_limit_cents)
+    validation.require_non_negative("paid_claims_cents", paid_claims_cents)
+    validation.require_non_negative("aggregate_limit_cents", aggregate_limit_cents)
     if aggregate_limit_cents == 0:
         return None
     return paid_claims_cents * 10000 // aggregate_limit_cents
@@ -193,16 +192,16 @@ def reinstatement_premium_cents(
     cover is restored in full from the moment of payment. With
     no limit stated the share is unknown and returns None.
     """
-    require_non_negative("annual_premium_cents", annual_premium_cents)
-    require_non_negative("claim_cents", claim_cents)
-    require_non_negative("limit_cents", limit_cents)
-    require_bp("reinstatement_bp", reinstatement_bp)
+    validation.require_non_negative("annual_premium_cents", annual_premium_cents)
+    validation.require_non_negative("claim_cents", claim_cents)
+    validation.require_non_negative("limit_cents", limit_cents)
+    validation.require_bp("reinstatement_bp", reinstatement_bp)
     if claim_cents > limit_cents and limit_cents:
-        raise InputError("claim_over_limit", "claim_cents must not exceed limit_cents")
+        raise errors.InputError("claim_over_limit", "claim_cents must not exceed limit_cents")
     if limit_cents == 0:
         return None
     pro_rata_cents = annual_premium_cents * claim_cents // limit_cents
-    return ceil_div(pro_rata_cents * reinstatement_bp, 10000)
+    return validation.ceil_div(pro_rata_cents * reinstatement_bp, 10000)
 
 
 def loss_ratio_bp(incurred_claims_cents: int, earned_premium_cents: int) -> int | None:
@@ -213,8 +212,8 @@ def loss_ratio_bp(incurred_claims_cents: int, earned_premium_cents: int) -> int 
     not yet earned has no denominator, so the ratio is None
     rather than a misleading zero.
     """
-    require_non_negative("incurred_claims_cents", incurred_claims_cents)
-    require_non_negative("earned_premium_cents", earned_premium_cents)
+    validation.require_non_negative("incurred_claims_cents", incurred_claims_cents)
+    validation.require_non_negative("earned_premium_cents", earned_premium_cents)
     if earned_premium_cents == 0:
         return None
     return incurred_claims_cents * 10000 // earned_premium_cents
@@ -227,4 +226,4 @@ def probable_maximum_loss_share_bp(pml_cents: int, sum_insured_cents: int) -> in
     exceed the sum insured; a larger figure contradicts the
     survey and is refused. No sum insured returns None.
     """
-    return ratio_bp("pml_cents", pml_cents, "sum_insured_cents", sum_insured_cents)
+    return validation.ratio_bp("pml_cents", pml_cents, "sum_insured_cents", sum_insured_cents)

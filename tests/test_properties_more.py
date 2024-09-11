@@ -4,8 +4,7 @@ import random
 
 import pytest
 
-from solarline import battery_math, electrical_math, finance_math, reliability_math
-from solarline.errors import InputError
+from solarline import battery_math, electrical_math, errors, finance_math, reliability_math
 
 RNG = random.Random(20261226)
 
@@ -55,7 +54,7 @@ def test_payback_unknown_without_saving() -> None:
     for _ in range(50):
         cost = RNG.randint(1, 10000000)
         assert finance_math.payback_months(cost, 0) is None
-        with pytest.raises(InputError):
+        with pytest.raises(errors.InputError):
             finance_math.payback_months(cost, -100)
 
 
@@ -76,9 +75,9 @@ def test_availability_bounds() -> None:
 
 
 def test_negative_inputs_refused() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         electrical_math.string_voc_mv(-1, 10)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         battery_math.usable_wh(-100, 9000)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         finance_math.quote_total_cents(-1, 0, 0)

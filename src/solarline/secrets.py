@@ -17,7 +17,7 @@ from typing import Any, Protocol
 import hvac
 import hvac.exceptions
 
-from solarline.errors import InputError
+from solarline import errors
 
 
 class VaultClient(Protocol):
@@ -52,11 +52,11 @@ def resolve_secret(env_name: str, vault_key: str, client: VaultClient | None = N
     try:
         payload = (client or _vault_client()).read_secret_version(path)
     except (hvac.exceptions.VaultError, OSError) as error:
-        raise InputError("vault_unreachable", f"vault read failed: {error}") from None
+        raise errors.InputError("vault_unreachable", f"vault read failed: {error}") from None
     data = payload.get("data", {}).get("data", {})
     value = data.get(vault_key)
     if not isinstance(value, str) or not value:
-        raise InputError("vault_secret_missing", f"vault path {path} has no {vault_key}")
+        raise errors.InputError("vault_secret_missing", f"vault path {path} has no {vault_key}")
     return value
 
 

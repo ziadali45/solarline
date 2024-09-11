@@ -13,15 +13,7 @@ it still lacks.
 
 from __future__ import annotations
 
-from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ceil_div,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
+from solarline import errors, validation
 
 __all__ = [
     "autonomy_days",
@@ -47,9 +39,9 @@ def critical_load_w(total_load_w: int, critical_share_bp: int) -> int:
     The critical share of total load floors, so backup is sized against whole watts that are
     genuinely critical.
     """
-    require_non_negative("total_load_w", total_load_w)
-    require_bp("critical_share_bp", critical_share_bp)
-    return total_load_w * critical_share_bp // FULL_BP
+    validation.require_non_negative("total_load_w", total_load_w)
+    validation.require_bp("critical_share_bp", critical_share_bp)
+    return total_load_w * critical_share_bp // validation.FULL_BP
 
 
 def backup_duration_minutes(available_wh: int, critical_load_w_value: int) -> int | None:
@@ -59,8 +51,8 @@ def backup_duration_minutes(available_wh: int, critical_load_w_value: int) -> in
     critical load has no finite duration to report, so the answer is unknown rather than
     infinite.
     """
-    require_non_negative("available_wh", available_wh)
-    require_non_negative("critical_load_w", critical_load_w_value)
+    validation.require_non_negative("available_wh", available_wh)
+    validation.require_non_negative("critical_load_w", critical_load_w_value)
     if critical_load_w_value == 0:
         return None
     return available_wh * 60 // critical_load_w_value
@@ -72,11 +64,11 @@ def required_backup_wh(critical_load_w_value: int, target_minutes: int, reserve_
     A reserve share is added on top of the bare requirement and the result rounds up: sizing
     backup down would plan to run out before the target the reserve was meant to protect.
     """
-    require_non_negative("critical_load_w", critical_load_w_value)
-    require_non_negative("target_minutes", target_minutes)
-    require_bp("reserve_bp", reserve_bp)
-    numerator = critical_load_w_value * target_minutes * (FULL_BP + reserve_bp)
-    return ceil_div(numerator, 60 * FULL_BP)
+    validation.require_non_negative("critical_load_w", critical_load_w_value)
+    validation.require_non_negative("target_minutes", target_minutes)
+    validation.require_bp("reserve_bp", reserve_bp)
+    numerator = critical_load_w_value * target_minutes * (validation.FULL_BP + reserve_bp)
+    return validation.ceil_div(numerator, 60 * validation.FULL_BP)
 
 
 def autonomy_shortfall_minutes(target_minutes: int, backup_minutes: int) -> int:
@@ -85,8 +77,8 @@ def autonomy_shortfall_minutes(target_minutes: int, backup_minutes: int) -> int:
     Signed: negative means backup exceeds the target with minutes to spare, which is exactly the
     margin a resilience plan trades against cost.
     """
-    require_non_negative("target_minutes", target_minutes)
-    require_non_negative("backup_minutes", backup_minutes)
+    validation.require_non_negative("target_minutes", target_minutes)
+    validation.require_non_negative("backup_minutes", backup_minutes)
     return target_minutes - backup_minutes
 
 
@@ -101,9 +93,9 @@ def solar_extended_autonomy_minutes(
     critical load drains nothing, so autonomy is unbounded and reported unknown rather than as a
     fabricated large number.
     """
-    require_non_negative("available_wh", available_wh)
-    require_non_negative("critical_load_w", critical_load_w_value)
-    require_non_negative("solar_input_w", solar_input_w)
+    validation.require_non_negative("available_wh", available_wh)
+    validation.require_non_negative("critical_load_w", critical_load_w_value)
+    validation.require_non_negative("solar_input_w", solar_input_w)
     net_drain_w = critical_load_w_value - solar_input_w
     if net_drain_w <= 0:
         return None
@@ -116,10 +108,10 @@ def load_shed_wh(load_w: int, shed_bp: int, duration_minutes: int) -> int:
     Shedding is valued over the whole window before one flooring division, so short sheds still
     register their saved energy.
     """
-    require_non_negative("load_w", load_w)
-    require_bp("shed_bp", shed_bp)
-    require_non_negative("duration_minutes", duration_minutes)
-    return load_w * shed_bp * duration_minutes // (FULL_BP * 60)
+    validation.require_non_negative("load_w", load_w)
+    validation.require_bp("shed_bp", shed_bp)
+    validation.require_non_negative("duration_minutes", duration_minutes)
+    return load_w * shed_bp * duration_minutes // (validation.FULL_BP * 60)
 
 
 def priority_load_w(
@@ -133,10 +125,10 @@ def priority_load_w(
     Tier one is essential, tier two important, tier three discretionary; serving zero tiers
     serves nothing. A tier count outside that ladder is refused, not clamped to it.
     """
-    require_non_negative("essential_w", essential_w)
-    require_non_negative("important_w", important_w)
-    require_non_negative("discretionary_w", discretionary_w)
-    require_range("served_tiers", served_tiers, 0, 3)
+    validation.require_non_negative("essential_w", essential_w)
+    validation.require_non_negative("important_w", important_w)
+    validation.require_non_negative("discretionary_w", discretionary_w)
+    validation.require_range("served_tiers", served_tiers, 0, 3)
     tiers_w = (essential_w, important_w, discretionary_w)
     return sum(tiers_w[:served_tiers])
 
@@ -147,10 +139,10 @@ def fuel_required_ml(load_w: int, consumption_ml_per_kwh: int, duration_minutes:
     Consumption is stated per kilowatt-hour generated. The result rounds up: planning fuel down
     plans to stop before the duration ends.
     """
-    require_non_negative("load_w", load_w)
-    require_non_negative("consumption_ml_per_kwh", consumption_ml_per_kwh)
-    require_non_negative("duration_minutes", duration_minutes)
-    return ceil_div(load_w * consumption_ml_per_kwh * duration_minutes, 60_000)
+    validation.require_non_negative("load_w", load_w)
+    validation.require_non_negative("consumption_ml_per_kwh", consumption_ml_per_kwh)
+    validation.require_non_negative("duration_minutes", duration_minutes)
+    return validation.ceil_div(load_w * consumption_ml_per_kwh * duration_minutes, 60_000)
 
 
 def fuel_runtime_minutes(fuel_ml: int, load_w: int, consumption_ml_per_kwh: int) -> int | None:
@@ -159,9 +151,9 @@ def fuel_runtime_minutes(fuel_ml: int, load_w: int, consumption_ml_per_kwh: int)
     Floors to minutes fully carried. No fuel runs no minutes; fuel with no load or no
     consumption has no finite runtime, so the answer is unknown.
     """
-    require_non_negative("fuel_ml", fuel_ml)
-    require_non_negative("load_w", load_w)
-    require_non_negative("consumption_ml_per_kwh", consumption_ml_per_kwh)
+    validation.require_non_negative("fuel_ml", fuel_ml)
+    validation.require_non_negative("load_w", load_w)
+    validation.require_non_negative("consumption_ml_per_kwh", consumption_ml_per_kwh)
     if fuel_ml == 0:
         return 0
     if load_w == 0 or consumption_ml_per_kwh == 0:
@@ -175,13 +167,13 @@ def outage_coverage_bp(backup_minutes: int, outage_minutes: int) -> int | None:
     Covering an outage twice over passes ``FULL_BP`` and is reported as such. No outage and no
     backup is unknown; backup claimed against no outage at all is refused.
     """
-    require_non_negative("backup_minutes", backup_minutes)
-    require_non_negative("outage_minutes", outage_minutes)
+    validation.require_non_negative("backup_minutes", backup_minutes)
+    validation.require_non_negative("outage_minutes", outage_minutes)
     if outage_minutes == 0:
         if backup_minutes > 0:
-            raise InputError("bad_value", "backup_minutes given without an outage")
+            raise errors.InputError("bad_value", "backup_minutes given without an outage")
         return None
-    return backup_minutes * FULL_BP // outage_minutes
+    return backup_minutes * validation.FULL_BP // outage_minutes
 
 
 def expected_unserved_wh(
@@ -194,11 +186,11 @@ def expected_unserved_wh(
     The load, window and probability combine before one flooring division, so a rare short
     outage still carries its expected loss instead of truncating to nothing early.
     """
-    require_non_negative("critical_load_w", critical_load_w_value)
-    require_non_negative("outage_minutes", outage_minutes)
-    require_bp("outage_probability_bp", outage_probability_bp)
+    validation.require_non_negative("critical_load_w", critical_load_w_value)
+    validation.require_non_negative("outage_minutes", outage_minutes)
+    validation.require_bp("outage_probability_bp", outage_probability_bp)
     numerator = critical_load_w_value * outage_minutes * outage_probability_bp
-    return numerator // (60 * FULL_BP)
+    return numerator // (60 * validation.FULL_BP)
 
 
 def resilience_score_bp(backup_minutes: int, target_minutes: int, critical_covered_bp: int) -> int:
@@ -208,11 +200,11 @@ def resilience_score_bp(backup_minutes: int, target_minutes: int, critical_cover
     critical load covered contributes 30%. Duration past the target earns no more, so that
     component caps at ``FULL_BP`` by the model's own definition.
     """
-    require_non_negative("backup_minutes", backup_minutes)
-    require_positive("target_minutes", target_minutes)
-    require_bp("critical_covered_bp", critical_covered_bp)
-    duration_bp = min(FULL_BP, backup_minutes * FULL_BP // target_minutes)
-    return (duration_bp * 7_000 + critical_covered_bp * 3_000) // FULL_BP
+    validation.require_non_negative("backup_minutes", backup_minutes)
+    validation.require_positive("target_minutes", target_minutes)
+    validation.require_bp("critical_covered_bp", critical_covered_bp)
+    duration_bp = min(validation.FULL_BP, backup_minutes * validation.FULL_BP // target_minutes)
+    return (duration_bp * 7_000 + critical_covered_bp * 3_000) // validation.FULL_BP
 
 
 def recharge_needed_wh(consumed_wh: int, recharge_efficiency_bp: int) -> int | None:
@@ -222,13 +214,13 @@ def recharge_needed_wh(consumed_wh: int, recharge_efficiency_bp: int) -> int | N
     genuinely refilled. Nothing consumed needs nothing; consumption with zero recharge
     efficiency can never be replaced, so unknown.
     """
-    require_non_negative("consumed_wh", consumed_wh)
-    require_bp("recharge_efficiency_bp", recharge_efficiency_bp)
+    validation.require_non_negative("consumed_wh", consumed_wh)
+    validation.require_bp("recharge_efficiency_bp", recharge_efficiency_bp)
     if consumed_wh == 0:
         return 0
     if recharge_efficiency_bp == 0:
         return None
-    return ceil_div(consumed_wh * FULL_BP, recharge_efficiency_bp)
+    return validation.ceil_div(consumed_wh * validation.FULL_BP, recharge_efficiency_bp)
 
 
 def autonomy_days(available_wh: int, daily_critical_wh: int, daily_solar_wh: int) -> int | None:
@@ -238,9 +230,9 @@ def autonomy_days(available_wh: int, daily_critical_wh: int, daily_solar_wh: int
     flooring to whole days. Solar at or above daily critical use drains nothing, so autonomy is
     unbounded and reported unknown.
     """
-    require_non_negative("available_wh", available_wh)
-    require_non_negative("daily_critical_wh", daily_critical_wh)
-    require_non_negative("daily_solar_wh", daily_solar_wh)
+    validation.require_non_negative("available_wh", available_wh)
+    validation.require_non_negative("daily_critical_wh", daily_critical_wh)
+    validation.require_non_negative("daily_solar_wh", daily_solar_wh)
     net_daily_wh = daily_critical_wh - daily_solar_wh
     if net_daily_wh <= 0:
         return None

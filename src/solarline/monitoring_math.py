@@ -3,13 +3,12 @@
 Ratios are integer basis points (bp, 10_000 bp is 100%), power is watts
 and energy is watt-hours.  A ratio whose denominator is absent returns
 ``None`` -- unknown -- rather than a fabricated zero.  Out-of-range
-inputs are refused with :class:`InputError`, never clamped.
+inputs are refused with :class:`errors.InputError`, never clamped.
 """
 
 from collections.abc import Sequence
 
-from solarline.errors import InputError
-from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "aggregated_interval_energy_wh",
@@ -34,8 +33,8 @@ def telemetry_gap_minutes(expected_interval_minutes: int, intervals_missing: int
     quarter-hour slots has a forty-five minute hole regardless of when
     the next reading eventually lands.
     """
-    require_positive("expected_interval_minutes", expected_interval_minutes)
-    require_non_negative("intervals_missing", intervals_missing)
+    validation.require_positive("expected_interval_minutes", expected_interval_minutes)
+    validation.require_non_negative("intervals_missing", intervals_missing)
     return expected_interval_minutes * intervals_missing
 
 
@@ -45,7 +44,7 @@ def sample_completeness_bp(received_samples: int, expected_samples: int) -> int 
     Extra samples beyond the schedule are refused rather than counted,
     because they signal a duplicated feed rather than better coverage.
     """
-    return ratio_bp(
+    return validation.ratio_bp(
         "received_samples",
         received_samples,
         "expected_samples",
@@ -60,8 +59,8 @@ def sensor_drift_bp(measured_value: int, reference_value: int) -> int | None:
     toward zero so a small negative drift is not exaggerated by floor
     division, and a zero reference makes the drift unknown.
     """
-    require_non_negative("measured_value", measured_value)
-    require_non_negative("reference_value", reference_value)
+    validation.require_non_negative("measured_value", measured_value)
+    validation.require_non_negative("reference_value", reference_value)
     if reference_value == 0:
         return None
     difference = measured_value - reference_value
@@ -77,8 +76,8 @@ def alarm_threshold_hysteresis(trigger_value: int, hysteresis_bp: int) -> int:
     The dead band stops an alarm flapping when a reading hovers on the
     trigger; the clear level is the trigger scaled down by the bp band.
     """
-    require_non_negative("trigger_value", trigger_value)
-    require_bp("hysteresis_bp", hysteresis_bp)
+    validation.require_non_negative("trigger_value", trigger_value)
+    validation.require_bp("hysteresis_bp", hysteresis_bp)
     return trigger_value * (10_000 - hysteresis_bp) // 10_000
 
 
@@ -88,8 +87,8 @@ def data_logger_buffer_days(buffer_capacity_samples: int, samples_per_day: int) 
     Only complete days count, since a partial final day still loses the
     oldest readings once the ring buffer overwrites them.
     """
-    require_non_negative("buffer_capacity_samples", buffer_capacity_samples)
-    require_non_negative("samples_per_day", samples_per_day)
+    validation.require_non_negative("buffer_capacity_samples", buffer_capacity_samples)
+    validation.require_non_negative("samples_per_day", samples_per_day)
     if samples_per_day == 0:
         return None
     return buffer_capacity_samples // samples_per_day
@@ -101,7 +100,7 @@ def communications_uptime_bp(online_minutes: int, total_minutes: int) -> int | N
     Measured against the whole period, not against attempted polls, so
     a link that is never tried cannot report perfect uptime.
     """
-    return ratio_bp("online_minutes", online_minutes, "total_minutes", total_minutes)
+    return validation.ratio_bp("online_minutes", online_minutes, "total_minutes", total_minutes)
 
 
 def stale_reading_age_minutes(now_epoch_minutes: int, last_reading_epoch_minutes: int) -> int:
@@ -110,10 +109,10 @@ def stale_reading_age_minutes(now_epoch_minutes: int, last_reading_epoch_minutes
     A last-reading time ahead of now means a skewed device clock, which
     is reported as bad input instead of a negative age.
     """
-    require_non_negative("now_epoch_minutes", now_epoch_minutes)
-    require_non_negative("last_reading_epoch_minutes", last_reading_epoch_minutes)
+    validation.require_non_negative("now_epoch_minutes", now_epoch_minutes)
+    validation.require_non_negative("last_reading_epoch_minutes", last_reading_epoch_minutes)
     if last_reading_epoch_minutes > now_epoch_minutes:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "last_reading_epoch_minutes must not be after now_epoch_minutes",
         )
@@ -127,8 +126,8 @@ def outlier_deviation_bp(reading_value: int, median_value: int) -> int | None:
     far a string sits from its peers, not which side it fell on.  A
     zero median leaves the deviation undefined rather than infinite.
     """
-    require_non_negative("reading_value", reading_value)
-    require_non_negative("median_value", median_value)
+    validation.require_non_negative("reading_value", reading_value)
+    validation.require_non_negative("median_value", median_value)
     if median_value == 0:
         return None
     return abs(reading_value - median_value) * 10_000 // median_value
@@ -142,11 +141,11 @@ def aggregated_interval_energy_wh(intervals: Sequence[tuple[int, int]]) -> int:
     to premature rounding.
     """
     if not intervals:
-        raise InputError("bad_value", "intervals must not be empty")
+        raise errors.InputError("bad_value", "intervals must not be empty")
     watt_minutes = 0
     for power_w, minutes in intervals:
-        require_non_negative("power_w", power_w)
-        require_non_negative("minutes", minutes)
+        validation.require_non_negative("power_w", power_w)
+        validation.require_non_negative("minutes", minutes)
         watt_minutes += power_w * minutes
     return watt_minutes // 60
 
@@ -157,8 +156,8 @@ def meter_accuracy_error_wh(measured_wh: int, reference_wh: int) -> int:
     Positive means the revenue meter over-registers.  The sign is kept
     because a persistent bias in either direction is a billing fault.
     """
-    require_non_negative("measured_wh", measured_wh)
-    require_non_negative("reference_wh", reference_wh)
+    validation.require_non_negative("measured_wh", measured_wh)
+    validation.require_non_negative("reference_wh", reference_wh)
     return measured_wh - reference_wh
 
 
@@ -172,9 +171,9 @@ def clock_skew_is_adequate(
     The boundary itself passes: skew exactly equal to the tolerance is
     still adequate for interval alignment.
     """
-    require_non_negative("device_epoch_seconds", device_epoch_seconds)
-    require_non_negative("reference_epoch_seconds", reference_epoch_seconds)
-    require_non_negative("tolerance_seconds", tolerance_seconds)
+    validation.require_non_negative("device_epoch_seconds", device_epoch_seconds)
+    validation.require_non_negative("reference_epoch_seconds", reference_epoch_seconds)
+    validation.require_non_negative("tolerance_seconds", tolerance_seconds)
     return abs(device_epoch_seconds - reference_epoch_seconds) <= tolerance_seconds
 
 
@@ -184,6 +183,6 @@ def heartbeat_missed_count(elapsed_seconds: int, heartbeat_interval_seconds: int
     Only complete intervals count as missed; a device part-way through
     its current interval is late, not yet missing.
     """
-    require_non_negative("elapsed_seconds", elapsed_seconds)
-    require_positive("heartbeat_interval_seconds", heartbeat_interval_seconds)
+    validation.require_non_negative("elapsed_seconds", elapsed_seconds)
+    validation.require_positive("heartbeat_interval_seconds", heartbeat_interval_seconds)
     return elapsed_seconds // heartbeat_interval_seconds

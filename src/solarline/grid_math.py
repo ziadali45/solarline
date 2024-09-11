@@ -14,8 +14,7 @@ from __future__ import annotations
 
 from math import isqrt
 
-from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "anti_islanding_within_band",
@@ -39,8 +38,8 @@ def export_limit_headroom_w(export_limit_w: int, current_export_w: int) -> int:
     the size of an export breach, which a clamped zero would hide
     from compliance reporting.
     """
-    require_non_negative("export_limit_w", export_limit_w)
-    require_non_negative("current_export_w", current_export_w)
+    validation.require_non_negative("export_limit_w", export_limit_w)
+    validation.require_non_negative("current_export_w", current_export_w)
     return export_limit_w - current_export_w
 
 
@@ -55,9 +54,9 @@ def curtailment_wh(
     below the limit spills nothing.  The minute-to-hour conversion
     floors, so a part watt-hour is never claimed as lost energy.
     """
-    require_non_negative("available_w", available_w)
-    require_non_negative("export_limit_w", export_limit_w)
-    require_non_negative("duration_minutes", duration_minutes)
+    validation.require_non_negative("available_w", available_w)
+    validation.require_non_negative("export_limit_w", export_limit_w)
+    validation.require_non_negative("duration_minutes", duration_minutes)
     excess_w = available_w - export_limit_w
     if excess_w <= 0:
         return 0
@@ -72,9 +71,9 @@ def phase_imbalance_bp(phase_a_w: int, phase_b_w: int, phase_c_w: int) -> int | 
     on any phase there is nothing to judge, so the result is unknown.
     The division floors.
     """
-    require_non_negative("phase_a_w", phase_a_w)
-    require_non_negative("phase_b_w", phase_b_w)
-    require_non_negative("phase_c_w", phase_c_w)
+    validation.require_non_negative("phase_a_w", phase_a_w)
+    validation.require_non_negative("phase_b_w", phase_b_w)
+    validation.require_non_negative("phase_c_w", phase_c_w)
     total_w = phase_a_w + phase_b_w + phase_c_w
     if total_w == 0:
         return None
@@ -95,9 +94,9 @@ def voltage_rise_mv(
     voltage, which is the term that dominates on low-voltage feeders.
     The division floors, so the estimate never overstates the rise.
     """
-    require_non_negative("export_w", export_w)
-    require_non_negative("loop_impedance_milliohms", loop_impedance_milliohms)
-    require_positive("nominal_voltage_mv", nominal_voltage_mv)
+    validation.require_non_negative("export_w", export_w)
+    validation.require_non_negative("loop_impedance_milliohms", loop_impedance_milliohms)
+    validation.require_positive("nominal_voltage_mv", nominal_voltage_mv)
     return export_w * loop_impedance_milliohms * 1_000 // nominal_voltage_mv
 
 
@@ -108,8 +107,8 @@ def transformer_loading_bp(load_va: int, rating_va: int) -> int | None:
     as such, never capped.  A zero rating means the nameplate is
     unknown, so the loading is unknown too.  The division floors.
     """
-    require_non_negative("load_va", load_va)
-    require_non_negative("rating_va", rating_va)
+    validation.require_non_negative("load_va", load_va)
+    validation.require_non_negative("rating_va", rating_va)
     if rating_va == 0:
         return None
     return load_va * 10_000 // rating_va
@@ -124,8 +123,8 @@ def reactive_power_var(active_power_w: int, power_factor_bp: int) -> int | None:
     rather than a fabricated figure; unity power factor needs no
     reactive power at all.
     """
-    require_non_negative("active_power_w", active_power_w)
-    require_bp("power_factor_bp", power_factor_bp)
+    validation.require_non_negative("active_power_w", active_power_w)
+    validation.require_bp("power_factor_bp", power_factor_bp)
     if power_factor_bp == 0:
         return None
     reactive_ratio = isqrt(10_000 * 10_000 - power_factor_bp * power_factor_bp)
@@ -142,8 +141,8 @@ def fault_level_headroom_a(
     prospective fault current exceeds what the gear is rated to
     interrupt, which must stay visible rather than clamp to zero.
     """
-    require_non_negative("rated_fault_current_a", rated_fault_current_a)
-    require_non_negative("prospective_fault_current_a", prospective_fault_current_a)
+    validation.require_non_negative("rated_fault_current_a", rated_fault_current_a)
+    validation.require_non_negative("prospective_fault_current_a", prospective_fault_current_a)
     return rated_fault_current_a - prospective_fault_current_a
 
 
@@ -159,9 +158,9 @@ def connection_capacity_remaining_w(
     the same watts are never promised twice.  The result is signed:
     negative means the agreement is over-subscribed.
     """
-    require_non_negative("agreed_capacity_w", agreed_capacity_w)
-    require_non_negative("connected_capacity_w", connected_capacity_w)
-    require_non_negative("reserved_capacity_w", reserved_capacity_w)
+    validation.require_non_negative("agreed_capacity_w", agreed_capacity_w)
+    validation.require_non_negative("connected_capacity_w", connected_capacity_w)
+    validation.require_non_negative("reserved_capacity_w", reserved_capacity_w)
     return agreed_capacity_w - connected_capacity_w - reserved_capacity_w
 
 
@@ -177,9 +176,9 @@ def ramp_rate_w_per_minute(
     from flattering a fast ramp.  A zero duration makes the rate
     unknown rather than infinite.
     """
-    require_non_negative("start_w", start_w)
-    require_non_negative("end_w", end_w)
-    require_non_negative("duration_minutes", duration_minutes)
+    validation.require_non_negative("start_w", start_w)
+    validation.require_non_negative("end_w", end_w)
+    validation.require_non_negative("duration_minutes", duration_minutes)
     if duration_minutes == 0:
         return None
     change_w = abs(end_w - start_w)
@@ -199,10 +198,10 @@ def ramp_rate_within_limit(
     An instantaneous change over zero minutes breaches any finite
     limit unless nothing actually changed.
     """
-    require_non_negative("start_w", start_w)
-    require_non_negative("end_w", end_w)
-    require_non_negative("duration_minutes", duration_minutes)
-    require_non_negative("limit_w_per_minute", limit_w_per_minute)
+    validation.require_non_negative("start_w", start_w)
+    validation.require_non_negative("end_w", end_w)
+    validation.require_non_negative("duration_minutes", duration_minutes)
+    validation.require_non_negative("limit_w_per_minute", limit_w_per_minute)
     change_w = abs(end_w - start_w)
     return change_w <= limit_w_per_minute * duration_minutes
 
@@ -222,19 +221,19 @@ def anti_islanding_within_band(
     means the protection should trip.  An inverted band is a
     configuration error, not a measurement, so it is refused.
     """
-    require_non_negative("voltage_mv", voltage_mv)
-    require_non_negative("min_voltage_mv", min_voltage_mv)
-    require_non_negative("max_voltage_mv", max_voltage_mv)
-    require_non_negative("frequency_millihertz", frequency_millihertz)
-    require_non_negative("min_frequency_millihertz", min_frequency_millihertz)
-    require_non_negative("max_frequency_millihertz", max_frequency_millihertz)
+    validation.require_non_negative("voltage_mv", voltage_mv)
+    validation.require_non_negative("min_voltage_mv", min_voltage_mv)
+    validation.require_non_negative("max_voltage_mv", max_voltage_mv)
+    validation.require_non_negative("frequency_millihertz", frequency_millihertz)
+    validation.require_non_negative("min_frequency_millihertz", min_frequency_millihertz)
+    validation.require_non_negative("max_frequency_millihertz", max_frequency_millihertz)
     if min_voltage_mv > max_voltage_mv:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "min_voltage_mv must not exceed max_voltage_mv",
         )
     if min_frequency_millihertz > max_frequency_millihertz:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "min_frequency_millihertz must not exceed max_frequency_millihertz",
         )

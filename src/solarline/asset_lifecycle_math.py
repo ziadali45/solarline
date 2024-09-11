@@ -14,8 +14,7 @@ refused with a typed error, never corrected silently.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "annual_depreciation_cents",
@@ -62,7 +61,7 @@ def _depreciable_cents(original_cost_cents: int, residual_cents: int) -> int:
     validation.require_non_negative("original_cost_cents", original_cost_cents)
     validation.require_non_negative("residual_cents", residual_cents)
     if residual_cents > original_cost_cents:
-        raise InputError("bad_value", "residual_cents must not exceed original_cost_cents")
+        raise errors.InputError("bad_value", "residual_cents must not exceed original_cost_cents")
     return original_cost_cents - residual_cents
 
 
@@ -79,7 +78,7 @@ def straight_line_book_value_cents(
     validation.require_non_negative("age_days", age_days)
     validation.require_positive("life_days", life_days)
     if age_days > life_days:
-        raise InputError("bad_value", "age_days must not exceed life_days")
+        raise errors.InputError("bad_value", "age_days must not exceed life_days")
     return original_cost_cents - depreciable * age_days // life_days
 
 
@@ -104,7 +103,9 @@ def replacement_reserve_per_year_cents(
     validation.require_non_negative("residual_cents", residual_cents)
     validation.require_positive("remaining_years", remaining_years)
     if residual_cents > replacement_cost_cents:
-        raise InputError("bad_value", "residual_cents must not exceed replacement_cost_cents")
+        raise errors.InputError(
+            "bad_value", "residual_cents must not exceed replacement_cost_cents"
+        )
     return validation.ceil_div(replacement_cost_cents - residual_cents, remaining_years)
 
 

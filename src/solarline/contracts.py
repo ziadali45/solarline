@@ -16,7 +16,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from solarline.declarations import Entity, Field
+from solarline import declarations
 
 SYSTEM_FIELDS = ("state", "created_by", "created_at", "updated_at")
 
@@ -24,7 +24,7 @@ _INTEGER_TEXT = {"type": "string", "pattern": r"^-?\d+$"}
 _DATE_TEXT = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}
 
 
-def _field_schema(field: Field) -> dict[str, Any]:
+def _field_schema(field: declarations.Field) -> dict[str, Any]:
     """JSON Schema fragment for one declared field kind."""
     if field.kind == "enum":
         return {"type": "string", "enum": list(field.choices)}
@@ -45,7 +45,7 @@ def _field_schema(field: Field) -> dict[str, Any]:
     return {"type": "string", "minLength": 1}
 
 
-def schema_for_entity(entity: Entity) -> dict[str, Any]:
+def schema_for_entity(entity: declarations.Entity) -> dict[str, Any]:
     """The import contract for one entity, generated from its declaration."""
     properties: dict[str, Any] = {
         "id": {"type": "string", "pattern": r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"}
@@ -69,7 +69,7 @@ def schema_for_entity(entity: Entity) -> dict[str, Any]:
     }
 
 
-def validate_record(entity: Entity, record: dict[str, Any]) -> list[dict[str, str]]:
+def validate_record(entity: declarations.Entity, record: dict[str, Any]) -> list[dict[str, str]]:
     """Contract violations for one import row, empty when it conforms.
 
     Each violation names the field path and the contract clause in
@@ -84,7 +84,7 @@ def validate_record(entity: Entity, record: dict[str, Any]) -> list[dict[str, st
     return violations
 
 
-def contract_summary(entity: Entity) -> dict[str, Any]:
+def contract_summary(entity: declarations.Entity) -> dict[str, Any]:
     """Operator-facing summary of an entity contract for runbooks."""
     schema = schema_for_entity(entity)
     return {
