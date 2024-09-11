@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import errors
-
 from solarline import cleaning_math as cleaning
+from solarline import errors
 from solarline import soiling_math as soiling
 from solarline import vegetation_math as vegetation
 
