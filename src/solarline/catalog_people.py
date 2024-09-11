@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, enum, integer, ref, text
-from solarline.engine import Catalog
-from solarline.errors import RefusalError
-from solarline.store import Row, Store
+from solarline import declarations, engine, errors, store
 
-STAFF = Entity(
+STAFF = declarations.Entity(
     name="staff",
     fields=(
-        text("full_name"),
-        enum("role", ("admin", "operations", "engineer", "commercial", "finance", "viewer")),
-        text("email", unique=True),
+        declarations.text("full_name"),
+        declarations.enum(
+            "role", ("admin", "operations", "engineer", "commercial", "finance", "viewer")
+        ),
+        declarations.text("email", unique=True),
     ),
     states=("active", "suspended", "left"),
     transitions={
@@ -26,14 +25,14 @@ STAFF = Entity(
     summary_fields=("full_name", "role"),
 )
 
-CUSTOMER = Entity(
+CUSTOMER = declarations.Entity(
     name="customer",
     fields=(
-        text("name"),
-        enum("kind", ("residential", "commercial", "industrial", "utility")),
-        text("email", unique=True),
-        text("phone", required=False),
-        cents("credit_limit_cents", minimum=0),
+        declarations.text("name"),
+        declarations.enum("kind", ("residential", "commercial", "industrial", "utility")),
+        declarations.text("email", unique=True),
+        declarations.text("phone", required=False),
+        declarations.cents("credit_limit_cents", minimum=0),
     ),
     states=("prospect", "active", "on_hold", "closed"),
     transitions={
@@ -48,16 +47,16 @@ CUSTOMER = Entity(
     summary_fields=("name", "kind"),
 )
 
-SITE = Entity(
+SITE = declarations.Entity(
     name="site",
     fields=(
-        ref("customer_id", "customer"),
-        text("address"),
-        integer("latitude_microdeg", minimum=-90_000_000, maximum=90_000_000),
-        integer("longitude_microdeg", minimum=-180_000_000, maximum=180_000_000),
-        enum("mounting", ("roof", "ground", "carport", "facade", "floating")),
-        integer("usable_area_m2", minimum=1),
-        text("grid_region"),
+        declarations.ref("customer_id", "customer"),
+        declarations.text("address"),
+        declarations.integer("latitude_microdeg", minimum=-90_000_000, maximum=90_000_000),
+        declarations.integer("longitude_microdeg", minimum=-180_000_000, maximum=180_000_000),
+        declarations.enum("mounting", ("roof", "ground", "carport", "facade", "floating")),
+        declarations.integer("usable_area_m2", minimum=1),
+        declarations.text("grid_region"),
     ),
     states=(
         "registered",
@@ -84,10 +83,14 @@ SITE = Entity(
 )
 
 
-def _first_staff_must_be_admin(store: Store, entity: Entity, row: Row, actor: str) -> None:
+def _first_staff_must_be_admin(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
     """Bootstrap rule: the registry locks on an admin, never a viewer."""
     if store.count_rows("staff") == 0 and row["role"] != "admin":
-        raise RefusalError("bootstrap_admin", "the first staff member must have the admin role")
+        raise errors.RefusalError(
+            "bootstrap_admin", "the first staff member must have the admin role"
+        )
 
 
 ENTITIES = (
@@ -97,5 +100,5 @@ ENTITIES = (
 )
 
 
-def register_hooks(catalog: Catalog) -> None:
+def register_hooks(catalog: engine.Catalog) -> None:
     catalog.on_create("staff", _first_staff_must_be_admin)

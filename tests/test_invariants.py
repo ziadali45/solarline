@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import (
     create,
     make_contract_renewal,
@@ -29,14 +29,14 @@ def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
     make_safety_permit(
         seeded_engine, "sp1", kind="electrical_isolation", risk_assessment_done="false"
     )
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.transition("safety_permit", "sp1", "active", "boss")
     assert caught.value.code == "risk_assessment_missing"
 
 
 def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
     make_spare_part(seeded_engine, "mc4")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         make_stock_movement(seeded_engine, "sm1", kind="issue", quantity_delta="-1")
     assert caught.value.code == "stock_negative"
 
@@ -52,7 +52,7 @@ def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
         "role": "install",
     }
     seeded_engine.create("assignment", "as1", payload, "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.create("assignment", "as2", payload, "boss")
     assert caught.value.code == "crew_double_booked"
 
@@ -67,7 +67,7 @@ def test_milestone_shares_capped(seeded_engine: Engine) -> None:
         "trigger": "signing",
     }
     seeded_engine.create("milestone", "ms1", {**base, "share_bp": "7000"}, "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.create("milestone", "ms2", {**base, "share_bp": "4000"}, "boss")
     assert caught.value.code == "milestone_shares_exceed"
 
@@ -75,7 +75,7 @@ def test_milestone_shares_capped(seeded_engine: Engine) -> None:
 def test_invoice_paid_needs_cleared_cover(seeded_engine: Engine) -> None:
     make_invoice(seeded_engine, "inv1", tax_bp="0", total_cents="100.00")
     seeded_engine.transition("invoice", "inv1", "issued", "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.transition("invoice", "inv1", "paid", "boss")
     assert caught.value.code == "invoice_unpaid"
 
@@ -84,13 +84,13 @@ def test_handover_needs_passed_tests(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
     for target in ("scheduled", "installing", "commissioning"):
         seeded_engine.transition("project", "pr1", target, "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.transition("project", "pr1", "handover", "boss")
     assert caught.value.code == "commissioning_incomplete"
 
 
 def test_contract_dates_must_be_ordered(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         create(
             seeded_engine,
             "service_contract",
@@ -112,7 +112,7 @@ def test_purchase_total_must_match_parts(seeded_engine: Engine) -> None:
     from tests.test_procurement import make_supplier
 
     make_supplier(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_purchase_order(
             seeded_engine,
             "pox",
@@ -124,7 +124,7 @@ def test_purchase_total_must_match_parts(seeded_engine: Engine) -> None:
 
 
 def test_training_dates_must_be_ordered(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_training_record(
             seeded_engine, "trx", completed_on="2027-01-10", expires_on="2026-01-10"
         )
@@ -134,7 +134,7 @@ def test_renewal_must_extend_contract(seeded_engine: Engine) -> None:
     from tests.test_contracts import make_contract
 
     make_contract(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_contract_renewal(
             seeded_engine,
             "crx",
@@ -145,12 +145,12 @@ def test_renewal_must_extend_contract(seeded_engine: Engine) -> None:
 
 
 def test_minor_incident_records_no_lost_days(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_incident_report(seeded_engine, "irx", kind="injury", summary="Sprain", lost_days="2")
 
 
 def test_toolbox_talk_needs_attendees(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_toolbox_talk(
             seeded_engine,
             "ttx",
@@ -165,7 +165,7 @@ def test_empty_goods_receipt_refused(seeded_engine: Engine) -> None:
     from tests.test_procurement import make_order
 
     make_order(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_goods_receipt(seeded_engine, "grx", units_received="0")
 
 
@@ -173,7 +173,7 @@ def test_sla_credit_period_ordered(seeded_engine: Engine) -> None:
     from tests.test_contracts import make_contract
 
     make_contract(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_sla_credit(seeded_engine, "slax", period_start="2027-03-31", period_end="2027-03-01")
 
 
@@ -181,7 +181,7 @@ def test_purchase_line_total_must_match(seeded_engine: Engine) -> None:
     from tests.test_procurement import make_order
 
     make_order(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_purchase_line(
             seeded_engine,
             "plx",
@@ -196,5 +196,5 @@ def test_quote_line_total_must_match(seeded_engine: Engine) -> None:
     from tests.conftest import make_quote
 
     make_quote(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         make_quote_line(seeded_engine, "qlx", line_total_cents="999.00")

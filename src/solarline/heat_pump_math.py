@@ -10,8 +10,7 @@ sign, and out-of-range inputs are refused, never clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "aux_heater_share_bp",
@@ -107,7 +106,7 @@ def grid_electricity_wh(electricity_wh: int, pv_used_wh: int) -> int:
     validation.require_non_negative("electricity_wh", electricity_wh)
     validation.require_non_negative("pv_used_wh", pv_used_wh)
     if pv_used_wh > electricity_wh:
-        raise InputError("bad_value", "pv_used_wh must not exceed electricity_wh")
+        raise errors.InputError("bad_value", "pv_used_wh must not exceed electricity_wh")
     return electricity_wh - pv_used_wh
 
 
@@ -183,10 +182,10 @@ def derated_capacity_w(
     validation.require_range("design_temp_c", design_temp_c, -50, 60)
     validation.require_bp("loss_bp_per_degree", loss_bp_per_degree)
     if design_temp_c > rated_temp_c:
-        raise InputError("bad_value", "design_temp_c must not exceed rated_temp_c")
+        raise errors.InputError("bad_value", "design_temp_c must not exceed rated_temp_c")
     factor_bp = validation.FULL_BP - (rated_temp_c - design_temp_c) * loss_bp_per_degree
     if factor_bp <= 0:
-        raise InputError("bad_value", "derate removes all rated capacity")
+        raise errors.InputError("bad_value", "derate removes all rated capacity")
     return rated_w * factor_bp // validation.FULL_BP
 
 

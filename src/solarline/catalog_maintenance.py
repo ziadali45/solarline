@@ -2,22 +2,22 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, day, enum, integer, ref, text
+from solarline import declarations
 
-FAULT_TICKET = Entity(
+FAULT_TICKET = declarations.Entity(
     name="fault_ticket",
     fields=(
-        ref("site_id", "site"),
-        enum(
+        declarations.ref("site_id", "site"),
+        declarations.enum(
             "category",
             ("inverter", "panel", "battery", "wiring", "monitoring", "structural", "other"),
         ),
-        enum("severity", ("critical", "major", "minor")),
-        text("summary"),
-        day("reported_on"),
-        day("due_on"),
-        ref("assignee_id", "staff", required=False),
-        integer("lost_yield_wh", minimum=0),
+        declarations.enum("severity", ("critical", "major", "minor")),
+        declarations.text("summary"),
+        declarations.day("reported_on"),
+        declarations.day("due_on"),
+        declarations.ref("assignee_id", "staff", required=False),
+        declarations.integer("lost_yield_wh", minimum=0),
     ),
     states=("open", "triaged", "in_progress", "resolved", "closed", "cancelled"),
     transitions={
@@ -32,14 +32,16 @@ FAULT_TICKET = Entity(
     summary_fields=("site_id", "category", "severity", "due_on"),
 )
 
-MAINTENANCE_PLAN = Entity(
+MAINTENANCE_PLAN = declarations.Entity(
     name="maintenance_plan",
     fields=(
-        ref("site_id", "site"),
-        enum("kind", ("cleaning", "inspection", "torque_check", "vegetation", "thermal_scan")),
-        integer("interval_days", minimum=1),
-        day("next_due_on"),
-        cents("visit_price_cents", minimum=0),
+        declarations.ref("site_id", "site"),
+        declarations.enum(
+            "kind", ("cleaning", "inspection", "torque_check", "vegetation", "thermal_scan")
+        ),
+        declarations.integer("interval_days", minimum=1),
+        declarations.day("next_due_on"),
+        declarations.cents("visit_price_cents", minimum=0),
     ),
     states=("active", "paused", "ended"),
     transitions={
@@ -51,14 +53,14 @@ MAINTENANCE_PLAN = Entity(
     summary_fields=("site_id", "kind", "next_due_on"),
 )
 
-MAINTENANCE_VISIT = Entity(
+MAINTENANCE_VISIT = declarations.Entity(
     name="maintenance_visit",
     fields=(
-        ref("plan_id", "maintenance_plan"),
-        ref("crew_id", "crew", required=False),
-        day("scheduled_on"),
-        day("completed_on", required=False),
-        text("outcome", required=False),
+        declarations.ref("plan_id", "maintenance_plan"),
+        declarations.ref("crew_id", "crew", required=False),
+        declarations.day("scheduled_on"),
+        declarations.day("completed_on", required=False),
+        declarations.text("outcome", required=False),
     ),
     states=("scheduled", "done", "missed", "cancelled"),
     transitions={

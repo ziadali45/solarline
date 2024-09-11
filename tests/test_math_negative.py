@@ -4,8 +4,14 @@ from collections.abc import Callable
 
 import pytest
 
-from solarline import battery_math, electrical_math, finance_math, reliability_math, yield_math
-from solarline.errors import InputError
+from solarline import (
+    battery_math,
+    electrical_math,
+    errors,
+    finance_math,
+    reliability_math,
+    yield_math,
+)
 
 CASES: list[Callable[[], object]] = [
     lambda: yield_math.apply_loss_bp(-1, 0),
@@ -48,6 +54,6 @@ CASES: list[Callable[[], object]] = [
 
 @pytest.mark.parametrize("call", CASES)
 def test_negative_inputs_refused(call: Callable[[], object]) -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         call()
     assert caught.value.exit_code == 2

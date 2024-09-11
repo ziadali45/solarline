@@ -16,8 +16,7 @@ injection are real outcomes, not errors to clamp away. Performance may exceed
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "ancillary_energy_revenue_cents",
@@ -78,7 +77,7 @@ def availability_payment_cents(
     validation.require_non_negative("contracted_w", contracted_w)
     validation.require_non_negative("full_payment_cents", full_payment_cents)
     if available_w > contracted_w:
-        raise InputError("bad_value", "available_w must not exceed contracted_w")
+        raise errors.InputError("bad_value", "available_w must not exceed contracted_w")
     if contracted_w == 0:
         return None
     return full_payment_cents * available_w // contracted_w

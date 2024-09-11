@@ -6,8 +6,7 @@ is millilitres and durations are whole days or minutes as named.
 Models are stated per function; unknown denominators return None.
 """
 
-from solarline.errors import InputError
-from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "break_even_days",
@@ -33,8 +32,8 @@ def soiling_recovery_bp(soiling_before_bp: int, soiling_after_bp: int) -> int | 
     that leaves panels dirtier scores negative.  No soiling to
     remove leaves recovery unknown.
     """
-    require_bp("soiling_before_bp", soiling_before_bp)
-    require_bp("soiling_after_bp", soiling_after_bp)
+    validation.require_bp("soiling_before_bp", soiling_before_bp)
+    validation.require_bp("soiling_after_bp", soiling_after_bp)
     if soiling_before_bp == 0:
         return None
     return (soiling_before_bp - soiling_after_bp) * 10_000 // soiling_before_bp
@@ -48,11 +47,11 @@ def cleaning_roi_bp(gain_cents: int, cost_cents: int) -> int | None:
     zero, and one that loses money scores negative.  A free clean
     with no gain is unknown; gain from no spend is refused.
     """
-    require_non_negative("gain_cents", gain_cents)
-    require_non_negative("cost_cents", cost_cents)
+    validation.require_non_negative("gain_cents", gain_cents)
+    validation.require_non_negative("cost_cents", cost_cents)
     if cost_cents == 0:
         if gain_cents > 0:
-            raise InputError("bad_value", "gain_cents given without cleaning cost")
+            raise errors.InputError("bad_value", "gain_cents given without cleaning cost")
         return None
     return (gain_cents - cost_cents) * 10_000 // cost_cents
 
@@ -64,13 +63,13 @@ def water_per_panel_ml(total_water_ml: int, panel_count: int) -> int | None:
     Water drawn with no panels cleaned is refused as a recording
     error; neither water nor panels is unknown.
     """
-    require_non_negative("total_water_ml", total_water_ml)
-    require_non_negative("panel_count", panel_count)
+    validation.require_non_negative("total_water_ml", total_water_ml)
+    validation.require_non_negative("panel_count", panel_count)
     if panel_count == 0:
         if total_water_ml > 0:
-            raise InputError("bad_value", "total_water_ml given without panels")
+            raise errors.InputError("bad_value", "total_water_ml given without panels")
         return None
-    return ceil_div(total_water_ml, panel_count)
+    return validation.ceil_div(total_water_ml, panel_count)
 
 
 def crew_productivity_panels_per_hour(
@@ -82,9 +81,9 @@ def crew_productivity_panels_per_hour(
     shift with a large crew compare fairly against a long shift
     with a small one.  Truncates to whole panels.
     """
-    require_non_negative("panels_cleaned", panels_cleaned)
-    require_positive("crew_size", crew_size)
-    require_positive("minutes_worked", minutes_worked)
+    validation.require_non_negative("panels_cleaned", panels_cleaned)
+    validation.require_positive("crew_size", crew_size)
+    validation.require_positive("minutes_worked", minutes_worked)
     return panels_cleaned * 60 // (crew_size * minutes_worked)
 
 
@@ -95,9 +94,9 @@ def optimal_interval_days(dust_rate_bp_per_day: int, max_soiling_bp: int) -> int
     cap divided by that rate, rounded up to the day the cap is
     reached.  A zero cap means cleaning cannot wait at all.
     """
-    require_positive("dust_rate_bp_per_day", dust_rate_bp_per_day)
-    require_bp("max_soiling_bp", max_soiling_bp)
-    return ceil_div(max_soiling_bp, dust_rate_bp_per_day)
+    validation.require_positive("dust_rate_bp_per_day", dust_rate_bp_per_day)
+    validation.require_bp("max_soiling_bp", max_soiling_bp)
+    return validation.ceil_div(max_soiling_bp, dust_rate_bp_per_day)
 
 
 def cost_per_mw_cents(total_cost_cents: int, capacity_kw: int) -> int:
@@ -107,8 +106,8 @@ def cost_per_mw_cents(total_cost_cents: int, capacity_kw: int) -> int:
     raw spend.  Capacity is given in kilowatts, so the cost is
     scaled by the thousand kilowatts in a megawatt before dividing.
     """
-    require_non_negative("total_cost_cents", total_cost_cents)
-    require_positive("capacity_kw", capacity_kw)
+    validation.require_non_negative("total_cost_cents", total_cost_cents)
+    validation.require_positive("capacity_kw", capacity_kw)
     return total_cost_cents * 1000 // capacity_kw
 
 
@@ -119,9 +118,9 @@ def rain_reset_soiling_bp(soiling_bp: int, rain_mm: int, reset_bp_per_mm: int) -
     Rain cannot clean below zero soiling, so heavy rain floors at
     a clean array; that floor is physical, not a hidden clamp.
     """
-    require_bp("soiling_bp", soiling_bp)
-    require_non_negative("rain_mm", rain_mm)
-    require_bp("reset_bp_per_mm", reset_bp_per_mm)
+    validation.require_bp("soiling_bp", soiling_bp)
+    validation.require_non_negative("rain_mm", rain_mm)
+    validation.require_bp("reset_bp_per_mm", reset_bp_per_mm)
     return max(0, soiling_bp - rain_mm * reset_bp_per_mm)
 
 
@@ -137,9 +136,9 @@ def cleaning_window_minutes(
     signed: exclusions longer than the day mean no window exists,
     and the shortfall size tells planners by how much.
     """
-    require_non_negative("daylight_minutes", daylight_minutes)
-    require_non_negative("morning_exclusion_minutes", morning_exclusion_minutes)
-    require_non_negative("evening_exclusion_minutes", evening_exclusion_minutes)
+    validation.require_non_negative("daylight_minutes", daylight_minutes)
+    validation.require_non_negative("morning_exclusion_minutes", morning_exclusion_minutes)
+    validation.require_non_negative("evening_exclusion_minutes", evening_exclusion_minutes)
     return daylight_minutes - morning_exclusion_minutes - evening_exclusion_minutes
 
 
@@ -150,8 +149,8 @@ def detergent_dosing_ml(water_litres: int, dose_bp: int) -> int:
     converted to millilitres first so the result is exact integer
     arithmetic with no fractional-litre rounding in between.
     """
-    require_non_negative("water_litres", water_litres)
-    require_bp("dose_bp", dose_bp)
+    validation.require_non_negative("water_litres", water_litres)
+    validation.require_bp("dose_bp", dose_bp)
     return water_litres * 1000 * dose_bp // 10_000
 
 
@@ -167,13 +166,13 @@ def panel_count_per_day(
     before the per-person rate is applied.  Breaks that consume
     the whole shift are refused rather than yielding a zero plan.
     """
-    require_positive("crew_size", crew_size)
-    require_non_negative("panels_per_hour_each", panels_per_hour_each)
-    require_positive("shift_minutes", shift_minutes)
-    require_non_negative("break_minutes", break_minutes)
+    validation.require_positive("crew_size", crew_size)
+    validation.require_non_negative("panels_per_hour_each", panels_per_hour_each)
+    validation.require_positive("shift_minutes", shift_minutes)
+    validation.require_non_negative("break_minutes", break_minutes)
     productive = shift_minutes - break_minutes
     if productive <= 0:
-        raise InputError("bad_value", "break_minutes must be less than shift_minutes")
+        raise errors.InputError("bad_value", "break_minutes must be less than shift_minutes")
     return crew_size * panels_per_hour_each * productive // 60
 
 
@@ -189,10 +188,10 @@ def yield_gain_value_cents(
     gain share, priced per kilowatt-hour.  The product is formed
     before dividing so small gains on small arrays are not lost.
     """
-    require_non_negative("capacity_kw", capacity_kw)
-    require_bp("gain_bp", gain_bp)
-    require_non_negative("sun_hours", sun_hours)
-    require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
+    validation.require_non_negative("capacity_kw", capacity_kw)
+    validation.require_bp("gain_bp", gain_bp)
+    validation.require_non_negative("sun_hours", sun_hours)
+    validation.require_non_negative("price_cents_per_kwh", price_cents_per_kwh)
     return capacity_kw * sun_hours * gain_bp * price_cents_per_kwh // 10_000
 
 
@@ -203,10 +202,10 @@ def break_even_days(cleaning_cost_cents: int, daily_gain_cents: int) -> int | No
     With no daily gain a paid clean never breaks even and the
     answer is unknown; a free clean breaks even immediately.
     """
-    require_non_negative("cleaning_cost_cents", cleaning_cost_cents)
-    require_non_negative("daily_gain_cents", daily_gain_cents)
+    validation.require_non_negative("cleaning_cost_cents", cleaning_cost_cents)
+    validation.require_non_negative("daily_gain_cents", daily_gain_cents)
     if cleaning_cost_cents == 0:
         return 0
     if daily_gain_cents == 0:
         return None
-    return ceil_div(cleaning_cost_cents, daily_gain_cents)
+    return validation.ceil_div(cleaning_cost_cents, daily_gain_cents)

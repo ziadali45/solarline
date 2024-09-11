@@ -15,10 +15,8 @@ with a typed error, never clamped into the model's span.
 
 from __future__ import annotations
 
-from solarline import validation
-
 # Typed refusals and shared exact-integer guards, as elsewhere.
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "arc_fault_energy_wh",
@@ -184,7 +182,7 @@ def fire_insurance_loading_bp(base_loading_bp: int, fuel_load_kg_per_ha: int) ->
     validation.require_non_negative("fuel_load_kg_per_ha", fuel_load_kg_per_ha)
     loading = base_loading_bp + fuel_load_kg_per_ha // 10
     if loading > validation.FULL_BP:
-        raise InputError("bad_value", "fire loading must not exceed 10000 bp")
+        raise errors.InputError("bad_value", "fire loading must not exceed 10000 bp")
     return loading
 
 

@@ -7,15 +7,11 @@ the executed event and its audit land in one transaction.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
-from solarline.engine import Engine
-from solarline.errors import RefusalError
-from solarline.store import Row
-from solarline.validation import format_cents, parse_date
+from solarline import audit, engine, errors, permissions, store, validation
 
 
 def execute_dispatch(
-    engine: Engine,
+    engine: engine.Engine,
     schedule_id: str,
     event_id: str,
     event_on: str,
@@ -27,24 +23,24 @@ def execute_dispatch(
     revenue_cents: int,
     trigger: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Record an executed dispatch event, enforcing schedule limits."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    day = parse_date("event_on", event_on)
+    day = validation.parse_date("event_on", event_on)
     with engine.store.transaction():
         schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
             )
         if not str(schedule["valid_from"]) <= day <= str(schedule["valid_until"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "event_outside_validity",
                 f"{day} outside {schedule['valid_from']}..{schedule['valid_until']}",
             )
         if direction == "discharge" and ending_soc_bp < int(schedule["reserve_floor_bp"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "reserve_floor_breach",
                 f"ending SoC {ending_soc_bp}bp below reserve floor "
                 f"{schedule['reserve_floor_bp']}bp",
@@ -58,7 +54,7 @@ def execute_dispatch(
         if direction == "discharge" and int(todays.get("n") or 0) >= int(
             schedule["max_cycles_per_day"]
         ):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "cycle_budget_exhausted",
                 f"daily discharge budget {schedule['max_cycles_per_day']} reached",
             )
@@ -73,7 +69,7 @@ def execute_dispatch(
                 "peak_power_w": str(peak_power_w),
                 "starting_soc_bp": str(starting_soc_bp),
                 "ending_soc_bp": str(ending_soc_bp),
-                "revenue_cents": format_cents(revenue_cents),
+                "revenue_cents": validation.format_cents(revenue_cents),
                 "trigger": trigger,
             },
             actor,
@@ -81,14 +77,14 @@ def execute_dispatch(
         return engine.transition("dispatch_event", event_id, "executed", actor)
 
 
-def suspend_schedule(engine: Engine, schedule_id: str, actor: str) -> Row:
+def suspend_schedule(engine: engine.Engine, schedule_id: str, actor: str) -> store.Row:
     """Suspend an active schedule; planned events stay planned."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
         schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
             )
         return engine.transition("dispatch_schedule", schedule_id, "suspended", actor)

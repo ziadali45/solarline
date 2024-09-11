@@ -2,29 +2,34 @@
 
 import pytest
 
-from solarline.errors import InputError
+from solarline import errors
 from solarline.store import Store, check_identifier
 
 
 def test_identifier_allowlist() -> None:
     assert check_identifier("meter_reading") == "meter_reading"
     for bad in ("Meter", "a; DROP TABLE x", "a-b", "1abc", ""):
-        with pytest.raises(InputError):
+        with pytest.raises(errors.InputError):
             check_identifier(bad)
+
+
+def _audit_row(record_id: str = "acme") -> dict[str, str]:
+    """The audit row every transaction case inserts; only the id varies."""
+    return {
+        "at": "2027-01-01T00:00:00+00:00",
+        "actor": "boss",
+        "entity": "customer",
+        "record_id": record_id,
+        "action": "create",
+        "detail": "{}",
+    }
 
 
 def test_transaction_rolls_back_on_error(store: Store) -> None:
     with pytest.raises(RuntimeError), store.transaction():
         store.insert_row(
             "audit_log",
-            {
-                "at": "2027-01-01T00:00:00+00:00",
-                "actor": "boss",
-                "entity": "customer",
-                "record_id": "acme",
-                "action": "create",
-                "detail": "{}",
-            },
+            _audit_row(),
         )
         raise RuntimeError("boom")
     assert store.count_rows("audit_log") == 0
@@ -34,14 +39,7 @@ def test_nested_transaction_joins_outer(store: Store) -> None:
     with store.transaction(), store.transaction():
         store.insert_row(
             "audit_log",
-            {
-                "at": "2027-01-01T00:00:00+00:00",
-                "actor": "boss",
-                "entity": "customer",
-                "record_id": "acme",
-                "action": "create",
-                "detail": "{}",
-            },
+            _audit_row(),
         )
     assert store.count_rows("audit_log") == 1
 
@@ -50,26 +48,12 @@ def test_savepoint_isolates_row(store: Store) -> None:
     with store.transaction():
         store.insert_row(
             "audit_log",
-            {
-                "at": "2027-01-01T00:00:00+00:00",
-                "actor": "boss",
-                "entity": "customer",
-                "record_id": "good",
-                "action": "create",
-                "detail": "{}",
-            },
+            _audit_row("good"),
         )
         with pytest.raises(RuntimeError), store.savepoint("row_1"):
             store.insert_row(
                 "audit_log",
-                {
-                    "at": "2027-01-01T00:00:00+00:00",
-                    "actor": "boss",
-                    "entity": "customer",
-                    "record_id": "bad",
-                    "action": "create",
-                    "detail": "{}",
-                },
+                _audit_row("bad"),
             )
             raise RuntimeError("bad row")
     rows = store.query("SELECT record_id FROM audit_log")

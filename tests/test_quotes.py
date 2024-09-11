@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.finance_math import line_total_cents, quote_total_cents
 from tests.conftest import make_quote
 
@@ -18,7 +18,7 @@ def test_quote_acceptance_flow(seeded_engine: Engine) -> None:
     make_quote(seeded_engine)
     assert seeded_engine.transition("quote", "q1", "sent", "boss")["state"] == "sent"
     assert seeded_engine.transition("quote", "q1", "accepted", "boss")["state"] == "accepted"
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         seeded_engine.transition("quote", "q1", "declined", "boss")
 
 

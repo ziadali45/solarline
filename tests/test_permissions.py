@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import permissions
+from solarline import errors, permissions
 from solarline.engine import Engine
-from solarline.errors import PermissionDeniedError
 from solarline.store import Store
 from tests.conftest import create, make_admin, make_staff_member
 
@@ -22,9 +21,9 @@ def test_registry_locks_on_first_admin(engine: Engine, store: Store) -> None:
     assert permissions.role_of(store, "boss") == "admin"
     assert permissions.role_of(store, "ghost") is None
     assert permissions.permissions_of(store, "ghost") == frozenset()
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         permissions.authorize(store, "ghost", "read")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         permissions.authorize_read(store, None)
 
 
@@ -39,9 +38,9 @@ def test_viewer_read_only(engine: Engine, store: Store) -> None:
         email="vera@example.com",
     )
     permissions.authorize(store, "vera", "read")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         permissions.authorize(store, "vera", "ops.write")
-    with pytest.raises(PermissionDeniedError):
+    with pytest.raises(errors.PermissionDeniedError):
         create(
             engine,
             "task",

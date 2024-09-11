@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import reports, services_portal
+from solarline import errors, reports, services_portal
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from solarline.store import Store
 from tests.conftest import create, make_meter_reading, seed_active_portal
 
@@ -13,55 +12,38 @@ def _active(engine: Engine) -> None:
     seed_active_portal(engine)
 
 
+def _export(
+    engine: Engine,
+    export_id: str = "pe1",
+    site_id: str | None = None,
+    start: str = "2027-03-01",
+    end: str = "2027-03-31",
+) -> dict[str, object]:
+    """One March generation export for acme, the shape every case varies."""
+    return services_portal.generate_export(
+        engine, export_id, "acme", site_id, "generation", start, end, "2027-04-02", "boss"
+    )
+
+
 def test_generate_export_counts_and_checksums(seeded_engine: Engine) -> None:
     _active(seeded_engine)
     make_meter_reading(seeded_engine)
-    export = services_portal.generate_export(
-        seeded_engine,
-        "pe1",
-        "acme",
-        "site1",
-        "generation",
-        "2027-03-01",
-        "2027-03-31",
-        "2027-04-02",
-        "boss",
-    )
+    export = _export(seeded_engine, site_id="site1")
     assert export["state"] == "generated"
     assert export["row_count"] == 1
     assert str(export["checksum"]).startswith("sha256:")
 
 
 def test_export_without_access_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(RefusalError) as caught:
-        services_portal.generate_export(
-            seeded_engine,
-            "pe1",
-            "acme",
-            None,
-            "generation",
-            "2027-03-01",
-            "2027-03-31",
-            "2027-04-02",
-            "boss",
-        )
+    with pytest.raises(errors.RefusalError) as caught:
+        _export(seeded_engine)
     assert caught.value.code == "no_active_portal_access"
 
 
 def test_inverted_period_refused(seeded_engine: Engine) -> None:
     _active(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
-        services_portal.generate_export(
-            seeded_engine,
-            "pe1",
-            "acme",
-            None,
-            "generation",
-            "2027-03-31",
-            "2027-03-01",
-            "2027-04-02",
-            "boss",
-        )
+    with pytest.raises(errors.RefusalError) as caught:
+        _export(seeded_engine, start="2027-03-31", end="2027-03-01")
     assert caught.value.code == "period_inverted"
 
 
@@ -99,15 +81,5 @@ def test_export_scoped_to_customer(seeded_engine: Engine) -> None:
         grid_region="south",
     )
     make_meter_reading(seeded_engine, "mr-other", site_id="site2")
-    export = services_portal.generate_export(
-        seeded_engine,
-        "pe-scoped",
-        "acme",
-        None,
-        "generation",
-        "2027-03-01",
-        "2027-03-31",
-        "2027-04-02",
-        "boss",
-    )
+    export = _export(seeded_engine, export_id="pe-scoped")
     assert export["row_count"] == 1

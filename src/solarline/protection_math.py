@@ -5,8 +5,7 @@ basis points (bp, where 10_000 bp is 100%).  No result is silently clamped;
 a physically impossible or out-of-range input raises a typed error instead.
 """
 
-from solarline.errors import InputError
-from solarline.validation import ceil_div, require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "arc_fault_energy_joules",
@@ -52,12 +51,12 @@ def breaker_size_a(continuous_current_a: int) -> int:
     The 125% factor is applied with ceiling division before the standard
     size ladder is consulted, so a load needing 21.25 A lands on 25 A.
     """
-    require_positive("continuous_current_a", continuous_current_a)
-    required_a = ceil_div(continuous_current_a * 125, 100)
+    validation.require_positive("continuous_current_a", continuous_current_a)
+    required_a = validation.ceil_div(continuous_current_a * 125, 100)
     for size_a in _STANDARD_BREAKER_SIZES_A:
         if size_a >= required_a:
             return size_a
-    raise InputError(
+    raise errors.InputError(
         "bad_value",
         f"continuous_current_a {continuous_current_a} exceeds the largest standard breaker",
     )
@@ -69,8 +68,8 @@ def conductor_ampacity_margin_bp(ampacity_a: int, load_a: int) -> int:
     A negative result is returned, not hidden, when the load already
     exceeds the conductor rating; that sign is the overload signal.
     """
-    require_positive("ampacity_a", ampacity_a)
-    require_non_negative("load_a", load_a)
+    validation.require_positive("ampacity_a", ampacity_a)
+    validation.require_non_negative("load_a", load_a)
     return (ampacity_a - load_a) * 10_000 // ampacity_a
 
 
@@ -84,11 +83,11 @@ def earth_fault_loop_impedance_limit_milliohms(
     The device is assumed to disconnect instantly at ``trip_multiple``
     times its rating, so the ceiling is voltage divided by that current.
     """
-    require_positive("supply_voltage_v", supply_voltage_v)
-    require_positive("device_rating_a", device_rating_a)
-    require_positive("trip_multiple", trip_multiple)
+    validation.require_positive("supply_voltage_v", supply_voltage_v)
+    validation.require_positive("device_rating_a", device_rating_a)
+    validation.require_positive("trip_multiple", trip_multiple)
     if trip_multiple > 20:
-        raise InputError("bad_value", "trip_multiple must not exceed 20")
+        raise errors.InputError("bad_value", "trip_multiple must not exceed 20")
     return supply_voltage_v * 1_000 // (device_rating_a * trip_multiple)
 
 
@@ -98,10 +97,10 @@ def rcd_trip_threshold_adequate(rated_residual_ma: int, measured_trip_ma: int) -
     Tripping below half rating indicates nuisance sensitivity; failing to
     trip by full rating indicates the device cannot be relied upon.
     """
-    require_positive("rated_residual_ma", rated_residual_ma)
-    require_positive("measured_trip_ma", measured_trip_ma)
+    validation.require_positive("rated_residual_ma", rated_residual_ma)
+    validation.require_positive("measured_trip_ma", measured_trip_ma)
     if rated_residual_ma > 1_000:
-        raise InputError("bad_value", "rated_residual_ma must not exceed 1000 mA")
+        raise errors.InputError("bad_value", "rated_residual_ma must not exceed 1000 mA")
     return rated_residual_ma // 2 <= measured_trip_ma <= rated_residual_ma
 
 
@@ -111,8 +110,8 @@ def surge_arrester_rating_margin_bp(arrester_uc_v: int, max_system_voltage_v: in
     The margin is relative to the highest voltage the system can present,
     and goes negative when the arrester is under-rated for that voltage.
     """
-    require_positive("arrester_uc_v", arrester_uc_v)
-    require_positive("max_system_voltage_v", max_system_voltage_v)
+    validation.require_positive("arrester_uc_v", arrester_uc_v)
+    validation.require_positive("max_system_voltage_v", max_system_voltage_v)
     return (arrester_uc_v - max_system_voltage_v) * 10_000 // max_system_voltage_v
 
 
@@ -122,8 +121,8 @@ def fuse_coordination_ratio_bp(upstream_rating_a: int, downstream_rating_a: int)
     Selectivity studies read this ratio directly: values near or below
     10_000 bp mean the two devices are too close to coordinate reliably.
     """
-    require_positive("upstream_rating_a", upstream_rating_a)
-    require_positive("downstream_rating_a", downstream_rating_a)
+    validation.require_positive("upstream_rating_a", upstream_rating_a)
+    validation.require_positive("downstream_rating_a", downstream_rating_a)
     return upstream_rating_a * 10_000 // downstream_rating_a
 
 
@@ -133,9 +132,9 @@ def arc_fault_energy_joules(arc_voltage_v: int, arc_current_a: int, duration_ms:
     Voltage and current are treated as constant for the stated duration,
     which is the conservative envelope used for incident-energy screening.
     """
-    require_positive("arc_voltage_v", arc_voltage_v)
-    require_positive("arc_current_a", arc_current_a)
-    require_positive("duration_ms", duration_ms)
+    validation.require_positive("arc_voltage_v", arc_voltage_v)
+    validation.require_positive("arc_current_a", arc_current_a)
+    validation.require_positive("duration_ms", duration_ms)
     return arc_voltage_v * arc_current_a * duration_ms // 1_000
 
 
@@ -145,9 +144,9 @@ def insulation_resistance_minimum_kiloohms(system_voltage_v: int) -> int:
     Bands follow the usual commissioning thresholds: 250 kohm up to
     120 V, 500 kohm up to 500 V, and 1_000 kohm above that, to 1_500 V.
     """
-    require_positive("system_voltage_v", system_voltage_v)
+    validation.require_positive("system_voltage_v", system_voltage_v)
     if system_voltage_v > 1_500:
-        raise InputError("bad_value", "system_voltage_v must not exceed 1500 V")
+        raise errors.InputError("bad_value", "system_voltage_v must not exceed 1500 V")
     if system_voltage_v <= 120:
         return 250
     if system_voltage_v <= 500:
@@ -165,9 +164,9 @@ def polarity_test_expected_voltage_v(
     A polarity check compares the meter reading against this figure; a
     reading near its negative indicates reversed string leads.
     """
-    require_positive("module_count", module_count)
-    require_positive("module_voc_v", module_voc_v)
-    require_bp("temperature_derate_bp", temperature_derate_bp, maximum=5_000)
+    validation.require_positive("module_count", module_count)
+    validation.require_positive("module_voc_v", module_voc_v)
+    validation.require_bp("temperature_derate_bp", temperature_derate_bp, maximum=5_000)
     return module_count * module_voc_v * (10_000 - temperature_derate_bp) // 10_000
 
 
@@ -181,9 +180,9 @@ def string_fuse_count_needed(
     When the remaining strings can drive more than the module series-fuse
     rating into a faulted string, every string is fused; otherwise none.
     """
-    require_positive("parallel_strings", parallel_strings)
-    require_positive("module_max_series_fuse_a", module_max_series_fuse_a)
-    require_positive("string_short_circuit_a", string_short_circuit_a)
+    validation.require_positive("parallel_strings", parallel_strings)
+    validation.require_positive("module_max_series_fuse_a", module_max_series_fuse_a)
+    validation.require_positive("string_short_circuit_a", string_short_circuit_a)
     backfeed_a = (parallel_strings - 1) * string_short_circuit_a
     if backfeed_a <= module_max_series_fuse_a:
         return 0
@@ -196,8 +195,8 @@ def combiner_box_loading_bp(connected_current_a: int, busbar_rating_a: int) -> i
     Values above 10_000 bp are reported as-is so an overloaded box is
     visible in the number rather than masked by a cap.
     """
-    require_non_negative("connected_current_a", connected_current_a)
-    require_positive("busbar_rating_a", busbar_rating_a)
+    validation.require_non_negative("connected_current_a", connected_current_a)
+    validation.require_positive("busbar_rating_a", busbar_rating_a)
     return connected_current_a * 10_000 // busbar_rating_a
 
 
@@ -211,16 +210,16 @@ def lightning_risk_index(
     Density is supplied in tenths of a flash per square kilometre per
     year; the index scales linearly in each factor for ranking sites.
     """
-    require_non_negative(
+    validation.require_non_negative(
         "ground_flash_density_per_km2_year_x10", ground_flash_density_per_km2_year_x10
     )
-    require_positive("exposed_area_m2", exposed_area_m2)
-    require_positive("structure_height_m", structure_height_m)
+    validation.require_positive("exposed_area_m2", exposed_area_m2)
+    validation.require_positive("structure_height_m", structure_height_m)
     if ground_flash_density_per_km2_year_x10 > 1_000:
-        raise InputError(
+        raise errors.InputError(
             "bad_value",
             "ground_flash_density_per_km2_year_x10 must not exceed 1000",
         )
     if structure_height_m > 200:
-        raise InputError("bad_value", "structure_height_m must not exceed 200 m")
+        raise errors.InputError("bad_value", "structure_height_m must not exceed 200 m")
     return ground_flash_density_per_km2_year_x10 * exposed_area_m2 * structure_height_m // 10_000

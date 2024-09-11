@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services_fieldops
+from solarline import errors, services_fieldops
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import (
     RunCli,
     cli_create_attempt,
@@ -24,17 +23,17 @@ def test_complete_cleaning_records_recovery(seeded_engine: Engine) -> None:
 
 def test_complete_cleaning_refusals(seeded_engine: Engine) -> None:
     make_cleaning_visit(seeded_engine)
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.complete_cleaning(seeded_engine, "cv1", "2027-04-30", 120, "boss")
     assert caught.value.code == "completed_before_scheduled"
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.complete_cleaning(seeded_engine, "cv1", "2027-05-01", 700, "boss")
     assert caught.value.code == "soiling_worsened"
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.complete_cleaning(seeded_engine, "cv1", "2027-05-01", 10001, "boss")
     assert caught.value.code == "bad_value"
     services_fieldops.complete_cleaning(seeded_engine, "cv1", "2027-05-02", 100, "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.complete_cleaning(seeded_engine, "cv1", "2027-05-03", 90, "boss")
     assert caught.value.code == "visit_not_open"
 
@@ -53,16 +52,16 @@ def test_open_vegetation_action_creates_task(seeded_engine: Engine) -> None:
 
 def test_open_vegetation_action_refusals(seeded_engine: Engine) -> None:
     make_vegetation_survey(seeded_engine, action="monitor")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.open_vegetation_action(seeded_engine, "vs1", "t1", "2027-05-20", "boss")
     assert caught.value.code == "survey_not_issued"
     seeded_engine.transition("vegetation_survey", "vs1", "issued", "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.open_vegetation_action(seeded_engine, "vs1", "t1", "2027-05-20", "boss")
     assert caught.value.code == "no_action_required"
     make_vegetation_survey(seeded_engine, "vs2")
     seeded_engine.transition("vegetation_survey", "vs2", "issued", "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         services_fieldops.open_vegetation_action(seeded_engine, "vs2", "t2", "2027-05-01", "boss")
     assert caught.value.code == "due_before_survey"
 

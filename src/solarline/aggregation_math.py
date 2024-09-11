@@ -12,14 +12,7 @@ that costs more than it saves says so.
 
 from __future__ import annotations
 
-from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-)
+from solarline import errors, validation
 
 __all__ = [
     "aggregate_ramp_w_per_minute",
@@ -40,9 +33,9 @@ __all__ = [
 def _require_sites(field: str, values: tuple[int, ...]) -> tuple[int, ...]:
     """Refuse an empty fleet or a negative site figure within one."""
     if not values:
-        raise InputError("bad_value", f"{field} must name at least one site")
+        raise errors.InputError("bad_value", f"{field} must name at least one site")
     for value in values:
-        require_non_negative(field, value)
+        validation.require_non_negative(field, value)
     return values
 
 
@@ -53,7 +46,9 @@ def _require_paired(
     _require_sites(first_field, first)
     _require_sites(second_field, second)
     if len(first) != len(second):
-        raise InputError("bad_value", f"{first_field} and {second_field} must cover the same sites")
+        raise errors.InputError(
+            "bad_value", f"{first_field} and {second_field} must cover the same sites"
+        )
 
 
 def portfolio_capacity_factor_bp(
@@ -64,17 +59,19 @@ def portfolio_capacity_factor_bp(
     Energy above the flat-out ceiling is impossible and refused;
     a fleet with no capacity or no hours has an unknown factor.
     """
-    require_non_negative("total_energy_wh", total_energy_wh)
-    require_non_negative("total_capacity_w", total_capacity_w)
-    require_non_negative("hours", hours)
+    validation.require_non_negative("total_energy_wh", total_energy_wh)
+    validation.require_non_negative("total_capacity_w", total_capacity_w)
+    validation.require_non_negative("hours", hours)
     ceiling_wh = total_capacity_w * hours
     if ceiling_wh == 0:
         if total_energy_wh > 0:
-            raise InputError("bad_value", "total_energy_wh given without capacity or hours")
+            raise errors.InputError("bad_value", "total_energy_wh given without capacity or hours")
         return None
     if total_energy_wh > ceiling_wh:
-        raise InputError("bad_value", "total_energy_wh exceeds flat-out output for the period")
-    return total_energy_wh * FULL_BP // ceiling_wh
+        raise errors.InputError(
+            "bad_value", "total_energy_wh exceeds flat-out output for the period"
+        )
+    return total_energy_wh * validation.FULL_BP // ceiling_wh
 
 
 def site_concentration_hhi_bp(capacities_w: tuple[int, ...]) -> int | None:
@@ -88,7 +85,7 @@ def site_concentration_hhi_bp(capacities_w: tuple[int, ...]) -> int | None:
     if total_w == 0:
         return None
     squared = sum(capacity * capacity for capacity in capacities_w)
-    return squared * FULL_BP // (total_w * total_w)
+    return squared * validation.FULL_BP // (total_w * total_w)
 
 
 def weighted_availability_bp(
@@ -101,7 +98,7 @@ def weighted_availability_bp(
     """
     _require_paired("capacities_w", capacities_w, "availabilities_bp", availabilities_bp)
     for availability in availabilities_bp:
-        require_bp("availabilities_bp", availability)
+        validation.require_bp("availabilities_bp", availability)
     total_w = sum(capacities_w)
     if total_w == 0:
         return None
@@ -115,13 +112,15 @@ def diversification_benefit_bp(standalone_risk_bp: int, portfolio_risk_bp: int) 
     Negative means the portfolio is riskier than its parts summed,
     which happens when sites share one weather system or feeder.
     """
-    require_non_negative("standalone_risk_bp", standalone_risk_bp)
-    require_non_negative("portfolio_risk_bp", portfolio_risk_bp)
+    validation.require_non_negative("standalone_risk_bp", standalone_risk_bp)
+    validation.require_non_negative("portfolio_risk_bp", portfolio_risk_bp)
     if standalone_risk_bp == 0:
         if portfolio_risk_bp > 0:
-            raise InputError("bad_value", "portfolio_risk_bp given without standalone_risk_bp")
+            raise errors.InputError(
+                "bad_value", "portfolio_risk_bp given without standalone_risk_bp"
+            )
         return None
-    return (standalone_risk_bp - portfolio_risk_bp) * FULL_BP // standalone_risk_bp
+    return (standalone_risk_bp - portfolio_risk_bp) * validation.FULL_BP // standalone_risk_bp
 
 
 def aggregate_ramp_w_per_minute(
@@ -133,7 +132,7 @@ def aggregate_ramp_w_per_minute(
     the sign separates a morning climb from an evening fall.
     """
     _require_paired("start_outputs_w", start_outputs_w, "end_outputs_w", end_outputs_w)
-    require_positive("minutes", minutes)
+    validation.require_positive("minutes", minutes)
     return (sum(end_outputs_w) - sum(start_outputs_w)) // minutes
 
 
@@ -144,8 +143,8 @@ def coincident_peak_w(site_peaks_w: tuple[int, ...], coincidence_bp: int) -> int
     coincidence share below 10_000 bp discounts the total.
     """
     _require_sites("site_peaks_w", site_peaks_w)
-    require_bp("coincidence_bp", coincidence_bp)
-    return sum(site_peaks_w) * coincidence_bp // FULL_BP
+    validation.require_bp("coincidence_bp", coincidence_bp)
+    return sum(site_peaks_w) * coincidence_bp // validation.FULL_BP
 
 
 def portfolio_yield_variance_proxy_bp(yields_wh: tuple[int, ...]) -> int | None:
@@ -159,7 +158,7 @@ def portfolio_yield_variance_proxy_bp(yields_wh: tuple[int, ...]) -> int | None:
     if mean_wh == 0:
         return None
     squared_deviations = sum((y - mean_wh) * (y - mean_wh) for y in yields_wh)
-    return squared_deviations * FULL_BP // (len(yields_wh) * mean_wh * mean_wh)
+    return squared_deviations * validation.FULL_BP // (len(yields_wh) * mean_wh * mean_wh)
 
 
 def top_site_share_bp(capacities_w: tuple[int, ...]) -> int | None:
@@ -169,7 +168,9 @@ def top_site_share_bp(capacities_w: tuple[int, ...]) -> int | None:
     dominated by one site inherits that site's outages wholesale.
     """
     _require_sites("capacities_w", capacities_w)
-    return ratio_bp("largest_capacity_w", max(capacities_w), "total_capacity_w", sum(capacities_w))
+    return validation.ratio_bp(
+        "largest_capacity_w", max(capacities_w), "total_capacity_w", sum(capacities_w)
+    )
 
 
 def fleet_weighted_degradation_bp(
@@ -182,7 +183,7 @@ def fleet_weighted_degradation_bp(
     """
     _require_paired("yields_wh", yields_wh, "degradations_bp", degradations_bp)
     for degradation in degradations_bp:
-        require_bp("degradations_bp", degradation)
+        validation.require_bp("degradations_bp", degradation)
     total_wh = sum(yields_wh)
     if total_wh == 0:
         return None
@@ -198,14 +199,16 @@ def curtailment_allocation_wh(
     Grid operators curtail the fleet; splitting by capacity keeps
     every owner bearing the same share of the lost energy.
     """
-    require_non_negative("total_curtailment_wh", total_curtailment_wh)
-    require_non_negative("site_capacity_w", site_capacity_w)
-    require_non_negative("total_capacity_w", total_capacity_w)
+    validation.require_non_negative("total_curtailment_wh", total_curtailment_wh)
+    validation.require_non_negative("site_capacity_w", site_capacity_w)
+    validation.require_non_negative("total_capacity_w", total_capacity_w)
     if site_capacity_w > total_capacity_w:
-        raise InputError("bad_value", "site_capacity_w must not exceed total_capacity_w")
+        raise errors.InputError("bad_value", "site_capacity_w must not exceed total_capacity_w")
     if total_capacity_w == 0:
         if total_curtailment_wh > 0:
-            raise InputError("bad_value", "total_curtailment_wh given without fleet capacity")
+            raise errors.InputError(
+                "bad_value", "total_curtailment_wh given without fleet capacity"
+            )
         return None
     return total_curtailment_wh * site_capacity_w // total_capacity_w
 
@@ -217,7 +220,7 @@ def reserve_pooling_saving_w(standalone_reserves_w: tuple[int, ...], pooled_rese
     the sum of standalone reserves; negative means it does not.
     """
     _require_sites("standalone_reserves_w", standalone_reserves_w)
-    require_non_negative("pooled_reserve_w", pooled_reserve_w)
+    validation.require_non_negative("pooled_reserve_w", pooled_reserve_w)
     return sum(standalone_reserves_w) - pooled_reserve_w
 
 
@@ -227,8 +230,8 @@ def benchmark_percentile_rank_bp(site_yield_wh: int, peer_yields_wh: tuple[int, 
     Peers below count whole and peers tied count half, so a site
     matching the whole fleet ranks at the median, 5_000 bp.
     """
-    require_non_negative("site_yield_wh", site_yield_wh)
+    validation.require_non_negative("site_yield_wh", site_yield_wh)
     _require_sites("peer_yields_wh", peer_yields_wh)
     below = sum(1 for peer in peer_yields_wh if peer < site_yield_wh)
     tied = sum(1 for peer in peer_yields_wh if peer == site_yield_wh)
-    return (2 * below + tied) * FULL_BP // (2 * len(peer_yields_wh))
+    return (2 * below + tied) * validation.FULL_BP // (2 * len(peer_yields_wh))

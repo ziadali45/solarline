@@ -6,7 +6,9 @@ from solarline import (
     catalog_asset_registry,
     catalog_assets,
     catalog_billing,
+    catalog_charging,
     catalog_commissioning,
+    catalog_community,
     catalog_contracts,
     catalog_crm,
     catalog_dataops,
@@ -28,10 +30,11 @@ from solarline import (
     catalog_survey,
     catalog_tariff,
     catalog_warranty,
+    engine,
     invariants,
     invariants_round4,
+    invariants_round5,
 )
-from solarline.engine import Catalog
 
 AREAS = (
     catalog_assets,
@@ -59,15 +62,18 @@ AREAS = (
     catalog_crm,
     catalog_asset_registry,
     catalog_tariff,
+    catalog_community,
+    catalog_charging,
 )
 
 
-def build_catalog() -> Catalog:
-    catalog = Catalog()
+def build_catalog() -> engine.Catalog:
+    catalog = engine.Catalog()
     for area in AREAS:
         for entity in area.ENTITIES:
             catalog.register(entity)
     catalog_people.register_hooks(catalog)
     invariants.register(catalog)
     invariants_round4.register(catalog)
+    invariants_round5.register(catalog)
     return catalog

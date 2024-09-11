@@ -704,6 +704,66 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "error_code": "schema_violation",
         "detail": "email: not an email",
     },
+    "energy_community": {
+        "name": "Riverside Solar Cooperative",
+        "region": "south",
+        "legal_form": "cooperative",
+        "capacity_w": "250000",
+        "share_price_cents": "250.00",
+        "founded_on": "2026-06-01",
+    },
+    "community_member": {
+        "community_id": "comm1",
+        "customer_id": "acme",
+        "shares": "10",
+        "allocation_bp": "400",
+        "joined_on": "2026-07-01",
+    },
+    "allocation_period": {
+        "community_id": "comm1",
+        "period_start": "2027-03-01",
+        "period_end": "2027-03-31",
+        "generated_wh": "18000000",
+        "allocated_wh": "17100000",
+        "price_cents_per_kwh": "0.14",
+    },
+    "member_bill": {
+        "member_id": "member1",
+        "period_id": "alloc1",
+        "energy_wh": "684000",
+        "amount_cents": "95.76",
+        "issued_on": "2027-04-05",
+        "due_on": "2027-04-19",
+    },
+    "charge_point": {
+        "site_id": "site1",
+        "code": "CP-01",
+        "rated_w": "22000",
+        "connector": "type2",
+        "installed_on": "2027-01-15",
+    },
+    "charging_session": {
+        "charge_point_id": "cp1",
+        "customer_id": "acme",
+        "started_on": "2027-03-10",
+        "energy_wh": "38500",
+        "idle_minutes": "12",
+        "amount_cents": "17.33",
+    },
+    "roaming_partner": {
+        "name": "EuroCharge",
+        "country_code": "DE",
+        "fee_bp": "800",
+        "joined_on": "2026-09-01",
+    },
+    "charging_tariff": {
+        "partner_id": "roam1",
+        "name": "Standard 2027",
+        "price_cents_per_kwh": "0.45",
+        "idle_fee_cents_per_hour": "6.00",
+        "valid_from": "2027-01-01",
+        "valid_until": "2027-12-31",
+    },
 }
 
 
@@ -782,6 +842,14 @@ _SEED_IDS = {
     "tariff_period": "per1",
     "optimisation_run": "opt1",
     "savings_commitment": "save1",
+    "energy_community": "comm1",
+    "community_member": "member1",
+    "allocation_period": "alloc1",
+    "member_bill": "mbill1",
+    "charge_point": "cp1",
+    "charging_session": "sess1",
+    "roaming_partner": "roam1",
+    "charging_tariff": "ctariff1",
 }
 
 
@@ -812,10 +880,10 @@ def make_admin(engine: Engine, actor: str = "boss") -> None:
 
 
 def refuses(call: Callable[[], object]) -> None:
-    """Assert a call raises a typed InputError, whatever its code."""
-    from solarline.errors import InputError
+    """Assert a call raises a typed errors.InputError, whatever its code."""
+    from solarline import errors
 
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         call()
 
 
@@ -887,3 +955,32 @@ def small_invoice(engine: Engine, due_on: str) -> None:
         due_on=due_on,
     )
     engine.transition("invoice", "inv1", "issued", "boss")
+
+
+def seed_allocated_community(engine: Engine) -> None:
+    """Active community comm1 with member1 allocated and billed."""
+    from solarline import services_community
+
+    _seed_maker("energy_community")(engine)
+    _seed_maker("community_member")(engine)
+    services_community.admit_member(engine, "member1", "boss")
+    services_community.activate_community(engine, "comm1", "boss")
+    _seed_maker("allocation_period")(engine)
+    services_community.allocate_period(engine, "alloc1", "2027-04-05", "2027-04-19", "boss")
+
+
+def cli_seed_record(run_cli: RunCli, entity: str, record_id: str) -> None:
+    """Create one standard seed record through the CLI."""
+    code, _, err = cli_create_attempt(run_cli, entity, record_id)
+    assert code == 0, err
+
+
+def seed_live_charging(engine: Engine) -> None:
+    """Active tariff ctariff1 and active charge point cp1."""
+    from solarline import services_charging
+
+    _seed_maker("roaming_partner")(engine)
+    _seed_maker("charging_tariff")(engine)
+    services_charging.activate_charging_tariff(engine, "ctariff1", "boss")
+    _seed_maker("charge_point")(engine)
+    services_charging.activate_charge_point(engine, "cp1", "boss")

@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import InputError, RefusalError
 from tests.conftest import make_assignment, make_commissioning_test, make_crew, make_project
 
 
@@ -14,7 +14,7 @@ def test_project_to_handover(seeded_engine: Engine) -> None:
     for target in ("scheduled", "installing", "commissioning", "handover", "complete"):
         row = seeded_engine.transition("project", "pr1", target, "boss")
     assert row["state"] == "complete"
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         seeded_engine.transition("project", "pr1", "cancelled", "boss")
 
 
@@ -31,5 +31,5 @@ def test_progress_bp_bounded(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
     row = seeded_engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
     assert row["progress_bp"] == 4500
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         seeded_engine.update("project", "pr1", {"progress_bp": "10001"}, "boss")

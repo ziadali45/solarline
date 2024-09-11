@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from solarline.errors import InputError, not_found
+from solarline import errors
 
 _IDENT_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -26,7 +26,7 @@ Row = dict[str, Any]
 
 def check_identifier(name: str) -> str:
     if not _IDENT_RE.match(name):
-        raise InputError("bad_identifier", f"unsafe identifier: {name!r}")
+        raise errors.InputError("bad_identifier", f"unsafe identifier: {name!r}")
     return name
 
 
@@ -107,7 +107,7 @@ class Store:
     def update_row(self, table: str, record_id: str, values: Row) -> int:
         check_identifier(table)
         if not values:
-            raise InputError("bad_value", "nothing to update")
+            raise errors.InputError("bad_value", "nothing to update")
         columns = [check_identifier(name) for name in values]
         assigns = ", ".join(f"{name} = ?" for name in columns)
         sql = f"UPDATE {table} SET {assigns} WHERE id = ?"
@@ -121,7 +121,7 @@ class Store:
         """Fetch one row or raise the typed not-found error."""
         row = self.fetch(table, record_id)
         if row is None:
-            raise not_found(table, record_id)
+            raise errors.not_found(table, record_id)
         return row
 
     def fetch_many(self, table: str, record_ids: Sequence[str]) -> list[Row]:
@@ -165,7 +165,7 @@ class Store:
         """
         check_identifier(name)
         if not self._depth:
-            raise InputError("bad_value", "sequence allocation needs a write transaction")
+            raise errors.InputError("bad_value", "sequence allocation needs a write transaction")
         row = self.query_one(
             "INSERT INTO id_sequence (name, next_value) VALUES (?, 2) "
             "ON CONFLICT(name) DO UPDATE SET next_value = next_value + 1 "

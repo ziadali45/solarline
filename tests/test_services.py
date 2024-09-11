@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services
+from solarline import errors, services
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import (
     make_maintenance_plan,
     make_monitoring_alert,
@@ -15,7 +14,7 @@ from tests.conftest import (
 
 def test_accept_quote_opens_project(seeded_engine: Engine) -> None:
     make_quote(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services.accept_quote_to_project(
             seeded_engine, "q1", "pr1", "boss", "2027-02-01", "2027-02-12", "boss"
         )
@@ -41,7 +40,7 @@ def test_generate_milestones_sums_to_budget(seeded_engine: Engine) -> None:
         "boss",
     )
     assert sum(int(row["amount_cents"]) for row in created) == 900000
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services.generate_milestones(
             seeded_engine, "pr1", [("Only", 5000, "2027-02-01", "signing")], "boss"
         )

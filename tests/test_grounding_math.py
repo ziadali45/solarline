@@ -2,7 +2,7 @@
 
 import pytest
 
-from solarline.errors import InputError
+from solarline import errors
 from solarline.grounding_math import (
     conductor_mass_grams,
     earth_electrode_resistance_milliohms,
@@ -25,13 +25,13 @@ def test_longer_rod_in_better_soil_resists_less() -> None:
 
 
 def test_rod_inputs_outside_model_band_refused() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         earth_electrode_resistance_milliohms(0, 3_000, 16)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         earth_electrode_resistance_milliohms(100, 499, 16)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         earth_electrode_resistance_milliohms(100, 3_000, 7)
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         earth_electrode_resistance_milliohms(-100, 3_000, 16)
     assert caught.value.code == "non_positive_soil_resistivity_ohm_m"
 
@@ -43,11 +43,11 @@ def test_parallel_rods_with_utilisation_discount() -> None:
 
 
 def test_parallel_rods_refuse_impossible_utilisation() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         parallel_electrodes_resistance_milliohms(16_234, 4, 10_001)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         parallel_electrodes_resistance_milliohms(16_234, 0, 8_000)
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         parallel_electrodes_resistance_milliohms(-1, 4, 8_000)
     assert caught.value.code == "non_positive_single_electrode_milliohms"
 
@@ -65,11 +65,11 @@ def test_adiabatic_area_scales_with_material_and_time() -> None:
 
 
 def test_adiabatic_area_refusals() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         required_conductor_area_mm2_hundredths(0, 1_000, 143)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         required_conductor_area_mm2_hundredths(10_000, 10_001, 143)
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         required_conductor_area_mm2_hundredths(-10_000, 1_000, 143)
     assert caught.value.code == "non_positive_fault_current_a"
 
@@ -88,11 +88,11 @@ def test_next_standard_size_exact_fit_stays() -> None:
 
 
 def test_next_standard_size_beyond_range_refused() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         next_standard_conductor_mm2(30_001)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         next_standard_conductor_mm2(0)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         next_standard_conductor_mm2(-700)
 
 
@@ -109,12 +109,12 @@ def test_touch_voltage_zero_fault_and_rounding() -> None:
 
 
 def test_touch_voltage_refusals_carry_stable_codes() -> None:
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         touch_voltage_mv(-100, 10_000, 2_500)
     assert caught.value.code == "negative_fault_current_a"
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         touch_voltage_mv(100, 0, 2_500)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         touch_voltage_mv(100, 10_000, 10_001)
 
 
@@ -128,10 +128,10 @@ def test_conductor_mass_from_geometry() -> None:
 
 
 def test_conductor_mass_refusals() -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         conductor_mass_grams(0, 7_000, 896)
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         conductor_mass_grams(10_000, -7_000, 896)
-    with pytest.raises(InputError) as caught:
+    with pytest.raises(errors.InputError) as caught:
         conductor_mass_grams(10_000, 7_000, -896)
     assert caught.value.code == "non_positive_density_g_per_cm3_hundredths"

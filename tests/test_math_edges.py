@@ -2,28 +2,27 @@
 
 import pytest
 
-from solarline import battery_math, reliability_math, yield_math
-from solarline.errors import InputError
+from solarline import battery_math, errors, reliability_math, yield_math
 
 
 def test_apply_loss_bounds() -> None:
     assert yield_math.apply_loss_bp(1000000, 0) == 1000000
     assert yield_math.apply_loss_bp(1000000, 10000) == 0
     assert yield_math.apply_loss_bp(1000000, 1400) == 860000
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         yield_math.apply_loss_bp(1000, 10001)
 
 
 def test_annual_yield_exact() -> None:
     assert yield_math.annual_yield_wh(10000, 1500, 1000, 1400) == 11610000
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         yield_math.annual_yield_wh(0, 1500, 1000, 1400)
 
 
 def test_performance_ratio() -> None:
     assert yield_math.performance_ratio_bp(9000, 10000) == 9000
     assert yield_math.performance_ratio_bp(11000, 10000) == 11000
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         yield_math.performance_ratio_bp(9000, 0)
 
 

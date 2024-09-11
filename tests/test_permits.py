@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import ConflictError, RefusalError
 from tests.conftest import create
 
 
@@ -34,7 +34,7 @@ def test_grid_connection_energise_flow(seeded_engine: Engine) -> None:
         meter_point_id="MP-001",
         connection_fee_cents="900.00",
     )
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         seeded_engine.transition("grid_connection", "gc1", "energised", "boss")
     for target in ("offered", "accepted", "energised"):
         row = seeded_engine.transition("grid_connection", "gc1", target, "boss")
@@ -52,5 +52,5 @@ def test_meter_point_unique(seeded_engine: Engine) -> None:
         "connection_fee_cents": "0",
     }
     seeded_engine.create("grid_connection", "gc1", payload, "boss")
-    with pytest.raises(ConflictError):
+    with pytest.raises(errors.ConflictError):
         seeded_engine.create("grid_connection", "gc2", payload, "boss")

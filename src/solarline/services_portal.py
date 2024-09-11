@@ -10,11 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from solarline import audit, permissions
-from solarline.engine import Engine
-from solarline.errors import RefusalError
-from solarline.store import Row
-from solarline.validation import parse_date
+from solarline import audit, engine, errors, permissions, store, validation
 
 # Export queries are scoped to the requesting customer (and site when
 # given): one customer's export never contains another's record ids.
@@ -43,7 +39,7 @@ _KIND_QUERIES = {
 
 
 def generate_export(
-    engine: Engine,
+    engine: engine.Engine,
     export_id: str,
     customer_id: str,
     site_id: str | None,
@@ -52,7 +48,7 @@ def generate_export(
     period_end: str,
     generated_on: str,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Generate a portal export artefact over a stated period.
 
     Generation requires an active portal access for the customer;
@@ -60,12 +56,12 @@ def generate_export(
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    start = parse_date("period_start", period_start)
-    end = parse_date("period_end", period_end)
+    start = validation.parse_date("period_start", period_start)
+    end = validation.parse_date("period_end", period_end)
     if end < start:
-        raise RefusalError("period_inverted", f"{end} is before {start}")
+        raise errors.RefusalError("period_inverted", f"{end} is before {start}")
     if kind not in _KIND_QUERIES:
-        raise RefusalError("unknown_export_kind", f"unknown export kind: {kind}")
+        raise errors.RefusalError("unknown_export_kind", f"unknown export kind: {kind}")
     with engine.store.transaction():
         access = engine.store.aggregate(
             "SELECT COUNT(*) AS n FROM portal_access "
@@ -73,7 +69,7 @@ def generate_export(
             (customer_id, generated_on),
         )
         if int(access.get("n") or 0) == 0:
-            raise RefusalError(
+            raise errors.RefusalError(
                 "no_active_portal_access",
                 f"customer {customer_id} has no active portal access",
             )
@@ -86,7 +82,7 @@ def generate_export(
             "period_end": end,
             "row_count": str(len(rows)),
             "checksum": f"sha256:{checksum}",
-            "generated_on": parse_date("generated_on", generated_on),
+            "generated_on": validation.parse_date("generated_on", generated_on),
         }
         if site_id:
             payload["site_id"] = site_id
@@ -94,11 +90,11 @@ def generate_export(
         return engine.transition("portal_export", export_id, "generated", actor)
 
 
-def expire_portal_access(engine: Engine, as_of: str, actor: str) -> dict[str, object]:
+def expire_portal_access(engine: engine.Engine, as_of: str, actor: str) -> dict[str, object]:
     """Expire active portal grants whose expiry date has passed."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "commercial.manage")
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     moved: list[str] = []
     with engine.store.transaction():
         rows = engine.store.query(

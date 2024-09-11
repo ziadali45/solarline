@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import services_safety
+from solarline import errors, services_safety
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import make_incident_report, make_training_record
 
 
@@ -14,7 +13,7 @@ def _incident(engine: Engine) -> None:
 
 def test_close_incident_requires_actions_open(seeded_engine: Engine) -> None:
     _incident(seeded_engine)
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         services_safety.close_incident(seeded_engine, "ir1", "boss")
     seeded_engine.transition("incident_report", "ir1", "investigating", "boss")
     seeded_engine.transition("incident_report", "ir1", "actions_open", "boss")

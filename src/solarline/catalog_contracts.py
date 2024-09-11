@@ -7,22 +7,22 @@ a shortfall is priced and audited, never netted silently.
 
 from __future__ import annotations
 
-from solarline.declarations import boolean, bp, cents, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-SERVICE_CONTRACT = seated(
+SERVICE_CONTRACT = declarations.seated(
     "commercial",
     name="service_contract",
     fields=(
-        ref("customer_id", "customer"),
-        ref("site_id", "site"),
-        enum("tier", ("essential", "standard", "premium", "full_wrap")),
-        cents("annual_fee_cents", minimum=0),
-        day("starts_on"),
-        day("ends_on"),
-        integer("response_hours", minimum=1),
-        bp("availability_target_bp"),
-        integer("included_visits", minimum=0),
-        boolean("auto_renew"),
+        declarations.ref("customer_id", "customer"),
+        declarations.ref("site_id", "site"),
+        declarations.enum("tier", ("essential", "standard", "premium", "full_wrap")),
+        declarations.cents("annual_fee_cents", minimum=0),
+        declarations.day("starts_on"),
+        declarations.day("ends_on"),
+        declarations.integer("response_hours", minimum=1),
+        declarations.bp("availability_target_bp"),
+        declarations.integer("included_visits", minimum=0),
+        declarations.boolean("auto_renew"),
     ),
     states=("draft", "active", "suspended", "expired", "terminated", "cancelled"),
     transitions={
@@ -37,17 +37,17 @@ SERVICE_CONTRACT = seated(
     summary_fields=("site_id", "tier", "ends_on"),
 )
 
-SLA_CREDIT = seated(
+SLA_CREDIT = declarations.seated(
     "finance",
     name="sla_credit",
     fields=(
-        ref("contract_id", "service_contract"),
-        day("period_start"),
-        day("period_end"),
-        bp("measured_availability_bp"),
-        bp("target_availability_bp"),
-        cents("credit_cents", minimum=0),
-        text("reason"),
+        declarations.ref("contract_id", "service_contract"),
+        declarations.day("period_start"),
+        declarations.day("period_end"),
+        declarations.bp("measured_availability_bp"),
+        declarations.bp("target_availability_bp"),
+        declarations.cents("credit_cents", minimum=0),
+        declarations.text("reason"),
     ),
     states=("raised", "approved", "applied", "rejected", "cancelled"),
     transitions={
@@ -61,16 +61,16 @@ SLA_CREDIT = seated(
     summary_fields=("contract_id", "credit_cents", "period_end"),
 )
 
-PERFORMANCE_GUARANTEE = seated(
+PERFORMANCE_GUARANTEE = declarations.seated(
     "commercial",
     name="performance_guarantee",
     fields=(
-        ref("contract_id", "service_contract"),
-        integer("guaranteed_yield_wh", minimum=1),
-        integer("measurement_years", minimum=1),
-        bp("shortfall_rate_bp"),
-        cents("cap_cents", minimum=0),
-        day("assessed_on"),
+        declarations.ref("contract_id", "service_contract"),
+        declarations.integer("guaranteed_yield_wh", minimum=1),
+        declarations.integer("measurement_years", minimum=1),
+        declarations.bp("shortfall_rate_bp"),
+        declarations.cents("cap_cents", minimum=0),
+        declarations.day("assessed_on"),
     ),
     states=("promised", "measuring", "met", "shortfall", "settled", "cancelled"),
     transitions={
@@ -85,16 +85,16 @@ PERFORMANCE_GUARANTEE = seated(
     summary_fields=("contract_id", "guaranteed_yield_wh", "assessed_on"),
 )
 
-CONTRACT_RENEWAL = seated(
+CONTRACT_RENEWAL = declarations.seated(
     "commercial",
     name="contract_renewal",
     fields=(
-        ref("contract_id", "service_contract"),
-        day("offered_on"),
-        day("new_ends_on"),
-        cents("new_annual_fee_cents", minimum=0),
-        bp("uplift_bp"),
-        text("offer_reference", required=False),
+        declarations.ref("contract_id", "service_contract"),
+        declarations.day("offered_on"),
+        declarations.day("new_ends_on"),
+        declarations.cents("new_annual_fee_cents", minimum=0),
+        declarations.bp("uplift_bp"),
+        declarations.text("offer_reference", required=False),
     ),
     states=("offered", "accepted", "declined", "expired", "cancelled"),
     transitions={

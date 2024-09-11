@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import make_commissioning_test, make_inspection, make_project
 
 
@@ -22,7 +22,7 @@ def test_failed_test_retests_to_pass(seeded_engine: Engine) -> None:
     seeded_engine.update("commissioning_test", "ct1", {"measured_value": "2500"}, "boss")
     row = seeded_engine.transition("commissioning_test", "ct1", "passed", "boss")
     assert row["measured_value"] == 2500
-    with pytest.raises(RefusalError):
+    with pytest.raises(errors.RefusalError):
         seeded_engine.transition("commissioning_test", "ct1", "failed", "boss")
 
 

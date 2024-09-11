@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, day, enum, ref, text
+from solarline import declarations
 
-WARRANTY = Entity(
+WARRANTY = declarations.Entity(
     name="warranty",
     fields=(
-        ref("site_id", "site"),
-        enum("component", ("panel", "inverter", "battery", "mounting", "workmanship")),
-        text("manufacturer"),
-        text("serial_number", required=False),
-        day("starts_on"),
-        day("expires_on"),
-        cents("cover_limit_cents", minimum=0),
+        declarations.ref("site_id", "site"),
+        declarations.enum("component", ("panel", "inverter", "battery", "mounting", "workmanship")),
+        declarations.text("manufacturer"),
+        declarations.text("serial_number", required=False),
+        declarations.day("starts_on"),
+        declarations.day("expires_on"),
+        declarations.cents("cover_limit_cents", minimum=0),
     ),
     states=("active", "claim_open", "expired", "void"),
     transitions={
@@ -26,14 +26,14 @@ WARRANTY = Entity(
     summary_fields=("site_id", "component", "expires_on"),
 )
 
-RMA = Entity(
+RMA = declarations.Entity(
     name="rma",
     fields=(
-        ref("warranty_id", "warranty"),
-        text("fault_summary"),
-        day("raised_on"),
-        text("manufacturer_reference", required=False),
-        cents("claim_value_cents", minimum=0),
+        declarations.ref("warranty_id", "warranty"),
+        declarations.text("fault_summary"),
+        declarations.day("raised_on"),
+        declarations.text("manufacturer_reference", required=False),
+        declarations.cents("claim_value_cents", minimum=0),
     ),
     states=("raised", "approved", "shipped", "replaced", "rejected", "closed"),
     transitions={
