@@ -2,21 +2,18 @@
 
 from __future__ import annotations
 
-from solarline import audit, permissions
-from solarline.engine import Engine
-from solarline.errors import RefusalError
-from solarline.store import Row
+from solarline import audit, engine, errors, permissions, store
 
 
 def receive_goods(
-    engine: Engine,
+    engine: engine.Engine,
     order_id: str,
     receipt_id: str,
     received_on: str,
     units_received: int,
     units_rejected: int,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Record a verified receipt and advance the order state.
 
     The order moves to part_received while ordered units remain
@@ -26,11 +23,11 @@ def receive_goods(
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     if units_received < 0 or units_rejected < 0:
-        raise RefusalError("bad_value", "units must not be negative")
+        raise errors.RefusalError("bad_value", "units must not be negative")
     with engine.store.transaction():
         order = engine.store.fetch_required("purchase_order", order_id)
         if order["state"] not in ("acknowledged", "part_received"):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "order_not_receivable",
                 f"order {order_id} is {order['state']}, not acknowledged",
             )

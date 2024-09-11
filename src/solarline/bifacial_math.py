@@ -29,8 +29,7 @@ own bifacial assumption.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "albedo_after_soiling_bp",
@@ -75,7 +74,7 @@ def rear_side_gain_bp(
     reflected = albedo_bp * bifaciality_bp * view_factor_bp
     gain_bp = reflected // 100_000_000
     if gain_bp > _MAX_REAR_GAIN_BP:
-        raise InputError("bad_value", "rear-side gain exceeds the credible ceiling")
+        raise errors.InputError("bad_value", "rear-side gain exceeds the credible ceiling")
     return gain_bp
 
 

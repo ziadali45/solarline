@@ -12,8 +12,7 @@ to a scale, so a projection past the rust scale is refused instead.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "cathodic_protection_current_ma",
@@ -64,7 +63,7 @@ def corrosion_rate_um_per_year(initial_um: int, current_um: int, years: int) -> 
     _require_thickness("current_um", current_um)
     validation.require_positive("years", years)
     if current_um > initial_um:
-        raise InputError("bad_value", "current_um must not exceed initial_um")
+        raise errors.InputError("bad_value", "current_um must not exceed initial_um")
     return (initial_um - current_um) // years
 
 
@@ -81,7 +80,9 @@ def galvanic_risk_index(
     validation.require_bp("cathode_area_ratio_bp", cathode_area_ratio_bp, maximum=100_000)
     gap_mv = cathode_potential_mv - anode_potential_mv
     if gap_mv < 0:
-        raise InputError("bad_value", "cathode_potential_mv must not be below anode_potential_mv")
+        raise errors.InputError(
+            "bad_value", "cathode_potential_mv must not be below anode_potential_mv"
+        )
     return gap_mv * cathode_area_ratio_bp // (validation.FULL_BP * 10)
 
 
@@ -111,7 +112,7 @@ def repaint_interval_years(
     validation.require_positive("loss_um_per_year", loss_um_per_year)
     validation.require_bp("safety_bp", safety_bp)
     if coating_um <= target_minimum_um:
-        raise InputError(
+        raise errors.InputError(
             "bad_value", "coating_um must exceed target_minimum_um to plan an interval"
         )
     spendable_um = (coating_um - target_minimum_um) * (validation.FULL_BP - safety_bp)
@@ -127,7 +128,7 @@ def section_loss_bp(original_um: int, remaining_um: int) -> int | None:
     _require_thickness("original_um", original_um)
     _require_thickness("remaining_um", remaining_um)
     if remaining_um > original_um:
-        raise InputError("bad_value", "remaining_um must not exceed original_um")
+        raise errors.InputError("bad_value", "remaining_um must not exceed original_um")
     return validation.ratio_bp("lost_um", original_um - remaining_um, "original_um", original_um)
 
 
@@ -157,7 +158,7 @@ def rust_grade_after_years(initial_grade: int, years: int, progression_bp_per_ye
     validation.require_bp("progression_bp_per_year", progression_bp_per_year)
     grade = initial_grade + years * progression_bp_per_year // validation.FULL_BP
     if grade > _MAX_RUST_GRADE:
-        raise InputError("bad_value", "projected rust grade exceeds the 0-5 scale")
+        raise errors.InputError("bad_value", "projected rust grade exceeds the 0-5 scale")
     return grade
 
 

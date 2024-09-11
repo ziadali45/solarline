@@ -7,8 +7,7 @@ caps appear only where the domain itself imposes one, and signed
 margins stay signed so overruns remain visible to planners.
 """
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "claim_cover_remaining_cents",
@@ -93,7 +92,7 @@ def reserve_per_site_cents(total_reserve_cents: int, site_count: int) -> int | N
     validation.require_non_negative("site_count", site_count)
     if site_count == 0:
         if total_reserve_cents > 0:
-            raise InputError("bad_value", "total_reserve_cents given without sites")
+            raise errors.InputError("bad_value", "total_reserve_cents given without sites")
         return None
     return validation.ceil_div(total_reserve_cents, site_count)
 
@@ -198,6 +197,6 @@ def cover_utilisation_bp(claims_paid_cents: int, cover_limit_cents: int) -> int 
     validation.require_non_negative("cover_limit_cents", cover_limit_cents)
     if cover_limit_cents == 0:
         if claims_paid_cents > 0:
-            raise InputError("bad_value", "claims_paid_cents given without a cover limit")
+            raise errors.InputError("bad_value", "claims_paid_cents given without a cover limit")
         return None
     return claims_paid_cents * 10_000 // cover_limit_cents

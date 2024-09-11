@@ -15,10 +15,8 @@ zero.  Out-of-band readings are refused, never clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-
 # Typed refusals and shared exact-integer guards, as elsewhere.
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "access_road_passability_margin_mm",
@@ -151,7 +149,7 @@ def flood_insurance_premium_cents(
     validation.require_bp("premium_rate_bp", premium_rate_bp)
     validation.require_bp("elevation_credit_bp", elevation_credit_bp)
     if elevation_credit_bp > premium_rate_bp:
-        raise InputError("bad_value", "elevation_credit_bp must not exceed premium_rate_bp")
+        raise errors.InputError("bad_value", "elevation_credit_bp must not exceed premium_rate_bp")
     return insured_value_cents * (premium_rate_bp - elevation_credit_bp) // validation.FULL_BP
 
 

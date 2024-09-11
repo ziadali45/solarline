@@ -2,10 +2,10 @@
 
 import pytest
 
+from solarline import errors
 from solarline.catalog import build_catalog
 from solarline.declarations import Entity, text
 from solarline.engine import Engine
-from solarline.errors import RefusalError
 from tests.conftest import seed_payload
 
 
@@ -31,7 +31,7 @@ def test_update_refused_in_terminal_state(seeded_engine: Engine) -> None:
         "boss",
     )
     seeded_engine.transition("invoice", "inv1", "void", "boss")
-    with pytest.raises(RefusalError) as caught:
+    with pytest.raises(errors.RefusalError) as caught:
         seeded_engine.update("invoice", "inv1", {"due_on": "2027-04-01"}, "boss")
     assert caught.value.code == "terminal_state"
     assert caught.value.exit_code == 1

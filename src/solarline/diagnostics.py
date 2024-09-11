@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from solarline.engine import Catalog
+from solarline import engine, store
 from solarline.reports import Book
 from solarline.schema import latest_version, schema_version
-from solarline.store import Store
 
 
-def integrity(store: Store) -> Book:
+def integrity(store: store.Store) -> Book:
     """SQLite integrity and foreign-key checks, reported not assumed."""
     rows = store.query("PRAGMA integrity_check")
     messages = [str(row.get("integrity_check")) for row in rows]
@@ -20,7 +19,7 @@ def integrity(store: Store) -> Book:
     }
 
 
-def schema_status(store: Store) -> Book:
+def schema_status(store: store.Store) -> Book:
     """Current schema version against the latest migration."""
     current = schema_version(store)
     latest = latest_version()
@@ -31,7 +30,7 @@ def schema_status(store: Store) -> Book:
     }
 
 
-def backlog(store: Store, as_of: str) -> Book:
+def backlog(store: store.Store, as_of: str) -> Book:
     """Open operational backlog counts at the as-of date."""
     queries = {
         "open_faults": (
@@ -87,6 +86,24 @@ def backlog(store: Store, as_of: str) -> Book:
         "transfers_in_transit": (
             "SELECT COUNT(*) AS n FROM asset_transfer WHERE state = 'in_transit'"
         ),
+        "active_communities": ("SELECT COUNT(*) AS n FROM energy_community WHERE state = 'active'"),
+        "open_member_bills": (
+            "SELECT COUNT(*) AS n FROM member_bill WHERE state IN ('issued', 'overdue')"
+        ),
+        "overdue_member_bills": (
+            "SELECT COUNT(*) AS n FROM member_bill "
+            "WHERE state IN ('issued', 'overdue') AND due_on < ?"
+        ),
+        "draft_allocation_periods": (
+            "SELECT COUNT(*) AS n FROM allocation_period WHERE state = 'draft'"
+        ),
+        "faulted_charge_points": ("SELECT COUNT(*) AS n FROM charge_point WHERE state = 'faulted'"),
+        "open_charging_sessions": (
+            "SELECT COUNT(*) AS n FROM charging_session WHERE state = 'open'"
+        ),
+        "expiring_charging_tariffs": (
+            "SELECT COUNT(*) AS n FROM charging_tariff WHERE state = 'active' AND valid_until <= ?"
+        ),
     }
     result: Book = {"as_of": as_of}
     for name, sql in queries.items():
@@ -96,7 +113,7 @@ def backlog(store: Store, as_of: str) -> Book:
     return result
 
 
-def record_counts(store: Store, catalog: Catalog) -> Book:
+def record_counts(store: store.Store, catalog: engine.Catalog) -> Book:
     """Total records per entity, for capacity and migration checks."""
     counts: dict[str, int] = {}
     for entity in catalog.entities():
@@ -105,7 +122,7 @@ def record_counts(store: Store, catalog: Catalog) -> Book:
     return {"counts": counts, "total": sum(counts.values())}
 
 
-def audit_summary(store: Store) -> Book:
+def audit_summary(store: store.Store) -> Book:
     """Audit trail volume by action and actor, for support calls."""
     by_action = store.query(
         "SELECT action, COUNT(*) AS entries FROM audit_log GROUP BY action ORDER BY action"
@@ -122,7 +139,7 @@ def audit_summary(store: Store) -> Book:
     }
 
 
-def storage_summary(store: Store) -> Book:
+def storage_summary(store: store.Store) -> Book:
     """Database page geometry, reported from SQLite pragmas."""
     page_size = store.query_one("PRAGMA page_size")
     page_count = store.query_one("PRAGMA page_count")
@@ -137,7 +154,7 @@ def storage_summary(store: Store) -> Book:
     }
 
 
-def diagnose(store: Store, catalog: Catalog, as_of: str) -> Book:
+def diagnose(store: store.Store, catalog: engine.Catalog, as_of: str) -> Book:
     """One diagnostic bundle for runbooks and support calls."""
     return {
         "integrity": integrity(store),

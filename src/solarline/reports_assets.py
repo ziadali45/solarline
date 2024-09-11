@@ -4,20 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline.store import Store
-from solarline.validation import parse_date, ratio_bp, stored_date
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def component_book(store: Store, as_of: str) -> Book:
+def component_book(store: store.Store, as_of: str) -> Book:
     """Components by kind and state, end-of-life exposure by date.
 
     A component is past expected life when installed_on plus its
     stated life falls before the as-of date; the count is computed
     in SQL with date arithmetic, never per-row in Python.
     """
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_kind = store.query(
         """
         SELECT kind, state, COUNT(*) AS components,
@@ -47,13 +46,13 @@ def component_book(store: Store, as_of: str) -> Book:
         "by_kind": by_kind,
         "past_expected_life": past_life,
         "past_life_replacement_cents": sum(int(row["replacement_cost_cents"]) for row in past_life),
-        "unhealthy_rate_bp": ratio_bp("unhealthy", unhealthy, "live", live),
+        "unhealthy_rate_bp": validation.ratio_bp("unhealthy", unhealthy, "live", live),
     }
 
 
-def transfer_book(store: Store, as_of: str) -> Book:
+def transfer_book(store: store.Store, as_of: str) -> Book:
     """Transfers by reason and state, transport spend, stuck in transit."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_reason = store.query(
         """
         SELECT reason, state, COUNT(*) AS transfers,
@@ -69,13 +68,15 @@ def transfer_book(store: Store, as_of: str) -> Book:
         (day,),
     )
     for row in stuck:
-        row["days_in_transit"] = (stored_date(day) - stored_date(str(row["moved_on"]))).days
+        row["days_in_transit"] = (
+            validation.stored_date(day) - validation.stored_date(str(row["moved_on"]))
+        ).days
     return {"as_of": day, "by_reason": by_reason, "stuck_in_transit": stuck}
 
 
-def retirement_book(store: Store, as_of: str) -> Book:
+def retirement_book(store: store.Store, as_of: str) -> Book:
     """Retirements by method with net residual after disposal cost."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_method = store.query(
         """
         SELECT method, state, COUNT(*) AS retirements,
@@ -96,9 +97,9 @@ def retirement_book(store: Store, as_of: str) -> Book:
     return {"as_of": day, "by_method": by_method, "pending": pending}
 
 
-def valuation_book(store: Store, as_of: str) -> Book:
+def valuation_book(store: store.Store, as_of: str) -> Book:
     """Issued valuations: book against market, impairment exposure."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     issued = store.query(
         """
         SELECT asset_id, valued_on, book_value_cents, market_value_cents, basis

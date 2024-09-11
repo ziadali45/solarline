@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from solarline.declarations import day, enum, integer, ref, seated, text
+from solarline import declarations
 
-TELEMETRY_IMPORT = seated(
+TELEMETRY_IMPORT = declarations.seated(
     "engineering",
     name="telemetry_import",
     fields=(
-        ref("site_id", "site"),
-        enum("source", ("inverter_portal", "meter_csv", "manual", "api")),
-        day("period_start"),
-        day("period_end"),
-        integer("rows_received", minimum=0),
-        integer("rows_accepted", minimum=0),
-        text("checksum", required=False),
+        declarations.ref("site_id", "site"),
+        declarations.enum("source", ("inverter_portal", "meter_csv", "manual", "api")),
+        declarations.day("period_start"),
+        declarations.day("period_end"),
+        declarations.integer("rows_received", minimum=0),
+        declarations.integer("rows_accepted", minimum=0),
+        declarations.text("checksum", required=False),
     ),
     states=("received", "validated", "applied", "rejected"),
     transitions={
@@ -27,12 +27,12 @@ TELEMETRY_IMPORT = seated(
     summary_fields=("site_id", "source", "rows_accepted"),
 )
 
-METER_READING = seated(
+METER_READING = declarations.seated(
     "engineering",
     name="meter_reading",
     fields=(
-        ref("site_id", "site"),
-        enum(
+        declarations.ref("site_id", "site"),
+        declarations.enum(
             "channel",
             (
                 "generation",
@@ -43,9 +43,9 @@ METER_READING = seated(
                 "battery_discharge",
             ),
         ),
-        day("reading_on"),
-        integer("energy_wh", minimum=0),
-        enum("quality", ("measured", "estimated", "corrected")),
+        declarations.day("reading_on"),
+        declarations.integer("energy_wh", minimum=0),
+        declarations.enum("quality", ("measured", "estimated", "corrected")),
     ),
     states=("recorded", "verified", "disputed", "superseded"),
     transitions={

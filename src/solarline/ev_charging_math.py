@@ -11,8 +11,7 @@ clamped, zeroed or skipped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "avoided_cost_cents",
@@ -137,7 +136,7 @@ def max_chargers(supply_w: int, existing_load_w: int, charger_w: int, diversity_
     validation.require_positive("charger_w", charger_w)
     validation.require_range("diversity_bp", diversity_bp, 1, validation.FULL_BP)
     if existing_load_w > supply_w:
-        raise InputError("bad_value", "existing_load_w must not exceed supply_w")
+        raise errors.InputError("bad_value", "existing_load_w must not exceed supply_w")
     diversified_w = validation.ceil_div(charger_w * diversity_bp, validation.FULL_BP)
     return (supply_w - existing_load_w) // diversified_w
 
@@ -175,7 +174,7 @@ def grid_energy_wh(session_wh: int, solar_wh: int) -> int:
     validation.require_non_negative("session_wh", session_wh)
     validation.require_non_negative("solar_wh", solar_wh)
     if solar_wh > session_wh:
-        raise InputError("bad_value", "solar_wh must not exceed session_wh")
+        raise errors.InputError("bad_value", "solar_wh must not exceed session_wh")
     return session_wh - solar_wh
 
 

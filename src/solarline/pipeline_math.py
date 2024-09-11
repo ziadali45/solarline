@@ -13,16 +13,7 @@ deal order; paired series must line up deal for deal.
 
 from __future__ import annotations
 
-from solarline.errors import InputError
-from solarline.validation import (
-    FULL_BP,
-    ceil_div,
-    ratio_bp,
-    require_bp,
-    require_non_negative,
-    require_positive,
-    require_range,
-)
+from solarline import errors, validation
 
 __all__ = [
     "average_cycle_days",
@@ -45,9 +36,9 @@ __all__ = [
 
 def weighted_deal_value_cents(deal_value_cents: int, win_bp: int) -> int:
     """One deal's value discounted by its probability of closing."""
-    require_non_negative("deal_value_cents", deal_value_cents)
-    require_bp("win_bp", win_bp)
-    return deal_value_cents * win_bp // FULL_BP
+    validation.require_non_negative("deal_value_cents", deal_value_cents)
+    validation.require_bp("win_bp", win_bp)
+    return deal_value_cents * win_bp // validation.FULL_BP
 
 
 def weighted_pipeline_value_cents(
@@ -59,9 +50,11 @@ def weighted_pipeline_value_cents(
     blended rate would hide where the value actually sits.
     """
     if not deal_values_cents:
-        raise InputError("bad_value", "deal_values_cents must name at least one deal")
+        raise errors.InputError("bad_value", "deal_values_cents must name at least one deal")
     if len(deal_values_cents) != len(win_bps):
-        raise InputError("bad_value", "deal_values_cents and win_bps must cover the same deals")
+        raise errors.InputError(
+            "bad_value", "deal_values_cents and win_bps must cover the same deals"
+        )
     total = 0
     for value, win_bp in zip(deal_values_cents, win_bps, strict=True):
         total += weighted_deal_value_cents(value, win_bp)
@@ -70,11 +63,11 @@ def weighted_pipeline_value_cents(
 
 def pipeline_coverage_bp(pipeline_cents: int, target_cents: int) -> int | None:
     """Open pipeline against target; above 10_000 bp is over-covered."""
-    require_non_negative("pipeline_cents", pipeline_cents)
-    require_non_negative("target_cents", target_cents)
+    validation.require_non_negative("pipeline_cents", pipeline_cents)
+    validation.require_non_negative("target_cents", target_cents)
     if target_cents == 0:
         return None
-    return pipeline_cents * FULL_BP // target_cents
+    return pipeline_cents * validation.FULL_BP // target_cents
 
 
 def coverage_gap_cents(pipeline_cents: int, target_cents: int, required_coverage_bp: int) -> int:
@@ -83,10 +76,10 @@ def coverage_gap_cents(pipeline_cents: int, target_cents: int, required_coverage
     Required coverage is stated in bp of target, so 30_000 bp demands
     a pipeline three times the number it must deliver.
     """
-    require_non_negative("pipeline_cents", pipeline_cents)
-    require_non_negative("target_cents", target_cents)
-    require_non_negative("required_coverage_bp", required_coverage_bp)
-    required_cents = target_cents * required_coverage_bp // FULL_BP
+    validation.require_non_negative("pipeline_cents", pipeline_cents)
+    validation.require_non_negative("target_cents", target_cents)
+    validation.require_non_negative("required_coverage_bp", required_coverage_bp)
+    required_cents = target_cents * required_coverage_bp // validation.FULL_BP
     return pipeline_cents - required_cents
 
 
@@ -98,17 +91,17 @@ def sales_velocity_cents_per_day(
     Opportunities times deal size times win rate, spread over the
     days a deal takes to close: the four levers in one figure.
     """
-    require_non_negative("opportunities", opportunities)
-    require_non_negative("average_deal_cents", average_deal_cents)
-    require_bp("win_bp", win_bp)
-    require_positive("cycle_days", cycle_days)
-    return opportunities * average_deal_cents * win_bp // (FULL_BP * cycle_days)
+    validation.require_non_negative("opportunities", opportunities)
+    validation.require_non_negative("average_deal_cents", average_deal_cents)
+    validation.require_bp("win_bp", win_bp)
+    validation.require_positive("cycle_days", cycle_days)
+    return opportunities * average_deal_cents * win_bp // (validation.FULL_BP * cycle_days)
 
 
 def average_deal_size_cents(total_booked_cents: int, deals: int) -> int | None:
     """Booked value per deal; unknown when nothing has closed."""
-    require_non_negative("total_booked_cents", total_booked_cents)
-    require_non_negative("deals", deals)
+    validation.require_non_negative("total_booked_cents", total_booked_cents)
+    validation.require_non_negative("deals", deals)
     if deals == 0:
         return None
     return total_booked_cents // deals
@@ -116,13 +109,13 @@ def average_deal_size_cents(total_booked_cents: int, deals: int) -> int | None:
 
 def win_rate_bp(won_deals: int, closed_deals: int) -> int | None:
     """Share of closed deals won; unknown before anything closes."""
-    return ratio_bp("won_deals", won_deals, "closed_deals", closed_deals)
+    return validation.ratio_bp("won_deals", won_deals, "closed_deals", closed_deals)
 
 
 def average_cycle_days(total_cycle_days: int, closed_deals: int) -> int | None:
     """Mean days from open to close over the deals that closed."""
-    require_non_negative("total_cycle_days", total_cycle_days)
-    require_non_negative("closed_deals", closed_deals)
+    validation.require_non_negative("total_cycle_days", total_cycle_days)
+    validation.require_non_negative("closed_deals", closed_deals)
     if closed_deals == 0:
         return None
     return total_cycle_days // closed_deals
@@ -134,52 +127,52 @@ def deals_needed_for_target(target_cents: int, average_deal_cents: int, win_bp: 
     A zero deal size or win rate can never reach the target and is
     refused rather than answered with an invented deal count.
     """
-    require_non_negative("target_cents", target_cents)
-    require_positive("average_deal_cents", average_deal_cents)
-    require_range("win_bp", win_bp, 1, FULL_BP)
-    return ceil_div(target_cents * FULL_BP, average_deal_cents * win_bp)
+    validation.require_non_negative("target_cents", target_cents)
+    validation.require_positive("average_deal_cents", average_deal_cents)
+    validation.require_range("win_bp", win_bp, 1, validation.FULL_BP)
+    return validation.ceil_div(target_cents * validation.FULL_BP, average_deal_cents * win_bp)
 
 
 def pipeline_ageing_share_bp(stale_deals: int, open_deals: int) -> int | None:
     """Share of open deals sitting past their stage-age limit."""
-    return ratio_bp("stale_deals", stale_deals, "open_deals", open_deals)
+    return validation.ratio_bp("stale_deals", stale_deals, "open_deals", open_deals)
 
 
 def forecast_gap_cents(forecast_cents: int, quota_cents: int) -> int:
     """Signed forecast against quota; negative is a forecast miss."""
-    require_non_negative("forecast_cents", forecast_cents)
-    require_non_negative("quota_cents", quota_cents)
+    validation.require_non_negative("forecast_cents", forecast_cents)
+    validation.require_non_negative("quota_cents", quota_cents)
     return forecast_cents - quota_cents
 
 
 def quota_attainment_bp(booked_cents: int, quota_cents: int) -> int | None:
     """Booked against quota; above 10_000 bp is over-attainment."""
-    require_non_negative("booked_cents", booked_cents)
-    require_non_negative("quota_cents", quota_cents)
+    validation.require_non_negative("booked_cents", booked_cents)
+    validation.require_non_negative("quota_cents", quota_cents)
     if quota_cents == 0:
         return None
-    return booked_cents * FULL_BP // quota_cents
+    return booked_cents * validation.FULL_BP // quota_cents
 
 
 def slipped_value_share_bp(slipped_cents: int, pipeline_cents: int) -> int | None:
     """Share of pipeline value that slipped out of the period."""
-    return ratio_bp("slipped_cents", slipped_cents, "pipeline_cents", pipeline_cents)
+    return validation.ratio_bp("slipped_cents", slipped_cents, "pipeline_cents", pipeline_cents)
 
 
 def required_pipeline_cents(target_cents: int, win_bp: int) -> int:
     """Pipeline value a target demands at a win rate, rounded up."""
-    require_non_negative("target_cents", target_cents)
-    require_range("win_bp", win_bp, 1, FULL_BP)
-    return ceil_div(target_cents * FULL_BP, win_bp)
+    validation.require_non_negative("target_cents", target_cents)
+    validation.require_range("win_bp", win_bp, 1, validation.FULL_BP)
+    return validation.ceil_div(target_cents * validation.FULL_BP, win_bp)
 
 
 def velocity_change_bp(current_cents_per_day: int, previous_cents_per_day: int) -> int | None:
     """Signed change in sales velocity against the previous period."""
-    require_non_negative("current_cents_per_day", current_cents_per_day)
-    require_non_negative("previous_cents_per_day", previous_cents_per_day)
+    validation.require_non_negative("current_cents_per_day", current_cents_per_day)
+    validation.require_non_negative("previous_cents_per_day", previous_cents_per_day)
     if previous_cents_per_day == 0:
         return None
     change = current_cents_per_day - previous_cents_per_day
     if change >= 0:
-        return change * FULL_BP // previous_cents_per_day
-    return -((-change) * FULL_BP // previous_cents_per_day)
+        return change * validation.FULL_BP // previous_cents_per_day
+    return -((-change) * validation.FULL_BP // previous_cents_per_day)

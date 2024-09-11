@@ -10,15 +10,14 @@ silently clamped into range.
 
 from __future__ import annotations
 
-from solarline.errors import InputError
-from solarline.validation import require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 
 def _require_years(field: str, value: int) -> int:
     """A project horizon is a positive span of at most fifty years."""
-    require_positive(field, value)
+    validation.require_positive(field, value)
     if value > 50:
-        raise InputError(f"{field}_over_50", f"{field} must not exceed 50")
+        raise errors.InputError(f"{field}_over_50", f"{field} must not exceed 50")
     return value
 
 
@@ -29,12 +28,12 @@ def npv_cents(initial_cents: int, cashflows_cents: tuple[int, ...], discount_bp:
     division, so year three is floored three times on its way back.
     Cashflows may be negative; the outlay and rate may not.
     """
-    require_non_negative("initial_cents", initial_cents)
+    validation.require_non_negative("initial_cents", initial_cents)
     if not cashflows_cents:
-        raise InputError("empty_cashflows", "cashflows_cents must not be empty")
+        raise errors.InputError("empty_cashflows", "cashflows_cents must not be empty")
     if len(cashflows_cents) > 50:
-        raise InputError("cashflows_over_50", "cashflows_cents must hold at most 50 years")
-    require_bp("discount_bp", discount_bp)
+        raise errors.InputError("cashflows_over_50", "cashflows_cents must hold at most 50 years")
+    validation.require_bp("discount_bp", discount_bp)
     total_cents = -initial_cents
     for year, cashflow_cents in enumerate(cashflows_cents, start=1):
         discounted_cents = cashflow_cents
@@ -51,7 +50,7 @@ def irr_approx_bp(initial_cents: int, annual_cashflow_cents: int, years: int) ->
     project never repays even undiscounted, or when it still profits
     at a 100 percent discount rate, because the root lies outside.
     """
-    require_positive("initial_cents", initial_cents)
+    validation.require_positive("initial_cents", initial_cents)
     _require_years("years", years)
     cashflows = (annual_cashflow_cents,) * years
     if npv_cents(initial_cents, cashflows, 0) <= 0:
@@ -75,8 +74,8 @@ def lcoe_cents_per_kwh(total_cost_cents: int, lifetime_kwh: int) -> int | None:
     understated by a fraction of a cent. Zero lifetime energy has no
     denominator and returns None.
     """
-    require_non_negative("total_cost_cents", total_cost_cents)
-    require_non_negative("lifetime_kwh", lifetime_kwh)
+    validation.require_non_negative("total_cost_cents", total_cost_cents)
+    validation.require_non_negative("lifetime_kwh", lifetime_kwh)
     if lifetime_kwh == 0:
         return None
     return -(-total_cost_cents // lifetime_kwh)
@@ -89,7 +88,7 @@ def debt_service_coverage_bp(cash_available_cents: int, debt_service_cents: int)
     project falls short. No debt service means no ratio, hence None.
     Cash available may be negative in a bad year and keeps its sign.
     """
-    require_non_negative("debt_service_cents", debt_service_cents)
+    validation.require_non_negative("debt_service_cents", debt_service_cents)
     if debt_service_cents == 0:
         return None
     return cash_available_cents * 10000 // debt_service_cents
@@ -101,7 +100,7 @@ def equity_payback_years_x10(equity_cents: int, annual_cashflow_cents: int) -> i
     A non-positive annual cashflow never pays the stake back, so the
     result is None rather than an infinite or negative horizon.
     """
-    require_non_negative("equity_cents", equity_cents)
+    validation.require_non_negative("equity_cents", equity_cents)
     if annual_cashflow_cents <= 0:
         return None
     return -(-equity_cents * 10 // annual_cashflow_cents)
@@ -113,8 +112,8 @@ def tax_credit_value_cents(eligible_cents: int, credit_bp: int) -> int:
     The credit rate is basis points of eligible cost; flooring keeps
     the claimed credit from exceeding the statutory share by a cent.
     """
-    require_non_negative("eligible_cents", eligible_cents)
-    require_bp("credit_bp", credit_bp)
+    validation.require_non_negative("eligible_cents", eligible_cents)
+    validation.require_bp("credit_bp", credit_bp)
     return eligible_cents * credit_bp // 10000
 
 
@@ -127,14 +126,14 @@ def depreciation_year_value_cents(
     final year absorbs the remainder, so the charges sum exactly to
     cost less salvage over the life.
     """
-    require_non_negative("cost_cents", cost_cents)
-    require_non_negative("salvage_cents", salvage_cents)
+    validation.require_non_negative("cost_cents", cost_cents)
+    validation.require_non_negative("salvage_cents", salvage_cents)
     _require_years("life_years", life_years)
-    require_positive("year", year)
+    validation.require_positive("year", year)
     if salvage_cents > cost_cents:
-        raise InputError("salvage_over_cost", "salvage_cents must not exceed cost_cents")
+        raise errors.InputError("salvage_over_cost", "salvage_cents must not exceed cost_cents")
     if year > life_years:
-        raise InputError("year_over_life", "year must not exceed life_years")
+        raise errors.InputError("year_over_life", "year must not exceed life_years")
     base_cents = cost_cents - salvage_cents
     annual_cents = base_cents // life_years
     if year < life_years:
@@ -148,11 +147,11 @@ def residual_value_cents(cost_cents: int, decline_bp: int, years: int) -> int:
     Compounding is an integer loop: each year keeps the stated share
     of the previous year's value, so the path is exact to the cent.
     """
-    require_non_negative("cost_cents", cost_cents)
-    require_bp("decline_bp", decline_bp)
-    require_non_negative("years", years)
+    validation.require_non_negative("cost_cents", cost_cents)
+    validation.require_bp("decline_bp", decline_bp)
+    validation.require_non_negative("years", years)
     if years > 50:
-        raise InputError("years_over_50", "years must not exceed 50")
+        raise errors.InputError("years_over_50", "years must not exceed 50")
     value_cents = cost_cents
     for _ in range(years):
         value_cents = value_cents * (10000 - decline_bp) // 10000
@@ -165,8 +164,8 @@ def insurance_premium_cents(capex_cents: int, premium_bp: int) -> int:
     Premiums round up to the cent in the insurer's favour, unlike the
     tax credit which floors; the asymmetry is stated, not accidental.
     """
-    require_non_negative("capex_cents", capex_cents)
-    require_bp("premium_bp", premium_bp)
+    validation.require_non_negative("capex_cents", capex_cents)
+    validation.require_bp("premium_bp", premium_bp)
     return -(-capex_cents * premium_bp // 10000)
 
 
@@ -176,11 +175,11 @@ def om_escalation_cents(base_cents: int, escalation_bp: int, years: int) -> int:
     Year zero returns the base cost unchanged; each later year grows
     by the escalation rate in basis points through the integer loop.
     """
-    require_non_negative("base_cents", base_cents)
-    require_bp("escalation_bp", escalation_bp)
-    require_non_negative("years", years)
+    validation.require_non_negative("base_cents", base_cents)
+    validation.require_bp("escalation_bp", escalation_bp)
+    validation.require_non_negative("years", years)
     if years > 50:
-        raise InputError("years_over_50", "years must not exceed 50")
+        raise errors.InputError("years_over_50", "years must not exceed 50")
     value_cents = base_cents
     for _ in range(years):
         value_cents = value_cents * (10000 + escalation_bp) // 10000
@@ -198,10 +197,10 @@ def refinancing_saving_cents(
     Monthly saving times remaining months less the fees; a negative
     result means the new loan costs more overall and is kept visible.
     """
-    require_non_negative("old_payment_cents", old_payment_cents)
-    require_non_negative("new_payment_cents", new_payment_cents)
-    require_positive("remaining_months", remaining_months)
-    require_non_negative("fees_cents", fees_cents)
+    validation.require_non_negative("old_payment_cents", old_payment_cents)
+    validation.require_non_negative("new_payment_cents", new_payment_cents)
+    validation.require_positive("remaining_months", remaining_months)
+    validation.require_non_negative("fees_cents", fees_cents)
     return (old_payment_cents - new_payment_cents) * remaining_months - fees_cents
 
 
@@ -212,8 +211,8 @@ def break_even_tariff_cents_per_kwh(annual_cost_cents: int, annual_kwh: int) -> 
     ceiling division keeps the break-even tariff from falling a
     fraction of a cent short of covering the stated cost.
     """
-    require_non_negative("annual_cost_cents", annual_cost_cents)
-    require_non_negative("annual_kwh", annual_kwh)
+    validation.require_non_negative("annual_cost_cents", annual_cost_cents)
+    validation.require_non_negative("annual_kwh", annual_kwh)
     if annual_kwh == 0:
         return None
     return -(-annual_cost_cents // annual_kwh)

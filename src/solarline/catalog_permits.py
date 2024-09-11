@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from solarline.declarations import Entity, cents, day, enum, integer, ref, seated, text
+from solarline import declarations
 
-PERMIT = Entity(
+PERMIT = declarations.Entity(
     name="permit",
     fields=(
-        ref("site_id", "site"),
-        enum("kind", ("building", "electrical", "structural", "heritage", "environmental")),
-        text("authority"),
-        text("reference", required=False),
-        day("submitted_on", required=False),
-        day("expires_on", required=False),
-        cents("fee_cents", minimum=0),
+        declarations.ref("site_id", "site"),
+        declarations.enum(
+            "kind", ("building", "electrical", "structural", "heritage", "environmental")
+        ),
+        declarations.text("authority"),
+        declarations.text("reference", required=False),
+        declarations.day("submitted_on", required=False),
+        declarations.day("expires_on", required=False),
+        declarations.cents("fee_cents", minimum=0),
     ),
     states=("draft", "submitted", "approved", "rejected", "expired", "cancelled"),
     transitions={
@@ -28,17 +30,17 @@ PERMIT = Entity(
     summary_fields=("site_id", "kind", "authority"),
 )
 
-GRID_CONNECTION = seated(
+GRID_CONNECTION = declarations.seated(
     "engineering",
     name="grid_connection",
     fields=(
-        ref("site_id", "site"),
-        text("network_operator"),
-        integer("export_limit_w", minimum=0),
-        enum("connection_type", ("single_phase", "three_phase", "hv")),
-        text("meter_point_id", required=False, unique=True),
-        day("energised_on", required=False),
-        cents("connection_fee_cents", minimum=0),
+        declarations.ref("site_id", "site"),
+        declarations.text("network_operator"),
+        declarations.integer("export_limit_w", minimum=0),
+        declarations.enum("connection_type", ("single_phase", "three_phase", "hv")),
+        declarations.text("meter_point_id", required=False, unique=True),
+        declarations.day("energised_on", required=False),
+        declarations.cents("connection_fee_cents", minimum=0),
     ),
     states=("applied", "offered", "accepted", "energised", "suspended", "cancelled"),
     transitions={

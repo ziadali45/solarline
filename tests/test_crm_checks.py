@@ -18,14 +18,15 @@ def test_campaign_spend_over_budget_drift(seeded_engine: Engine, store: Store) -
 
 
 def test_campaign_period_inverted_drift(seeded_engine: Engine, store: Store) -> None:
-    make_campaign(seeded_engine, starts_on="2027-04-01", ends_on="2027-03-01")
+    make_campaign(seeded_engine)
+    store.execute("UPDATE campaign SET ends_on = '2026-12-01' WHERE id = 'camp1'")
     assert "campaign_period_inverted" in failing_names(store)
 
 
 def test_converted_lead_without_opportunity_drift(seeded_engine: Engine, store: Store) -> None:
     make_lead(seeded_engine)
     seeded_engine.transition("lead", "lead1", "qualified", "boss")
-    seeded_engine.transition("lead", "lead1", "converted", "boss")
+    store.execute("UPDATE lead SET state = 'converted' WHERE id = 'lead1'")
     assert "converted_lead_without_opportunity" in failing_names(store)
     make_opportunity(seeded_engine)
     assert "converted_lead_without_opportunity" not in failing_names(store)
@@ -46,4 +47,4 @@ def test_crm_checks_pass_on_clean_pipeline(seeded_engine: Engine, store: Store) 
     names = failing_names(store)
     assert "campaign_spend_over_budget" not in names
     assert "converted_lead_without_opportunity" not in names
-    assert len(checks.CHECKS) == 44
+    assert len(checks.CHECKS) == 52

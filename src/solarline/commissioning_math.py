@@ -8,8 +8,7 @@ negative rather than being clamped to zero.
 
 from collections.abc import Sequence
 
-from solarline.errors import InputError
-from solarline.validation import ratio_bp, require_bp, require_non_negative, require_positive
+from solarline import errors, validation
 
 __all__ = [
     "earth_continuity_limit_milliohms",
@@ -33,8 +32,8 @@ def insulation_test_pass_margin_kohms(measured_kohms: int, minimum_kohms: int) -
     The margin is signed: a negative result is a failed test whose
     shortfall stays visible for the retest record.
     """
-    require_non_negative("measured_kohms", measured_kohms)
-    require_positive("minimum_kohms", minimum_kohms)
+    validation.require_non_negative("measured_kohms", measured_kohms)
+    validation.require_positive("minimum_kohms", minimum_kohms)
     return measured_kohms - minimum_kohms
 
 
@@ -48,12 +47,12 @@ def earth_continuity_limit_milliohms(
     The limit grows with run length at the conductor's per-metre rate,
     plus a fixed allowance for the terminations at both ends.
     """
-    require_positive("conductor_length_m", conductor_length_m)
-    require_non_negative(
+    validation.require_positive("conductor_length_m", conductor_length_m)
+    validation.require_non_negative(
         "resistance_per_metre_milliohms",
         resistance_per_metre_milliohms,
     )
-    require_non_negative(
+    validation.require_non_negative(
         "termination_allowance_milliohms",
         termination_allowance_milliohms,
     )
@@ -70,9 +69,9 @@ def polarity_voltage_expectation_mv(
     Module voltages add in series, scaled down by the temperature
     derate; the sign is what the polarity test itself establishes.
     """
-    require_positive("module_count", module_count)
-    require_positive("module_voltage_mv", module_voltage_mv)
-    require_bp("temperature_derate_bp", temperature_derate_bp)
+    validation.require_positive("module_count", module_count)
+    validation.require_positive("module_voltage_mv", module_voltage_mv)
+    validation.require_bp("temperature_derate_bp", temperature_derate_bp)
     series_mv = module_count * module_voltage_mv
     return series_mv * (10_000 - temperature_derate_bp) // 10_000
 
@@ -84,9 +83,9 @@ def string_current_balance_bp(string_currents_ma: Sequence[int]) -> int | None:
     zero there is no strongest string, so balance is unknown.
     """
     if not string_currents_ma:
-        raise InputError("bad_value", "string_currents_ma must not be empty")
+        raise errors.InputError("bad_value", "string_currents_ma must not be empty")
     for current_ma in string_currents_ma:
-        require_non_negative("string_current_ma", current_ma)
+        validation.require_non_negative("string_current_ma", current_ma)
     strongest_ma = max(string_currents_ma)
     if strongest_ma == 0:
         return None
@@ -104,20 +103,20 @@ def iv_curve_fill_factor_bp(
     a million before the ratio.  A factor above 10_000 bp is physically
     impossible and refused as a measurement error.
     """
-    require_non_negative("max_power_w", max_power_w)
-    require_non_negative("open_circuit_voltage_mv", open_circuit_voltage_mv)
-    require_non_negative("short_circuit_current_ma", short_circuit_current_ma)
+    validation.require_non_negative("max_power_w", max_power_w)
+    validation.require_non_negative("open_circuit_voltage_mv", open_circuit_voltage_mv)
+    validation.require_non_negative("short_circuit_current_ma", short_circuit_current_ma)
     rectangle_microwatts = open_circuit_voltage_mv * short_circuit_current_ma
     if rectangle_microwatts == 0:
         if max_power_w > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "max_power_w given without voltage and current",
             )
         return None
     max_power_microwatts = max_power_w * 1_000_000
     if max_power_microwatts > rectangle_microwatts:
-        raise InputError("bad_value", "fill factor must not exceed 10000 bp")
+        raise errors.InputError("bad_value", "fill factor must not exceed 10000 bp")
     return max_power_microwatts * 10_000 // rectangle_microwatts
 
 
@@ -130,8 +129,8 @@ def thermography_delta_is_adequate(
     Temperatures are centidegrees so fractional degree rises stay exact
     integers; a rise exactly at the limit still passes.
     """
-    require_non_negative("measured_delta_centidegrees", measured_delta_centidegrees)
-    require_non_negative("limit_centidegrees", limit_centidegrees)
+    validation.require_non_negative("measured_delta_centidegrees", measured_delta_centidegrees)
+    validation.require_non_negative("limit_centidegrees", limit_centidegrees)
     return measured_delta_centidegrees <= limit_centidegrees
 
 
@@ -141,7 +140,7 @@ def torque_sample_pass_rate_bp(passed_samples: int, sampled_connections: int) ->
     Sampling nothing leaves the rate unknown, not perfect, so an empty
     torque audit cannot sign off a mounting structure.
     """
-    return ratio_bp(
+    return validation.ratio_bp(
         "passed_samples",
         passed_samples,
         "sampled_connections",
@@ -155,7 +154,7 @@ def labelling_completeness_bp(labelled_items: int, total_items: int) -> int | No
     Counted against every label the design calls for, including the
     ones on equipment that was awkward to reach.
     """
-    return ratio_bp("labelled_items", labelled_items, "total_items", total_items)
+    return validation.ratio_bp("labelled_items", labelled_items, "total_items", total_items)
 
 
 def handover_defect_density_bp(defects_found: int, inspected_items: int) -> int | None:
@@ -164,11 +163,11 @@ def handover_defect_density_bp(defects_found: int, inspected_items: int) -> int 
     Several defects on one item push the density past 10_000 bp, which
     is allowed: it signals concentrated rework, not bad arithmetic.
     """
-    require_non_negative("defects_found", defects_found)
-    require_non_negative("inspected_items", inspected_items)
+    validation.require_non_negative("defects_found", defects_found)
+    validation.require_non_negative("inspected_items", inspected_items)
     if inspected_items == 0:
         if defects_found > 0:
-            raise InputError(
+            raise errors.InputError(
                 "bad_value",
                 "defects_found given without inspected items",
             )
@@ -182,7 +181,7 @@ def punch_list_closure_bp(closed_items: int, total_items: int) -> int | None:
     An empty punch list returns unknown rather than a fabricated full
     closure, keeping a clean handover distinguishable from no list.
     """
-    return ratio_bp("closed_items", closed_items, "total_items", total_items)
+    return validation.ratio_bp("closed_items", closed_items, "total_items", total_items)
 
 
 def string_test_coverage_bp(tested_strings: int, total_strings: int) -> int | None:
@@ -191,7 +190,7 @@ def string_test_coverage_bp(tested_strings: int, total_strings: int) -> int | No
     Coverage is judged against the as-built string count, so strings
     added late in construction still owe a test record.
     """
-    return ratio_bp("tested_strings", tested_strings, "total_strings", total_strings)
+    return validation.ratio_bp("tested_strings", tested_strings, "total_strings", total_strings)
 
 
 def retest_interval_days(base_interval_days: int, defect_rate_bp: int) -> int:
@@ -201,6 +200,6 @@ def retest_interval_days(base_interval_days: int, defect_rate_bp: int) -> int:
     defect rate, reaching zero -- retest immediately -- when every
     inspected item carried a defect.
     """
-    require_positive("base_interval_days", base_interval_days)
-    require_bp("defect_rate_bp", defect_rate_bp)
+    validation.require_positive("base_interval_days", base_interval_days)
+    validation.require_bp("defect_rate_bp", defect_rate_bp)
     return base_interval_days * (10_000 - defect_rate_bp) // 10_000

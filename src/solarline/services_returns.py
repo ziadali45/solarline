@@ -7,21 +7,17 @@ three records can never disagree about whether a claim is open.
 
 from __future__ import annotations
 
-from solarline import audit, permissions
-from solarline.engine import Engine
-from solarline.errors import RefusalError, not_found
-from solarline.store import Row
-from solarline.validation import format_cents
+from solarline import audit, engine, errors, permissions, store, validation
 
 
-def _fetch(engine: Engine, entity: str, record_id: str) -> Row:
+def _fetch(engine: engine.Engine, entity: str, record_id: str) -> store.Row:
     row = engine.store.fetch(entity, record_id)
     if row is None:
-        raise not_found(entity, record_id)
+        raise errors.not_found(entity, record_id)
     return row
 
 
-def approve_rma(engine: Engine, rma_id: str, assessment_id: str, actor: str) -> Row:
+def approve_rma(engine: engine.Engine, rma_id: str, assessment_id: str, actor: str) -> store.Row:
     """Approve a raised RMA against an issued covered assessment.
 
     The warranty moves to claim_open in the same transaction; a
@@ -33,17 +29,17 @@ def approve_rma(engine: Engine, rma_id: str, assessment_id: str, actor: str) -> 
     with engine.store.transaction():
         rma = _fetch(engine, "rma", rma_id)
         if rma["state"] != "raised":
-            raise RefusalError("rma_not_raised", f"rma {rma_id} is {rma['state']}")
+            raise errors.RefusalError("rma_not_raised", f"rma {rma_id} is {rma['state']}")
         assessment = _fetch(engine, "claim_assessment", assessment_id)
         if assessment["state"] != "issued":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "assessment_not_issued",
                 f"assessment {assessment_id} is {assessment['state']}",
             )
         if assessment["decision"] == "refused":
-            raise RefusalError("claim_refused", "a refused assessment cannot approve an RMA")
+            raise errors.RefusalError("claim_refused", "a refused assessment cannot approve an RMA")
         if str(assessment["warranty_id"]) != str(rma["warranty_id"]):
-            raise RefusalError(
+            raise errors.RefusalError(
                 "assessment_warranty_mismatch",
                 "assessment covers a different warranty than the RMA",
             )
@@ -51,12 +47,12 @@ def approve_rma(engine: Engine, rma_id: str, assessment_id: str, actor: str) -> 
         if warranty["state"] == "active":
             engine.transition("warranty", str(warranty["id"]), "claim_open", actor)
         elif warranty["state"] != "claim_open":
-            raise RefusalError("warranty_not_live", f"warranty is {warranty['state']}")
+            raise errors.RefusalError("warranty_not_live", f"warranty is {warranty['state']}")
         return engine.transition("rma", rma_id, "approved", actor)
 
 
 def ship_rma(
-    engine: Engine,
+    engine: engine.Engine,
     rma_id: str,
     shipment_id: str,
     carrier: str,
@@ -65,14 +61,14 @@ def ship_rma(
     expected_on: str,
     freight_cents: int,
     actor: str,
-) -> Row:
+) -> store.Row:
     """Book the outbound shipment and move the RMA to shipped atomically."""
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
     with engine.store.transaction():
         rma = _fetch(engine, "rma", rma_id)
         if rma["state"] != "approved":
-            raise RefusalError("rma_not_approved", f"rma {rma_id} is {rma['state']}")
+            raise errors.RefusalError("rma_not_approved", f"rma {rma_id} is {rma['state']}")
         shipment = engine.create(
             "rma_shipment",
             shipment_id,
@@ -83,7 +79,7 @@ def ship_rma(
                 "tracking_reference": tracking_reference,
                 "shipped_on": shipped_on,
                 "expected_on": expected_on,
-                "freight_cents": format_cents(freight_cents),
+                "freight_cents": validation.format_cents(freight_cents),
                 "units": "1",
             },
             actor,
@@ -93,7 +89,7 @@ def ship_rma(
         return shipment
 
 
-def settle_assessment(engine: Engine, assessment_id: str, actor: str) -> Row:
+def settle_assessment(engine: engine.Engine, assessment_id: str, actor: str) -> store.Row:
     """Settle an issued assessment and close its RMA when replaced.
 
     A covered claim settles only once the replacement landed (RMA
@@ -105,7 +101,7 @@ def settle_assessment(engine: Engine, assessment_id: str, actor: str) -> Row:
     with engine.store.transaction():
         assessment = _fetch(engine, "claim_assessment", assessment_id)
         if assessment["state"] != "issued":
-            raise RefusalError(
+            raise errors.RefusalError(
                 "assessment_not_issued",
                 f"assessment {assessment_id} is {assessment['state']}",
             )
@@ -117,9 +113,9 @@ def settle_assessment(engine: Engine, assessment_id: str, actor: str) -> Row:
                     engine.transition("rma", str(rma_id), "rejected", actor)
                     rma = _fetch(engine, "rma", str(rma_id))
                 if rma["state"] != "rejected":
-                    raise RefusalError("rma_not_rejected", f"rma {rma_id} is {rma['state']}")
+                    raise errors.RefusalError("rma_not_rejected", f"rma {rma_id} is {rma['state']}")
             elif rma["state"] != "replaced":
-                raise RefusalError(
+                raise errors.RefusalError(
                     "replacement_not_landed",
                     f"rma {rma_id} is {rma['state']}, not replaced",
                 )

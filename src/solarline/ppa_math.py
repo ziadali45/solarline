@@ -10,8 +10,7 @@ and inputs outside a model's band are refused, never clamped.
 
 from __future__ import annotations
 
-from solarline import validation
-from solarline.errors import InputError
+from solarline import errors, validation
 
 __all__ = [
     "availability_guarantee_settlement_cents",
@@ -49,7 +48,7 @@ def escalated_price_cents_per_kwh(
     validation.require_bp("escalation_bp", escalation_bp)
     validation.require_positive("year", year)
     if year > 50:
-        raise InputError("year_over_50", "year must not exceed 50")
+        raise errors.InputError("year_over_50", "year must not exceed 50")
     price = base_price_cents_per_kwh
     for _ in range(year - 1):
         price = price * (10000 + escalation_bp) // 10000
@@ -111,7 +110,7 @@ def merchant_tail_value_cents(
     validation.require_non_negative("tail_years", tail_years)
     validation.require_bp("discount_bp", discount_bp)
     if tail_years > 50:
-        raise InputError("tail_years_over_50", "tail_years must not exceed 50")
+        raise errors.InputError("tail_years_over_50", "tail_years must not exceed 50")
     yearly_cents = annual_wh * merchant_price_cents_per_kwh // 1000
     total_cents = 0
     discounted_cents = yearly_cents
@@ -150,7 +149,7 @@ def floor_collar_settlement_cents(
     validation.require_non_negative("floor_price_cents_per_kwh", floor_price_cents_per_kwh)
     validation.require_non_negative("collar_price_cents_per_kwh", collar_price_cents_per_kwh)
     if floor_price_cents_per_kwh > collar_price_cents_per_kwh:
-        raise InputError("floor_over_collar", "floor price must not exceed collar price")
+        raise errors.InputError("floor_over_collar", "floor price must not exceed collar price")
     effective = min(
         max(market_price_cents_per_kwh, floor_price_cents_per_kwh),
         collar_price_cents_per_kwh,
@@ -200,7 +199,7 @@ def termination_amount_cents(
     validation.require_bp("termination_bp", termination_bp)
     validation.require_non_negative("outstanding_debt_cents", outstanding_debt_cents)
     if remaining_years > 50:
-        raise InputError("remaining_years_over_50", "remaining_years must not exceed 50")
+        raise errors.InputError("remaining_years_over_50", "remaining_years must not exceed 50")
     lost_margin = annual_revenue_cents * remaining_years * termination_bp // 10000
     return outstanding_debt_cents + lost_margin
 

@@ -18,7 +18,9 @@ from solarline import (
     audit,
     backup,
     checks,
+    declarations,
     diagnostics,
+    errors,
     observability,
     permissions,
     reports,
@@ -29,9 +31,7 @@ from solarline import (
 from solarline.catalog import build_catalog
 from solarline.cli_services import SERVICE_CALLS, add_service_parsers
 from solarline.config import DomainConfig
-from solarline.declarations import Entity
 from solarline.engine import Engine
-from solarline.errors import DomainError, InputError, RefusalError
 from solarline.store import Row, Store
 
 
@@ -88,7 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _add_entity_commands(sub: Any, entity: Entity) -> None:
+def _add_entity_commands(sub: Any, entity: declarations.Entity) -> None:
     group = sub.add_parser(entity.name, help=f"{entity.name} records")
     actions = group.add_subparsers(dest="action", required=True)
 
@@ -207,9 +207,13 @@ def run(args: argparse.Namespace) -> int:
             )
             return 0
         if args.command == "import-telemetry":
-            if Path(args.path).stat().st_size > transfer.IMPORT_CAP_BYTES:
-                raise RefusalError("import_too_large", "telemetry file exceeds the import cap")
-            text = Path(args.path).read_text()
+            with Path(args.path).open("rb") as handle:
+                payload_bytes = handle.read(transfer.IMPORT_CAP_BYTES + 1)
+            if len(payload_bytes) > transfer.IMPORT_CAP_BYTES:
+                raise errors.RefusalError(
+                    "import_too_large", "telemetry file exceeds the import cap"
+                )
+            text = payload_bytes.decode("utf-8")
             result = services_design.import_telemetry_csv(
                 engine, args.site_id, args.import_id, text, _actor(args)
             )
@@ -247,7 +251,7 @@ def run(args: argparse.Namespace) -> int:
             rows = engine.list(entity.name, args.actor, args.state, args.limit, args.offset)
             _emit(rows, args.json)
         else:  # pragma: no cover - argparse constrains actions
-            raise InputError("bad_value", f"unknown action {args.action}")
+            raise errors.InputError("bad_value", f"unknown action {args.action}")
         return 0
     finally:
         store.close()
@@ -258,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return run(args)
-    except DomainError as error:
+    except errors.DomainError as error:
         if getattr(args, "json", False):
             print(
                 json.dumps({"error": error.code, "message": error.message}),

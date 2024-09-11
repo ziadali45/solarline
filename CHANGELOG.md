@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 0.5.0
+
+- Community energy (communities, members, allocation periods,
+  member bills) with admission against the whole-community
+  allocation, one-transaction period allocation, settlement and
+  payment workflows.
+- EV charging (charge points, sessions, roaming partners,
+  tariffs) with session pricing from energy plus idle time,
+  busy-point fault refusal and tariff supersession by name.
+- Reporting books for communities, allocations, charging and
+  roaming; reconciliation checks expanded to 52; diary, metrics
+  and diagnostics cover community and charging work.
+- Idempotent sweeps for overdue member bills, lapsed charging
+  tariffs and stale open sessions.
+- Arithmetic depth across thermal, operations, structural and
+  market areas with seeded property, refusal and exact-value
+  tests; conversion round cut repeated blocks from 24 to 20.
+
 ## 0.4.0
 
 - CRM pipeline (leads, opportunities, sales activities, campaigns)

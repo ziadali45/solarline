@@ -2,8 +2,8 @@
 
 import pytest
 
+from solarline import errors
 from solarline.engine import Engine
-from solarline.errors import InputError
 from tests.conftest import (
     make_incident_report,
     make_ppe_item,
@@ -41,9 +41,9 @@ def test_toolbox_talk_held(seeded_engine: Engine) -> None:
 
 
 def test_safety_refusals(seeded_engine: Engine) -> None:
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         make_incident_report(seeded_engine, "irx", kind="explosion", summary="Bad kind")
-    with pytest.raises(InputError):
+    with pytest.raises(errors.InputError):
         make_ppe_item(
             seeded_engine,
             "ppex",

@@ -4,20 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline.store import Store
-from solarline.validation import FULL_BP, parse_date, ratio_bp
+from solarline import store, validation
 
 Book = dict[str, Any]
 
 
-def pipeline_book(store: Store, as_of: str) -> Book:
+def pipeline_book(store: store.Store, as_of: str) -> Book:
     """Open pipeline by state with probability-weighted value.
 
     Weighted value truncates per opportunity toward zero, the same
     convention the arithmetic modules state; won and lost deals are
     reported separately so the open figure is never inflated.
     """
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_state = store.query(
         """
         SELECT state, COUNT(*) AS opportunities,
@@ -55,13 +54,13 @@ def pipeline_book(store: Store, as_of: str) -> Book:
         "open_value_cents": int(open_totals.get("open_value_cents") or 0),
         "weighted_value_cents": int(open_totals.get("weighted_cents") or 0),
         "overdue_close": overdue,
-        "win_rate_bp": ratio_bp("won", won, "decided", decided_count),
+        "win_rate_bp": validation.ratio_bp("won", won, "decided", decided_count),
     }
 
 
-def lead_funnel_book(store: Store, as_of: str) -> Book:
+def lead_funnel_book(store: store.Store, as_of: str) -> Book:
     """Leads by source and state, conversion and stale next actions."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_source = store.query(
         """
         SELECT source, state, COUNT(*) AS leads,
@@ -92,14 +91,14 @@ def lead_funnel_book(store: Store, as_of: str) -> Book:
         "by_source": by_source,
         "leads": leads,
         "converted": converted,
-        "conversion_rate_bp": ratio_bp("converted", converted, "decided", decided),
+        "conversion_rate_bp": validation.ratio_bp("converted", converted, "decided", decided),
         "stale_next_actions": stale,
     }
 
 
-def campaign_book(store: Store, as_of: str) -> Book:
+def campaign_book(store: store.Store, as_of: str) -> Book:
     """Campaign budget burn against target, spend never above budget."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     campaigns = store.query(
         """
         SELECT id, name, channel, state, budget_cents, spent_cents,
@@ -111,7 +110,7 @@ def campaign_book(store: Store, as_of: str) -> Book:
         budget = int(row["budget_cents"])
         spent = int(row["spent_cents"])
         row["remaining_cents"] = budget - spent
-        row["burn_bp"] = ratio_bp("spent_cents", spent, "budget_cents", budget)
+        row["burn_bp"] = validation.ratio_bp("spent_cents", spent, "budget_cents", budget)
         row["overdue"] = bool(row["state"] == "running" and str(row["ends_on"]) < day)
     totals = store.aggregate(
         "SELECT COALESCE(SUM(budget_cents), 0) AS budget_cents, "
@@ -126,14 +125,14 @@ def campaign_book(store: Store, as_of: str) -> Book:
         "campaigns": campaigns,
         "live_budget_cents": budget,
         "live_spent_cents": spent,
-        "live_burn_bp": spent * FULL_BP // budget if budget else None,
+        "live_burn_bp": spent * validation.FULL_BP // budget if budget else None,
         "live_target_leads": int(totals.get("target_leads") or 0),
     }
 
 
-def activity_book(store: Store, as_of: str) -> Book:
+def activity_book(store: store.Store, as_of: str) -> Book:
     """Planned sales activities due, overdue and completed by kind."""
-    day = parse_date("as_of", as_of)
+    day = validation.parse_date("as_of", as_of)
     by_kind = store.query(
         """
         SELECT kind, state, COUNT(*) AS activities
@@ -157,5 +156,5 @@ def activity_book(store: Store, as_of: str) -> Book:
         "as_of": day,
         "by_kind": by_kind,
         "overdue": overdue,
-        "completion_rate_bp": ratio_bp("done", done, "finished", finished),
+        "completion_rate_bp": validation.ratio_bp("done", done, "finished", finished),
     }
