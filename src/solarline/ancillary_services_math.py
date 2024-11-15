@@ -41,8 +41,7 @@ def reserve_capacity_w(rated_w: int, share_bp: int) -> int:
 
 def headroom_after_reserve_w(rated_w: int, reserved_w: int) -> int:
     """Power still free for energy sales once reserve is set aside."""
-    validation.require_non_negative("rated_w", rated_w)
-    validation.require_non_negative("reserved_w", reserved_w)
+    validation.require_non_negative_fields(rated_w=rated_w, reserved_w=reserved_w)
     if reserved_w > rated_w:
         raise errors.InputError("bad_value", "reserved_w must not exceed rated_w")
     return rated_w - reserved_w
@@ -72,8 +71,7 @@ def frequency_response_payment_cents(
 
 def activation_energy_wh(activated_w: int, minutes: int) -> int:
     """Energy delivered while an activation instruction ran."""
-    validation.require_non_negative("activated_w", activated_w)
-    validation.require_non_negative("minutes", minutes)
+    validation.require_non_negative_fields(activated_w=activated_w, minutes=minutes)
     return activated_w * minutes // 60
 
 

@@ -72,8 +72,7 @@ def thermal_gain_wh(
 
 def effective_transmittance_bp(glazing_bp: int, frit_bp: int) -> int:
     """Light left after ceramic frit shades part of the glazing."""
-    validation.require_bp("glazing_bp", glazing_bp)
-    validation.require_bp("frit_bp", frit_bp)
+    validation.require_bp_fields(glazing_bp=glazing_bp, frit_bp=frit_bp)
     return glazing_bp * (validation.FULL_BP - frit_bp) // validation.FULL_BP
 
 
@@ -108,8 +107,7 @@ def premium_per_watt_cents(
 
 def facade_yield_per_dm2_wh(annual_wh: int, area_dm2: int) -> int | None:
     """Harvest density of the elevation; unknown for zero area."""
-    validation.require_non_negative("annual_wh", annual_wh)
-    validation.require_non_negative("area_dm2", area_dm2)
+    validation.require_non_negative_fields(annual_wh=annual_wh, area_dm2=area_dm2)
     if area_dm2 == 0:
         return None
     return annual_wh // area_dm2

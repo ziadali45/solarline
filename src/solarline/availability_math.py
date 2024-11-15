@@ -170,8 +170,7 @@ def contractual_availability_shortfall_bp(actual_bp: int, guaranteed_bp: int) ->
     Beating the guarantee yields zero shortfall: the contract pays
     damages on the deficit only, never a bonus for the surplus.
     """
-    validation.require_bp("actual_bp", actual_bp)
-    validation.require_bp("guaranteed_bp", guaranteed_bp)
+    validation.require_bp_fields(actual_bp=actual_bp, guaranteed_bp=guaranteed_bp)
     if actual_bp >= guaranteed_bp:
         return 0
     return guaranteed_bp - actual_bp
