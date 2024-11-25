@@ -49,8 +49,7 @@ def expansion_revenue_cents(base_revenue_cents: int, expansion_bp: int) -> int:
 
 def days_until_notice_deadline(expiry_day: int, today_day: int, notice_days: int) -> int:
     """Signed days left to serve notice; negative means too late."""
-    validation.require_non_negative("expiry_day", expiry_day)
-    validation.require_non_negative("today_day", today_day)
+    validation.require_non_negative_fields(expiry_day=expiry_day, today_day=today_day)
     validation.require_range("notice_days", notice_days, 0, 365)
     return expiry_day - notice_days - today_day
 
