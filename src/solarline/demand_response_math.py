@@ -133,8 +133,7 @@ def event_energy_wh(reduction_w: int, minutes: int) -> int:
     watt-hours, restates a dispatch instruction as the energy
     settlement will actually credit.
     """
-    validation.require_non_negative("reduction_w", reduction_w)
-    validation.require_non_negative("minutes", minutes)
+    validation.require_non_negative_fields(reduction_w=reduction_w, minutes=minutes)
     return reduction_w * minutes // 60
 
 
