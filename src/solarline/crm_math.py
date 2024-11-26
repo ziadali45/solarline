@@ -47,8 +47,7 @@ def lead_score_bp(engagement_bp: int, fit_bp: int, recency_bp: int) -> int:
 
 def qualification_gap_bp(score_bp: int, threshold_bp: int) -> int:
     """Signed distance from the qualification bar; negative is short."""
-    validation.require_bp("score_bp", score_bp)
-    validation.require_bp("threshold_bp", threshold_bp)
+    validation.require_bp_fields(score_bp=score_bp, threshold_bp=threshold_bp)
     return score_bp - threshold_bp
 
 
@@ -64,8 +63,7 @@ def funnel_stage_conversion_bp(advanced: int, entered: int) -> int | None:
 
 def funnel_dropoff_bp(advanced: int, entered: int) -> int | None:
     """Share of entrants lost at a stage; the complement of advancing."""
-    validation.require_non_negative("advanced", advanced)
-    validation.require_non_negative("entered", entered)
+    validation.require_non_negative_fields(advanced=advanced, entered=entered)
     if advanced > entered:
         raise errors.InputError("bad_value", "advanced must not exceed entered")
     if entered == 0:
@@ -75,8 +73,7 @@ def funnel_dropoff_bp(advanced: int, entered: int) -> int | None:
 
 def cost_per_lead_cents(spend_cents: int, leads: int) -> int | None:
     """Acquisition spend spread over leads; unknown with no leads."""
-    validation.require_non_negative("spend_cents", spend_cents)
-    validation.require_non_negative("leads", leads)
+    validation.require_non_negative_fields(spend_cents=spend_cents, leads=leads)
     if leads == 0:
         return None
     return spend_cents // leads
@@ -84,8 +81,7 @@ def cost_per_lead_cents(spend_cents: int, leads: int) -> int | None:
 
 def cost_per_acquisition_cents(spend_cents: int, customers: int) -> int | None:
     """Acquisition spend spread over customers won, not leads touched."""
-    validation.require_non_negative("spend_cents", spend_cents)
-    validation.require_non_negative("customers", customers)
+    validation.require_non_negative_fields(spend_cents=spend_cents, customers=customers)
     if customers == 0:
         return None
     return spend_cents // customers
@@ -136,8 +132,7 @@ def retention_rate_bp(retained_customers: int, starting_customers: int) -> int |
 
 def net_lead_growth(new_leads: int, lost_leads: int) -> int:
     """Signed change in the lead pool; a shrinking pool says so."""
-    validation.require_non_negative("new_leads", new_leads)
-    validation.require_non_negative("lost_leads", lost_leads)
+    validation.require_non_negative_fields(new_leads=new_leads, lost_leads=lost_leads)
     return new_leads - lost_leads
 
 

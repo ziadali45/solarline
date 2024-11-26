@@ -215,8 +215,7 @@ def light_induced_degradation_bp(
 
 def first_year_remaining_bp(lid_bp: int, annual_rate_bp: int) -> int:
     """Share left after LID and one year of ordinary degradation."""
-    validation.require_bp("lid_bp", lid_bp)
-    validation.require_bp("annual_rate_bp", annual_rate_bp)
+    validation.require_bp_fields(lid_bp=lid_bp, annual_rate_bp=annual_rate_bp)
     after_lid_bp = validation.FULL_BP - lid_bp
     after_year_bp = validation.FULL_BP - annual_rate_bp
     # The two losses compound on what remains; adding them would
