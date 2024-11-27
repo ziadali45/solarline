@@ -17,6 +17,7 @@ from solarline import (
     __version__,
     audit,
     backup,
+    calculators,
     checks,
     declarations,
     diagnostics,
@@ -79,6 +80,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     check_parser = sub.add_parser("check", help="run reconciliation checks")
     check_parser.add_argument("--as-of", default="9999-12-31")
+
+    calc_parser = sub.add_parser("calc", help="run domain arithmetic calculators")
+    calc_actions = calc_parser.add_subparsers(dest="calc_action", required=True)
+    calc_actions.add_parser("list", help="list calculator modules")
+    calc_describe = calc_actions.add_parser("describe", help="describe one calculator")
+    calc_describe.add_argument("module")
+    calc_describe.add_argument("function")
+    calc_run = calc_actions.add_parser("run", help="evaluate one calculator")
+    calc_run.add_argument("module")
+    calc_run.add_argument("function")
+    calc_run.add_argument("values", nargs="*")
 
     add_service_parsers(sub)
 
@@ -199,6 +211,21 @@ def run(args: argparse.Namespace) -> int:
             result = checks.run_checks(store, args.as_of)
             _emit(result, args.json)
             return 1 if result["failures"] else 0
+        if args.command == "calc":
+            permissions.authorize_read(store, args.actor)
+            if args.calc_action == "list":
+                _emit(
+                    [{"module": name} for name in calculators.module_names()],
+                    args.json,
+                )
+            elif args.calc_action == "describe":
+                _emit(calculators.describe(args.module, args.function), args.json)
+            else:
+                _emit(
+                    calculators.run(args.module, args.function, args.values),
+                    args.json,
+                )
+            return 0
         if args.command == "diagnose":
             permissions.authorize_read(engine.store, args.actor)
             _emit(
