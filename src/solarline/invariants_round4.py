@@ -46,8 +46,8 @@ def _tariff_period_window_ordered(
         raise errors.RefusalError("tariff_window_inverted", "tariff window ends before it starts")
     clash = store.query_one(
         "SELECT id FROM tariff_period WHERE plan_id = ? AND state = 'active' "
-        "AND starts_minute < ? AND ends_minute > ? LIMIT 1",
-        (row["plan_id"], row["ends_minute"], row["starts_minute"]),
+        "AND id != ? AND starts_minute < ? AND ends_minute > ? LIMIT 1",
+        (row["plan_id"], row["id"], row["ends_minute"], row["starts_minute"]),
     )
     # Overlap is judged at activation time against active periods;
     # draft periods may be staged freely before they go live.
