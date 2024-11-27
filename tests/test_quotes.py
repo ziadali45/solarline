@@ -4,6 +4,7 @@ import pytest
 
 from solarline import errors
 from solarline.engine import Engine
+from solarline import validation
 from solarline.finance_math import line_total_cents, quote_total_cents
 from tests.conftest import make_quote
 
@@ -31,7 +32,7 @@ def test_quote_lines_sum_to_subtotal(seeded_engine: Engine) -> None:
     ]
     total = 0
     for index, (kind, quantity, unit) in enumerate(lines):
-        unit_cents = int(float(unit) * 100)
+        unit_cents = validation.parse_cents("unit_price_cents", unit)
         line_total = line_total_cents(quantity, unit_cents)
         total += line_total
         seeded_engine.create(
@@ -43,7 +44,7 @@ def test_quote_lines_sum_to_subtotal(seeded_engine: Engine) -> None:
                 "description": kind,
                 "quantity": str(quantity),
                 "unit_price_cents": unit,
-                "line_total_cents": f"{line_total / 100:.2f}",
+                "line_total_cents": validation.format_cents(line_total),
             },
             "boss",
         )
