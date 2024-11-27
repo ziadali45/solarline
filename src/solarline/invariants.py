@@ -39,8 +39,8 @@ def _stock_never_negative(
 ) -> None:
     balance = store.aggregate(
         "SELECT COALESCE(SUM(quantity_delta), 0) AS balance FROM stock_movement "
-        "WHERE part_id = ? AND state IN ('recorded', 'verified')",
-        (row["part_id"],),
+        "WHERE part_id = ? AND id != ? AND state IN ('recorded', 'verified')",
+        (row["part_id"], row["id"]),
     )
     if int(balance.get("balance") or 0) + int(row["quantity_delta"]) < 0:
         raise errors.RefusalError(
@@ -55,8 +55,8 @@ def _assignment_no_overlap(
     clash = store.query_one(
         "SELECT id FROM assignment WHERE crew_id = ? "
         "AND state IN ('booked', 'on_site') "
-        "AND starts_on <= ? AND ends_on >= ?",
-        (row["crew_id"], row["ends_on"], row["starts_on"]),
+        "AND id != ? AND starts_on <= ? AND ends_on >= ?",
+        (row["crew_id"], row["id"], row["ends_on"], row["starts_on"]),
     )
     if clash is not None:
         raise errors.RefusalError(
@@ -70,8 +70,8 @@ def _milestone_shares_within_whole(
 ) -> None:
     total = store.aggregate(
         "SELECT COALESCE(SUM(share_bp), 0) AS shares FROM milestone "
-        "WHERE project_id = ? AND state != 'cancelled'",
-        (row["project_id"],),
+        "WHERE project_id = ? AND id != ? AND state != 'cancelled'",
+        (row["project_id"], row["id"]),
     )
     if int(total.get("shares") or 0) + int(row["share_bp"]) > 10000:
         raise errors.RefusalError(
