@@ -437,3 +437,16 @@ task per session left open from an earlier day. The diary lists
 member bills, charging tariffs and draft allocation periods
 alongside the operational deadlines, so a morning run shows every
 community and charging item that needs a decision.
+
+## 34. Domain calculators
+
+```bash
+solarline --db $DB --actor boss calc describe perovskite_cell_math perovskite_cell_units_required
+solarline --db $DB --actor boss calc run perovskite_cell_math perovskite_cell_units_required 10000 450
+solarline --db $DB --actor boss calc run albedo_gain_math albedo_gain_utilisation_bp 2500 10000
+```
+
+Every arithmetic module is reachable through the calculator
+registry: describe states the exact integer parameters, run
+parses whole numbers at the boundary and refuses unknown
+modules, functions, arities and fractional inputs.

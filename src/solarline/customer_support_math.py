@@ -84,8 +84,7 @@ def reopen_rate_bp(reopened: int, resolved: int) -> int | None:
 
 def tickets_per_agent_milli(tickets: int, agents: int) -> int | None:
     """Load per agent in thousandths of a ticket, so part loads show."""
-    validation.require_non_negative("tickets", tickets)
-    validation.require_non_negative("agents", agents)
+    validation.require_non_negative_fields(tickets=tickets, agents=agents)
     if agents == 0:
         return None
     return tickets * 1_000 // agents
@@ -93,8 +92,7 @@ def tickets_per_agent_milli(tickets: int, agents: int) -> int | None:
 
 def backlog_change(opened: int, resolved: int) -> int:
     """Signed movement in the queue; negative means it shrank."""
-    validation.require_non_negative("opened", opened)
-    validation.require_non_negative("resolved", resolved)
+    validation.require_non_negative_fields(opened=opened, resolved=resolved)
     return opened - resolved
 
 

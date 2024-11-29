@@ -14,13 +14,14 @@ def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store
     """
     actor = audit.require_actor(actor)
     permissions.authorize(engine.store, actor, "ops.manage")
-    incident = engine.store.fetch_required("incident_report", incident_id)
-    if incident["state"] != "actions_open":
-        raise errors.RefusalError(
-            "incident_not_closable",
-            f"incident {incident_id} is {incident['state']}, not actions_open",
-        )
-    return engine.transition("incident_report", incident_id, "closed", actor)
+    with engine.store.transaction():
+        incident = engine.store.fetch_required("incident_report", incident_id)
+        if incident["state"] != "actions_open":
+            raise errors.RefusalError(
+                "incident_not_closable",
+                f"incident {incident_id} is {incident['state']}, not actions_open",
+            )
+        return engine.transition("incident_report", incident_id, "closed", actor)
 
 
 def expire_training(engine: engine.Engine, as_of: str, actor: str) -> dict[str, object]:

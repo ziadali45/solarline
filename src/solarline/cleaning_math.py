@@ -47,8 +47,7 @@ def cleaning_roi_bp(gain_cents: int, cost_cents: int) -> int | None:
     zero, and one that loses money scores negative.  A free clean
     with no gain is unknown; gain from no spend is refused.
     """
-    validation.require_non_negative("gain_cents", gain_cents)
-    validation.require_non_negative("cost_cents", cost_cents)
+    validation.require_non_negative_fields(gain_cents=gain_cents, cost_cents=cost_cents)
     if cost_cents == 0:
         if gain_cents > 0:
             raise errors.InputError("bad_value", "gain_cents given without cleaning cost")

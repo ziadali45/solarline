@@ -120,8 +120,7 @@ def credit_balance_wh(allocated_wh: int, usage_wh: int) -> int:
     Positive is credit carried into the next period; negative is usage the allocation did not
     cover. Keeping both signs in one figure lets a ledger roll the balance forward unchanged.
     """
-    validation.require_non_negative("allocated_wh", allocated_wh)
-    validation.require_non_negative("usage_wh", usage_wh)
+    validation.require_non_negative_fields(allocated_wh=allocated_wh, usage_wh=usage_wh)
     return allocated_wh - usage_wh
 
 

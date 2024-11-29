@@ -159,3 +159,25 @@ def require_range(field: str, value: int, minimum: int, maximum: int) -> int:
             f"{field} must be between {minimum} and {maximum}",
         )
     return value
+
+
+def require_non_negative_fields(**fields: int) -> None:
+    """Refuse the first negative field, in caller-stated order.
+
+    Keyword names are the field names, so the typed error code
+    and message match the single-field guard exactly.
+    """
+    for field, value in fields.items():
+        require_non_negative(field, value)
+
+
+def require_positive_fields(**fields: int) -> None:
+    """Refuse the first non-positive field, in caller-stated order."""
+    for field, value in fields.items():
+        require_positive(field, value)
+
+
+def require_bp_fields(**fields: int) -> None:
+    """Refuse the first basis-point field outside the full band."""
+    for field, value in fields.items():
+        require_bp(field, value)

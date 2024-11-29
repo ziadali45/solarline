@@ -141,8 +141,15 @@ class Store:
         offset: int = 0,
     ) -> list[Row]:
         check_identifier(table)
-        sql = f"SELECT * FROM {table} WHERE (? IS NULL OR state = ?) ORDER BY id LIMIT ? OFFSET ?"
-        return self.query(sql, (state, state, limit, offset))
+        if state is None:
+            return self.query(
+                f"SELECT * FROM {table} ORDER BY id LIMIT ? OFFSET ?",
+                (limit, offset),
+            )
+        return self.query(
+            f"SELECT * FROM {table} WHERE state = ? ORDER BY id LIMIT ? OFFSET ?",
+            (state, limit, offset),
+        )
 
     def count_rows(self, table: str, state: str | None = None) -> int:
         check_identifier(table)
