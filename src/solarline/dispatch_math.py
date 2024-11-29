@@ -129,8 +129,7 @@ def solar_fraction_bp(solar_used_wh: int, total_load_wh: int) -> int | None:
 
 def autonomy_hours_x10(usable_wh: int, load_w: int) -> int | None:
     """Hours of cover in tenths; unknown against a zero load."""
-    validation.require_non_negative("usable_wh", usable_wh)
-    validation.require_non_negative("load_w", load_w)
+    validation.require_non_negative_fields(usable_wh=usable_wh, load_w=load_w)
     if load_w == 0:
         return None
     return usable_wh * 10 // load_w
@@ -141,8 +140,7 @@ def autonomy_with_degradation_hours_x10(
 ) -> int | None:
     """Outage cover from an aged battery keeping its reserve intact."""
     validation.require_positive("capacity_wh", capacity_wh)
-    validation.require_bp("degradation_bp", degradation_bp)
-    validation.require_bp("reserve_bp", reserve_bp)
+    validation.require_bp_fields(degradation_bp=degradation_bp, reserve_bp=reserve_bp)
     validation.require_non_negative("load_w", load_w)
     degraded_capacity = capacity_wh * (10000 - degradation_bp) // 10000
     usable = (

@@ -191,6 +191,9 @@ class Engine:
             self._check_unique(entity, values, exclude_id=record_id)
             values["updated_at"] = audit.now_iso()
             self.store.update_row(entity.table, record_id, values)
+            merged = self.store.fetch_required(entity.table, record_id)
+            for hook in self.catalog.hooks_for(entity.name):
+                hook(self.store, entity, merged, actor)
             changed = {k: v for k, v in values.items() if k != "updated_at"}
             audit.record(self.store, actor, entity.name, record_id, "update", changed)
         return self.show(entity_name, record_id, actor)
