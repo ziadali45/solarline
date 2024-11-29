@@ -115,8 +115,7 @@ def rear_irradiance_w_per_m2(
     model needs because rear light also heats the module.
     """
     validation.require_non_negative("front_irradiance_w_per_m2", front_irradiance_w_per_m2)
-    validation.require_bp("albedo_bp", albedo_bp)
-    validation.require_bp("view_factor_bp", view_factor_bp)
+    validation.require_bp_fields(albedo_bp=albedo_bp, view_factor_bp=view_factor_bp)
     reflected = front_irradiance_w_per_m2 * albedo_bp * view_factor_bp
     return reflected // 100_000_000
 
@@ -197,6 +196,5 @@ def albedo_after_soiling_bp(albedo_bp: int, soiling_loss_bp: int) -> int:
     why a design albedo is quoted for the maintained surface,
     and why re-gravelling appears in operating budgets.
     """
-    validation.require_bp("albedo_bp", albedo_bp)
-    validation.require_bp("soiling_loss_bp", soiling_loss_bp)
+    validation.require_bp_fields(albedo_bp=albedo_bp, soiling_loss_bp=soiling_loss_bp)
     return albedo_bp * (10_000 - soiling_loss_bp) // 10_000

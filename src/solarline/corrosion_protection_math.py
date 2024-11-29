@@ -60,8 +60,7 @@ def galvanising_thickness_um(mass_per_m2: int) -> int:
 
 def coating_mass_grams(area_m2: int, mass_per_m2: int) -> int:
     """Whole-structure coating mass from its areal weight."""
-    validation.require_non_negative("area_m2", area_m2)
-    validation.require_non_negative("mass_per_m2", mass_per_m2)
+    validation.require_non_negative_fields(area_m2=area_m2, mass_per_m2=mass_per_m2)
     return area_m2 * mass_per_m2
 
 
@@ -74,8 +73,7 @@ def cathodic_current_milliamps(area_m2: int, density_ma_per_m2: int) -> int:
 
 def anode_mass_grams(current_ma: int, years: int, capacity_ah_per_kg: int) -> int:
     """Sacrificial anode mass for a current drawn over a design life."""
-    validation.require_non_negative("current_ma", current_ma)
-    validation.require_non_negative("years", years)
+    validation.require_non_negative_fields(current_ma=current_ma, years=years)
     validation.require_positive("capacity_ah_per_kg", capacity_ah_per_kg)
     return current_ma * 8_760 * years // capacity_ah_per_kg
 
@@ -104,8 +102,7 @@ def corrosion_allowance_um(rate_nm_per_year: int, design_years: int) -> int:
 
 def section_loss_bp(loss_um: int, original_um: int) -> int | None:
     """Share of a section corroded away; unknown with no original size."""
-    validation.require_non_negative("loss_um", loss_um)
-    validation.require_non_negative("original_um", original_um)
+    validation.require_non_negative_fields(loss_um=loss_um, original_um=original_um)
     if original_um == 0:
         return None
     return loss_um * validation.FULL_BP // original_um
@@ -113,8 +110,7 @@ def section_loss_bp(loss_um: int, original_um: int) -> int | None:
 
 def remaining_section_bp(loss_um: int, original_um: int) -> int | None:
     """Signed section share left; negative once loss exceeds the member."""
-    validation.require_non_negative("loss_um", loss_um)
-    validation.require_non_negative("original_um", original_um)
+    validation.require_non_negative_fields(loss_um=loss_um, original_um=original_um)
     if original_um == 0:
         return None
     left = original_um - loss_um
@@ -125,8 +121,7 @@ def remaining_section_bp(loss_um: int, original_um: int) -> int | None:
 
 def coating_cost_cents(area_m2: int, cents_per_m2: int) -> int:
     """Coating supply-and-apply cost over a structure's area."""
-    validation.require_non_negative("area_m2", area_m2)
-    validation.require_non_negative("cents_per_m2", cents_per_m2)
+    validation.require_non_negative_fields(area_m2=area_m2, cents_per_m2=cents_per_m2)
     return area_m2 * cents_per_m2
 
 

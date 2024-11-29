@@ -34,15 +34,13 @@ __all__ = [
 
 def billed_demand_w(peak_w: int, minimum_w: int) -> int:
     """Demand actually billed: the peak, or the contracted floor."""
-    validation.require_non_negative("peak_w", peak_w)
-    validation.require_non_negative("minimum_w", minimum_w)
+    validation.require_non_negative_fields(peak_w=peak_w, minimum_w=minimum_w)
     return max(peak_w, minimum_w)
 
 
 def monthly_demand_charge_cents(billed_w: int, rate_cents: int) -> int:
     """Monthly demand charge on billed demand at the tariff rate."""
-    validation.require_non_negative("billed_w", billed_w)
-    validation.require_non_negative("rate_cents", rate_cents)
+    validation.require_non_negative_fields(billed_w=billed_w, rate_cents=rate_cents)
     return billed_w * rate_cents // 1_000
 
 
@@ -114,8 +112,7 @@ def shaving_savings_cents(peak_before_w: int, peak_after_w: int, rate_cents: int
 
 def battery_shaving_energy_wh(shaved_w: int, minutes: int) -> int:
     """Battery energy to hold a shave for its duration, rounded up."""
-    validation.require_non_negative("shaved_w", shaved_w)
-    validation.require_non_negative("minutes", minutes)
+    validation.require_non_negative_fields(shaved_w=shaved_w, minutes=minutes)
     return validation.ceil_div(shaved_w * minutes, 60)
 
 
@@ -143,8 +140,7 @@ def demand_share_of_bill_bp(charge_cents: int, bill_cents: int) -> int | None:
 
 def cost_per_peak_kw_cents(charge_cents: int, peak_w: int) -> int | None:
     """Demand cost carried by each peak kilowatt; unknown unmetered."""
-    validation.require_non_negative("charge_cents", charge_cents)
-    validation.require_non_negative("peak_w", peak_w)
+    validation.require_non_negative_fields(charge_cents=charge_cents, peak_w=peak_w)
     if peak_w == 0:
         return None
     return charge_cents * 1_000 // peak_w

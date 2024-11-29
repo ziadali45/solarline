@@ -48,8 +48,7 @@ def guaranteed_availability_shortfall_bp(guaranteed_bp: int, actual_bp: int) -> 
     Positive is a shortfall the guarantor answers for; negative
     is headroom above the guarantee, kept for bonus arithmetic.
     """
-    validation.require_bp("guaranteed_bp", guaranteed_bp)
-    validation.require_bp("actual_bp", actual_bp)
+    validation.require_bp_fields(guaranteed_bp=guaranteed_bp, actual_bp=actual_bp)
     return guaranteed_bp - actual_bp
 
 
@@ -98,8 +97,7 @@ def availability_bonus_cents(
     is the contract's, applied openly rather than by clamping
     the availability figure itself.
     """
-    validation.require_bp("actual_bp", actual_bp)
-    validation.require_bp("guaranteed_bp", guaranteed_bp)
+    validation.require_bp_fields(actual_bp=actual_bp, guaranteed_bp=guaranteed_bp)
     validation.require_positive("bonus_per_bp_cents", bonus_per_bp_cents)
     validation.require_non_negative("max_bonus_cents", max_bonus_cents)
     excess_bp = actual_bp - guaranteed_bp
@@ -214,8 +212,7 @@ def termination_threshold_distance_bp(actual_bp: int, termination_bp: int) -> in
     Positive is the margin still held; negative means actual
     availability is already below the termination threshold.
     """
-    validation.require_bp("actual_bp", actual_bp)
-    validation.require_bp("termination_bp", termination_bp)
+    validation.require_bp_fields(actual_bp=actual_bp, termination_bp=termination_bp)
     return actual_bp - termination_bp
 
 
@@ -225,8 +222,7 @@ def availability_trend_bp(current_bp: int, prior_bp: int, periods: int) -> int:
     The change between two measurements spread over the periods
     between them; a steepening decline keeps its negative sign.
     """
-    validation.require_bp("current_bp", current_bp)
-    validation.require_bp("prior_bp", prior_bp)
+    validation.require_bp_fields(current_bp=current_bp, prior_bp=prior_bp)
     validation.require_positive("periods", periods)
     trend = (current_bp - prior_bp) // periods
     return validation.require_range("trend_bp", trend, -_MAX_TREND_BP, _MAX_TREND_BP)

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.6.0
+
+- Arithmetic depth across cell technologies, concentrator and
+  tower systems, drone and robotic operations, grid services,
+  metering and tariff flexibility, finance, land and carbon,
+  design geometry, electrical protection, imaging surveys and
+  battery health, each with exact-value and refusal tests.
+- Batch field guards in validation, adopted across arithmetic
+  modules so same-kind guards state their fields once.
+- Calculator registry: every arithmetic module is reachable
+  through `calc list`, `calc describe` and `calc run` with
+  whole-number boundary parsing and read authorisation.
+- Cross-record invariants now bind updates as well as creates,
+  inside the write transaction with rollback on refusal.
+
 ## 0.5.0
 
 - Community energy (communities, members, allocation periods,
