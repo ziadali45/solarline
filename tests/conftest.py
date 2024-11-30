@@ -764,6 +764,36 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "valid_from": "2027-01-01",
         "valid_until": "2027-12-31",
     },
+    "land_lease": {
+        "site_id": "site1",
+        "landlord": "Hartley Estates",
+        "parcel_ref": "HE-114",
+        "annual_rent_cents": "12000.00",
+        "indexation_bp": "250",
+        "starts_on": "2027-01-01",
+        "ends_on": "2052-01-01",
+        "break_on": "2042-01-01",
+    },
+    "easement": {
+        "site_id": "site1",
+        "beneficiary": "GridCo",
+        "kind": "cable",
+        "width_mm": "3000",
+        "granted_on": "2027-02-01",
+    },
+    "rent_review": {
+        "lease_id": "lease1",
+        "review_on": "2032-01-01",
+        "current_rent_cents": "12000.00",
+        "proposed_rent_cents": "13200.00",
+    },
+    "reinstatement_bond": {
+        "site_id": "site1",
+        "provider": "Surety Mutual",
+        "amount_cents": "250000.00",
+        "issued_on": "2027-01-15",
+        "expires_on": "2052-06-01",
+    },
 }
 
 
@@ -850,6 +880,10 @@ _SEED_IDS = {
     "charging_session": "sess1",
     "roaming_partner": "roam1",
     "charging_tariff": "ctariff1",
+    "land_lease": "lease1",
+    "easement": "ease1",
+    "rent_review": "review1",
+    "reinstatement_bond": "bond1",
 }
 
 
