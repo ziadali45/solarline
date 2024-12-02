@@ -19,6 +19,7 @@ from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
 from solarline.reports_fieldops import fieldops_book
+from solarline.reports_land import bond_book, easement_book, land_book
 from solarline.reports_ops import (
     ageing_book,
     alert_book,
@@ -289,6 +290,27 @@ def diary(store: store.Store, as_of: str) -> Book:
             "FROM lead WHERE state IN ('new', 'nurture', 'qualified') "
             "AND next_action_on <= ?",
         ),
+        (
+            "land_lease",
+            "SELECT id, parcel_ref AS label, ends_on AS due_on FROM land_lease "
+            "WHERE state IN ('active', 'break_served') AND ends_on <= ?",
+        ),
+        (
+            "rent_review",
+            "SELECT id, lease_id AS label, review_on AS due_on FROM rent_review "
+            "WHERE state IN ('scheduled', 'proposed', 'agreed') AND review_on <= ?",
+        ),
+        (
+            "reinstatement_bond",
+            "SELECT id, provider AS label, expires_on AS due_on FROM reinstatement_bond "
+            "WHERE state = 'active' AND expires_on <= ?",
+        ),
+        (
+            "easement",
+            "SELECT id, beneficiary AS label, expires_on AS due_on FROM easement "
+            "WHERE state IN ('granted', 'registered') "
+            "AND expires_on IS NOT NULL AND expires_on <= ?",
+        ),
     ]
     items: list[dict[str, Any]] = []
     for entity, sql in sources:
@@ -377,6 +399,9 @@ _BOOKS: dict[str, Any] = {
     "allocations": lambda store, catalog, as_of, config: allocation_book(store, as_of),
     "charging": lambda store, catalog, as_of, config: charging_book(store, as_of),
     "roaming": lambda store, catalog, as_of, config: roaming_book(store, as_of),
+    "land": lambda store, catalog, as_of, config: land_book(store, as_of),
+    "easements": lambda store, catalog, as_of, config: easement_book(store, as_of),
+    "bonds": lambda store, catalog, as_of, config: bond_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)

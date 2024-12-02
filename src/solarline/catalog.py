@@ -35,6 +35,7 @@ from solarline import (
     invariants,
     invariants_round4,
     invariants_round5,
+    invariants_round7,
 )
 
 AREAS = (
@@ -78,4 +79,5 @@ def build_catalog() -> engine.Catalog:
     invariants.register(catalog)
     invariants_round4.register(catalog)
     invariants_round5.register(catalog)
+    invariants_round7.register(catalog)
     return catalog
