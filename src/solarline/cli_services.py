@@ -14,6 +14,7 @@ from solarline import (
     services_design,
     services_dispatch,
     services_fieldops,
+    services_land,
     services_portal,
     services_procurement,
     services_returns,
@@ -201,6 +202,26 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
             "trigger",
         ),
     ),
+    "activate-lease": (services_land.activate_lease, ("lease_id",)),
+    "serve-break": (
+        services_land.serve_break,
+        (
+            "lease_id",
+            "served_on",
+        ),
+    ),
+    "propose-rent-review": (services_land.propose_rent_review, ("review_id",)),
+    "agree-rent-review": (
+        services_land.agree_rent_review,
+        (
+            "review_id",
+            "agreed_rent_cents",
+        ),
+    ),
+    "apply-rent-review": (services_land.apply_rent_review, ("review_id",)),
+    "register-easement": (services_land.register_easement, ("easement_id",)),
+    "activate-bond": (services_land.activate_bond, ("bond_id",)),
+    "release-bond": (services_land.release_bond, ("bond_id",)),
 }
 
 
@@ -361,6 +382,14 @@ _PARSER_SPECS: dict[
         {},
         (),
     ),
+    "activate-lease": ("activate a draft land lease", ("lease_id",), (), {}, ()),
+    "serve-break": ("serve a lease break notice", ("lease_id",), (), {}, ()),
+    "propose-rent-review": ("propose a scheduled rent review", ("review_id",), (), {}, ()),
+    "agree-rent-review": ("record the agreed rent", ("review_id",), ("agreed_rent_cents",), {}, ()),
+    "apply-rent-review": ("apply an agreed rent review", ("review_id",), (), {}, ()),
+    "register-easement": ("register a granted easement", ("easement_id",), (), {}, ()),
+    "activate-bond": ("activate a reinstatement bond", ("bond_id",), (), {}, ()),
+    "release-bond": ("release a reinstatement bond", ("bond_id",), (), {}, ()),
 }
 
 
