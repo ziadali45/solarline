@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds.
 
 ## allocation_period
 
@@ -335,6 +335,21 @@ States: filed, superseded, archived.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## easement
+
+States: proposed, granted, registered, lapsed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| beneficiary | text | yes |
+| kind | enum:access/cable/drainage/oversail | yes |
+| width_mm | int | yes |
+| granted_on | date | yes |
+| expires_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## energy_community
 
 States: forming, active, suspended, dissolved.
@@ -493,6 +508,23 @@ States: draft, issued, part_paid, paid, overdue, void.
 | due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## land_lease
+
+States: draft, active, break_served, expired, terminated.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| landlord | text | yes |
+| parcel_ref | text | yes |
+| annual_rent_cents | cents | yes |
+| indexation_bp | bp | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
+| break_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## lead
 
@@ -838,6 +870,34 @@ States: included, optional, excluded, cancelled.
 | line_total_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## reinstatement_bond
+
+States: arranged, active, called, released, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| provider | text | yes |
+| amount_cents | cents | yes |
+| issued_on | date | yes |
+| expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## rent_review
+
+States: scheduled, proposed, agreed, applied, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| lease_id | ref:land_lease | yes |
+| review_on | date | yes |
+| current_rent_cents | cents | yes |
+| proposed_rent_cents | cents | yes |
+| agreed_rent_cents | cents | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## rma
 
