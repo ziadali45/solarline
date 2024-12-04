@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Land rights (leases, easements, rent reviews, reinstatement
+  bonds) with break-notice timing, one-transaction rent review
+  application, bond release gated on lease end, land/easement/bond
+  books, reconciliation checks and diary deadlines.
+
 ## 0.6.0
 
 - Arithmetic depth across cell technologies, concentrator and

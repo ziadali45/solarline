@@ -450,3 +450,26 @@ Every arithmetic module is reachable through the calculator
 registry: describe states the exact integer parameters, run
 parses whole numbers at the boundary and refuses unknown
 modules, functions, arities and fractional inputs.
+
+## 35. Land leases and reinstatement bonds
+
+```bash
+solarline --db $DB --actor boss land_lease create lease1 --site-id site1 --landlord "Hartley Estates" --parcel-ref HE-114 --annual-rent-cents 12000.00 --indexation-bp 250 --starts-on 2027-01-01 --ends-on 2052-01-01 --break-on 2042-01-01
+solarline --db $DB --actor boss activate-lease lease1
+solarline --db $DB --actor boss easement create ease1 --site-id site1 --beneficiary GridCo --kind cable --width-mm 3000 --granted-on 2027-02-01
+solarline --db $DB --actor boss easement transition ease1 --to granted
+solarline --db $DB --actor boss register-easement ease1
+solarline --db $DB --actor boss reinstatement_bond create bond1 --site-id site1 --provider "Surety Mutual" --amount-cents 250000.00 --issued-on 2027-01-15 --expires-on 2052-06-01
+solarline --db $DB --actor boss activate-bond bond1
+solarline --db $DB --actor boss rent_review create review1 --lease-id lease1 --review-on 2032-01-01 --current-rent-cents 12000.00 --proposed-rent-cents 13200.00
+solarline --db $DB --actor boss propose-rent-review review1
+solarline --db $DB --actor boss agree-rent-review review1 --agreed-rent-cents 1290000
+solarline --db $DB --actor boss apply-rent-review review1
+solarline --db $DB --actor boss report land --as-of 2032-02-01
+solarline --db $DB --actor boss report bonds --as-of 2032-02-01
+```
+
+A lease activates only with a positive rent over a sound period, a
+rent review moves the lease rent in the same transaction that
+applies it, and the reinstatement bond cannot be released while a
+live lease remains on the site it protects.
