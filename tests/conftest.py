@@ -794,6 +794,37 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "issued_on": "2027-01-15",
         "expires_on": "2052-06-01",
     },
+    "insurance_policy": {
+        "site_id": "site1",
+        "insurer": "Helios Mutual",
+        "policy_number": "HM-2027-114",
+        "cover_kind": "property",
+        "sum_insured_cents": "5000000.00",
+        "deductible_cents": "25000.00",
+        "premium_cents": "42000.00",
+        "starts_on": "2027-01-01",
+        "ends_on": "2028-01-01",
+    },
+    "policy_endorsement": {
+        "policy_id": "pol1",
+        "kind": "limit_change",
+        "effective_on": "2027-07-01",
+        "premium_delta_cents": "1500.00",
+        "new_sum_insured_cents": "5500000.00",
+        "summary": "Battery extension added",
+    },
+    "claim_notice": {
+        "policy_id": "pol1",
+        "incident_on": "2027-03-14",
+        "notified_on": "2027-03-16",
+        "reserve_cents": "180000.00",
+        "description": "Storm damage to tracker row",
+    },
+    "claim_payment": {
+        "claim_id": "claim1",
+        "kind": "interim",
+        "amount_cents": "60000.00",
+    },
 }
 
 
@@ -884,6 +915,10 @@ _SEED_IDS = {
     "easement": "ease1",
     "rent_review": "review1",
     "reinstatement_bond": "bond1",
+    "insurance_policy": "pol1",
+    "policy_endorsement": "end1",
+    "claim_notice": "claim1",
+    "claim_payment": "cpay1",
 }
 
 
