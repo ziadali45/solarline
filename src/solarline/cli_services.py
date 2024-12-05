@@ -14,6 +14,7 @@ from solarline import (
     services_design,
     services_dispatch,
     services_fieldops,
+    services_insurance,
     services_land,
     services_portal,
     services_procurement,
@@ -222,6 +223,23 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "register-easement": (services_land.register_easement, ("easement_id",)),
     "activate-bond": (services_land.activate_bond, ("bond_id",)),
     "release-bond": (services_land.release_bond, ("bond_id",)),
+    "activate-policy": (services_insurance.activate_policy, ("policy_id",)),
+    "apply-endorsement": (services_insurance.apply_endorsement, ("endorsement_id",)),
+    "acknowledge-claim": (
+        services_insurance.acknowledge_claim,
+        (
+            "claim_id",
+            "acknowledged_on",
+        ),
+    ),
+    "pay-claim": (
+        services_insurance.pay_claim,
+        (
+            "payment_id",
+            "paid_on",
+        ),
+    ),
+    "reverse-payment": (services_insurance.reverse_payment, ("payment_id",)),
 }
 
 
@@ -390,6 +408,11 @@ _PARSER_SPECS: dict[
     "register-easement": ("register a granted easement", ("easement_id",), (), {}, ()),
     "activate-bond": ("activate a reinstatement bond", ("bond_id",), (), {}, ()),
     "release-bond": ("release a reinstatement bond", ("bond_id",), (), {}, ()),
+    "activate-policy": ("activate a draft insurance policy", ("policy_id",), (), {}, ()),
+    "apply-endorsement": ("apply an agreed policy endorsement", ("endorsement_id",), (), {}, ()),
+    "acknowledge-claim": ("acknowledge a notified claim", ("claim_id",), (), {}, ()),
+    "pay-claim": ("pay an approved claim payment", ("payment_id",), (), {}, ()),
+    "reverse-payment": ("reverse a paid claim payment", ("payment_id",), (), {}, ()),
 }
 
 
