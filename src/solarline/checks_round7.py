@@ -65,4 +65,53 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         FROM easement WHERE state = 'registered' AND width_mm <= 0
         """,
     ),
+    Check(
+        "policy_period_inverted",
+        "Insurance policies end after they start",
+        """
+        SELECT id AS record_id, starts_on AS expected, ends_on AS actual
+        FROM insurance_policy WHERE ends_on <= starts_on
+        """,
+    ),
+    Check(
+        "active_policy_without_cover",
+        "Active policies state a positive sum insured",
+        """
+        SELECT id AS record_id, 1 AS expected, sum_insured_cents AS actual
+        FROM insurance_policy
+        WHERE state = 'active' AND sum_insured_cents <= 0
+        """,
+    ),
+    Check(
+        "claim_incident_outside_policy",
+        "Claim incidents fall inside the policy period",
+        """
+        SELECT c.id AS record_id, p.starts_on AS expected,
+               c.incident_on AS actual
+        FROM claim_notice c JOIN insurance_policy p ON p.id = c.policy_id
+        WHERE c.incident_on < p.starts_on OR c.incident_on >= p.ends_on
+        """,
+    ),
+    Check(
+        "claim_payments_exceed_cover",
+        "Paid claim amounts fit the sum insured",
+        """
+        SELECT c.id AS record_id, p.sum_insured_cents AS expected,
+               SUM(pay.amount_cents) AS actual
+        FROM claim_notice c
+        JOIN insurance_policy p ON p.id = c.policy_id
+        JOIN claim_payment pay ON pay.claim_id = c.id
+        WHERE pay.state = 'paid' AND pay.kind != 'recovery'
+        GROUP BY c.id
+        HAVING SUM(pay.amount_cents) > p.sum_insured_cents
+        """,
+    ),
+    Check(
+        "paid_claim_payment_without_day",
+        "Paid claim payments record the payment day",
+        """
+        SELECT id AS record_id, 'paid_on' AS expected, 'missing' AS actual
+        FROM claim_payment WHERE state = 'paid' AND paid_on IS NULL
+        """,
+    ),
 )

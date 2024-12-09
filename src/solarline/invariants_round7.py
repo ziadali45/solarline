@@ -55,7 +55,55 @@ def _easement_kind_once_per_beneficiary(
         )
 
 
+def _policy_number_once_per_insurer(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM insurance_policy WHERE insurer = ? AND policy_number = ? "
+        "AND state IN ('draft', 'active') AND id != ? LIMIT 1",
+        (row["insurer"], row["policy_number"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_policy_number",
+            f"insurer already holds live policy {clash['id']} with this number",
+        )
+
+
+def _claim_incident_inside_policy(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    policy = store.fetch("insurance_policy", str(row["policy_id"]))
+    if policy is None:
+        return
+    if not (str(policy["starts_on"]) <= str(row["incident_on"]) < str(policy["ends_on"])):
+        raise errors.RefusalError(
+            "claim_outside_policy_period",
+            "claim incident falls outside the policy period",
+        )
+    if str(row["notified_on"]) < str(row["incident_on"]):
+        raise errors.RefusalError(
+            "claim_notified_before_incident", "claim was notified before the incident"
+        )
+
+
+def _endorsement_effective_inside_policy(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    policy = store.fetch("insurance_policy", str(row["policy_id"]))
+    if policy is None:
+        return
+    if not (str(policy["starts_on"]) <= str(row["effective_on"]) < str(policy["ends_on"])):
+        raise errors.RefusalError(
+            "endorsement_outside_policy",
+            "endorsement takes effect outside the policy period",
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
     catalog.on_create("easement", _easement_kind_once_per_beneficiary)
+    catalog.on_create("insurance_policy", _policy_number_once_per_insurer)
+    catalog.on_create("claim_notice", _claim_incident_inside_policy)
+    catalog.on_create("policy_endorsement", _endorsement_effective_inside_policy)
