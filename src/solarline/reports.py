@@ -19,6 +19,7 @@ from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
 from solarline.reports_fieldops import fieldops_book
+from solarline.reports_insurance import claims_book, insurance_book
 from solarline.reports_land import bond_book, easement_book, land_book
 from solarline.reports_ops import (
     ageing_book,
@@ -311,6 +312,16 @@ def diary(store: store.Store, as_of: str) -> Book:
             "WHERE state IN ('granted', 'registered') "
             "AND expires_on IS NOT NULL AND expires_on <= ?",
         ),
+        (
+            "insurance_policy",
+            "SELECT id, policy_number AS label, ends_on AS due_on FROM insurance_policy "
+            "WHERE state = 'active' AND ends_on <= ?",
+        ),
+        (
+            "claim_notice",
+            "SELECT id, policy_id AS label, notified_on AS due_on FROM claim_notice "
+            "WHERE state = 'notified' AND notified_on <= ?",
+        ),
     ]
     items: list[dict[str, Any]] = []
     for entity, sql in sources:
@@ -402,6 +413,8 @@ _BOOKS: dict[str, Any] = {
     "land": lambda store, catalog, as_of, config: land_book(store, as_of),
     "easements": lambda store, catalog, as_of, config: easement_book(store, as_of),
     "bonds": lambda store, catalog, as_of, config: bond_book(store, as_of),
+    "insurance": lambda store, catalog, as_of, config: insurance_book(store, as_of),
+    "claims": lambda store, catalog, as_of, config: claims_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
