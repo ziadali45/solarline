@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims.
 
 ## allocation_period
 
@@ -193,6 +193,33 @@ States: draft, issued, disputed, settled, withdrawn.
 | rationale | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## claim_notice
+
+States: notified, acknowledged, investigating, settled, rejected, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| policy_id | ref:insurance_policy | yes |
+| incident_on | date | yes |
+| notified_on | date | yes |
+| reserve_cents | cents | yes |
+| description | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## claim_payment
+
+States: approved, paid, reversed.
+
+| Field | Kind | Required |
+|---|---|---|
+| claim_id | ref:claim_notice | yes |
+| kind | enum:interim/final/recovery | yes |
+| amount_cents | cents | yes |
+| paid_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## cleaning_visit
 
@@ -474,6 +501,24 @@ States: installed, faulty, replaced, removed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## insurance_policy
+
+States: draft, active, lapsed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| insurer | text | yes |
+| policy_number | text | yes |
+| cover_kind | enum:property/liability/business_interruption/construction | yes |
+| sum_insured_cents | cents | yes |
+| deductible_cents | cents | yes |
+| premium_cents | cents | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## inverter_model
 
 States: listed, preferred, discontinued, cancelled.
@@ -726,6 +771,21 @@ States: draft, submitted, approved, rejected, expired, cancelled.
 | fee_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## policy_endorsement
+
+States: drafted, agreed, applied, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| policy_id | ref:insurance_policy | yes |
+| kind | enum:limit_change/deductible_change/extension/exclusion | yes |
+| effective_on | date | yes |
+| premium_delta_cents | cents | yes |
+| new_sum_insured_cents | cents | no |
+| summary | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## portal_access
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Insurance cover (policies, endorsements, claim notices, claim
+  payments) with incident-inside-period invariants, endorsement
+  limit and premium moves in one transaction, payments capped at
+  the sum insured, insurance/claims books and diary deadlines.
+
 - Land rights (leases, easements, rent reviews, reinstatement
   bonds) with break-notice timing, one-transaction rent review
   application, bond release gated on lease end, land/easement/bond
