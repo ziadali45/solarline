@@ -473,3 +473,25 @@ A lease activates only with a positive rent over a sound period, a
 rent review moves the lease rent in the same transaction that
 applies it, and the reinstatement bond cannot be released while a
 live lease remains on the site it protects.
+
+## 36. Insurance cover and claims
+
+```bash
+solarline --db $DB --actor boss insurance_policy create pol1 --site-id site1 --insurer "Helios Mutual" --policy-number HM-2027-114 --cover-kind property --sum-insured-cents 5000000.00 --deductible-cents 25000.00 --premium-cents 42000.00 --starts-on 2027-01-01 --ends-on 2028-01-01
+solarline --db $DB --actor boss activate-policy pol1
+solarline --db $DB --actor boss policy_endorsement create end1 --policy-id pol1 --kind limit_change --effective-on 2027-07-01 --premium-delta-cents 1500.00 --new-sum-insured-cents 5500000.00 --summary "Battery extension added"
+solarline --db $DB --actor boss policy_endorsement transition end1 --to agreed
+solarline --db $DB --actor boss apply-endorsement end1
+solarline --db $DB --actor boss claim_notice create claim1 --policy-id pol1 --incident-on 2027-03-14 --notified-on 2027-03-16 --reserve-cents 180000.00 --description "Storm damage to tracker row"
+solarline --db $DB --actor boss acknowledge-claim claim1 --acknowledged-on 2027-03-17
+solarline --db $DB --actor boss claim_notice transition claim1 --to investigating
+solarline --db $DB --actor boss claim_payment create cpay1 --claim-id claim1 --kind interim --amount-cents 60000.00
+solarline --db $DB --actor boss pay-claim cpay1 --paid-on 2027-04-01
+solarline --db $DB --actor boss report insurance --as-of 2027-06-01
+solarline --db $DB --actor boss report claims --as-of 2027-06-01
+```
+
+A claim incident must fall inside the policy period, an
+endorsement moves the limit and premium together, and claim
+payments never take the total paid past the sum insured. A final
+payment settles the claim in the same transaction.
