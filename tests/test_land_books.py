@@ -8,7 +8,7 @@ from solarline import checks, errors, reports, services_land
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, seed_cli
+from tests.conftest import RunCli, cli_site, seed_cli
 
 
 def _seed_land(engine: Engine) -> None:
@@ -80,26 +80,7 @@ def test_land_diary_lists_deadlines(seeded_engine: Engine, store: Store) -> None
 
 def test_land_cli_round_trip(run_cli: RunCli) -> None:
     seed_cli(run_cli)
-    code, out, err = run_cli(
-        "site",
-        "create",
-        "site1",
-        "--customer-id",
-        "acme",
-        "--address",
-        "1 Solar Way",
-        "--latitude-microdeg",
-        "30044000",
-        "--longitude-microdeg",
-        "31235700",
-        "--mounting",
-        "ground",
-        "--usable-area-m2",
-        "40000",
-        "--grid-region",
-        "north",
-    )
-    assert code == 0, err
+    cli_site(run_cli)
     code, out, err = run_cli(
         "land_lease",
         "create",

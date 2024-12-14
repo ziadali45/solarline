@@ -8,14 +8,12 @@ payment settles the claim in the same transaction.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_policy(engine: engine.Engine, policy_id: str, actor: str) -> store.Row:
     """Activate a draft policy with positive cover and a sound period."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         policy = engine.store.fetch_required("insurance_policy", policy_id)
         if policy["state"] != "draft":
             raise errors.RefusalError(
@@ -34,9 +32,7 @@ def activate_policy(engine: engine.Engine, policy_id: str, actor: str) -> store.
 
 def apply_endorsement(engine: engine.Engine, endorsement_id: str, actor: str) -> store.Row:
     """Apply an agreed endorsement to its live policy in one transaction."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         endorsement = engine.store.fetch_required("policy_endorsement", endorsement_id)
         if endorsement["state"] != "agreed":
             raise errors.RefusalError(
@@ -79,10 +75,8 @@ def acknowledge_claim(
     engine: engine.Engine, claim_id: str, acknowledged_on: str, actor: str
 ) -> store.Row:
     """Acknowledge a notified claim; late notice is stated, not hidden."""
-    actor = audit.require_actor(actor)
     day = validation.parse_date("acknowledged_on", acknowledged_on)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         claim = engine.store.fetch_required("claim_notice", claim_id)
         if claim["state"] != "notified":
             raise errors.RefusalError(
@@ -111,10 +105,8 @@ def pay_claim(engine: engine.Engine, payment_id: str, paid_on: str, actor: str) 
     investigating.  Recoveries are recorded against the claim but
     do not consume the limit.
     """
-    actor = audit.require_actor(actor)
     day = validation.parse_date("paid_on", paid_on)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         payment = engine.store.fetch_required("claim_payment", payment_id)
         if payment["state"] != "approved":
             raise errors.RefusalError(
@@ -145,9 +137,7 @@ def pay_claim(engine: engine.Engine, payment_id: str, paid_on: str, actor: str) 
 
 def reverse_payment(engine: engine.Engine, payment_id: str, actor: str) -> store.Row:
     """Reverse a paid claim payment, reopening a settled claim."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         payment = engine.store.fetch_required("claim_payment", payment_id)
         if payment["state"] != "paid":
             raise errors.RefusalError(

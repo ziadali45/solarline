@@ -10,14 +10,12 @@ on the site it protects.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_lease(engine: engine.Engine, lease_id: str, actor: str) -> store.Row:
     """Activate a draft lease with positive rent and a sound period."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         lease = engine.store.fetch_required("land_lease", lease_id)
         if lease["state"] != "draft":
             raise errors.RefusalError(
@@ -39,10 +37,8 @@ def activate_lease(engine: engine.Engine, lease_id: str, actor: str) -> store.Ro
 
 def serve_break(engine: engine.Engine, lease_id: str, served_on: str, actor: str) -> store.Row:
     """Serve the break notice on an active lease before its break day."""
-    actor = audit.require_actor(actor)
     day = validation.parse_date("served_on", served_on)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         lease = engine.store.fetch_required("land_lease", lease_id)
         if lease["state"] != "active":
             raise errors.RefusalError(
@@ -59,9 +55,7 @@ def serve_break(engine: engine.Engine, lease_id: str, served_on: str, actor: str
 
 def propose_rent_review(engine: engine.Engine, review_id: str, actor: str) -> store.Row:
     """Propose a scheduled review whose current rent matches the lease."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         review = engine.store.fetch_required("rent_review", review_id)
         if review["state"] != "scheduled":
             raise errors.RefusalError(
@@ -84,10 +78,8 @@ def agree_rent_review(
     engine: engine.Engine, review_id: str, agreed_rent_cents: int, actor: str
 ) -> store.Row:
     """Record the agreed rent on a proposed review."""
-    actor = audit.require_actor(actor)
     validation.require_positive("agreed_rent_cents", agreed_rent_cents)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         review = engine.store.fetch_required("rent_review", review_id)
         if review["state"] != "proposed":
             raise errors.RefusalError(
@@ -104,9 +96,7 @@ def agree_rent_review(
 
 def apply_rent_review(engine: engine.Engine, review_id: str, actor: str) -> store.Row:
     """Apply an agreed review, moving the lease rent in one transaction."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         review = engine.store.fetch_required("rent_review", review_id)
         if review["state"] != "agreed":
             raise errors.RefusalError(
@@ -125,9 +115,7 @@ def apply_rent_review(engine: engine.Engine, review_id: str, actor: str) -> stor
 
 def register_easement(engine: engine.Engine, easement_id: str, actor: str) -> store.Row:
     """Register a granted easement that states a real corridor width."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         easement = engine.store.fetch_required("easement", easement_id)
         if easement["state"] != "granted":
             raise errors.RefusalError(
@@ -140,9 +128,7 @@ def register_easement(engine: engine.Engine, easement_id: str, actor: str) -> st
 
 def activate_bond(engine: engine.Engine, bond_id: str, actor: str) -> store.Row:
     """Activate an arranged bond with a positive amount and sound period."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         bond = engine.store.fetch_required("reinstatement_bond", bond_id)
         if bond["state"] != "arranged":
             raise errors.RefusalError(
@@ -157,9 +143,7 @@ def activate_bond(engine: engine.Engine, bond_id: str, actor: str) -> store.Row:
 
 def release_bond(engine: engine.Engine, bond_id: str, actor: str) -> store.Row:
     """Release an active bond once no live lease remains on its site."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         bond = engine.store.fetch_required("reinstatement_bond", bond_id)
         if bond["state"] != "active":
             raise errors.RefusalError(
