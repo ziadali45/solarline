@@ -118,6 +118,30 @@ def cli_customer(run_cli: RunCli, email: str = "a@acme.example", credit: str = "
     assert code == 0, err
 
 
+def cli_site(run_cli: RunCli, site_id: str = "site1") -> None:
+    """Create the standard ground-mount site through the CLI."""
+    code, _, err = run_cli(
+        "site",
+        "create",
+        site_id,
+        "--customer-id",
+        "acme",
+        "--address",
+        "1 Solar Way",
+        "--latitude-microdeg",
+        "30044000",
+        "--longitude-microdeg",
+        "31235700",
+        "--mounting",
+        "ground",
+        "--usable-area-m2",
+        "40000",
+        "--grid-region",
+        "north",
+    )
+    assert code == 0, err
+
+
 def bootstrap_cli(run_cli: RunCli, credit: str = "50000.00") -> None:
     """Admin plus Acme customer: the base most CLI tests stand on."""
     cli_staff(run_cli, "boss", "Boss", "admin")
