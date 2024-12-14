@@ -6,7 +6,7 @@ from solarline import checks, reports, services_insurance
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, seed_cli
+from tests.conftest import RunCli, cli_site, seed_cli
 
 
 def _seed_insurance(engine: Engine) -> None:
@@ -57,26 +57,7 @@ def test_insurance_diary_lists_policy_expiry(seeded_engine: Engine, store: Store
 
 def test_insurance_cli_round_trip(run_cli: RunCli) -> None:
     seed_cli(run_cli)
-    code, _, err = run_cli(
-        "site",
-        "create",
-        "site1",
-        "--customer-id",
-        "acme",
-        "--address",
-        "1 Solar Way",
-        "--latitude-microdeg",
-        "30044000",
-        "--longitude-microdeg",
-        "31235700",
-        "--mounting",
-        "ground",
-        "--usable-area-m2",
-        "40000",
-        "--grid-region",
-        "north",
-    )
-    assert code == 0, err
+    cli_site(run_cli)
     code, _, err = run_cli(
         "insurance_policy",
         "create",
