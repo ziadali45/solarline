@@ -849,6 +849,35 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "kind": "interim",
         "amount_cents": "60000.00",
     },
+    "firmware_release": {
+        "device_kind": "inverter",
+        "version": "4.2.1",
+        "released_on": "2027-03-01",
+        "checksum": "9f2ac41bd807e6a5",
+        "critical": "true",
+    },
+    "patch_campaign": {
+        "release_id": "fw1",
+        "site_id": "site1",
+        "scheduled_on": "2027-03-10",
+        "window_minutes": "120",
+        "devices_total": "40",
+        "devices_patched": "0",
+    },
+    "access_review": {
+        "system": "portal",
+        "reviewer_id": "boss",
+        "due_on": "2027-04-01",
+        "accounts_reviewed": "0",
+        "accounts_revoked": "0",
+    },
+    "vendor_risk_assessment": {
+        "supplier_id": "sup1",
+        "assessed_on": "2027-02-01",
+        "score_bp": "8200",
+        "tier": "low",
+        "next_due_on": "2028-02-01",
+    },
 }
 
 
@@ -943,6 +972,10 @@ _SEED_IDS = {
     "policy_endorsement": "end1",
     "claim_notice": "claim1",
     "claim_payment": "cpay1",
+    "firmware_release": "fw1",
+    "patch_campaign": "patch1",
+    "access_review": "review-access1",
+    "vendor_risk_assessment": "risk1",
 }
 
 
