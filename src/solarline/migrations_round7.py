@@ -92,4 +92,42 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        32,
+        (
+            entity_table(
+                "firmware_release",
+                "device_kind TEXT NOT NULL,\n        "
+                "version TEXT NOT NULL,\n        "
+                "released_on TEXT NOT NULL,\n        "
+                "checksum TEXT NOT NULL,\n        "
+                "critical INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "patch_campaign",
+                "release_id TEXT NOT NULL REFERENCES firmware_release(id),\n        "
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "scheduled_on TEXT NOT NULL,\n        "
+                "window_minutes INTEGER NOT NULL,\n        "
+                "devices_total INTEGER NOT NULL,\n        "
+                "devices_patched INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "access_review",
+                "system TEXT NOT NULL,\n        "
+                "reviewer_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "accounts_reviewed INTEGER NOT NULL,\n        "
+                "accounts_revoked INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "vendor_risk_assessment",
+                "supplier_id TEXT NOT NULL REFERENCES supplier(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "score_bp INTEGER NOT NULL,\n        "
+                "tier TEXT NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
