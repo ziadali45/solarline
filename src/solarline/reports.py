@@ -15,6 +15,7 @@ from solarline.reports_assets import component_book, retirement_book, transfer_b
 from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
+from solarline.reports_cyber import firmware_book, security_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
@@ -322,6 +323,21 @@ def diary(store: store.Store, as_of: str) -> Book:
             "SELECT id, policy_id AS label, notified_on AS due_on FROM claim_notice "
             "WHERE state = 'notified' AND notified_on <= ?",
         ),
+        (
+            "patch_campaign",
+            "SELECT id, site_id AS label, scheduled_on AS due_on FROM patch_campaign "
+            "WHERE state = 'planned' AND scheduled_on <= ?",
+        ),
+        (
+            "access_review",
+            "SELECT id, system AS label, due_on FROM access_review "
+            "WHERE state IN ('scheduled', 'in_progress', 'overdue') AND due_on <= ?",
+        ),
+        (
+            "vendor_risk_assessment",
+            "SELECT id, supplier_id AS label, next_due_on AS due_on FROM vendor_risk_assessment "
+            "WHERE state = 'approved' AND next_due_on <= ?",
+        ),
     ]
     items: list[dict[str, Any]] = []
     for entity, sql in sources:
@@ -415,6 +431,8 @@ _BOOKS: dict[str, Any] = {
     "bonds": lambda store, catalog, as_of, config: bond_book(store, as_of),
     "insurance": lambda store, catalog, as_of, config: insurance_book(store, as_of),
     "claims": lambda store, catalog, as_of, config: claims_book(store, as_of),
+    "firmware": lambda store, catalog, as_of, config: firmware_book(store, as_of),
+    "security": lambda store, catalog, as_of, config: security_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
