@@ -100,6 +100,35 @@ def _endorsement_effective_inside_policy(
         )
 
 
+def _release_version_once_per_kind(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM firmware_release WHERE device_kind = ? AND version = ? "
+        "AND state != 'withdrawn' AND id != ? LIMIT 1",
+        (row["device_kind"], row["version"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_firmware_version",
+            f"version already recorded as release {clash['id']}",
+        )
+
+
+def _single_running_campaign_per_site(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM patch_campaign WHERE site_id = ? AND state = 'running' AND id != ? LIMIT 1",
+        (row["site_id"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "campaign_already_running",
+            f"site already has running patch campaign {clash['id']}",
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -107,3 +136,5 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("insurance_policy", _policy_number_once_per_insurer)
     catalog.on_create("claim_notice", _claim_incident_inside_policy)
     catalog.on_create("policy_endorsement", _endorsement_effective_inside_policy)
+    catalog.on_create("firmware_release", _release_version_once_per_kind)
+    catalog.on_transition("patch_campaign", "running", _single_running_campaign_per_site)
