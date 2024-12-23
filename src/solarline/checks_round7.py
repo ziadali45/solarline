@@ -114,4 +114,60 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         FROM claim_payment WHERE state = 'paid' AND paid_on IS NULL
         """,
     ),
+    Check(
+        "campaign_patched_exceeds_total",
+        "Patched devices fit the campaign scope",
+        """
+        SELECT id AS record_id, devices_total AS expected,
+               devices_patched AS actual
+        FROM patch_campaign WHERE devices_patched > devices_total
+        """,
+    ),
+    Check(
+        "completed_campaign_incomplete",
+        "Completed campaigns patched every device in scope",
+        """
+        SELECT id AS record_id, devices_total AS expected,
+               devices_patched AS actual
+        FROM patch_campaign
+        WHERE state = 'completed' AND devices_patched != devices_total
+        """,
+    ),
+    Check(
+        "access_review_revoked_exceeds_reviewed",
+        "Revoked accounts fit accounts reviewed",
+        """
+        SELECT id AS record_id, accounts_reviewed AS expected,
+               accounts_revoked AS actual
+        FROM access_review WHERE accounts_revoked > accounts_reviewed
+        """,
+    ),
+    Check(
+        "vendor_tier_score_mismatch",
+        "Approved vendor tiers agree with assessed scores",
+        """
+        SELECT id AS record_id,
+               CASE WHEN score_bp >= 8000 THEN 'low'
+                    WHEN score_bp >= 6000 THEN 'medium'
+                    WHEN score_bp >= 4000 THEN 'high'
+                    ELSE 'critical' END AS expected,
+               tier AS actual
+        FROM vendor_risk_assessment
+        WHERE state = 'approved' AND tier !=
+               CASE WHEN score_bp >= 8000 THEN 'low'
+                    WHEN score_bp >= 6000 THEN 'medium'
+                    WHEN score_bp >= 4000 THEN 'high'
+                    ELSE 'critical' END
+        """,
+    ),
+    Check(
+        "released_firmware_short_checksum",
+        "Released firmware states a verifiable checksum",
+        """
+        SELECT id AS record_id, 16 AS expected,
+               LENGTH(checksum) AS actual
+        FROM firmware_release
+        WHERE state = 'released' AND LENGTH(checksum) < 16
+        """,
+    ),
 )
