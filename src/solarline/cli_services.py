@@ -11,6 +11,7 @@ from solarline import (
     services_community,
     services_contracts,
     services_crm,
+    services_cyber,
     services_design,
     services_dispatch,
     services_fieldops,
@@ -240,6 +241,22 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ),
     ),
     "reverse-payment": (services_insurance.reverse_payment, ("payment_id",)),
+    "approve-release": (services_cyber.approve_release, ("release_id",)),
+    "publish-release": (services_cyber.publish_release, ("release_id",)),
+    "withdraw-release": (services_cyber.withdraw_release, ("release_id",)),
+    "start-campaign": (services_cyber.start_campaign, ("campaign_id",)),
+    "complete-campaign": (
+        services_cyber.complete_campaign,
+        (
+            "campaign_id",
+            "devices_patched",
+        ),
+    ),
+    "complete-access-review": (
+        services_cyber.complete_access_review,
+        ("review_id", "accounts_reviewed", "accounts_revoked"),
+    ),
+    "approve-vendor-risk": (services_cyber.approve_vendor_risk, ("assessment_id",)),
 }
 
 
@@ -413,6 +430,28 @@ _PARSER_SPECS: dict[
     "acknowledge-claim": ("acknowledge a notified claim", ("claim_id",), (), {}, ()),
     "pay-claim": ("pay an approved claim payment", ("payment_id",), (), {}, ()),
     "reverse-payment": ("reverse a paid claim payment", ("payment_id",), (), {}, ()),
+    "approve-release": ("approve a draft firmware release", ("release_id",), (), {}, ()),
+    "publish-release": ("publish an approved firmware release", ("release_id",), (), {}, ()),
+    "withdraw-release": ("withdraw a firmware release", ("release_id",), (), {}, ()),
+    "start-campaign": ("start a planned patch campaign", ("campaign_id",), (), {}, ()),
+    "complete-campaign": (
+        "complete a patch campaign",
+        ("campaign_id",),
+        ("devices_patched",),
+        {},
+        (),
+    ),
+    "complete-access-review": (
+        "complete an access review",
+        ("review_id",),
+        (
+            "accounts_reviewed",
+            "accounts_revoked",
+        ),
+        {},
+        (),
+    ),
+    "approve-vendor-risk": ("approve a vendor risk assessment", ("assessment_id",), (), {}, ()),
 }
 
 
