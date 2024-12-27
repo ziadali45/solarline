@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Cyber operations (firmware releases, patch campaigns, access
+  reviews, vendor risk assessments) with checksum-gated approval,
+  exact patched-device completion, tier-matches-score approval,
+  firmware/security books, checks and diary deadlines.
+
 - Insurance cover (policies, endorsements, claim notices, claim
   payments) with incident-inside-period invariants, endorsement
   limit and premium moves in one transaction, payments capped at

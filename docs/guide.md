@@ -495,3 +495,23 @@ A claim incident must fall inside the policy period, an
 endorsement moves the limit and premium together, and claim
 payments never take the total paid past the sum insured. A final
 payment settles the claim in the same transaction.
+
+## 37. Firmware patching and access reviews
+
+```bash
+solarline --db $DB --actor boss firmware_release create fw1 --device-kind inverter --version 4.2.1 --released-on 2027-03-01 --checksum 9f2ac41bd807e6a5 --critical true
+solarline --db $DB --actor boss approve-release fw1
+solarline --db $DB --actor boss publish-release fw1
+solarline --db $DB --actor boss patch_campaign create patch1 --release-id fw1 --site-id site1 --scheduled-on 2027-03-10 --window-minutes 120 --devices-total 40 --devices-patched 0
+solarline --db $DB --actor boss start-campaign patch1
+solarline --db $DB --actor boss complete-campaign patch1 --devices-patched 40
+solarline --db $DB --actor boss access_review create review-access1 --system portal --reviewer-id boss --due-on 2027-04-01 --accounts-reviewed 0 --accounts-revoked 0
+solarline --db $DB --actor boss access_review transition review-access1 --to in_progress
+solarline --db $DB --actor boss complete-access-review review-access1 --accounts-reviewed 120 --accounts-revoked 7
+solarline --db $DB --actor boss report firmware --as-of 2027-06-01
+solarline --db $DB --actor boss report security --as-of 2027-06-01
+```
+
+A campaign runs only against a released build, completion means
+every device in scope was patched, and a vendor risk tier must
+agree with the assessed score before it can be approved.
