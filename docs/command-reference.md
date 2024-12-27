@@ -8,7 +8,21 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security.
+
+## access_review
+
+States: scheduled, in_progress, completed, overdue.
+
+| Field | Kind | Required |
+|---|---|---|
+| system | text | yes |
+| reviewer_id | ref:staff | yes |
+| due_on | date | yes |
+| accounts_reviewed | int | yes |
+| accounts_revoked | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## allocation_period
 
@@ -409,6 +423,20 @@ States: open, triaged, in_progress, resolved, closed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## firmware_release
+
+States: draft, approved, released, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| device_kind | enum:inverter/battery/charger/meter | yes |
+| version | text | yes |
+| released_on | date | yes |
+| checksum | text | yes |
+| critical | bool | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## goods_receipt
 
 States: recorded, verified, disputed, cancelled.
@@ -724,6 +752,21 @@ States: listed, preferred, discontinued, cancelled.
 | isc_ma | int | yes |
 | unit_price_cents | cents | yes |
 | warranty_years | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## patch_campaign
+
+States: planned, running, completed, failed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| release_id | ref:firmware_release | yes |
+| site_id | ref:site | yes |
+| scheduled_on | date | yes |
+| window_minutes | int | yes |
+| devices_total | int | yes |
+| devices_patched | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -1294,6 +1337,20 @@ States: draft, issued, action_open, closed, cancelled.
 | shading_loss_bp | int | yes |
 | action | enum:none/monitor/trim/remove | yes |
 | next_survey_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## vendor_risk_assessment
+
+States: draft, approved, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| supplier_id | ref:supplier | yes |
+| assessed_on | date | yes |
+| score_bp | bp | yes |
+| tier | enum:low/medium/high/critical | yes |
+| next_due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
