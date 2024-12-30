@@ -23,6 +23,7 @@ from solarline import (
     services_safety,
     services_sweeps,
     services_tariff,
+    services_workforce,
 )
 
 # Service command -> (callable, namespace fields in call order). The actor
@@ -257,6 +258,25 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ("review_id", "accounts_reviewed", "accounts_revoked"),
     ),
     "approve-vendor-risk": (services_cyber.approve_vendor_risk, ("assessment_id",)),
+    "approve-subcontractor": (
+        services_workforce.approve_subcontractor,
+        (
+            "subcontractor_id",
+            "as_of",
+        ),
+    ),
+    "submit-timesheet": (services_workforce.submit_timesheet, ("timesheet_id",)),
+    "approve-timesheet": (services_workforce.approve_timesheet, ("timesheet_id",)),
+    "pay-timesheet": (services_workforce.pay_timesheet, ("timesheet_id",)),
+    "approve-expense": (services_workforce.approve_expense, ("expense_id",)),
+    "reimburse-expense": (services_workforce.reimburse_expense, ("expense_id",)),
+    "return-vehicle": (
+        services_workforce.return_vehicle,
+        (
+            "vehicle_id",
+            "as_of",
+        ),
+    ),
 }
 
 
@@ -452,6 +472,19 @@ _PARSER_SPECS: dict[
         (),
     ),
     "approve-vendor-risk": ("approve a vendor risk assessment", ("assessment_id",), (), {}, ()),
+    "approve-subcontractor": (
+        "approve a subcontractor with live insurance",
+        ("subcontractor_id",),
+        (),
+        {},
+        (),
+    ),
+    "submit-timesheet": ("submit a draft timesheet", ("timesheet_id",), (), {}, ()),
+    "approve-timesheet": ("approve a submitted timesheet", ("timesheet_id",), (), {}, ()),
+    "pay-timesheet": ("mark an approved timesheet paid", ("timesheet_id",), (), {}, ()),
+    "approve-expense": ("approve a submitted expense claim", ("expense_id",), (), {}, ()),
+    "reimburse-expense": ("reimburse an approved expense", ("expense_id",), (), {}, ()),
+    "return-vehicle": ("return a vehicle to service", ("vehicle_id",), (), {}, ()),
 }
 
 
