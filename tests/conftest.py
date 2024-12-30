@@ -878,6 +878,33 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "tier": "low",
         "next_due_on": "2028-02-01",
     },
+    "subcontractor": {
+        "name": "BrightSpark Electrical",
+        "trade": "electrical",
+        "contact_email": "ops@brightspark.example",
+        "insurance_expires_on": "2027-12-31",
+        "day_rate_cents": "450.00",
+    },
+    "timesheet": {
+        "staff_id": "boss",
+        "week_starting": "2027-03-08",
+        "minutes_worked": "2400",
+        "overtime_minutes": "180",
+    },
+    "expense_claim": {
+        "staff_id": "boss",
+        "category": "fuel",
+        "amount_cents": "86.40",
+        "incurred_on": "2027-03-09",
+        "receipt_ref": "RCPT-114",
+    },
+    "vehicle": {
+        "registration": "SL27 VAN",
+        "kind": "van",
+        "odometer_km": "48200",
+        "mot_due_on": "2027-11-01",
+        "insured_until": "2027-12-01",
+    },
 }
 
 
@@ -976,6 +1003,10 @@ _SEED_IDS = {
     "patch_campaign": "patch1",
     "access_review": "review-access1",
     "vendor_risk_assessment": "risk1",
+    "subcontractor": "sub1",
+    "timesheet": "ts1",
+    "expense_claim": "exp1",
+    "vehicle": "van1",
 }
 
 
