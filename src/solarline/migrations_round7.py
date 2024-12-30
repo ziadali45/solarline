@@ -130,4 +130,41 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        33,
+        (
+            entity_table(
+                "subcontractor",
+                "name TEXT NOT NULL,\n        "
+                "trade TEXT NOT NULL,\n        "
+                "contact_email TEXT NOT NULL,\n        "
+                "insurance_expires_on TEXT NOT NULL,\n        "
+                "day_rate_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "timesheet",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "project_id TEXT REFERENCES project(id),\n        "
+                "week_starting TEXT NOT NULL,\n        "
+                "minutes_worked INTEGER NOT NULL,\n        "
+                "overtime_minutes INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "expense_claim",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "category TEXT NOT NULL,\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "incurred_on TEXT NOT NULL,\n        "
+                "receipt_ref TEXT,",
+            ),
+            entity_table(
+                "vehicle",
+                "registration TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        "
+                "mot_due_on TEXT NOT NULL,\n        "
+                "insured_until TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
