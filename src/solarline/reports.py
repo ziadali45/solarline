@@ -52,6 +52,7 @@ from solarline.reports_ops import (
 from solarline.reports_portal import portal_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
+from solarline.reports_workforce import fleet_book, workforce_book
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
@@ -338,6 +339,21 @@ def diary(store: store.Store, as_of: str) -> Book:
             "SELECT id, supplier_id AS label, next_due_on AS due_on FROM vendor_risk_assessment "
             "WHERE state = 'approved' AND next_due_on <= ?",
         ),
+        (
+            "subcontractor",
+            "SELECT id, name AS label, insurance_expires_on AS due_on FROM subcontractor "
+            "WHERE state = 'approved' AND insurance_expires_on <= ?",
+        ),
+        (
+            "vehicle",
+            "SELECT id, registration AS label, mot_due_on AS due_on FROM vehicle "
+            "WHERE state = 'active' AND mot_due_on <= ?",
+        ),
+        (
+            "timesheet",
+            "SELECT id, staff_id AS label, week_starting AS due_on FROM timesheet "
+            "WHERE state = 'submitted' AND week_starting <= ?",
+        ),
     ]
     items: list[dict[str, Any]] = []
     for entity, sql in sources:
@@ -433,6 +449,8 @@ _BOOKS: dict[str, Any] = {
     "claims": lambda store, catalog, as_of, config: claims_book(store, as_of),
     "firmware": lambda store, catalog, as_of, config: firmware_book(store, as_of),
     "security": lambda store, catalog, as_of, config: security_book(store, as_of),
+    "workforce": lambda store, catalog, as_of, config: workforce_book(store, as_of),
+    "fleet": lambda store, catalog, as_of, config: fleet_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
