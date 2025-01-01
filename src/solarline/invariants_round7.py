@@ -129,6 +129,49 @@ def _single_running_campaign_per_site(
         )
 
 
+def _subcontractor_once_per_trade(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM subcontractor WHERE name = ? AND trade = ? "
+        "AND state != 'offboarded' AND id != ? LIMIT 1",
+        (row["name"], row["trade"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_subcontractor",
+            f"subcontractor already recorded as {clash['id']}",
+        )
+
+
+def _timesheet_once_per_staff_week(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM timesheet WHERE staff_id = ? AND week_starting = ? "
+        "AND state != 'rejected' AND id != ? LIMIT 1",
+        (row["staff_id"], row["week_starting"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_timesheet",
+            f"staff already has timesheet {clash['id']} for this week",
+        )
+
+
+def _vehicle_registration_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM vehicle WHERE registration = ? AND state != 'retired' AND id != ? LIMIT 1",
+        (row["registration"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_vehicle", f"registration already recorded as {clash['id']}"
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -138,3 +181,6 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("policy_endorsement", _endorsement_effective_inside_policy)
     catalog.on_create("firmware_release", _release_version_once_per_kind)
     catalog.on_transition("patch_campaign", "running", _single_running_campaign_per_site)
+    catalog.on_create("subcontractor", _subcontractor_once_per_trade)
+    catalog.on_create("timesheet", _timesheet_once_per_staff_week)
+    catalog.on_create("vehicle", _vehicle_registration_once)
