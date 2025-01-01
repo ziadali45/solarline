@@ -170,4 +170,52 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         WHERE state = 'released' AND LENGTH(checksum) < 16
         """,
     ),
+    Check(
+        "timesheet_overtime_exceeds_worked",
+        "Overtime fits inside minutes worked",
+        """
+        SELECT id AS record_id, minutes_worked AS expected,
+               overtime_minutes AS actual
+        FROM timesheet WHERE overtime_minutes > minutes_worked
+        """,
+    ),
+    Check(
+        "approved_timesheet_without_minutes",
+        "Approved timesheets record worked minutes",
+        """
+        SELECT id AS record_id, 1 AS expected, minutes_worked AS actual
+        FROM timesheet
+        WHERE state IN ('approved', 'paid') AND minutes_worked <= 0
+        """,
+    ),
+    Check(
+        "reimbursed_expense_without_receipt",
+        "Reimbursed expenses state their receipt",
+        """
+        SELECT id AS record_id, 'receipt_ref' AS expected,
+               'missing' AS actual
+        FROM expense_claim
+        WHERE state = 'reimbursed' AND receipt_ref IS NULL
+        """,
+    ),
+    Check(
+        "active_vehicle_mot_lapsed",
+        "Active vehicles have MOT in date",
+        """
+        SELECT id AS record_id, mot_due_on AS expected, ? AS actual
+        FROM vehicle WHERE state = 'active' AND mot_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "approved_subcontractor_insurance_lapsed",
+        "Approved subcontractors hold live insurance",
+        """
+        SELECT id AS record_id, insurance_expires_on AS expected,
+               ? AS actual
+        FROM subcontractor
+        WHERE state = 'approved' AND insurance_expires_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
