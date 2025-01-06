@@ -167,4 +167,45 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        34,
+        (
+            entity_table(
+                "calibration_certificate",
+                "instrument TEXT NOT NULL,\n        "
+                "serial TEXT NOT NULL,\n        "
+                "calibrated_on TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "lab TEXT NOT NULL,\n        "
+                "result TEXT NOT NULL,",
+            ),
+            entity_table(
+                "lab_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "sample_ref TEXT NOT NULL,\n        "
+                "test_kind TEXT NOT NULL,\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "measured_value INTEGER NOT NULL,\n        "
+                "unit TEXT NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+            entity_table(
+                "structural_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "structure_kind TEXT NOT NULL,\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "design_load_pa INTEGER NOT NULL,\n        "
+                "reserve_bp INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+            entity_table(
+                "tool_asset",
+                "name TEXT NOT NULL,\n        "
+                "serial TEXT NOT NULL,\n        "
+                "category TEXT NOT NULL,\n        "
+                "calibration_due_on TEXT NOT NULL,\n        "
+                "location TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]

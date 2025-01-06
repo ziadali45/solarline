@@ -905,6 +905,38 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "mot_due_on": "2027-11-01",
         "insured_until": "2027-12-01",
     },
+    "calibration_certificate": {
+        "instrument": "Torque wrench",
+        "serial": "TW-2214",
+        "calibrated_on": "2027-02-01",
+        "due_on": "2028-02-01",
+        "lab": "Metrology Ltd",
+        "result": "pass",
+    },
+    "lab_test": {
+        "site_id": "site1",
+        "sample_ref": "SOIL-01",
+        "test_kind": "soil_resistivity",
+        "tested_on": "2027-02-10",
+        "measured_value": "84",
+        "unit": "ohm_m",
+        "verdict": "pass",
+    },
+    "structural_assessment": {
+        "site_id": "site1",
+        "structure_kind": "roof",
+        "assessed_on": "2027-02-12",
+        "design_load_pa": "1450",
+        "reserve_bp": "1800",
+        "verdict": "pass",
+    },
+    "tool_asset": {
+        "name": "Torque wrench",
+        "serial": "TW-2214",
+        "category": "torque",
+        "calibration_due_on": "2028-02-01",
+        "location": "store",
+    },
 }
 
 
@@ -1007,6 +1039,10 @@ _SEED_IDS = {
     "timesheet": "ts1",
     "expense_claim": "exp1",
     "vehicle": "van1",
+    "calibration_certificate": "cert1",
+    "lab_test": "lab1",
+    "structural_assessment": "struct1",
+    "tool_asset": "tool1",
 }
 
 
