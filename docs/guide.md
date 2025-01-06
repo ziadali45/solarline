@@ -515,3 +515,20 @@ solarline --db $DB --actor boss report security --as-of 2027-06-01
 A campaign runs only against a released build, completion means
 every device in scope was patched, and a vendor risk tier must
 agree with the assessed score before it can be approved.
+
+## 38. Subcontractors, time and vehicles
+
+```bash
+solarline --db $DB --actor boss subcontractor create sub1 --name "BrightSpark Electrical" --trade electrical --contact-email ops@brightspark.example --insurance-expires-on 2027-12-31 --day-rate-cents 450.00
+solarline --db $DB --actor boss approve-subcontractor sub1 --as-of 2027-03-01
+solarline --db $DB --actor boss timesheet create ts1 --staff-id boss --week-starting 2027-03-08 --minutes-worked 2400 --overtime-minutes 180
+solarline --db $DB --actor boss submit-timesheet ts1
+solarline --db $DB --actor boss expense_claim create exp1 --staff-id boss --category fuel --amount-cents 86.40 --incurred-on 2027-03-09 --receipt-ref RCPT-114
+solarline --db $DB --actor boss vehicle create van1 --registration "SL27 VAN" --kind van --odometer-km 48200 --mot-due-on 2027-11-01 --insured-until 2027-12-01
+solarline --db $DB --actor boss report workforce --as-of 2027-06-01
+solarline --db $DB --actor boss report fleet --as-of 2027-06-01
+```
+
+A subcontractor is approved only while their insurance is live, a
+timesheet is approved by somebody other than the worker, and a
+vehicle returns to service only with MOT and insurance in date.

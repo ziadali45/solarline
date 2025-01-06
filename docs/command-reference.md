@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet.
 
 ## access_review
 
@@ -405,6 +405,20 @@ States: forming, active, suspended, dissolved.
 | founded_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## expense_claim
+
+States: draft, submitted, approved, reimbursed, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| category | enum:travel/fuel/tools/accommodation | yes |
+| amount_cents | cents | yes |
+| incurred_on | date | yes |
+| receipt_ref | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## fault_ticket
 
@@ -1202,6 +1216,20 @@ States: draft, checked, installed, superseded, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## subcontractor
+
+States: onboarding, approved, suspended, offboarded.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| trade | enum:electrical/civil/roofing/logistics | yes |
+| contact_email | text | yes |
+| insurance_expires_on | date | yes |
+| day_rate_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## supplier
 
 States: prospect, approved, preferred, suspended, closed, cancelled.
@@ -1294,6 +1322,20 @@ States: received, validated, applied, rejected.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## timesheet
+
+States: draft, submitted, approved, rejected, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| project_id | ref:project | no |
+| week_starting | date | yes |
+| minutes_worked | int | yes |
+| overtime_minutes | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## toolbox_talk
 
 States: planned, held, cancelled.
@@ -1337,6 +1379,20 @@ States: draft, issued, action_open, closed, cancelled.
 | shading_loss_bp | int | yes |
 | action | enum:none/monitor/trim/remove | yes |
 | next_survey_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## vehicle
+
+States: active, in_service, off_road, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| registration | text | yes |
+| kind | enum:van/truck/car | yes |
+| odometer_km | int | yes |
+| mot_due_on | date | yes |
+| insured_until | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 

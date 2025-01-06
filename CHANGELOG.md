@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Workforce operations (subcontractors, timesheets, expense
+  claims, vehicles) with live-insurance approval, segregated
+  timesheet and expense approval, receipt-gated reimbursement,
+  MOT/insurance fleet gates, workforce/fleet books and checks.
+
 - Cyber operations (firmware releases, patch campaigns, access
   reviews, vendor risk assessments) with checksum-gated approval,
   exact patched-device completion, tier-matches-score approval,
