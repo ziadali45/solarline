@@ -19,6 +19,7 @@ from solarline import (
     services_land,
     services_portal,
     services_procurement,
+    services_quality,
     services_returns,
     services_safety,
     services_sweeps,
@@ -277,6 +278,18 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
             "as_of",
         ),
     ),
+    "checkout-tool": (
+        services_quality.checkout_tool,
+        ("tool_id", "location", "as_of"),
+    ),
+    "return-tool": (services_quality.return_tool, ("tool_id",)),
+    "renew-calibration": (
+        services_quality.renew_calibration,
+        ("tool_id", "certificate_id", "calibrated_on", "due_on", "lab"),
+    ),
+    "report-lab-test": (services_quality.report_lab_test, ("lab_test_id",)),
+    "issue-structural": (services_quality.issue_structural, ("assessment_id",)),
+    "expire-certificates": (services_quality.expire_certificates, ("as_of",)),
 }
 
 
@@ -485,6 +498,12 @@ _PARSER_SPECS: dict[
     "approve-expense": ("approve a submitted expense claim", ("expense_id",), (), {}, ()),
     "reimburse-expense": ("reimburse an approved expense", ("expense_id",), (), {}, ()),
     "return-vehicle": ("return a vehicle to service", ("vehicle_id",), (), {}, ()),
+    "checkout-tool": ("check a calibrated tool out to site", ("tool_id",), (), {}, ()),
+    "return-tool": ("return a checked-out tool", ("tool_id",), (), {}, ()),
+    "renew-calibration": ("record a calibration and move the due day", ("tool_id",), (), {}, ()),
+    "report-lab-test": ("report a received lab test", ("lab_test_id",), (), {}, ()),
+    "issue-structural": ("issue a structural assessment", ("assessment_id",), (), {}, ()),
+    "expire-certificates": ("expire lapsed calibration certificates", (), (), {}, ()),
 }
 
 
