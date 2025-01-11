@@ -172,6 +172,32 @@ def _vehicle_registration_once(
         )
 
 
+def _tool_serial_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM tool_asset WHERE serial = ? AND state != 'retired' AND id != ? LIMIT 1",
+        (row["serial"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_tool_serial", f"serial already recorded as {clash['id']}"
+        )
+
+
+def _lab_sample_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM lab_test WHERE sample_ref = ? AND id != ? LIMIT 1",
+        (row["sample_ref"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_lab_sample", f"sample already recorded as {clash['id']}"
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -184,3 +210,5 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("subcontractor", _subcontractor_once_per_trade)
     catalog.on_create("timesheet", _timesheet_once_per_staff_week)
     catalog.on_create("vehicle", _vehicle_registration_once)
+    catalog.on_create("tool_asset", _tool_serial_once)
+    catalog.on_create("lab_test", _lab_sample_once)

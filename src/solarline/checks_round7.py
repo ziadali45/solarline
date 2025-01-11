@@ -218,4 +218,42 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "certificate_period_inverted",
+        "Calibration certificates fall due after calibration",
+        """
+        SELECT id AS record_id, calibrated_on AS expected,
+               due_on AS actual
+        FROM calibration_certificate WHERE due_on <= calibrated_on
+        """,
+    ),
+    Check(
+        "tool_out_with_lapsed_calibration",
+        "Checked-out tools hold calibration in date",
+        """
+        SELECT id AS record_id, calibration_due_on AS expected,
+               ? AS actual
+        FROM tool_asset
+        WHERE state = 'checked_out' AND calibration_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "issued_structural_failed_verdict",
+        "Issued structural assessments did not fail",
+        """
+        SELECT id AS record_id, 'pass_or_marginal' AS expected,
+               verdict AS actual
+        FROM structural_assessment
+        WHERE state = 'issued' AND verdict = 'fail'
+        """,
+    ),
+    Check(
+        "lab_test_reported_without_unit",
+        "Reported lab tests state their measured unit",
+        """
+        SELECT id AS record_id, 'unit' AS expected, 'missing' AS actual
+        FROM lab_test WHERE state = 'reported' AND TRIM(unit) = ''
+        """,
+    ),
 )
