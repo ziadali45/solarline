@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality.
 
 ## access_review
 
@@ -128,6 +128,21 @@ States: listed, preferred, discontinued, cancelled.
 | chemistry | enum:lfp/nmc/lead_acid/sodium | yes |
 | unit_price_cents | cents | yes |
 | warranty_years | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## calibration_certificate
+
+States: issued, expired, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| instrument | text | yes |
+| serial | text | yes |
+| calibrated_on | date | yes |
+| due_on | date | yes |
+| lab | text | yes |
+| result | enum:pass/adjust/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -595,6 +610,22 @@ States: draft, issued, part_paid, paid, overdue, void.
 | due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## lab_test
+
+States: requested, received, reported.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sample_ref | text | yes |
+| test_kind | enum:soil_resistivity/module_flash/el_imaging/water_quality | yes |
+| tested_on | date | yes |
+| measured_value | int | yes |
+| unit | text | yes |
+| verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## land_lease
 
@@ -1216,6 +1247,21 @@ States: draft, checked, installed, superseded, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## structural_assessment
+
+States: commissioned, in_progress, issued.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| structure_kind | enum:roof/ground_mount/carport | yes |
+| assessed_on | date | yes |
+| design_load_pa | int | yes |
+| reserve_bp | bp | yes |
+| verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## subcontractor
 
 States: onboarding, approved, suspended, offboarded.
@@ -1333,6 +1379,20 @@ States: draft, submitted, approved, rejected, paid.
 | week_starting | date | yes |
 | minutes_worked | int | yes |
 | overtime_minutes | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tool_asset
+
+States: available, checked_out, in_calibration, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| name | text | yes |
+| serial | text | yes |
+| category | enum:torque/crimp/multimeter/thermal_camera | yes |
+| calibration_due_on | date | yes |
+| location | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 

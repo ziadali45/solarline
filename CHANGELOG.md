@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Quality assurance (calibration certificates, lab tests,
+  structural assessments, tool assets) with calibration-gated
+  checkout, one-transaction calibration renewal, fail-verdict
+  issue refusal, calibration/quality books and checks.
+
 - Workforce operations (subcontractors, timesheets, expense
   claims, vehicles) with live-insurance approval, segregated
   timesheet and expense approval, receipt-gated reimbursement,

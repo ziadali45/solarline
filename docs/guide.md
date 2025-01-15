@@ -532,3 +532,23 @@ solarline --db $DB --actor boss report fleet --as-of 2027-06-01
 A subcontractor is approved only while their insurance is live, a
 timesheet is approved by somebody other than the worker, and a
 vehicle returns to service only with MOT and insurance in date.
+
+## 39. Calibration, lab tests and structural sign-off
+
+```bash
+solarline --db $DB --actor boss tool_asset create tool1 --name "Torque wrench" --serial TW-2214 --category torque --calibration-due-on 2028-02-01 --location store
+solarline --db $DB --actor boss checkout-tool tool1 --location site1 --as-of 2027-06-01
+solarline --db $DB --actor boss return-tool tool1
+solarline --db $DB --actor boss lab_test create lab1 --site-id site1 --sample-ref SOIL-01 --test-kind soil_resistivity --tested-on 2027-02-10 --measured-value 84 --unit ohm_m --verdict pass
+solarline --db $DB --actor boss lab_test transition lab1 --to received
+solarline --db $DB --actor boss report-lab-test lab1
+solarline --db $DB --actor boss structural_assessment create struct1 --site-id site1 --structure-kind roof --assessed-on 2027-02-12 --design-load-pa 1450 --reserve-bp 1800 --verdict pass
+solarline --db $DB --actor boss structural_assessment transition struct1 --to in_progress
+solarline --db $DB --actor boss issue-structural struct1
+solarline --db $DB --actor boss report calibration --as-of 2027-06-01
+solarline --db $DB --actor boss report quality --as-of 2027-06-01
+```
+
+A tool past its calibration due day cannot leave the store, and a
+structural assessment with a fail verdict is never issued as if
+the roof had passed.
