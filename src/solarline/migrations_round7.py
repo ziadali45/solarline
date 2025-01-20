@@ -208,4 +208,42 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        35,
+        (
+            entity_table(
+                "habitat_survey",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "surveyed_on TEXT NOT NULL,\n        "
+                "habitat_kind TEXT NOT NULL,\n        "
+                "condition_bp INTEGER NOT NULL,\n        "
+                "species_count INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "biodiversity_action",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "action_kind TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "area_m2 INTEGER NOT NULL,\n        "
+                "completed_on TEXT,",
+            ),
+            entity_table(
+                "noise_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "receptor TEXT NOT NULL,\n        "
+                "measured_db_x10 INTEGER NOT NULL,\n        "
+                "limit_db_x10 INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+            entity_table(
+                "glare_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "receptor_kind TEXT NOT NULL,\n        "
+                "minutes_per_year INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
