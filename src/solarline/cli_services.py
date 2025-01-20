@@ -14,6 +14,7 @@ from solarline import (
     services_cyber,
     services_design,
     services_dispatch,
+    services_environment,
     services_fieldops,
     services_insurance,
     services_land,
@@ -290,6 +291,17 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "report-lab-test": (services_quality.report_lab_test, ("lab_test_id",)),
     "issue-structural": (services_quality.issue_structural, ("assessment_id",)),
     "expire-certificates": (services_quality.expire_certificates, ("as_of",)),
+    "issue-habitat-survey": (services_environment.issue_habitat_survey, ("survey_id",)),
+    "complete-biodiversity": (
+        services_environment.complete_biodiversity,
+        (
+            "action_id",
+            "completed_on",
+        ),
+    ),
+    "report-noise": (services_environment.report_noise, ("assessment_id",)),
+    "report-glare": (services_environment.report_glare, ("assessment_id",)),
+    "flag-overdue-biodiversity": (services_environment.flag_overdue_biodiversity, ("as_of",)),
 }
 
 
@@ -504,6 +516,11 @@ _PARSER_SPECS: dict[
     "report-lab-test": ("report a received lab test", ("lab_test_id",), (), {}, ()),
     "issue-structural": ("issue a structural assessment", ("assessment_id",), (), {}, ()),
     "expire-certificates": ("expire lapsed calibration certificates", (), (), {}, ()),
+    "issue-habitat-survey": ("issue a habitat survey", ("survey_id",), (), {}, ()),
+    "complete-biodiversity": ("complete a biodiversity action", ("action_id",), (), {}, ()),
+    "report-noise": ("report a noise assessment", ("assessment_id",), (), {}, ()),
+    "report-glare": ("report a glare assessment", ("assessment_id",), (), {}, ()),
+    "flag-overdue-biodiversity": ("flag overdue biodiversity actions", (), (), {}, ()),
 }
 
 
