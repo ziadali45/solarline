@@ -937,6 +937,34 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "calibration_due_on": "2028-02-01",
         "location": "store",
     },
+    "habitat_survey": {
+        "site_id": "site1",
+        "surveyed_on": "2027-04-15",
+        "habitat_kind": "grassland",
+        "condition_bp": "6200",
+        "species_count": "47",
+    },
+    "biodiversity_action": {
+        "site_id": "site1",
+        "action_kind": "planting",
+        "due_on": "2027-10-01",
+        "area_m2": "8500",
+    },
+    "noise_assessment": {
+        "site_id": "site1",
+        "assessed_on": "2027-04-20",
+        "receptor": "Mill Cottage",
+        "measured_db_x10": "382",
+        "limit_db_x10": "400",
+        "verdict": "pass",
+    },
+    "glare_assessment": {
+        "site_id": "site1",
+        "assessed_on": "2027-04-22",
+        "receptor_kind": "road",
+        "minutes_per_year": "35",
+        "verdict": "marginal",
+    },
 }
 
 
@@ -1043,6 +1071,10 @@ _SEED_IDS = {
     "lab_test": "lab1",
     "structural_assessment": "struct1",
     "tool_asset": "tool1",
+    "habitat_survey": "hab1",
+    "biodiversity_action": "bio1",
+    "noise_assessment": "noise1",
+    "glare_assessment": "glare1",
 }
 
 
