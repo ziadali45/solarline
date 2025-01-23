@@ -19,6 +19,7 @@ from solarline.reports_cyber import firmware_book, security_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
+from solarline.reports_environment import environment_book
 from solarline.reports_fieldops import fieldops_book
 from solarline.reports_insurance import claims_book, insurance_book
 from solarline.reports_land import bond_book, easement_book, land_book
@@ -370,6 +371,11 @@ def diary(store: store.Store, as_of: str) -> Book:
             "SELECT id, sample_ref AS label, tested_on AS due_on FROM lab_test "
             "WHERE state IN ('requested', 'received') AND tested_on <= ?",
         ),
+        (
+            "biodiversity_action",
+            "SELECT id, action_kind AS label, due_on FROM biodiversity_action "
+            "WHERE state IN ('planned', 'in_progress', 'overdue') AND due_on <= ?",
+        ),
     ]
     items: list[dict[str, Any]] = []
     for entity, sql in sources:
@@ -469,6 +475,7 @@ _BOOKS: dict[str, Any] = {
     "fleet": lambda store, catalog, as_of, config: fleet_book(store, as_of),
     "calibration": lambda store, catalog, as_of, config: calibration_book(store, as_of),
     "quality": lambda store, catalog, as_of, config: quality_book(store, as_of),
+    "environment": lambda store, catalog, as_of, config: environment_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
