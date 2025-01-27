@@ -256,4 +256,49 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         FROM lab_test WHERE state = 'reported' AND TRIM(unit) = ''
         """,
     ),
+    Check(
+        "noise_verdict_against_limit",
+        "Reported noise verdicts agree with measured levels",
+        """
+        SELECT id AS record_id,
+               CASE WHEN measured_db_x10 > limit_db_x10 THEN 'fail'
+                    WHEN measured_db_x10 > limit_db_x10 - 20 THEN 'marginal'
+                    ELSE 'pass' END AS expected,
+               verdict AS actual
+        FROM noise_assessment
+        WHERE state = 'reported' AND verdict !=
+               CASE WHEN measured_db_x10 > limit_db_x10 THEN 'fail'
+                    WHEN measured_db_x10 > limit_db_x10 - 20 THEN 'marginal'
+                    ELSE 'pass' END
+        """,
+    ),
+    Check(
+        "biodiversity_completed_without_day",
+        "Completed biodiversity actions record delivery day",
+        """
+        SELECT id AS record_id, 'completed_on' AS expected,
+               'missing' AS actual
+        FROM biodiversity_action
+        WHERE state = 'completed' AND completed_on IS NULL
+        """,
+    ),
+    Check(
+        "issued_habitat_without_species",
+        "Issued habitat surveys counted species",
+        """
+        SELECT id AS record_id, 1 AS expected, species_count AS actual
+        FROM habitat_survey
+        WHERE state = 'issued' AND species_count <= 0
+        """,
+    ),
+    Check(
+        "aviation_glare_not_failed",
+        "Aviation glare minutes earn a fail verdict",
+        """
+        SELECT id AS record_id, 'fail' AS expected, verdict AS actual
+        FROM glare_assessment
+        WHERE state = 'reported' AND receptor_kind = 'aviation'
+          AND minutes_per_year > 0 AND verdict != 'fail'
+        """,
+    ),
 )
