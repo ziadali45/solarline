@@ -198,6 +198,36 @@ def _lab_sample_once(
         )
 
 
+def _habitat_survey_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM habitat_survey WHERE site_id = ? AND habitat_kind = ? "
+        "AND surveyed_on = ? AND id != ? LIMIT 1",
+        (row["site_id"], row["habitat_kind"], row["surveyed_on"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_habitat_survey", f"survey already recorded as {clash['id']}"
+        )
+
+
+def _biodiversity_action_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM biodiversity_action WHERE site_id = ? "
+        "AND action_kind = ? AND due_on = ? AND state != 'completed' "
+        "AND id != ? LIMIT 1",
+        (row["site_id"], row["action_kind"], row["due_on"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_biodiversity_action",
+            f"action already recorded as {clash['id']}",
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -212,3 +242,5 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("vehicle", _vehicle_registration_once)
     catalog.on_create("tool_asset", _tool_serial_once)
     catalog.on_create("lab_test", _lab_sample_once)
+    catalog.on_create("habitat_survey", _habitat_survey_once)
+    catalog.on_create("biodiversity_action", _biodiversity_action_once)
