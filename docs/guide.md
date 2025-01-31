@@ -552,3 +552,22 @@ solarline --db $DB --actor boss report quality --as-of 2027-06-01
 A tool past its calibration due day cannot leave the store, and a
 structural assessment with a fail verdict is never issued as if
 the roof had passed.
+
+## 40. Habitat, biodiversity, noise and glare
+
+```bash
+solarline --db $DB --actor boss habitat_survey create hab1 --site-id site1 --surveyed-on 2027-04-15 --habitat-kind grassland --condition-bp 6200 --species-count 47
+solarline --db $DB --actor boss habitat_survey transition hab1 --to in_progress
+solarline --db $DB --actor boss issue-habitat-survey hab1
+solarline --db $DB --actor boss biodiversity_action create bio1 --site-id site1 --action-kind planting --due-on 2027-10-01 --area-m2 8500
+solarline --db $DB --actor boss biodiversity_action transition bio1 --to in_progress
+solarline --db $DB --actor boss complete-biodiversity bio1 --completed-on 2027-09-20
+solarline --db $DB --actor boss noise_assessment create noise1 --site-id site1 --assessed-on 2027-04-20 --receptor "Mill Cottage" --measured-db-x10 382 --limit-db-x10 400 --verdict pass
+solarline --db $DB --actor boss report-noise noise1
+solarline --db $DB --actor boss glare_assessment create glare1 --site-id site1 --assessed-on 2027-04-22 --receptor-kind road --minutes-per-year 35 --verdict marginal
+solarline --db $DB --actor boss report-glare glare1
+solarline --db $DB --actor boss report environment --as-of 2027-10-15
+```
+
+A noise verdict must agree with the measured level against its
+limit, and any glare minutes at an aviation receptor earn a fail.
