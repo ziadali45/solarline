@@ -954,7 +954,7 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "site_id": "site1",
         "assessed_on": "2027-04-20",
         "receptor": "Mill Cottage",
-        "measured_db_x10": "382",
+        "measured_db_x10": "372",
         "limit_db_x10": "400",
         "verdict": "pass",
     },
