@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Environmental compliance (habitat surveys, biodiversity
+  actions, noise and glare assessments) with verdict-consistency
+  gates, delivery-day completion, overdue sweep, environment
+  book and checks.
+
 - Quality assurance (calibration certificates, lab tests,
   structural assessments, tool assets) with calibration-gated
   checkout, one-transaction calibration renewal, fail-verdict
