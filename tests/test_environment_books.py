@@ -8,7 +8,7 @@ from solarline import checks, errors, reports, services_environment
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, seed_cli
+from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_environment(engine: Engine) -> None:
@@ -56,6 +56,7 @@ def test_environment_invariants_refuse_duplicates(seeded_engine: Engine) -> None
 
 def test_environment_cli_round_trip(run_cli: RunCli) -> None:
     seed_cli(run_cli)
+    cli_site(run_cli)
     code, _, err = cli_create_attempt(run_cli, "biodiversity_action", "bio1")
     assert code == 0, err
     code, out, err = run_cli("--json", "flag-overdue-biodiversity", "--as-of", "2027-11-01")
