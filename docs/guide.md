@@ -562,7 +562,7 @@ solarline --db $DB --actor boss issue-habitat-survey hab1
 solarline --db $DB --actor boss biodiversity_action create bio1 --site-id site1 --action-kind planting --due-on 2027-10-01 --area-m2 8500
 solarline --db $DB --actor boss biodiversity_action transition bio1 --to in_progress
 solarline --db $DB --actor boss complete-biodiversity bio1 --completed-on 2027-09-20
-solarline --db $DB --actor boss noise_assessment create noise1 --site-id site1 --assessed-on 2027-04-20 --receptor "Mill Cottage" --measured-db-x10 382 --limit-db-x10 400 --verdict pass
+solarline --db $DB --actor boss noise_assessment create noise1 --site-id site1 --assessed-on 2027-04-20 --receptor "Mill Cottage" --measured-db-x10 372 --limit-db-x10 400 --verdict pass
 solarline --db $DB --actor boss report-noise noise1
 solarline --db $DB --actor boss glare_assessment create glare1 --site-id site1 --assessed-on 2027-04-22 --receptor-kind road --minutes-per-year 35 --verdict marginal
 solarline --db $DB --actor boss report-glare glare1
