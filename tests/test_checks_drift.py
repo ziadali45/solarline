@@ -81,7 +81,7 @@ def test_contract_expired_drift(seeded_engine: Engine, store: Store) -> None:
 
     make_contract(seeded_engine)
     seeded_engine.transition("service_contract", "sc1", "active", "boss")
-    seeded_engine.update("service_contract", "sc1", {"ends_on": "2027-01-01"}, "boss")
+    store.execute("UPDATE service_contract SET ends_on = '2027-01-01' WHERE id = 'sc1'")
     assert "contract_expired_still_active" in failing_names(store)
 
 
