@@ -118,6 +118,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("biodiversity_action", "bio1", seed_payload("biodiversity_action")),
     ("noise_assessment", "noise1", seed_payload("noise_assessment")),
     ("glare_assessment", "glare1", seed_payload("glare_assessment")),
+    ("decommissioning_plan", "decom1", seed_payload("decommissioning_plan")),
+    ("recycling_batch", "rec1", seed_payload("recycling_batch")),
+    ("waste_transfer_note", "wtn1", seed_payload("waste_transfer_note")),
+    ("material_recovery_record", "mrr1", seed_payload("material_recovery_record")),
 ]
 
 
