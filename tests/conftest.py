@@ -965,6 +965,38 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "minutes_per_year": "35",
         "verdict": "marginal",
     },
+    "decommissioning_plan": {
+        "site_id": "site1",
+        "planned_start_on": "2047-03-01",
+        "restoration_due_on": "2047-09-01",
+        "panel_count": "4200",
+        "estimated_mass_kg": "92400",
+        "estimated_cost_cents": "185000.00",
+    },
+    "recycling_batch": {
+        "site_id": "site1",
+        "material": "module",
+        "mass_in_kg": "12000",
+        "mass_recovered_kg": "10800",
+        "processor": "PanelCycle Ltd",
+        "sent_on": "2027-05-10",
+    },
+    "waste_transfer_note": {
+        "site_id": "site1",
+        "note_ref": "WTN-2047-001",
+        "carrier": "GreenHaul",
+        "destination": "PanelCycle Ltd",
+        "mass_kg": "12000",
+        "collected_on": "2027-05-10",
+    },
+    "material_recovery_record": {
+        "site_id": "site1",
+        "material": "aluminium",
+        "mass_kg": "3400",
+        "proceeds_cents": "6120.00",
+        "sold_on": "2027-05-20",
+        "buyer": "MetalWorks",
+    },
 }
 
 
@@ -1075,6 +1107,10 @@ _SEED_IDS = {
     "biodiversity_action": "bio1",
     "noise_assessment": "noise1",
     "glare_assessment": "glare1",
+    "decommissioning_plan": "decom1",
+    "recycling_batch": "rec1",
+    "waste_transfer_note": "wtn1",
+    "material_recovery_record": "mrr1",
 }
 
 
