@@ -246,4 +246,45 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        36,
+        (
+            entity_table(
+                "decommissioning_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "planned_start_on TEXT NOT NULL,\n        "
+                "restoration_due_on TEXT NOT NULL,\n        "
+                "panel_count INTEGER NOT NULL,\n        "
+                "estimated_mass_kg INTEGER NOT NULL,\n        "
+                "estimated_cost_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "recycling_batch",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "material TEXT NOT NULL,\n        "
+                "mass_in_kg INTEGER NOT NULL,\n        "
+                "mass_recovered_kg INTEGER NOT NULL,\n        "
+                "processor TEXT NOT NULL,\n        "
+                "sent_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "waste_transfer_note",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "note_ref TEXT NOT NULL,\n        "
+                "carrier TEXT NOT NULL,\n        "
+                "destination TEXT NOT NULL,\n        "
+                "mass_kg INTEGER NOT NULL,\n        "
+                "collected_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "material_recovery_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "material TEXT NOT NULL,\n        "
+                "mass_kg INTEGER NOT NULL,\n        "
+                "proceeds_cents INTEGER NOT NULL,\n        "
+                "sold_on TEXT NOT NULL,\n        "
+                "buyer TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]

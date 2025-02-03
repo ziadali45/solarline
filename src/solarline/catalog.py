@@ -15,6 +15,7 @@ from solarline import (
     catalog_dataops,
     catalog_dispatch,
     catalog_environment,
+    catalog_eol,
     catalog_equipment,
     catalog_fieldops,
     catalog_insurance,
@@ -77,6 +78,7 @@ AREAS = (
     catalog_workforce,
     catalog_quality,
     catalog_environment,
+    catalog_eol,
 )
 
 
