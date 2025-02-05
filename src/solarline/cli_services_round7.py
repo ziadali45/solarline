@@ -7,6 +7,7 @@ from typing import Any
 from solarline import (
     services_cyber,
     services_environment,
+    services_eol,
     services_insurance,
     services_land,
     services_quality,
@@ -109,6 +110,17 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "report-noise": (services_environment.report_noise, ("assessment_id",)),
     "report-glare": (services_environment.report_glare, ("assessment_id",)),
     "flag-overdue-biodiversity": (services_environment.flag_overdue_biodiversity, ("as_of",)),
+    "approve-decommissioning": (services_eol.approve_decommissioning, ("plan_id",)),
+    "complete-decommissioning": (
+        services_eol.complete_decommissioning,
+        (
+            "plan_id",
+            "completed_on",
+        ),
+    ),
+    "process-recycling-batch": (services_eol.process_recycling_batch, ("batch_id",)),
+    "receive-waste-note": (services_eol.receive_waste_note, ("note_id",)),
+    "settle-material-recovery": (services_eol.settle_material_recovery, ("record_id",)),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -173,4 +185,15 @@ ROUND7_PARSER_SPECS: dict[
     "report-noise": ("report a noise assessment", ("assessment_id",), (), {}, ()),
     "report-glare": ("report a glare assessment", ("assessment_id",), (), {}, ()),
     "flag-overdue-biodiversity": ("flag overdue biodiversity actions", (), (), {}, ()),
+    "approve-decommissioning": ("approve a decommissioning plan", ("plan_id",), (), {}, ()),
+    "complete-decommissioning": (
+        "complete decommissioning by restoration day",
+        ("plan_id",),
+        (),
+        {},
+        (),
+    ),
+    "process-recycling-batch": ("process a recycling batch", ("batch_id",), (), {}, ()),
+    "receive-waste-note": ("confirm waste load received", ("note_id",), (), {}, ()),
+    "settle-material-recovery": ("settle scrap proceeds", ("record_id",), (), {}, ()),
 }
