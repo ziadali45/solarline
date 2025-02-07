@@ -301,4 +301,44 @@ CHECKS_ROUND7: tuple[Check, ...] = (
           AND minutes_per_year > 0 AND verdict != 'fail'
         """,
     ),
+    Check(
+        "recycling_recovery_exceeds_input",
+        "Processed recycling recovers no more than was sent",
+        """
+        SELECT id AS record_id, mass_in_kg AS expected,
+               mass_recovered_kg AS actual
+        FROM recycling_batch
+        WHERE state = 'processed' AND mass_recovered_kg > mass_in_kg
+        """,
+    ),
+    Check(
+        "decommissioning_restoration_inverted",
+        "Approved plans restore after work starts",
+        """
+        SELECT id AS record_id, planned_start_on AS expected,
+               restoration_due_on AS actual
+        FROM decommissioning_plan
+        WHERE state != 'draft'
+          AND restoration_due_on <= planned_start_on
+        """,
+    ),
+    Check(
+        "settled_recovery_without_proceeds",
+        "Settled material recovery states proceeds",
+        """
+        SELECT id AS record_id, 1 AS expected, proceeds_cents AS actual
+        FROM material_recovery_record
+        WHERE state = 'settled' AND proceeds_cents <= 0
+        """,
+    ),
+    Check(
+        "received_waste_without_destination",
+        "Received waste notes name their destination",
+        """
+        SELECT id AS record_id, 'destination' AS expected,
+               'missing' AS actual
+        FROM waste_transfer_note
+        WHERE state = 'received' AND TRIM(destination) = ''
+        """,
+    ),
 )
