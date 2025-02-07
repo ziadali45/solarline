@@ -228,6 +228,32 @@ def _biodiversity_action_once(
         )
 
 
+def _waste_note_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM waste_transfer_note WHERE note_ref = ? AND id != ? LIMIT 1",
+        (row["note_ref"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError("duplicate_waste_note", f"note already recorded as {clash['id']}")
+
+
+def _single_live_decommissioning(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM decommissioning_plan WHERE site_id = ? "
+        "AND state != 'completed' AND id != ? LIMIT 1",
+        (row["site_id"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_decommissioning_plan",
+            f"live plan already recorded as {clash['id']}",
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -244,3 +270,5 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("lab_test", _lab_sample_once)
     catalog.on_create("habitat_survey", _habitat_survey_once)
     catalog.on_create("biodiversity_action", _biodiversity_action_once)
+    catalog.on_create("waste_transfer_note", _waste_note_once)
+    catalog.on_create("decommissioning_plan", _single_live_decommissioning)
