@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol.
 
 ## access_review
 
@@ -354,6 +354,21 @@ States: prospect, active, on_hold, closed.
 | credit_limit_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## decommissioning_plan
+
+States: draft, approved, in_progress, completed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| planned_start_on | date | yes |
+| restoration_due_on | date | yes |
+| panel_count | int | yes |
+| estimated_mass_kg | int | yes |
+| estimated_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## dispatch_event
 
@@ -732,6 +747,21 @@ States: scheduled, done, missed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## material_recovery_record
+
+States: recorded, invoiced, settled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| material | enum:aluminium/copper/glass/steel/silicon | yes |
+| mass_kg | int | yes |
+| proceeds_cents | cents | yes |
+| sold_on | date | yes |
+| buyer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## member_bill
 
 States: issued, paid, overdue, written_off.
@@ -1075,6 +1105,21 @@ States: included, optional, excluded, cancelled.
 | line_total_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## recycling_batch
+
+States: prepared, in_transit, processed, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| material | enum:module/inverter/cable/mounting/battery | yes |
+| mass_in_kg | int | yes |
+| mass_recovered_kg | int | yes |
+| processor | text | yes |
+| sent_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## reinstatement_bond
 
@@ -1540,6 +1585,21 @@ States: active, claim_open, expired, void.
 | starts_on | date | yes |
 | expires_on | date | yes |
 | cover_limit_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## waste_transfer_note
+
+States: issued, collected, received.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| note_ref | text | yes |
+| carrier | text | yes |
+| destination | text | yes |
+| mass_kg | int | yes |
+| collected_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 

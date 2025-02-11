@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- End of life (decommissioning plans, recycling batches, waste
+  transfer notes, material recovery) with mass-balance gates,
+  restoration-day completion, end-of-life book and checks.
+
 - Environmental compliance (habitat surveys, biodiversity
   actions, noise and glare assessments) with verdict-consistency
   gates, delivery-day completion, overdue sweep, environment

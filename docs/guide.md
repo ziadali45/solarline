@@ -571,3 +571,23 @@ solarline --db $DB --actor boss report environment --as-of 2027-10-15
 
 A noise verdict must agree with the measured level against its
 limit, and any glare minutes at an aviation receptor earn a fail.
+
+## 41. Decommissioning, recycling and waste
+
+```bash
+solarline --db $DB --actor boss decommissioning_plan create decom1 --site-id site1 --planned-start-on 2047-03-01 --restoration-due-on 2047-09-01 --panel-count 4200 --estimated-mass-kg 92400 --estimated-cost-cents 185000.00
+solarline --db $DB --actor boss approve-decommissioning decom1
+solarline --db $DB --actor boss recycling_batch create rec1 --site-id site1 --material module --mass-in-kg 12000 --mass-recovered-kg 10800 --processor "PanelCycle Ltd" --sent-on 2027-05-10
+solarline --db $DB --actor boss recycling_batch transition rec1 --to in_transit
+solarline --db $DB --actor boss process-recycling-batch rec1
+solarline --db $DB --actor boss waste_transfer_note create wtn1 --site-id site1 --note-ref WTN-2047-001 --carrier GreenHaul --destination "PanelCycle Ltd" --mass-kg 12000 --collected-on 2027-05-10
+solarline --db $DB --actor boss waste_transfer_note transition wtn1 --to collected
+solarline --db $DB --actor boss receive-waste-note wtn1
+solarline --db $DB --actor boss material_recovery_record create mrr1 --site-id site1 --material aluminium --mass-kg 3400 --proceeds-cents 6120.00 --sold-on 2027-05-20 --buyer MetalWorks
+solarline --db $DB --actor boss material_recovery_record transition mrr1 --to invoiced
+solarline --db $DB --actor boss settle-material-recovery mrr1
+solarline --db $DB --actor boss report eol --as-of 2027-06-01
+```
+
+Recovered mass never exceeds mass sent, and completing
+decommissioning after the restoration day is refused loudly.
