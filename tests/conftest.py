@@ -997,6 +997,33 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "sold_on": "2027-05-20",
         "buyer": "MetalWorks",
     },
+    "audit_programme": {
+        "standard": "ISO 9001",
+        "year": "2027",
+        "auditor": "CertAssure",
+        "planned_on": "2027-06-14",
+    },
+    "audit_finding": {
+        "programme_id": "aud1",
+        "severity": "minor",
+        "clause": "7.1.5",
+        "summary": "Calibration register incomplete",
+        "raised_on": "2027-06-15",
+        "due_on": "2027-09-15",
+    },
+    "corrective_action": {
+        "finding_id": "find1",
+        "owner": "boss",
+        "action": "Complete calibration register",
+        "due_on": "2027-08-31",
+    },
+    "compliance_obligation": {
+        "title": "Environmental permit annual return",
+        "source": "permit",
+        "owner": "boss",
+        "review_on": "2027-12-01",
+        "review_interval_days": "365",
+    },
 }
 
 
@@ -1111,6 +1138,10 @@ _SEED_IDS = {
     "recycling_batch": "rec1",
     "waste_transfer_note": "wtn1",
     "material_recovery_record": "mrr1",
+    "audit_programme": "aud1",
+    "audit_finding": "find1",
+    "corrective_action": "ca1",
+    "compliance_obligation": "obl1",
 }
 
 
