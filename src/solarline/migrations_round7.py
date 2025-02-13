@@ -287,4 +287,41 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        37,
+        (
+            entity_table(
+                "audit_programme",
+                "standard TEXT NOT NULL,\n        "
+                "year INTEGER NOT NULL,\n        "
+                "auditor TEXT NOT NULL,\n        "
+                "planned_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "audit_finding",
+                "programme_id TEXT NOT NULL REFERENCES audit_programme(id),\n        "
+                "severity TEXT NOT NULL,\n        "
+                "clause TEXT NOT NULL,\n        "
+                "summary TEXT NOT NULL,\n        "
+                "raised_on TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "corrective_action",
+                "finding_id TEXT NOT NULL REFERENCES audit_finding(id),\n        "
+                "owner TEXT NOT NULL,\n        "
+                "action TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "evidence_ref TEXT,",
+            ),
+            entity_table(
+                "compliance_obligation",
+                "title TEXT NOT NULL,\n        "
+                "source TEXT NOT NULL,\n        "
+                "owner TEXT NOT NULL,\n        "
+                "review_on TEXT NOT NULL,\n        "
+                "review_interval_days INTEGER NOT NULL,",
+            ),
+        ),
+    ),
 ]
