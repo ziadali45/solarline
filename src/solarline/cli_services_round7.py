@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from solarline import (
+    services_audit,
     services_cyber,
     services_environment,
     services_eol,
@@ -121,6 +122,16 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "process-recycling-batch": (services_eol.process_recycling_batch, ("batch_id",)),
     "receive-waste-note": (services_eol.receive_waste_note, ("note_id",)),
     "settle-material-recovery": (services_eol.settle_material_recovery, ("record_id",)),
+    "complete-audit-programme": (services_audit.complete_audit_programme, ("programme_id",)),
+    "verify-corrective-action": (services_audit.verify_corrective_action, ("action_id",)),
+    "close-audit-finding": (services_audit.close_audit_finding, ("finding_id",)),
+    "review-obligation": (
+        services_audit.review_obligation,
+        (
+            "obligation_id",
+            "reviewed_on",
+        ),
+    ),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -196,4 +207,14 @@ ROUND7_PARSER_SPECS: dict[
     "process-recycling-batch": ("process a recycling batch", ("batch_id",), (), {}, ()),
     "receive-waste-note": ("confirm waste load received", ("note_id",), (), {}, ()),
     "settle-material-recovery": ("settle scrap proceeds", ("record_id",), (), {}, ()),
+    "complete-audit-programme": ("complete an audit programme", ("programme_id",), (), {}, ()),
+    "verify-corrective-action": (
+        "verify a corrective action on evidence",
+        ("action_id",),
+        (),
+        {},
+        (),
+    ),
+    "close-audit-finding": ("close a finding with verified actions", ("finding_id",), (), {}, ()),
+    "review-obligation": ("review a compliance obligation", ("obligation_id",), (), {}, ()),
 }
