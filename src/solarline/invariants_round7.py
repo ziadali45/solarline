@@ -254,6 +254,34 @@ def _single_live_decommissioning(
         )
 
 
+def _audit_programme_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM audit_programme WHERE standard = ? AND year = ? "
+        "AND state != 'cancelled' AND id != ? LIMIT 1",
+        (row["standard"], row["year"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_audit_programme", f"programme already recorded as {clash['id']}"
+        )
+
+
+def _obligation_title_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM compliance_obligation WHERE title = ? "
+        "AND state != 'retired' AND id != ? LIMIT 1",
+        (row["title"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_obligation", f"obligation already recorded as {clash['id']}"
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -272,3 +300,5 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("biodiversity_action", _biodiversity_action_once)
     catalog.on_create("waste_transfer_note", _waste_note_once)
     catalog.on_create("decommissioning_plan", _single_live_decommissioning)
+    catalog.on_create("audit_programme", _audit_programme_once)
+    catalog.on_create("compliance_obligation", _obligation_title_once)

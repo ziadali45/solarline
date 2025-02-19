@@ -341,4 +341,47 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         WHERE state = 'received' AND TRIM(destination) = ''
         """,
     ),
+    Check(
+        "closed_finding_unverified_action",
+        "Closed findings have every action verified",
+        """
+        SELECT f.id AS record_id, 'verified' AS expected,
+               a.state AS actual
+        FROM audit_finding f
+        JOIN corrective_action a ON a.finding_id = f.id
+        WHERE f.state = 'closed' AND a.state != 'verified'
+        """,
+    ),
+    Check(
+        "verified_action_without_evidence",
+        "Verified corrective actions state evidence",
+        """
+        SELECT id AS record_id, 'evidence_ref' AS expected,
+               'missing' AS actual
+        FROM corrective_action
+        WHERE state = 'verified'
+          AND (evidence_ref IS NULL OR TRIM(evidence_ref) = '')
+        """,
+    ),
+    Check(
+        "finding_due_before_raised",
+        "Audit findings fall due after they are raised",
+        """
+        SELECT id AS record_id, raised_on AS expected,
+               due_on AS actual
+        FROM audit_finding WHERE due_on <= raised_on
+        """,
+    ),
+    Check(
+        "completed_programme_open_major",
+        "Completed programmes hold no open major finding",
+        """
+        SELECT f.id AS record_id, 'closed' AS expected,
+               f.state AS actual
+        FROM audit_finding f
+        JOIN audit_programme p ON p.id = f.programme_id
+        WHERE p.state = 'completed' AND f.severity = 'major'
+          AND f.state != 'closed'
+        """,
+    ),
 )
