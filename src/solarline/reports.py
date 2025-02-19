@@ -12,6 +12,7 @@ from typing import Any
 from solarline import engine, errors, reports_diary, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
+from solarline.reports_audit import audit_book
 from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
@@ -300,6 +301,7 @@ _BOOKS: dict[str, Any] = {
     "quality": lambda store, catalog, as_of, config: quality_book(store, as_of),
     "environment": lambda store, catalog, as_of, config: environment_book(store, as_of),
     "eol": lambda store, catalog, as_of, config: eol_book(store, as_of),
+    "audit": lambda store, catalog, as_of, config: audit_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)

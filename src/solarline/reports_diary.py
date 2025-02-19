@@ -190,4 +190,19 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, site_id AS label, restoration_due_on AS due_on FROM decommissioning_plan "
         "WHERE state IN ('approved', 'in_progress') AND restoration_due_on <= ?",
     ),
+    (
+        "audit_finding",
+        "SELECT id, clause AS label, due_on FROM audit_finding "
+        "WHERE state != 'closed' AND due_on <= ?",
+    ),
+    (
+        "corrective_action",
+        "SELECT id, owner AS label, due_on FROM corrective_action "
+        "WHERE state IN ('agreed', 'in_progress', 'done') AND due_on <= ?",
+    ),
+    (
+        "compliance_obligation",
+        "SELECT id, title AS label, review_on AS due_on FROM compliance_obligation "
+        "WHERE state = 'active' AND review_on <= ?",
+    ),
 ]
