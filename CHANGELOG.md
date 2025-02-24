@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Audit and compliance (audit programmes, findings, corrective
+  actions, compliance obligations) with evidence-gated segregated
+  verification, finding closure gates, obligation review by
+  interval, audit book and checks.
+
 - End of life (decommissioning plans, recycling batches, waste
   transfer notes, material recovery) with mass-balance gates,
   restoration-day completion, end-of-life book and checks.

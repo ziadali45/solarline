@@ -591,3 +591,17 @@ solarline --db $DB --actor boss report eol --as-of 2027-06-01
 
 Recovered mass never exceeds mass sent, and completing
 decommissioning after the restoration day is refused loudly.
+
+## 42. Audits, findings and compliance obligations
+
+```bash
+solarline --db $DB --actor boss audit_programme create aud1 --standard "ISO 9001" --year 2027 --auditor CertAssure --planned-on 2027-06-14
+solarline --db $DB --actor boss audit_finding create find1 --programme-id aud1 --severity minor --clause 7.1.5 --summary "Calibration register incomplete" --raised-on 2027-06-15 --due-on 2027-09-15
+solarline --db $DB --actor boss corrective_action create ca1 --finding-id find1 --owner boss --action "Complete calibration register" --due-on 2027-08-31 --evidence-ref EV-114
+solarline --db $DB --actor boss compliance_obligation create obl1 --title "Environmental permit annual return" --source permit --owner boss --review-on 2027-12-01 --review-interval-days 365
+solarline --db $DB --actor boss review-obligation obl1 --reviewed-on 2027-12-01
+solarline --db $DB --actor boss report audit --as-of 2027-12-15
+```
+
+A finding closes only when every corrective action is verified on
+evidence by somebody other than its owner.
