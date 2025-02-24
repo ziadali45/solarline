@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit.
 
 ## access_review
 
@@ -112,6 +112,34 @@ States: booked, on_site, done, cancelled.
 | role | enum:install/electrical/commissioning/inspection | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## audit_finding
+
+States: open, action_agreed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| programme_id | ref:audit_programme | yes |
+| severity | enum:major/minor/observation | yes |
+| clause | text | yes |
+| summary | text | yes |
+| raised_on | date | yes |
+| due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## audit_programme
+
+States: planned, in_progress, completed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| standard | text | yes |
+| year | int | yes |
+| auditor | text | yes |
+| planned_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## battery_model
 
@@ -313,6 +341,20 @@ States: applicant, active, suspended, exited.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## compliance_obligation
+
+States: active, suspended, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| title | text | yes |
+| source | enum:permit/standard/contract/regulation | yes |
+| owner | text | yes |
+| review_on | date | yes |
+| review_interval_days | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## contract_renewal
 
 States: offered, accepted, declined, expired, cancelled.
@@ -327,6 +369,20 @@ States: offered, accepted, declined, expired, cancelled.
 | offer_reference | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## corrective_action
+
+States: agreed, in_progress, done, verified.
+
+| Field | Kind | Required |
+|---|---|---|
+| finding_id | ref:audit_finding | yes |
+| owner | text | yes |
+| action | text | yes |
+| due_on | date | yes |
+| evidence_ref | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## crew
 
