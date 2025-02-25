@@ -324,4 +324,43 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        38,
+        (
+            entity_table(
+                "drone_flight",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "pilot TEXT NOT NULL,\n        "
+                "airframe_serial TEXT NOT NULL,\n        "
+                "flown_on TEXT NOT NULL,\n        "
+                "duration_minutes INTEGER NOT NULL,\n        "
+                "wind_ms_x10 INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "thermography_survey",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "flight_id TEXT NOT NULL REFERENCES drone_flight(id),\n        "
+                "surveyed_on TEXT NOT NULL,\n        "
+                "coverage_bp INTEGER NOT NULL,\n        "
+                "modules_scanned INTEGER NOT NULL,\n        "
+                "hot_spots INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "defect_finding",
+                "survey_id TEXT NOT NULL REFERENCES thermography_survey(id),\n        "
+                "defect_kind TEXT NOT NULL,\n        "
+                "severity TEXT NOT NULL,\n        "
+                "module_count INTEGER NOT NULL,\n        "
+                "location_ref TEXT NOT NULL,",
+            ),
+            entity_table(
+                "imagery_delivery",
+                "survey_id TEXT NOT NULL REFERENCES thermography_survey(id),\n        "
+                "recipient TEXT NOT NULL,\n        "
+                "delivered_on TEXT NOT NULL,\n        "
+                "file_count INTEGER NOT NULL,\n        "
+                "checksum TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
