@@ -1024,6 +1024,36 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "review_on": "2027-12-01",
         "review_interval_days": "365",
     },
+    "drone_flight": {
+        "site_id": "site1",
+        "pilot": "boss",
+        "airframe_serial": "UAV-009",
+        "flown_on": "2027-07-10",
+        "duration_minutes": "95",
+        "wind_ms_x10": "42",
+    },
+    "thermography_survey": {
+        "site_id": "site1",
+        "flight_id": "flight1",
+        "surveyed_on": "2027-07-10",
+        "coverage_bp": "9850",
+        "modules_scanned": "4200",
+        "hot_spots": "17",
+    },
+    "defect_finding": {
+        "survey_id": "therm1",
+        "defect_kind": "hot_spot",
+        "severity": "major",
+        "module_count": "17",
+        "location_ref": "Block C row 12",
+    },
+    "imagery_delivery": {
+        "survey_id": "therm1",
+        "recipient": "acme",
+        "delivered_on": "2027-07-15",
+        "file_count": "1840",
+        "checksum": "sha256:9f2c41aa07bd",
+    },
 }
 
 
@@ -1142,6 +1172,10 @@ _SEED_IDS = {
     "audit_finding": "find1",
     "corrective_action": "ca1",
     "compliance_obligation": "obl1",
+    "drone_flight": "flight1",
+    "thermography_survey": "therm1",
+    "defect_finding": "defect1",
+    "imagery_delivery": "img1",
 }
 
 
