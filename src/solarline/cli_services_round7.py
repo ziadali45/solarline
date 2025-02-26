@@ -7,6 +7,7 @@ from typing import Any
 from solarline import (
     services_audit,
     services_cyber,
+    services_drone,
     services_environment,
     services_eol,
     services_insurance,
@@ -132,6 +133,10 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
             "reviewed_on",
         ),
     ),
+    "fly-drone": (services_drone.fly_drone, ("flight_id",)),
+    "deliver-thermography": (services_drone.deliver_thermography, ("survey_id",)),
+    "resolve-defect": (services_drone.resolve_defect, ("defect_id",)),
+    "send-imagery": (services_drone.send_imagery, ("delivery_id",)),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -217,4 +222,8 @@ ROUND7_PARSER_SPECS: dict[
     ),
     "close-audit-finding": ("close a finding with verified actions", ("finding_id",), (), {}, ()),
     "review-obligation": ("review a compliance obligation", ("obligation_id",), (), {}, ()),
+    "fly-drone": ("fly a planned drone flight", ("flight_id",), (), {}, ()),
+    "deliver-thermography": ("deliver a thermography survey", ("survey_id",), (), {}, ()),
+    "resolve-defect": ("resolve an actioned defect", ("defect_id",), (), {}, ()),
+    "send-imagery": ("send prepared imagery", ("delivery_id",), (), {}, ()),
 }
