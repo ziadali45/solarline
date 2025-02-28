@@ -384,4 +384,44 @@ CHECKS_ROUND7: tuple[Check, ...] = (
           AND f.state != 'closed'
         """,
     ),
+    Check(
+        "flown_over_wind_limit",
+        "Flown drone flights stayed inside the wind limit",
+        """
+        SELECT id AS record_id, 100 AS expected,
+               wind_ms_x10 AS actual
+        FROM drone_flight
+        WHERE state = 'flown' AND wind_ms_x10 > 100
+        """,
+    ),
+    Check(
+        "delivered_survey_below_coverage",
+        "Delivered surveys met minimum coverage",
+        """
+        SELECT id AS record_id, 9500 AS expected,
+               coverage_bp AS actual
+        FROM thermography_survey
+        WHERE state = 'delivered' AND coverage_bp < 9500
+        """,
+    ),
+    Check(
+        "hot_spots_exceed_modules_scanned",
+        "Hot spots never exceed modules scanned",
+        """
+        SELECT id AS record_id, modules_scanned AS expected,
+               hot_spots AS actual
+        FROM thermography_survey WHERE hot_spots > modules_scanned
+        """,
+    ),
+    Check(
+        "sent_imagery_without_checksum",
+        "Sent imagery states a verifiable checksum",
+        """
+        SELECT id AS record_id, 12 AS expected,
+               LENGTH(TRIM(checksum)) AS actual
+        FROM imagery_delivery
+        WHERE state IN ('sent', 'acknowledged')
+          AND LENGTH(TRIM(checksum)) < 12
+        """,
+    ),
 )
