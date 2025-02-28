@@ -205,4 +205,9 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, title AS label, review_on AS due_on FROM compliance_obligation "
         "WHERE state = 'active' AND review_on <= ?",
     ),
+    (
+        "drone_flight",
+        "SELECT id, pilot AS label, flown_on AS due_on FROM drone_flight "
+        "WHERE state = 'planned' AND flown_on <= ?",
+    ),
 ]
