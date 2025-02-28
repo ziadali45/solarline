@@ -20,6 +20,7 @@ from solarline.reports_cyber import firmware_book, security_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
+from solarline.reports_drone import drone_book
 from solarline.reports_environment import environment_book
 from solarline.reports_eol import eol_book
 from solarline.reports_fieldops import fieldops_book
@@ -302,6 +303,7 @@ _BOOKS: dict[str, Any] = {
     "environment": lambda store, catalog, as_of, config: environment_book(store, as_of),
     "eol": lambda store, catalog, as_of, config: eol_book(store, as_of),
     "audit": lambda store, catalog, as_of, config: audit_book(store, as_of),
+    "drone": lambda store, catalog, as_of, config: drone_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
