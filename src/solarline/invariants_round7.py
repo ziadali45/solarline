@@ -282,6 +282,34 @@ def _obligation_title_once(
         )
 
 
+def _defect_location_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM defect_finding WHERE survey_id = ? "
+        "AND defect_kind = ? AND location_ref = ? AND id != ? LIMIT 1",
+        (row["survey_id"], row["defect_kind"], row["location_ref"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_defect_finding", f"defect already recorded as {clash['id']}"
+        )
+
+
+def _imagery_delivery_once(
+    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+) -> None:
+    clash = store.query_one(
+        "SELECT id FROM imagery_delivery WHERE survey_id = ? AND recipient = ? AND id != ? LIMIT 1",
+        (row["survey_id"], row["recipient"], row["id"]),
+    )
+    if clash is not None:
+        raise errors.RefusalError(
+            "duplicate_imagery_delivery",
+            f"delivery already recorded as {clash['id']}",
+        )
+
+
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("land_lease", _single_live_lease_per_parcel)
     catalog.on_create("rent_review", _single_open_review_per_lease)
@@ -302,3 +330,5 @@ def register(catalog: engine.Catalog) -> None:
     catalog.on_create("decommissioning_plan", _single_live_decommissioning)
     catalog.on_create("audit_programme", _audit_programme_once)
     catalog.on_create("compliance_obligation", _obligation_title_once)
+    catalog.on_create("defect_finding", _defect_location_once)
+    catalog.on_create("imagery_delivery", _imagery_delivery_once)
