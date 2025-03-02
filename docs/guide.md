@@ -605,3 +605,22 @@ solarline --db $DB --actor boss report audit --as-of 2027-12-15
 
 A finding closes only when every corrective action is verified on
 evidence by somebody other than its owner.
+
+## 43. Drone flights and thermography
+
+```bash
+solarline --db $DB --actor boss drone_flight create flight1 --site-id site1 --pilot boss --airframe-serial UAV-009 --flown-on 2027-07-10 --duration-minutes 95 --wind-ms-x10 42
+solarline --db $DB --actor boss fly-drone flight1
+solarline --db $DB --actor boss thermography_survey create therm1 --site-id site1 --flight-id flight1 --surveyed-on 2027-07-10 --coverage-bp 9850 --modules-scanned 4200 --hot-spots 17
+solarline --db $DB --actor boss thermography_survey transition therm1 --to captured
+solarline --db $DB --actor boss thermography_survey transition therm1 --to analysed
+solarline --db $DB --actor boss defect_finding create defect1 --survey-id therm1 --defect-kind hot_spot --severity major --module-count 17 --location-ref "Block C row 12"
+solarline --db $DB --actor boss deliver-thermography therm1
+solarline --db $DB --actor boss imagery_delivery create img1 --survey-id therm1 --recipient acme --delivered-on 2027-07-15 --file-count 1840 --checksum sha256:9f2c41aa07bd
+solarline --db $DB --actor boss send-imagery img1
+solarline --db $DB --actor boss report drone --as-of 2027-07-20
+```
+
+A flight beyond the wind limit is aborted, not flown, and a
+survey delivers only at stated coverage with critical defects
+actioned.
