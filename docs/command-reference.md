@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone.
 
 ## access_review
 
@@ -426,6 +426,20 @@ States: draft, approved, in_progress, completed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## defect_finding
+
+States: open, action_agreed, resolved.
+
+| Field | Kind | Required |
+|---|---|---|
+| survey_id | ref:thermography_survey | yes |
+| defect_kind | enum:hot_spot/cracked_cell/delamination/soiling | yes |
+| severity | enum:critical/major/minor | yes |
+| module_count | int | yes |
+| location_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## dispatch_event
 
 States: planned, executed, curtailed, failed, cancelled.
@@ -473,6 +487,21 @@ States: filed, superseded, archived.
 | title | text | yes |
 | storage_ref | text | yes |
 | checksum | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## drone_flight
+
+States: planned, flown, aborted.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pilot | text | yes |
+| airframe_serial | text | yes |
+| flown_on | date | yes |
+| duration_minutes | int | yes |
+| wind_ms_x10 | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -607,6 +636,20 @@ States: commissioned, in_progress, issued.
 | habitat_kind | enum:grassland/woodland/wetland/hedgerow | yes |
 | condition_bp | bp | yes |
 | species_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## imagery_delivery
+
+States: prepared, sent, acknowledged.
+
+| Field | Kind | Required |
+|---|---|---|
+| survey_id | ref:thermography_survey | yes |
+| recipient | text | yes |
+| delivered_on | date | yes |
+| file_count | int | yes |
+| checksum | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -1523,6 +1566,21 @@ States: received, validated, applied, rejected.
 | rows_received | int | yes |
 | rows_accepted | int | yes |
 | checksum | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## thermography_survey
+
+States: commissioned, captured, analysed, delivered.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| flight_id | ref:drone_flight | yes |
+| surveyed_on | date | yes |
+| coverage_bp | bp | yes |
+| modules_scanned | int | yes |
+| hot_spots | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 

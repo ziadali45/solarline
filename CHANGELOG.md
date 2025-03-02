@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Drone inspection (flights, thermography surveys, defect
+  findings, imagery deliveries) with wind-limit and coverage
+  gates, critical-defect delivery block, drone book and checks.
+
 - Audit and compliance (audit programmes, findings, corrective
   actions, compliance obligations) with evidence-gated segregated
   verification, finding closure gates, obligation review by
