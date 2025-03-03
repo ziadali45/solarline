@@ -8,6 +8,7 @@ add invariants but never bypass this path.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -42,6 +43,61 @@ class Catalog:
 
     def on_create(self, entity_name: str, hook: Hook) -> None:
         self._hooks.setdefault(entity_name, []).append(hook)
+
+    def unique_hook(
+        self,
+        entity_name: str,
+        fields: tuple[str, ...],
+        clash_states: tuple[str, ...] | None,
+        code: str,
+        message: str,
+    ) -> Hook:
+        """Hook refusing a second record matching ``fields`` in clash states.
+
+        Identifiers come only from the declared entity and its field
+        names, validated here; values stay bound parameters and the
+        state set travels as one JSON parameter.
+        """
+        entity = self.get(entity_name)
+        declared = {field.name for field in entity.fields}
+        unknown = [name for name in fields if name not in declared]
+        if unknown:
+            raise ValueError(f"{entity_name} has no field {unknown[0]}")
+        if clash_states is not None:
+            bad = [state for state in clash_states if state not in entity.states]
+            if bad:
+                raise ValueError(f"{entity_name} has no state {bad[0]}")
+        clauses = " AND ".join(f"{name} = ?" for name in fields)
+        state_clause = ""
+        if clash_states is not None:
+            state_clause = " AND state IN (SELECT value FROM json_each(?))"
+        sql = f"SELECT id FROM {entity.table} WHERE {clauses}{state_clause} AND id != ? LIMIT 1"
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            params: list[Any] = [row[name] for name in fields]
+            if clash_states is not None:
+                params.append(json.dumps(list(clash_states)))
+            params.append(row["id"])
+            clash = store.query_one(sql, tuple(params))
+            if clash is not None:
+                raise errors.RefusalError(code, message.format_map({**row, "id": clash["id"]}))
+
+        return hook
+
+    def unique_on_create(
+        self,
+        entity_name: str,
+        fields: tuple[str, ...],
+        clash_states: tuple[str, ...] | None,
+        code: str,
+        message: str,
+    ) -> None:
+        """Register a uniqueness invariant checked on create and update."""
+        self.on_create(
+            entity_name, self.unique_hook(entity_name, fields, clash_states, code, message)
+        )
 
     def hooks_for(self, entity_name: str) -> list[Hook]:
         return list(self._hooks.get(entity_name, ()))
