@@ -9,7 +9,7 @@ the same boundary.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, permissions, store, validation, workflow
 
 
 def qualify_lead(
@@ -122,9 +122,7 @@ def complete_activity(
 
 def win_opportunity(engine: engine.Engine, opportunity_id: str, actor: str) -> store.Row:
     """Win a negotiating opportunity and activate its customer."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         opportunity = engine.store.fetch_required("opportunity", opportunity_id)
         if opportunity["state"] != "negotiation":
             raise errors.RefusalError(

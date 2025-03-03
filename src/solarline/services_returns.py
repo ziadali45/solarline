@@ -7,7 +7,7 @@ three records can never disagree about whether a claim is open.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def _fetch(engine: engine.Engine, entity: str, record_id: str) -> store.Row:
@@ -24,9 +24,7 @@ def approve_rma(engine: engine.Engine, rma_id: str, assessment_id: str, actor: s
     refused assessment, a mismatched warranty or an assessment that
     was never issued refuses the approval outright.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         rma = _fetch(engine, "rma", rma_id)
         if rma["state"] != "raised":
             raise errors.RefusalError("rma_not_raised", f"rma {rma_id} is {rma['state']}")
@@ -63,9 +61,7 @@ def ship_rma(
     actor: str,
 ) -> store.Row:
     """Book the outbound shipment and move the RMA to shipped atomically."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         rma = _fetch(engine, "rma", rma_id)
         if rma["state"] != "approved":
             raise errors.RefusalError("rma_not_approved", f"rma {rma_id} is {rma['state']}")
@@ -96,9 +92,7 @@ def settle_assessment(engine: engine.Engine, assessment_id: str, actor: str) -> 
     replaced); a refused claim settles by closing a rejected RMA.
     The warranty returns to active when no other claim is open.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         assessment = _fetch(engine, "claim_assessment", assessment_id)
         if assessment["state"] != "issued":
             raise errors.RefusalError(
