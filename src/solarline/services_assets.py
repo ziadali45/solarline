@@ -9,14 +9,12 @@ issued valuation for the same asset, never leaving two live.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, store, validation, workflow
 
 
 def complete_transfer(engine: engine.Engine, transfer_id: str, actor: str) -> store.Row:
     """Complete an in-transit transfer and move the asset's site."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         transfer = engine.store.fetch_required("asset_transfer", transfer_id)
         if transfer["state"] != "in_transit":
             raise errors.RefusalError(
@@ -55,9 +53,7 @@ def complete_transfer(engine: engine.Engine, transfer_id: str, actor: str) -> st
 
 def complete_retirement(engine: engine.Engine, retirement_id: str, actor: str) -> store.Row:
     """Complete an approved retirement and remove the asset."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         retirement = engine.store.fetch_required("asset_retirement", retirement_id)
         if retirement["state"] != "approved":
             raise errors.RefusalError(
@@ -76,9 +72,7 @@ def complete_retirement(engine: engine.Engine, retirement_id: str, actor: str) -
 
 def issue_valuation(engine: engine.Engine, valuation_id: str, actor: str) -> store.Row:
     """Issue a draft valuation, superseding the previous issued one."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         valuation = engine.store.fetch_required("asset_valuation", valuation_id)
         if valuation["state"] != "draft":
             raise errors.RefusalError(
@@ -102,9 +96,7 @@ def replace_component(
     The replacement inherits asset, kind and expected life from the
     old component; the old record ends replaced and frozen.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         component = engine.store.fetch_required("asset_component", component_id)
         if component["state"] not in ("degraded", "failed"):
             raise errors.RefusalError(
