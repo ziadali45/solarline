@@ -7,7 +7,7 @@ the executed event and its audit land in one transaction.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, permissions, store, validation, workflow
 
 
 def execute_dispatch(
@@ -79,9 +79,7 @@ def execute_dispatch(
 
 def suspend_schedule(engine: engine.Engine, schedule_id: str, actor: str) -> store.Row:
     """Suspend an active schedule; planned events stay planned."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
         if schedule["state"] != "active":
             raise errors.RefusalError(
