@@ -9,14 +9,12 @@ cannot be faulted out from under the driver using it.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Activate a planned charge point that states a real rated power."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         point = engine.store.fetch_required("charge_point", charge_point_id)
         if point["state"] != "planned":
             raise errors.RefusalError(
@@ -37,9 +35,7 @@ def complete_session(
     The tariff must be active; pricing from a draft or superseded
     price would bill a driver at a rate nobody agreed to publish.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         session = engine.store.fetch_required("charging_session", session_id)
         if session["state"] != "open":
             raise errors.RefusalError(
@@ -68,9 +64,7 @@ def complete_session(
 
 def bill_session(engine: engine.Engine, session_id: str, actor: str) -> store.Row:
     """Bill a completed session; an open session has no final amount."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         session = engine.store.fetch_required("charging_session", session_id)
         if session["state"] != "completed":
             raise errors.RefusalError(
@@ -81,9 +75,7 @@ def bill_session(engine: engine.Engine, session_id: str, actor: str) -> store.Ro
 
 def fault_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Fault an active charge point with no session still open on it."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         point = engine.store.fetch_required("charge_point", charge_point_id)
         if point["state"] != "active":
             raise errors.RefusalError(
@@ -102,9 +94,7 @@ def fault_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) 
 
 def restore_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Return a faulted charge point to active service."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         point = engine.store.fetch_required("charge_point", charge_point_id)
         if point["state"] != "faulted":
             raise errors.RefusalError(
@@ -115,9 +105,7 @@ def restore_charge_point(engine: engine.Engine, charge_point_id: str, actor: str
 
 def activate_charging_tariff(engine: engine.Engine, tariff_id: str, actor: str) -> store.Row:
     """Activate a draft charging tariff, superseding its active namesake."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         tariff = engine.store.fetch_required("charging_tariff", tariff_id)
         if tariff["state"] != "draft":
             raise errors.RefusalError(
