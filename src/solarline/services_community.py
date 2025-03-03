@@ -11,14 +11,12 @@ admission rather than diluted silently afterwards.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, permissions, store, validation, workflow
 
 
 def activate_community(engine: engine.Engine, community_id: str, actor: str) -> store.Row:
     """Activate a forming community that has at least one active member."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         community = engine.store.fetch_required("energy_community", community_id)
         if community["state"] != "forming":
             raise errors.RefusalError(
@@ -42,9 +40,7 @@ def admit_member(engine: engine.Engine, member_id: str, actor: str) -> store.Row
     10,000 bp: over-subscribing the community would promise energy
     the allocation arithmetic cannot honour.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         member = engine.store.fetch_required("community_member", member_id)
         if member["state"] != "applicant":
             raise errors.RefusalError(
@@ -134,9 +130,7 @@ def allocate_period(
 
 def settle_period(engine: engine.Engine, period_id: str, actor: str) -> store.Row:
     """Settle an allocated period once no member bill is still open."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         period = engine.store.fetch_required("allocation_period", period_id)
         if period["state"] != "allocated":
             raise errors.RefusalError(
