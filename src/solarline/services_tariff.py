@@ -9,7 +9,7 @@ committed, with the measured figure recorded either way.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, permissions, store, validation, workflow
 
 
 def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
@@ -18,9 +18,7 @@ def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
     The plan must carry at least one active priced period; a plan
     with no prices cannot become the customer's live tariff.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         plan = engine.store.fetch_required("tariff_plan", plan_id)
         if plan["state"] != "draft":
             raise errors.RefusalError("plan_not_draft", f"plan {plan_id} is {plan['state']}")
@@ -43,9 +41,7 @@ def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
 
 def issue_run(engine: engine.Engine, run_id: str, actor: str) -> store.Row:
     """Issue a draft optimisation run that beats its baseline."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "engineering.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "engineering.manage") as actor:
         run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] != "draft":
             raise errors.RefusalError("run_not_draft", f"run {run_id} is {run['state']}")
