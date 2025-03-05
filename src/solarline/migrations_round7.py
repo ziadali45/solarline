@@ -363,4 +363,41 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        39,
+        (
+            entity_table(
+                "obsolescence_notice",
+                "part_ref TEXT NOT NULL,\n        "
+                "manufacturer TEXT NOT NULL,\n        "
+                "notice_on TEXT NOT NULL,\n        "
+                "last_order_on TEXT NOT NULL,\n        "
+                "severity TEXT NOT NULL,",
+            ),
+            entity_table(
+                "last_time_buy",
+                "notice_id TEXT NOT NULL REFERENCES obsolescence_notice(id),\n        "
+                "quantity INTEGER NOT NULL,\n        "
+                "unit_cost_cents INTEGER NOT NULL,\n        "
+                "order_by_on TEXT NOT NULL,\n        "
+                "cover_years INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "spare_forecast",
+                "part_ref TEXT NOT NULL,\n        "
+                "installed_base INTEGER NOT NULL,\n        "
+                "annual_failure_bp INTEGER NOT NULL,\n        "
+                "stock_on_hand INTEGER NOT NULL,\n        "
+                "horizon_years INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "supersession",
+                "old_part_ref TEXT NOT NULL,\n        "
+                "new_part_ref TEXT NOT NULL,\n        "
+                "compatibility TEXT NOT NULL,\n        "
+                "effective_on TEXT NOT NULL,\n        "
+                "notes TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
