@@ -1054,6 +1054,34 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "file_count": "1840",
         "checksum": "sha256:9f2c41aa07bd",
     },
+    "obsolescence_notice": {
+        "part_ref": "INV-50K-G2",
+        "manufacturer": "VoltEdge",
+        "notice_on": "2027-08-01",
+        "last_order_on": "2027-11-30",
+        "severity": "major",
+    },
+    "last_time_buy": {
+        "notice_id": "obs1",
+        "quantity": "14",
+        "unit_cost_cents": "3200.00",
+        "order_by_on": "2027-11-15",
+        "cover_years": "12",
+    },
+    "spare_forecast": {
+        "part_ref": "INV-50K-G2",
+        "installed_base": "240",
+        "annual_failure_bp": "180",
+        "stock_on_hand": "9",
+        "horizon_years": "15",
+    },
+    "supersession": {
+        "old_part_ref": "INV-50K-G2",
+        "new_part_ref": "INV-60K-G3",
+        "compatibility": "adapter",
+        "effective_on": "2028-01-01",
+        "notes": "Mounting adapter and firmware profile required",
+    },
 }
 
 
@@ -1176,6 +1204,10 @@ _SEED_IDS = {
     "thermography_survey": "therm1",
     "defect_finding": "defect1",
     "imagery_delivery": "img1",
+    "obsolescence_notice": "obs1",
+    "last_time_buy": "ltb1",
+    "spare_forecast": "fc1",
+    "supersession": "sup1",
 }
 
 

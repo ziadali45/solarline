@@ -130,6 +130,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("thermography_survey", "therm1", seed_payload("thermography_survey")),
     ("defect_finding", "defect1", seed_payload("defect_finding")),
     ("imagery_delivery", "img1", seed_payload("imagery_delivery")),
+    ("obsolescence_notice", "obs1", seed_payload("obsolescence_notice")),
+    ("last_time_buy", "ltb1", seed_payload("last_time_buy")),
+    ("spare_forecast", "fc1", seed_payload("spare_forecast")),
+    ("supersession", "sup1", seed_payload("supersession")),
 ]
 
 
