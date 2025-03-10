@@ -424,4 +424,45 @@ CHECKS_ROUND7: tuple[Check, ...] = (
           AND LENGTH(TRIM(checksum)) < 12
         """,
     ),
+    Check(
+        "buy_orders_after_last_day",
+        "Approved buys order before the last order day",
+        """
+        SELECT b.id AS record_id, n.last_order_on AS expected,
+               b.order_by_on AS actual
+        FROM last_time_buy b
+        JOIN obsolescence_notice n ON n.id = b.notice_id
+        WHERE b.state IN ('approved', 'ordered', 'received')
+          AND b.order_by_on > n.last_order_on
+        """,
+    ),
+    Check(
+        "notice_last_order_before_notice",
+        "Last order days follow their notices",
+        """
+        SELECT id AS record_id, notice_on AS expected,
+               last_order_on AS actual
+        FROM obsolescence_notice WHERE last_order_on <= notice_on
+        """,
+    ),
+    Check(
+        "effective_supersession_incompatible",
+        "Effective supersessions state a compatibility path",
+        """
+        SELECT id AS record_id, 'compatible' AS expected,
+               compatibility AS actual
+        FROM supersession
+        WHERE state = 'effective' AND compatibility = 'none'
+        """,
+    ),
+    Check(
+        "issued_forecast_without_base",
+        "Issued spare forecasts state an installed base",
+        """
+        SELECT id AS record_id, 1 AS expected,
+               installed_base AS actual
+        FROM spare_forecast
+        WHERE state = 'issued' AND installed_base <= 0
+        """,
+    ),
 )

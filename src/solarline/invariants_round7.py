@@ -133,6 +133,27 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_imagery_delivery",
         "delivery already recorded as {id}",
     ),
+    (
+        "obsolescence_notice",
+        ("part_ref", "manufacturer"),
+        ("received", "assessed"),
+        "duplicate_obsolescence_notice",
+        "notice already recorded as {id}",
+    ),
+    (
+        "spare_forecast",
+        ("part_ref",),
+        ("issued",),
+        "duplicate_spare_forecast",
+        "issued forecast already recorded as {id}",
+    ),
+    (
+        "supersession",
+        ("old_part_ref",),
+        ("approved", "effective"),
+        "duplicate_supersession",
+        "supersession already recorded as {id}",
+    ),
 )
 
 
