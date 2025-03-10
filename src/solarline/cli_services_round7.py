@@ -12,6 +12,7 @@ from solarline import (
     services_eol,
     services_insurance,
     services_land,
+    services_obsolescence,
     services_quality,
     services_workforce,
 )
@@ -137,6 +138,16 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "deliver-thermography": (services_drone.deliver_thermography, ("survey_id",)),
     "resolve-defect": (services_drone.resolve_defect, ("defect_id",)),
     "send-imagery": (services_drone.send_imagery, ("delivery_id",)),
+    "approve-last-time-buy": (services_obsolescence.approve_last_time_buy, ("buy_id",)),
+    "issue-spare-forecast": (services_obsolescence.issue_spare_forecast, ("forecast_id",)),
+    "make-supersession-effective": (
+        services_obsolescence.make_supersession_effective,
+        ("supersession_id",),
+    ),
+    "action-obsolescence-notice": (
+        services_obsolescence.action_obsolescence_notice,
+        ("notice_id",),
+    ),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -226,4 +237,14 @@ ROUND7_PARSER_SPECS: dict[
     "deliver-thermography": ("deliver a thermography survey", ("survey_id",), (), {}, ()),
     "resolve-defect": ("resolve an actioned defect", ("defect_id",), (), {}, ()),
     "send-imagery": ("send prepared imagery", ("delivery_id",), (), {}, ()),
+    "approve-last-time-buy": ("approve a last-time buy", ("buy_id",), (), {}, ()),
+    "issue-spare-forecast": ("issue a spare forecast", ("forecast_id",), (), {}, ()),
+    "make-supersession-effective": (
+        "make a supersession effective",
+        ("supersession_id",),
+        (),
+        {},
+        (),
+    ),
+    "action-obsolescence-notice": ("action an obsolescence notice", ("notice_id",), (), {}, ()),
 }
