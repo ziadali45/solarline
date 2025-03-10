@@ -26,6 +26,7 @@ from solarline.reports_eol import eol_book
 from solarline.reports_fieldops import fieldops_book
 from solarline.reports_insurance import claims_book, insurance_book
 from solarline.reports_land import bond_book, easement_book, land_book
+from solarline.reports_obsolescence import obsolescence_book
 from solarline.reports_ops import (
     ageing_book,
     alert_book,
@@ -304,6 +305,7 @@ _BOOKS: dict[str, Any] = {
     "eol": lambda store, catalog, as_of, config: eol_book(store, as_of),
     "audit": lambda store, catalog, as_of, config: audit_book(store, as_of),
     "drone": lambda store, catalog, as_of, config: drone_book(store, as_of),
+    "obsolescence": lambda store, catalog, as_of, config: obsolescence_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
