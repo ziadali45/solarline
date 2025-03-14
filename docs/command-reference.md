@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence.
 
 ## access_review
 
@@ -800,6 +800,20 @@ States: draft, active, break_served, expired, terminated.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## last_time_buy
+
+States: proposed, approved, ordered, received.
+
+| Field | Kind | Required |
+|---|---|---|
+| notice_id | ref:obsolescence_notice | yes |
+| quantity | int | yes |
+| unit_cost_cents | cents | yes |
+| order_by_on | date | yes |
+| cover_years | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## lead
 
 States: new, qualified, nurture, converted, disqualified.
@@ -932,6 +946,20 @@ States: commissioned, reported.
 | measured_db_x10 | int | yes |
 | limit_db_x10 | int | yes |
 | verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## obsolescence_notice
+
+States: received, assessed, actioned.
+
+| Field | Kind | Required |
+|---|---|---|
+| part_ref | text | yes |
+| manufacturer | text | yes |
+| notice_on | date | yes |
+| last_order_on | date | yes |
+| severity | enum:critical/major/minor | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -1391,6 +1419,20 @@ States: raised, approved, applied, rejected, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## spare_forecast
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| part_ref | text | yes |
+| installed_base | int | yes |
+| annual_failure_bp | bp | yes |
+| stock_on_hand | int | yes |
+| horizon_years | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## spare_part
 
 States: stocked, discontinued.
@@ -1476,6 +1518,20 @@ States: onboarding, approved, suspended, offboarded.
 | day_rate_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## supersession
+
+States: proposed, approved, effective.
+
+| Field | Kind | Required |
+|---|---|---|
+| old_part_ref | text | yes |
+| new_part_ref | text | yes |
+| compatibility | enum:drop_in/adapter/rewire/none | yes |
+| effective_on | date | yes |
+| notes | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## supplier
 

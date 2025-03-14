@@ -624,3 +624,20 @@ solarline --db $DB --actor boss report drone --as-of 2027-07-20
 A flight beyond the wind limit is aborted, not flown, and a
 survey delivers only at stated coverage with critical defects
 actioned.
+
+## 44. Obsolescence, last-time buys and spare forecasts
+
+```bash
+solarline --db $DB --actor boss obsolescence_notice create obs1 --part-ref INV-50K-G2 --manufacturer VoltEdge --notice-on 2027-08-01 --last-order-on 2027-11-30 --severity major
+solarline --db $DB --actor boss last_time_buy create ltb1 --notice-id obs1 --quantity 14 --unit-cost-cents 3200.00 --order-by-on 2027-11-15 --cover-years 12
+solarline --db $DB --actor boss approve-last-time-buy ltb1
+solarline --db $DB --actor boss spare_forecast create fc1 --part-ref INV-50K-G2 --installed-base 240 --annual-failure-bp 180 --stock-on-hand 9 --horizon-years 15
+solarline --db $DB --actor boss issue-spare-forecast fc1
+solarline --db $DB --actor boss supersession create sup1 --old-part-ref INV-50K-G2 --new-part-ref INV-60K-G3 --compatibility adapter --effective-on 2028-01-01 --notes "Mounting adapter and firmware profile required"
+solarline --db $DB --actor boss supersession transition sup1 --to approved
+solarline --db $DB --actor boss make-supersession-effective sup1
+solarline --db $DB --actor boss report obsolescence --as-of 2027-12-15
+```
+
+Expected demand rounds up to whole units, and a last-time buy
+orders only before the manufacturer's last order day.
