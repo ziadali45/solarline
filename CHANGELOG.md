@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Obsolescence and spares (notices, last-time buys, spare
+  forecasts, supersessions) with rounded-up demand cover,
+  last-order deadline gates, compatibility-gated supersession,
+  obsolescence book and checks.
+
 - Drone inspection (flights, thermography surveys, defect
   findings, imagery deliveries) with wind-limit and coverage
   gates, critical-defect delivery block, drone book and checks.
