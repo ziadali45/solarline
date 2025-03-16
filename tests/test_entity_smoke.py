@@ -134,6 +134,11 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("last_time_buy", "ltb1", seed_payload("last_time_buy")),
     ("spare_forecast", "fc1", seed_payload("spare_forecast")),
     ("supersession", "sup1", seed_payload("supersession")),
+    ("access_track", "track1", seed_payload("access_track")),
+    ("laydown_area", "lay1", seed_payload("laydown_area")),
+    ("traffic_management_plan", "tmp1", seed_payload("traffic_management_plan")),
+    ("delivery_booking", "del1", seed_payload("delivery_booking")),
+    ("abnormal_load", "abn1", seed_payload("abnormal_load")),
 ]
 
 
