@@ -1082,6 +1082,44 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "effective_on": "2028-01-01",
         "notes": "Mounting adapter and firmware profile required",
     },
+    "access_track": {
+        "site_id": "site1",
+        "name": "Main access",
+        "length_m": "850",
+        "load_rating_kg": "44000",
+        "surface": "stone",
+        "inspected_on": "2027-09-01",
+    },
+    "laydown_area": {
+        "site_id": "site1",
+        "name": "North compound",
+        "capacity_m2": "6000",
+        "used_m2": "2400",
+        "available_from": "2027-09-01",
+        "available_until": "2028-03-31",
+    },
+    "traffic_management_plan": {
+        "site_id": "site1",
+        "max_movements_per_day": "24",
+        "max_vehicle_kg": "44000",
+        "route_ref": "TMP-01",
+        "approved_on": "2027-08-15",
+    },
+    "delivery_booking": {
+        "site_id": "site1",
+        "supplier": "PanelWorks",
+        "booked_on": "2027-09-10",
+        "vehicle_kg": "32000",
+        "load_ref": "MOD-114",
+    },
+    "abnormal_load": {
+        "site_id": "site1",
+        "load_ref": "TX-01",
+        "mass_kg": "68000",
+        "length_m": "18",
+        "movement_on": "2027-09-20",
+        "escort_ref": "ESC-7",
+    },
 }
 
 
@@ -1208,6 +1246,11 @@ _SEED_IDS = {
     "last_time_buy": "ltb1",
     "spare_forecast": "fc1",
     "supersession": "sup1",
+    "access_track": "track1",
+    "laydown_area": "lay1",
+    "traffic_management_plan": "tmp1",
+    "delivery_booking": "del1",
+    "abnormal_load": "abn1",
 }
 
 
