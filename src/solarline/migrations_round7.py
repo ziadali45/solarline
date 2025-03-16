@@ -400,4 +400,52 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        40,
+        (
+            entity_table(
+                "access_track",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "name TEXT NOT NULL,\n        "
+                "length_m INTEGER NOT NULL,\n        "
+                "load_rating_kg INTEGER NOT NULL,\n        "
+                "surface TEXT NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "laydown_area",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "name TEXT NOT NULL,\n        "
+                "capacity_m2 INTEGER NOT NULL,\n        "
+                "used_m2 INTEGER NOT NULL,\n        "
+                "available_from TEXT NOT NULL,\n        "
+                "available_until TEXT NOT NULL,",
+            ),
+            entity_table(
+                "traffic_management_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "max_movements_per_day INTEGER NOT NULL,\n        "
+                "max_vehicle_kg INTEGER NOT NULL,\n        "
+                "route_ref TEXT NOT NULL,\n        "
+                "approved_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "delivery_booking",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "supplier TEXT NOT NULL,\n        "
+                "booked_on TEXT NOT NULL,\n        "
+                "vehicle_kg INTEGER NOT NULL,\n        "
+                "load_ref TEXT NOT NULL,",
+            ),
+            entity_table(
+                "abnormal_load",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "load_ref TEXT NOT NULL,\n        "
+                "mass_kg INTEGER NOT NULL,\n        "
+                "length_m INTEGER NOT NULL,\n        "
+                "movement_on TEXT NOT NULL,\n        "
+                "escort_ref TEXT,",
+            ),
+        ),
+    ),
 ]
