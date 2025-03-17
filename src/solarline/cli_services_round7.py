@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from solarline import (
+    services_access,
     services_audit,
     services_cyber,
     services_drone,
@@ -148,6 +149,19 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         services_obsolescence.action_obsolescence_notice,
         ("notice_id",),
     ),
+    "book-delivery": (
+        services_access.book_delivery,
+        ("booking_id", "site_id", "supplier", "booked_on", "vehicle_kg", "load_ref"),
+    ),
+    "move-abnormal-load": (services_access.move_abnormal_load, ("load_id",)),
+    "record-laydown-use": (
+        services_access.record_laydown_use,
+        (
+            "area_id",
+            "used_m2",
+        ),
+    ),
+    "open-access-track": (services_access.open_access_track, ("track_id",)),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -247,4 +261,14 @@ ROUND7_PARSER_SPECS: dict[
         (),
     ),
     "action-obsolescence-notice": ("action an obsolescence notice", ("notice_id",), (), {}, ()),
+    "book-delivery": (
+        "book a delivery inside traffic limits",
+        ("booking_id",),
+        ("vehicle_kg",),
+        {},
+        (),
+    ),
+    "move-abnormal-load": ("move an approved abnormal load", ("load_id",), (), {}, ()),
+    "record-laydown-use": ("record laydown usage", ("area_id",), ("used_m2",), {}, ()),
+    "open-access-track": ("open a built access track", ("track_id",), (), {}, ()),
 }
