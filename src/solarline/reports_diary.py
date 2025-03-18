@@ -220,4 +220,19 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, notice_id AS label, order_by_on AS due_on FROM last_time_buy "
         "WHERE state IN ('proposed', 'approved') AND order_by_on <= ?",
     ),
+    (
+        "delivery_booking",
+        "SELECT id, supplier AS label, booked_on AS due_on FROM delivery_booking "
+        "WHERE state = 'booked' AND booked_on <= ?",
+    ),
+    (
+        "abnormal_load",
+        "SELECT id, load_ref AS label, movement_on AS due_on FROM abnormal_load "
+        "WHERE state IN ('notified', 'approved') AND movement_on <= ?",
+    ),
+    (
+        "laydown_area",
+        "SELECT id, name AS label, available_until AS due_on FROM laydown_area "
+        "WHERE state IN ('available', 'full') AND available_until <= ?",
+    ),
 ]
