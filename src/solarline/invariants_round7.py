@@ -154,6 +154,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_supersession",
         "supersession already recorded as {id}",
     ),
+    (
+        "access_track",
+        ("site_id", "name"),
+        ("planned", "built", "in_use"),
+        "duplicate_access_track",
+        "track already recorded as {id}",
+    ),
+    (
+        "laydown_area",
+        ("site_id", "name"),
+        ("planned", "available", "full"),
+        "duplicate_laydown_area",
+        "laydown area already recorded as {id}",
+    ),
+    (
+        "traffic_management_plan",
+        ("site_id",),
+        ("approved",),
+        "duplicate_traffic_plan",
+        "approved traffic plan already recorded as {id}",
+    ),
+    (
+        "abnormal_load",
+        ("load_ref",),
+        ("notified", "approved", "moved"),
+        "duplicate_abnormal_load",
+        "abnormal load already recorded as {id}",
+    ),
 )
 
 
