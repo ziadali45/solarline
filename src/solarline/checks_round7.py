@@ -465,4 +465,56 @@ CHECKS_ROUND7: tuple[Check, ...] = (
         WHERE state = 'issued' AND installed_base <= 0
         """,
     ),
+    Check(
+        "laydown_used_over_capacity",
+        "Laydown usage stays inside stated capacity",
+        """
+        SELECT id AS record_id, capacity_m2 AS expected,
+               used_m2 AS actual
+        FROM laydown_area WHERE used_m2 > capacity_m2
+        """,
+    ),
+    Check(
+        "delivery_over_plan_mass",
+        "Booked deliveries stay inside the traffic plan cap",
+        """
+        SELECT d.id AS record_id, p.max_vehicle_kg AS expected,
+               d.vehicle_kg AS actual
+        FROM delivery_booking d
+        JOIN traffic_management_plan p
+          ON p.site_id = d.site_id AND p.state = 'approved'
+        WHERE d.state != 'cancelled'
+          AND d.vehicle_kg > p.max_vehicle_kg
+        """,
+    ),
+    Check(
+        "moved_load_without_escort",
+        "Moved abnormal loads state their escort",
+        """
+        SELECT id AS record_id, 'escort_ref' AS expected,
+               'missing' AS actual
+        FROM abnormal_load
+        WHERE state = 'moved'
+          AND (escort_ref IS NULL OR TRIM(escort_ref) = '')
+        """,
+    ),
+    Check(
+        "laydown_window_inverted",
+        "Laydown areas release after they become available",
+        """
+        SELECT id AS record_id, available_from AS expected,
+               available_until AS actual
+        FROM laydown_area WHERE available_until <= available_from
+        """,
+    ),
+    Check(
+        "in_use_track_unrated",
+        "Tracks in use state a load rating",
+        """
+        SELECT id AS record_id, 1 AS expected,
+               load_rating_kg AS actual
+        FROM access_track
+        WHERE state = 'in_use' AND load_rating_kg <= 0
+        """,
+    ),
 )
