@@ -14,6 +14,7 @@ from solarline import store, validation
 from solarline.checks_round4 import CHECKS_ROUND4
 from solarline.checks_round5 import CHECKS_ROUND5
 from solarline.checks_round7 import CHECKS_ROUND7
+from solarline.checks_round7b import CHECKS_ROUND7B
 from solarline.checkspec import Check
 
 __all__ = ["CHECKS", "Check", "run_checks"]
@@ -368,7 +369,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
 )
 
 
-CHECKS: tuple[Check, ...] = _CHECKS_CORE + CHECKS_ROUND4 + CHECKS_ROUND5 + CHECKS_ROUND7
+CHECKS: tuple[Check, ...] = (
+    _CHECKS_CORE + CHECKS_ROUND4 + CHECKS_ROUND5 + CHECKS_ROUND7 + CHECKS_ROUND7B
+)
 
 
 def run_checks(store: store.Store, as_of: str) -> dict[str, Any]:
