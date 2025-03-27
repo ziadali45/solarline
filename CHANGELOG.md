@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Site access and logistics (access tracks, laydown areas,
+  traffic management plans, delivery bookings, abnormal loads)
+  with movement-limit and mass-cap booking gates, escort-gated
+  abnormal movements, laydown capacity gates, access book and
+  checks.
+
 - Obsolescence and spares (notices, last-time buys, spare
   forecasts, supersessions) with rounded-up demand cover,
   last-order deadline gates, compatibility-gated supersession,

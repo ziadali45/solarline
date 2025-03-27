@@ -641,3 +641,23 @@ solarline --db $DB --actor boss report obsolescence --as-of 2027-12-15
 
 Expected demand rounds up to whole units, and a last-time buy
 orders only before the manufacturer's last order day.
+
+## 45. Access tracks, laydown and delivery movements
+
+```bash
+solarline --db $DB --actor boss access_track create track1 --site-id site1 --name "Main access" --length-m 850 --load-rating-kg 44000 --surface stone --inspected-on 2027-09-01
+solarline --db $DB --actor boss access_track transition track1 --to built
+solarline --db $DB --actor boss open-access-track track1
+solarline --db $DB --actor boss laydown_area create lay1 --site-id site1 --name "North compound" --capacity-m2 6000 --used-m2 2400 --available-from 2027-09-01 --available-until 2028-03-31
+solarline --db $DB --actor boss laydown_area transition lay1 --to available
+solarline --db $DB --actor boss traffic_management_plan create tmp1 --site-id site1 --max-movements-per-day 24 --max-vehicle-kg 44000 --route-ref TMP-01 --approved-on 2027-08-15
+solarline --db $DB --actor boss traffic_management_plan transition tmp1 --to approved
+solarline --db $DB --actor boss book-delivery del1 --site-id site1 --supplier PanelWorks --booked-on 2027-09-10 --vehicle-kg 32000 --load-ref MOD-114
+solarline --db $DB --actor boss abnormal_load create abn1 --site-id site1 --load-ref TX-01 --mass-kg 68000 --length-m 18 --movement-on 2027-09-20 --escort-ref ESC-7
+solarline --db $DB --actor boss abnormal_load transition abn1 --to approved
+solarline --db $DB --actor boss move-abnormal-load abn1
+solarline --db $DB --actor boss report access --as-of 2027-09-01
+```
+
+A delivery books only inside the approved traffic plan's daily
+movement limit and vehicle mass cap.
