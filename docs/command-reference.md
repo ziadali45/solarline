@@ -8,7 +8,22 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access.
+
+## abnormal_load
+
+States: notified, approved, moved, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| load_ref | text | yes |
+| mass_kg | int | yes |
+| length_m | int | yes |
+| movement_on | date | yes |
+| escort_ref | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## access_review
 
@@ -21,6 +36,21 @@ States: scheduled, in_progress, completed, overdue.
 | due_on | date | yes |
 | accounts_reviewed | int | yes |
 | accounts_revoked | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## access_track
+
+States: planned, built, in_use, reinstated.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| name | text | yes |
+| length_m | int | yes |
+| load_rating_kg | int | yes |
+| surface | enum:stone/concrete/grass_reinforced/tarmac | yes |
+| inspected_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -440,6 +470,20 @@ States: open, action_agreed, resolved.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## delivery_booking
+
+States: booked, arrived, completed, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| supplier | text | yes |
+| booked_on | date | yes |
+| vehicle_kg | int | yes |
+| load_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## dispatch_event
 
 States: planned, executed, curtailed, failed, cancelled.
@@ -813,6 +857,21 @@ States: proposed, approved, ordered, received.
 | cover_years | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## laydown_area
+
+States: planned, available, full, released.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| name | text | yes |
+| capacity_m2 | int | yes |
+| used_m2 | int | yes |
+| available_from | date | yes |
+| available_until | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## lead
 
@@ -1682,6 +1741,20 @@ States: planned, held, cancelled.
 | signoff_complete | bool | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## traffic_management_plan
+
+States: draft, approved, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| max_movements_per_day | int | yes |
+| max_vehicle_kg | int | yes |
+| route_ref | text | yes |
+| approved_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## training_record
 
