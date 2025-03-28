@@ -448,4 +448,49 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        41,
+        (
+            entity_table(
+                "flood_risk_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "design_event_years INTEGER NOT NULL,\n        "
+                "peak_depth_mm INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+            entity_table(
+                "drainage_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "impermeable_area_m2 INTEGER NOT NULL,\n        "
+                "design_rainfall_mm INTEGER NOT NULL,\n        "
+                "attenuation_m3 INTEGER NOT NULL,\n        "
+                "discharge_limit_lps INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "watercourse_consent",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "watercourse TEXT NOT NULL,\n        "
+                "consent_ref TEXT NOT NULL,\n        "
+                "granted_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "silt_control",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "kind TEXT NOT NULL,\n        "
+                "location_ref TEXT NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,\n        "
+                "inspection_due_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "water_quality_sample",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "sampled_on TEXT NOT NULL,\n        "
+                "turbidity_ntu_x10 INTEGER NOT NULL,\n        "
+                "ph_x100 INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]

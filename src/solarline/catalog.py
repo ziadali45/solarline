@@ -40,6 +40,7 @@ from solarline import (
     catalog_survey,
     catalog_tariff,
     catalog_warranty,
+    catalog_water,
     catalog_workforce,
     engine,
     invariants,
@@ -87,6 +88,7 @@ AREAS = (
     catalog_drone,
     catalog_obsolescence,
     catalog_access,
+    catalog_water,
 )
 
 

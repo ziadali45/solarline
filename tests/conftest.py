@@ -1120,6 +1120,41 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "movement_on": "2027-09-20",
         "escort_ref": "ESC-7",
     },
+    "flood_risk_assessment": {
+        "site_id": "site1",
+        "assessed_on": "2027-10-05",
+        "design_event_years": "100",
+        "peak_depth_mm": "180",
+        "verdict": "marginal",
+    },
+    "drainage_plan": {
+        "site_id": "site1",
+        "impermeable_area_m2": "42000",
+        "design_rainfall_mm": "65",
+        "attenuation_m3": "2900",
+        "discharge_limit_lps": "85",
+    },
+    "watercourse_consent": {
+        "site_id": "site1",
+        "watercourse": "Mill Brook",
+        "consent_ref": "WC-2027-114",
+        "granted_on": "2027-09-15",
+        "expires_on": "2032-09-14",
+    },
+    "silt_control": {
+        "site_id": "site1",
+        "kind": "silt_fence",
+        "location_ref": "South boundary",
+        "installed_on": "2027-09-20",
+        "inspection_due_on": "2027-10-20",
+    },
+    "water_quality_sample": {
+        "site_id": "site1",
+        "sampled_on": "2027-10-10",
+        "turbidity_ntu_x10": "142",
+        "ph_x100": "730",
+        "verdict": "pass",
+    },
 }
 
 
@@ -1251,6 +1286,11 @@ _SEED_IDS = {
     "traffic_management_plan": "tmp1",
     "delivery_booking": "del1",
     "abnormal_load": "abn1",
+    "flood_risk_assessment": "flood1",
+    "drainage_plan": "drain1",
+    "watercourse_consent": "wc1",
+    "silt_control": "silt1",
+    "water_quality_sample": "wq1",
 }
 
 
