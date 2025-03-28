@@ -139,6 +139,11 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("traffic_management_plan", "tmp1", seed_payload("traffic_management_plan")),
     ("delivery_booking", "del1", seed_payload("delivery_booking")),
     ("abnormal_load", "abn1", seed_payload("abnormal_load")),
+    ("flood_risk_assessment", "flood1", seed_payload("flood_risk_assessment")),
+    ("drainage_plan", "drain1", seed_payload("drainage_plan")),
+    ("watercourse_consent", "wc1", seed_payload("watercourse_consent")),
+    ("silt_control", "silt1", seed_payload("silt_control")),
+    ("water_quality_sample", "wq1", seed_payload("water_quality_sample")),
 ]
 
 
