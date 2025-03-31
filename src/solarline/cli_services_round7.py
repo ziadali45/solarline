@@ -15,6 +15,7 @@ from solarline import (
     services_land,
     services_obsolescence,
     services_quality,
+    services_water,
     services_workforce,
 )
 
@@ -162,6 +163,14 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ),
     ),
     "open-access-track": (services_access.open_access_track, ("track_id",)),
+    "approve-drainage-plan": (services_water.approve_drainage_plan, ("plan_id",)),
+    "issue-flood-assessment": (services_water.issue_flood_assessment, ("assessment_id",)),
+    "grant-watercourse-consent": (services_water.grant_watercourse_consent, ("consent_id",)),
+    "inspect-silt-control": (
+        services_water.inspect_silt_control,
+        ("control_id", "inspected_on", "interval_days"),
+    ),
+    "report-water-quality": (services_water.report_water_quality, ("sample_id",)),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -271,4 +280,9 @@ ROUND7_PARSER_SPECS: dict[
     "move-abnormal-load": ("move an approved abnormal load", ("load_id",), (), {}, ()),
     "record-laydown-use": ("record laydown usage", ("area_id",), ("used_m2",), {}, ()),
     "open-access-track": ("open a built access track", ("track_id",), (), {}, ()),
+    "approve-drainage-plan": ("approve a drainage plan", ("plan_id",), (), {}, ()),
+    "issue-flood-assessment": ("issue a flood risk assessment", ("assessment_id",), (), {}, ()),
+    "grant-watercourse-consent": ("grant a watercourse consent", ("consent_id",), (), {}, ()),
+    "inspect-silt-control": ("inspect a silt control", ("control_id",), ("interval_days",), {}, ()),
+    "report-water-quality": ("report a water quality sample", ("sample_id",), (), {}, ()),
 }
