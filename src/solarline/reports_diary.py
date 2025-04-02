@@ -235,4 +235,14 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, name AS label, available_until AS due_on FROM laydown_area "
         "WHERE state IN ('available', 'full') AND available_until <= ?",
     ),
+    (
+        "watercourse_consent",
+        "SELECT id, watercourse AS label, expires_on AS due_on FROM watercourse_consent "
+        "WHERE state = 'granted' AND expires_on <= ?",
+    ),
+    (
+        "silt_control",
+        "SELECT id, location_ref AS label, inspection_due_on AS due_on FROM silt_control "
+        "WHERE state IN ('installed', 'inspected') AND inspection_due_on <= ?",
+    ),
 ]
