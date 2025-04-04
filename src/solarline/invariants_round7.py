@@ -182,6 +182,27 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_abnormal_load",
         "abnormal load already recorded as {id}",
     ),
+    (
+        "drainage_plan",
+        ("site_id",),
+        ("approved", "built"),
+        "duplicate_drainage_plan",
+        "live drainage plan already recorded as {id}",
+    ),
+    (
+        "watercourse_consent",
+        ("consent_ref",),
+        ("applied", "granted"),
+        "duplicate_watercourse_consent",
+        "consent already recorded as {id}",
+    ),
+    (
+        "silt_control",
+        ("site_id", "kind", "location_ref"),
+        ("installed", "inspected", "failed"),
+        "duplicate_silt_control",
+        "silt control already recorded as {id}",
+    ),
 )
 
 
