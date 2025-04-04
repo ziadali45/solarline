@@ -154,4 +154,72 @@ CHECKS_ROUND7B: tuple[Check, ...] = (
         WHERE state = 'in_use' AND load_rating_kg <= 0
         """,
     ),
+    Check(
+        "approved_drainage_attenuation_short",
+        "Approved drainage attenuation covers design runoff",
+        """
+        SELECT id AS record_id,
+               CAST((impermeable_area_m2 * design_rainfall_mm
+                     - discharge_limit_lps * 21600 + 999) / 1000
+                    AS INTEGER) AS expected,
+               attenuation_m3 AS actual
+        FROM drainage_plan
+        WHERE state IN ('approved', 'built')
+          AND attenuation_m3 * 1000
+              < impermeable_area_m2 * design_rainfall_mm
+                - discharge_limit_lps * 21600
+        """,
+    ),
+    Check(
+        "granted_consent_dates_unordered",
+        "Granted consents expire after grant",
+        """
+        SELECT id AS record_id, granted_on AS expected,
+               expires_on AS actual
+        FROM watercourse_consent
+        WHERE state = 'granted' AND expires_on <= granted_on
+        """,
+    ),
+    Check(
+        "reported_water_verdict_mismatch",
+        "Reported water verdicts match measurements",
+        """
+        SELECT id AS record_id,
+               CASE WHEN turbidity_ntu_x10 > 250
+                          OR ph_x100 < 600 OR ph_x100 > 900
+                    THEN 'fail'
+                    WHEN turbidity_ntu_x10 > 200 THEN 'marginal'
+                    ELSE 'pass' END AS expected,
+               verdict AS actual
+        FROM water_quality_sample
+        WHERE state = 'reported' AND verdict !=
+               CASE WHEN turbidity_ntu_x10 > 250
+                          OR ph_x100 < 600 OR ph_x100 > 900
+                    THEN 'fail'
+                    WHEN turbidity_ntu_x10 > 200 THEN 'marginal'
+                    ELSE 'pass' END
+        """,
+    ),
+    Check(
+        "issued_flood_small_design_event",
+        "Issued flood assessments state a real design event",
+        """
+        SELECT id AS record_id, 20 AS expected,
+               design_event_years AS actual
+        FROM flood_risk_assessment
+        WHERE state = 'issued' AND design_event_years < 20
+        """,
+    ),
+    Check(
+        "silt_inspection_overdue",
+        "Silt controls are inspected by their due day",
+        """
+        SELECT id AS record_id, inspection_due_on AS expected,
+               ? AS actual
+        FROM silt_control
+        WHERE state IN ('installed', 'inspected')
+          AND inspection_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
