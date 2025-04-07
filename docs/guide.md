@@ -661,3 +661,22 @@ solarline --db $DB --actor boss report access --as-of 2027-09-01
 
 A delivery books only inside the approved traffic plan's daily
 movement limit and vehicle mass cap.
+
+## 46. Flood risk, drainage and water quality
+
+```bash
+solarline --db $DB --actor boss flood_risk_assessment create flood1 --site-id site1 --assessed-on 2027-10-05 --design-event-years 100 --peak-depth-mm 180 --verdict marginal
+solarline --db $DB --actor boss flood_risk_assessment transition flood1 --to in_progress
+solarline --db $DB --actor boss issue-flood-assessment flood1
+solarline --db $DB --actor boss drainage_plan create drain1 --site-id site1 --impermeable-area-m2 42000 --design-rainfall-mm 65 --attenuation-m3 2900 --discharge-limit-lps 85
+solarline --db $DB --actor boss approve-drainage-plan drain1
+solarline --db $DB --actor boss watercourse_consent create wc1 --site-id site1 --watercourse "Mill Brook" --consent-ref WC-2027-114 --granted-on 2027-09-15 --expires-on 2032-09-14
+solarline --db $DB --actor boss grant-watercourse-consent wc1
+solarline --db $DB --actor boss silt_control create silt1 --site-id site1 --kind silt_fence --location-ref "South boundary" --installed-on 2027-09-20 --inspection-due-on 2027-10-20
+solarline --db $DB --actor boss inspect-silt-control silt1 --inspected-on 2027-10-18 --interval-days 30
+solarline --db $DB --actor boss calc run drainage_math required_attenuation_m3 42000 65 85 360
+solarline --db $DB --actor boss report water --as-of 2027-11-01
+```
+
+A drainage plan approves only when its attenuation covers the
+design-event runoff beyond permitted discharge.
