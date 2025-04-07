@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Water and drainage (flood risk assessments, drainage plans,
+  watercourse consents, silt controls, water quality samples)
+  with exact attenuation arithmetic wired through the calculator
+  registry, verdict-band reporting, water book and checks.
+
 - Site access and logistics (access tracks, laydown areas,
   traffic management plans, delivery bookings, abnormal loads)
   with movement-limit and mass-cap booking gates, escort-gated
