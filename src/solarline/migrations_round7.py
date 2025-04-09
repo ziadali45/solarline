@@ -493,4 +493,53 @@ MIGRATIONS_ROUND7: list[Migration] = [
             ),
         ),
     ),
+    (
+        42,
+        (
+            entity_table(
+                "curtailment_instruction",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "instruction_ref TEXT NOT NULL,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "ends_on TEXT NOT NULL,\n        "
+                "export_cap_w INTEGER NOT NULL,\n        "
+                "reason TEXT NOT NULL,",
+            ),
+            entity_table(
+                "flexibility_offer",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "market TEXT NOT NULL,\n        "
+                "delivery_on TEXT NOT NULL,\n        "
+                "capacity_w INTEGER NOT NULL,\n        "
+                "price_cents_per_mwh INTEGER NOT NULL,\n        "
+                "duration_minutes INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "balancing_action",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "action_on TEXT NOT NULL,\n        "
+                "direction TEXT NOT NULL,\n        "
+                "instructed_wh INTEGER NOT NULL,\n        "
+                "delivered_wh INTEGER NOT NULL,\n        "
+                "settlement_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "export_limit",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "limit_w INTEGER NOT NULL,\n        "
+                "effective_from TEXT NOT NULL,\n        "
+                "effective_until TEXT NOT NULL,\n        "
+                "agreement_ref TEXT NOT NULL,",
+            ),
+            entity_table(
+                "ancillary_contract",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "service TEXT NOT NULL,\n        "
+                "capacity_w INTEGER NOT NULL,\n        "
+                "availability_cents_per_mw_month INTEGER NOT NULL,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "ends_on TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
