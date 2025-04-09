@@ -1155,6 +1155,45 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "ph_x100": "730",
         "verdict": "pass",
     },
+    "curtailment_instruction": {
+        "site_id": "site1",
+        "instruction_ref": "CUR-2027-081",
+        "starts_on": "2027-11-05",
+        "ends_on": "2027-11-06",
+        "export_cap_w": "2000000",
+        "reason": "network_constraint",
+    },
+    "flexibility_offer": {
+        "site_id": "site1",
+        "market": "local_flex",
+        "delivery_on": "2027-11-12",
+        "capacity_w": "1500000",
+        "price_cents_per_mwh": "145.00",
+        "duration_minutes": "120",
+    },
+    "balancing_action": {
+        "site_id": "site1",
+        "action_on": "2027-11-12",
+        "direction": "turn_down",
+        "instructed_wh": "3000000",
+        "delivered_wh": "2940000",
+        "settlement_cents": "426.30",
+    },
+    "export_limit": {
+        "site_id": "site1",
+        "limit_w": "4500000",
+        "effective_from": "2027-01-01",
+        "effective_until": "2032-12-31",
+        "agreement_ref": "CON-114",
+    },
+    "ancillary_contract": {
+        "site_id": "site1",
+        "service": "frequency_response",
+        "capacity_w": "1000000",
+        "availability_cents_per_mw_month": "8200.00",
+        "starts_on": "2027-04-01",
+        "ends_on": "2029-03-31",
+    },
 }
 
 
@@ -1291,6 +1330,11 @@ _SEED_IDS = {
     "watercourse_consent": "wc1",
     "silt_control": "silt1",
     "water_quality_sample": "wq1",
+    "curtailment_instruction": "cur1",
+    "flexibility_offer": "flex1",
+    "balancing_action": "bal1",
+    "export_limit": "exp1",
+    "ancillary_contract": "anc1",
 }
 
 
