@@ -11,6 +11,7 @@ from solarline import (
     services_drone,
     services_environment,
     services_eol,
+    services_flexibility,
     services_insurance,
     services_land,
     services_obsolescence,
@@ -171,6 +172,20 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ("control_id", "inspected_on", "interval_days"),
     ),
     "report-water-quality": (services_water.report_water_quality, ("sample_id",)),
+    "comply-curtailment": (
+        services_flexibility.comply_curtailment,
+        (
+            "instruction_id",
+            "peak_export_w",
+        ),
+    ),
+    "submit-flexibility-offer": (services_flexibility.submit_flexibility_offer, ("offer_id",)),
+    "settle-balancing-action": (services_flexibility.settle_balancing_action, ("action_id",)),
+    "activate-export-limit": (services_flexibility.activate_export_limit, ("limit_id",)),
+    "activate-ancillary-contract": (
+        services_flexibility.activate_ancillary_contract,
+        ("contract_id",),
+    ),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -285,4 +300,15 @@ ROUND7_PARSER_SPECS: dict[
     "grant-watercourse-consent": ("grant a watercourse consent", ("consent_id",), (), {}, ()),
     "inspect-silt-control": ("inspect a silt control", ("control_id",), ("interval_days",), {}, ()),
     "report-water-quality": ("report a water quality sample", ("sample_id",), (), {}, ()),
+    "comply-curtailment": (
+        "close a curtailment instruction by peak export",
+        ("instruction_id",),
+        ("peak_export_w",),
+        {},
+        (),
+    ),
+    "submit-flexibility-offer": ("submit a flexibility offer", ("offer_id",), (), {}, ()),
+    "settle-balancing-action": ("settle a balancing action", ("action_id",), (), {}, ()),
+    "activate-export-limit": ("activate an export limit", ("limit_id",), (), {}, ()),
+    "activate-ancillary-contract": ("activate an ancillary contract", ("contract_id",), (), {}, ()),
 }
