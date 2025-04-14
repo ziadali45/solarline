@@ -245,4 +245,19 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, location_ref AS label, inspection_due_on AS due_on FROM silt_control "
         "WHERE state IN ('installed', 'inspected') AND inspection_due_on <= ?",
     ),
+    (
+        "curtailment_instruction",
+        "SELECT id, instruction_ref AS label, ends_on AS due_on FROM curtailment_instruction "
+        "WHERE state IN ('received', 'acknowledged') AND ends_on <= ?",
+    ),
+    (
+        "export_limit",
+        "SELECT id, agreement_ref AS label, effective_until AS due_on FROM export_limit "
+        "WHERE state = 'active' AND effective_until <= ?",
+    ),
+    (
+        "ancillary_contract",
+        "SELECT id, service AS label, ends_on AS due_on FROM ancillary_contract "
+        "WHERE state = 'active' AND ends_on <= ?",
+    ),
 ]
