@@ -25,6 +25,7 @@ from solarline.reports_drone import drone_book
 from solarline.reports_environment import environment_book
 from solarline.reports_eol import eol_book
 from solarline.reports_fieldops import fieldops_book
+from solarline.reports_flexibility import flexibility_book
 from solarline.reports_insurance import claims_book, insurance_book
 from solarline.reports_land import bond_book, easement_book, land_book
 from solarline.reports_obsolescence import obsolescence_book
@@ -310,6 +311,7 @@ _BOOKS: dict[str, Any] = {
     "obsolescence": lambda store, catalog, as_of, config: obsolescence_book(store, as_of),
     "access": lambda store, catalog, as_of, config: access_book(store, as_of),
     "water": lambda store, catalog, as_of, config: water_book(store, as_of),
+    "flexibility": lambda store, catalog, as_of, config: flexibility_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
