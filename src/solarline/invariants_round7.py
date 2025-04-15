@@ -203,6 +203,27 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_silt_control",
         "silt control already recorded as {id}",
     ),
+    (
+        "curtailment_instruction",
+        ("instruction_ref",),
+        None,
+        "duplicate_curtailment_instruction",
+        "instruction already recorded as {id}",
+    ),
+    (
+        "export_limit",
+        ("site_id",),
+        ("active",),
+        "duplicate_export_limit",
+        "active export limit already recorded as {id}",
+    ),
+    (
+        "ancillary_contract",
+        ("site_id", "service"),
+        ("active",),
+        "duplicate_ancillary_contract",
+        "active ancillary contract already recorded as {id}",
+    ),
 )
 
 
