@@ -26,4 +26,4 @@ def test_service_commands_unique_shape() -> None:
 
 def test_books_and_checks_counts() -> None:
     assert len(reports.REPORTS) == 77
-    assert len(checks.CHECKS) == 107
+    assert len(checks.CHECKS) == 112

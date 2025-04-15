@@ -222,4 +222,53 @@ CHECKS_ROUND7B: tuple[Check, ...] = (
         """,
         needs_as_of=True,
     ),
+    Check(
+        "settled_balancing_outside_tolerance",
+        "Settled balancing delivered inside tolerance",
+        """
+        SELECT id AS record_id, instructed_wh * 95 / 100 AS expected,
+               delivered_wh AS actual
+        FROM balancing_action
+        WHERE state = 'settled'
+          AND delivered_wh * 100 < instructed_wh * 95
+        """,
+    ),
+    Check(
+        "curtailment_window_inverted",
+        "Curtailment instructions end after they start",
+        """
+        SELECT id AS record_id, starts_on AS expected,
+               ends_on AS actual
+        FROM curtailment_instruction WHERE ends_on < starts_on
+        """,
+    ),
+    Check(
+        "active_export_limit_window_inverted",
+        "Active export limits run inside their window",
+        """
+        SELECT id AS record_id, effective_from AS expected,
+               effective_until AS actual
+        FROM export_limit
+        WHERE state = 'active' AND effective_until <= effective_from
+        """,
+    ),
+    Check(
+        "submitted_offer_incomplete",
+        "Submitted flexibility offers state capacity and price",
+        """
+        SELECT id AS record_id, 1 AS expected, capacity_w AS actual
+        FROM flexibility_offer
+        WHERE state IN ('submitted', 'accepted', 'delivered')
+          AND (capacity_w <= 0 OR price_cents_per_mwh <= 0)
+        """,
+    ),
+    Check(
+        "active_ancillary_without_capacity",
+        "Active ancillary contracts state capacity",
+        """
+        SELECT id AS record_id, 1 AS expected, capacity_w AS actual
+        FROM ancillary_contract
+        WHERE state = 'active' AND capacity_w <= 0
+        """,
+    ),
 )
