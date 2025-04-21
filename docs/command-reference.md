@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility.
 
 ## abnormal_load
 
@@ -66,6 +66,21 @@ States: draft, allocated, settled, cancelled.
 | generated_wh | int | yes |
 | allocated_wh | int | yes |
 | price_cents_per_kwh | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## ancillary_contract
+
+States: draft, active, expired, terminated.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| service | enum:frequency_response/reserve/voltage_support | yes |
+| capacity_w | int | yes |
+| availability_cents_per_mw_month | cents | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
@@ -170,6 +185,21 @@ States: planned, in_progress, completed, cancelled.
 | planned_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## balancing_action
+
+States: instructed, delivered, settled, failed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| action_on | date | yes |
+| direction | enum:turn_up/turn_down | yes |
+| instructed_wh | int | yes |
+| delivered_wh | int | yes |
+| settlement_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## battery_model
 
@@ -427,6 +457,21 @@ States: active, stood_down, disbanded.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## curtailment_instruction
+
+States: received, acknowledged, complied, breached.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| instruction_ref | text | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
+| export_cap_w | int | yes |
+| reason | enum:network_constraint/negative_price/maintenance | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## customer
 
 States: prospect, active, on_hold, closed.
@@ -607,6 +652,20 @@ States: draft, submitted, approved, reimbursed, rejected.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## export_limit
+
+States: proposed, active, expired, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| limit_w | int | yes |
+| effective_from | date | yes |
+| effective_until | date | yes |
+| agreement_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## fault_ticket
 
 States: open, triaged, in_progress, resolved, closed, cancelled.
@@ -637,6 +696,21 @@ States: draft, approved, released, withdrawn.
 | critical | bool | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## flexibility_offer
+
+States: draft, submitted, accepted, rejected, delivered.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| market | text | yes |
+| delivery_on | date | yes |
+| capacity_w | int | yes |
+| price_cents_per_mwh | cents | yes |
+| duration_minutes | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## flood_risk_assessment
 

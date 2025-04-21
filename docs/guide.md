@@ -680,3 +680,24 @@ solarline --db $DB --actor boss report water --as-of 2027-11-01
 
 A drainage plan approves only when its attenuation covers the
 design-event runoff beyond permitted discharge.
+
+## 47. Curtailment, flexibility and export limits
+
+```bash
+solarline --db $DB --actor boss curtailment_instruction create cur1 --site-id site1 --instruction-ref CUR-2027-081 --starts-on 2027-11-05 --ends-on 2027-11-06 --export-cap-w 2000000 --reason network_constraint
+solarline --db $DB --actor boss curtailment_instruction transition cur1 --to acknowledged
+solarline --db $DB --actor boss comply-curtailment cur1 --peak-export-w 1900000
+solarline --db $DB --actor boss flexibility_offer create flex1 --site-id site1 --market local_flex --delivery-on 2027-11-12 --capacity-w 1500000 --price-cents-per-mwh 145.00 --duration-minutes 120
+solarline --db $DB --actor boss submit-flexibility-offer flex1
+solarline --db $DB --actor boss balancing_action create bal1 --site-id site1 --action-on 2027-11-12 --direction turn_down --instructed-wh 3000000 --delivered-wh 2940000 --settlement-cents 426.30
+solarline --db $DB --actor boss balancing_action transition bal1 --to delivered
+solarline --db $DB --actor boss settle-balancing-action bal1
+solarline --db $DB --actor boss export_limit create exp1 --site-id site1 --limit-w 4500000 --effective-from 2027-01-01 --effective-until 2032-12-31 --agreement-ref CON-114
+solarline --db $DB --actor boss activate-export-limit exp1
+solarline --db $DB --actor boss ancillary_contract create anc1 --site-id site1 --service frequency_response --capacity-w 1000000 --availability-cents-per-mw-month 8200.00 --starts-on 2027-04-01 --ends-on 2029-03-31
+solarline --db $DB --actor boss activate-ancillary-contract anc1
+solarline --db $DB --actor boss report flexibility --as-of 2027-12-01
+```
+
+Curtailment compliance is judged against the export cap, and
+balancing settlement follows delivered energy inside tolerance.

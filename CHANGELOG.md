@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Grid flexibility (curtailment instructions, flexibility
+  offers, balancing actions, export limits, ancillary contracts)
+  with peak-export compliance judgement, delivery-tolerance
+  settlement, flexibility book and checks.
+
 - Water and drainage (flood risk assessments, drainage plans,
   watercourse consents, silt controls, water quality samples)
   with exact attenuation arithmetic wired through the calculator
