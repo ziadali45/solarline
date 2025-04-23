@@ -1194,6 +1194,37 @@ SEED_DEFAULTS: dict[str, dict[str, str]] = {
         "starts_on": "2027-04-01",
         "ends_on": "2029-03-31",
     },
+    "repowering_assessment": {
+        "site_id": "site1",
+        "assessed_on": "2027-12-10",
+        "current_capacity_w": "4200000",
+        "proposed_capacity_w": "5100000",
+        "current_yield_kwh": "3900000",
+        "projected_yield_kwh": "4850000",
+    },
+    "module_replacement_programme": {
+        "site_id": "site1",
+        "modules_planned": "4200",
+        "modules_replaced": "0",
+        "starts_on": "2028-03-01",
+        "finishes_on": "2028-06-30",
+        "budget_cents": "640000.00",
+    },
+    "inverter_upgrade": {
+        "site_id": "site1",
+        "old_model": "INV-50K-G2",
+        "new_model": "INV-60K-G3",
+        "old_capacity_w": "4000000",
+        "new_capacity_w": "4600000",
+        "upgraded_on": "2028-05-15",
+    },
+    "yield_uplift_record": {
+        "site_id": "site1",
+        "measured_from": "2028-07-01",
+        "measured_until": "2029-06-30",
+        "baseline_kwh": "3900000",
+        "actual_kwh": "4780000",
+    },
 }
 
 
@@ -1335,6 +1366,10 @@ _SEED_IDS = {
     "balancing_action": "bal1",
     "export_limit": "exp1",
     "ancillary_contract": "anc1",
+    "repowering_assessment": "rep1",
+    "module_replacement_programme": "mrp1",
+    "inverter_upgrade": "invup1",
+    "yield_uplift_record": "uplift1",
 }
 
 
