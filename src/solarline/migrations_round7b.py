@@ -228,4 +228,44 @@ MIGRATIONS_ROUND7B: list[Migration] = [
             ),
         ),
     ),
+    (
+        43,
+        (
+            entity_table(
+                "repowering_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "current_capacity_w INTEGER NOT NULL,\n        "
+                "proposed_capacity_w INTEGER NOT NULL,\n        "
+                "current_yield_kwh INTEGER NOT NULL,\n        "
+                "projected_yield_kwh INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "module_replacement_programme",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "modules_planned INTEGER NOT NULL,\n        "
+                "modules_replaced INTEGER NOT NULL,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "finishes_on TEXT NOT NULL,\n        "
+                "budget_cents INTEGER NOT NULL,",
+            ),
+            entity_table(
+                "inverter_upgrade",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "old_model TEXT NOT NULL,\n        "
+                "new_model TEXT NOT NULL,\n        "
+                "old_capacity_w INTEGER NOT NULL,\n        "
+                "new_capacity_w INTEGER NOT NULL,\n        "
+                "upgraded_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "yield_uplift_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "measured_from TEXT NOT NULL,\n        "
+                "measured_until TEXT NOT NULL,\n        "
+                "baseline_kwh INTEGER NOT NULL,\n        "
+                "actual_kwh INTEGER NOT NULL,",
+            ),
+        ),
+    ),
 ]
