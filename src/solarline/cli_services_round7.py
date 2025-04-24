@@ -16,6 +16,7 @@ from solarline import (
     services_land,
     services_obsolescence,
     services_quality,
+    services_repowering,
     services_water,
     services_workforce,
 )
@@ -186,6 +187,26 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         services_flexibility.activate_ancillary_contract,
         ("contract_id",),
     ),
+    "issue-repowering-assessment": (
+        services_repowering.issue_repowering_assessment,
+        ("assessment_id",),
+    ),
+    "record-modules-replaced": (
+        services_repowering.record_modules_replaced,
+        (
+            "programme_id",
+            "modules_replaced",
+        ),
+    ),
+    "complete-replacement-programme": (
+        services_repowering.complete_replacement_programme,
+        ("programme_id",),
+    ),
+    "commission-inverter-upgrade": (
+        services_repowering.commission_inverter_upgrade,
+        ("upgrade_id",),
+    ),
+    "verify-yield-uplift": (services_repowering.verify_yield_uplift, ("record_id",)),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -311,4 +332,27 @@ ROUND7_PARSER_SPECS: dict[
     "settle-balancing-action": ("settle a balancing action", ("action_id",), (), {}, ()),
     "activate-export-limit": ("activate an export limit", ("limit_id",), (), {}, ()),
     "activate-ancillary-contract": ("activate an ancillary contract", ("contract_id",), (), {}, ()),
+    "issue-repowering-assessment": (
+        "issue a repowering assessment",
+        ("assessment_id",),
+        (),
+        {},
+        (),
+    ),
+    "record-modules-replaced": (
+        "record replacement progress",
+        ("programme_id",),
+        ("modules_replaced",),
+        {},
+        (),
+    ),
+    "complete-replacement-programme": (
+        "complete a replacement programme",
+        ("programme_id",),
+        (),
+        {},
+        (),
+    ),
+    "commission-inverter-upgrade": ("commission an inverter upgrade", ("upgrade_id",), (), {}, ()),
+    "verify-yield-uplift": ("verify measured yield uplift", ("record_id",), (), {}, ()),
 }
