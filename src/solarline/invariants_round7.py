@@ -224,6 +224,20 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_ancillary_contract",
         "active ancillary contract already recorded as {id}",
     ),
+    (
+        "module_replacement_programme",
+        ("site_id",),
+        ("planned", "in_progress"),
+        "duplicate_replacement_programme",
+        "live replacement programme already recorded as {id}",
+    ),
+    (
+        "yield_uplift_record",
+        ("site_id", "measured_from"),
+        None,
+        "duplicate_yield_uplift",
+        "uplift record already recorded as {id}",
+    ),
 )
 
 
