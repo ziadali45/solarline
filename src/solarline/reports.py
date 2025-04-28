@@ -58,6 +58,7 @@ from solarline.reports_ops import (
 )
 from solarline.reports_portal import portal_book
 from solarline.reports_quality import calibration_book, quality_book
+from solarline.reports_repowering import repowering_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
 from solarline.reports_water import water_book
@@ -312,6 +313,7 @@ _BOOKS: dict[str, Any] = {
     "access": lambda store, catalog, as_of, config: access_book(store, as_of),
     "water": lambda store, catalog, as_of, config: water_book(store, as_of),
     "flexibility": lambda store, catalog, as_of, config: flexibility_book(store, as_of),
+    "repowering": lambda store, catalog, as_of, config: repowering_book(store, as_of),
 }
 
 REPORTS = tuple(_BOOKS)
