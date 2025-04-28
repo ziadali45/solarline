@@ -260,4 +260,9 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, service AS label, ends_on AS due_on FROM ancillary_contract "
         "WHERE state = 'active' AND ends_on <= ?",
     ),
+    (
+        "module_replacement_programme",
+        "SELECT id, site_id AS label, finishes_on AS due_on FROM module_replacement_programme "
+        "WHERE state = 'in_progress' AND finishes_on <= ?",
+    ),
 ]

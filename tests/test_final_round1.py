@@ -47,7 +47,7 @@ def test_catalog_areas_present() -> None:
 
 
 def test_reports_and_checks_declared() -> None:
-    assert len(reports.REPORTS) == 77
+    assert len(reports.REPORTS) == 78
     assert len(checks.CHECKS) == 112
     assert len({check.name for check in checks.CHECKS}) == 112
 
