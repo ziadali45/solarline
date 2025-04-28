@@ -701,3 +701,21 @@ solarline --db $DB --actor boss report flexibility --as-of 2027-12-01
 
 Curtailment compliance is judged against the export cap, and
 balancing settlement follows delivered energy inside tolerance.
+
+## 48. Repowering assessments and yield uplift
+
+```bash
+solarline --db $DB --actor boss repowering_assessment create rep1 --site-id site1 --assessed-on 2027-12-10 --current-capacity-w 4200000 --proposed-capacity-w 5100000 --current-yield-kwh 3900000 --projected-yield-kwh 4850000
+solarline --db $DB --actor boss repowering_assessment transition rep1 --to in_progress
+solarline --db $DB --actor boss issue-repowering-assessment rep1
+solarline --db $DB --actor boss module_replacement_programme create mrp1 --site-id site1 --modules-planned 4200 --modules-replaced 0 --starts-on 2028-03-01 --finishes-on 2028-06-30 --budget-cents 640000.00
+solarline --db $DB --actor boss module_replacement_programme transition mrp1 --to in_progress
+solarline --db $DB --actor boss record-modules-replaced mrp1 --modules-replaced 2100
+solarline --db $DB --actor boss inverter_upgrade create invup1 --site-id site1 --old-model INV-50K-G2 --new-model INV-60K-G3 --old-capacity-w 4000000 --new-capacity-w 4600000 --upgraded-on 2028-05-15
+solarline --db $DB --actor boss inverter_upgrade transition invup1 --to installed
+solarline --db $DB --actor boss commission-inverter-upgrade invup1
+solarline --db $DB --actor boss report repowering --as-of 2028-04-01
+```
+
+A replacement programme completes only when every planned module
+is replaced, and uplift verifies only over a real window.
