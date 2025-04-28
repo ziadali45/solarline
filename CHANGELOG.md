@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Repowering (assessments, module replacement programmes,
+  inverter upgrades, yield uplift records) with projected-uplift
+  issue gates, monotonic replacement progress, repowering book
+  and checks.
+
 - Grid flexibility (curtailment instructions, flexibility
   offers, balancing actions, export limits, ancillary contracts)
   with peak-export compliance judgement, delivery-tolerance
