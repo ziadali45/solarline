@@ -271,4 +271,58 @@ CHECKS_ROUND7B: tuple[Check, ...] = (
         WHERE state = 'active' AND capacity_w <= 0
         """,
     ),
+    Check(
+        "issued_repowering_no_uplift",
+        "Issued repowering assessments project an uplift",
+        """
+        SELECT id AS record_id, current_yield_kwh AS expected,
+               projected_yield_kwh AS actual
+        FROM repowering_assessment
+        WHERE state = 'issued'
+          AND projected_yield_kwh <= current_yield_kwh
+        """,
+    ),
+    Check(
+        "replaced_exceeds_planned_modules",
+        "Replacement progress stays inside the plan",
+        """
+        SELECT id AS record_id, modules_planned AS expected,
+               modules_replaced AS actual
+        FROM module_replacement_programme
+        WHERE modules_replaced > modules_planned
+        """,
+    ),
+    Check(
+        "completed_programme_incomplete",
+        "Completed programmes replaced every planned module",
+        """
+        SELECT id AS record_id, modules_planned AS expected,
+               modules_replaced AS actual
+        FROM module_replacement_programme
+        WHERE state = 'completed'
+          AND modules_replaced < modules_planned
+        """,
+    ),
+    Check(
+        "commissioned_upgrade_no_gain",
+        "Commissioned inverter upgrades raise capacity",
+        """
+        SELECT id AS record_id, old_capacity_w AS expected,
+               new_capacity_w AS actual
+        FROM inverter_upgrade
+        WHERE state = 'commissioned'
+          AND new_capacity_w <= old_capacity_w
+        """,
+    ),
+    Check(
+        "verified_uplift_window_inverted",
+        "Verified uplift measured over a real window",
+        """
+        SELECT id AS record_id, measured_from AS expected,
+               measured_until AS actual
+        FROM yield_uplift_record
+        WHERE state = 'verified'
+          AND measured_until <= measured_from
+        """,
+    ),
 )
