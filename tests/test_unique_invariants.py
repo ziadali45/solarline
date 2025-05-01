@@ -4,7 +4,7 @@ import pytest
 
 from solarline import errors
 from solarline.engine import Catalog, Engine
-from tests.conftest import make_tool_asset, make_vehicle
+from tests.conftest import make_easement, make_tool_asset, make_vehicle
 
 
 def test_unique_hook_rejects_unknown_field(seeded_engine: Engine) -> None:
@@ -20,11 +20,11 @@ def test_unique_hook_rejects_unknown_state(seeded_engine: Engine) -> None:
 
 
 def test_unique_invariant_binds_update(seeded_engine: Engine) -> None:
-    make_vehicle(seeded_engine)
-    make_vehicle(seeded_engine, "van2", registration="SL27 TRK", kind="truck")
+    make_easement(seeded_engine)
+    make_easement(seeded_engine, "ease2", beneficiary="WaterCo")
     with pytest.raises(errors.RefusalError) as caught:
-        seeded_engine.update("vehicle", "van2", {"registration": "SL27 VAN"}, "boss")
-    assert caught.value.code == "duplicate_vehicle"
+        seeded_engine.update("easement", "ease2", {"beneficiary": "GridCo"}, "boss")
+    assert caught.value.code == "duplicate_easement"
 
 
 def test_unique_invariant_ignores_retired(seeded_engine: Engine) -> None:
