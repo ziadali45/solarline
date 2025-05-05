@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, permissions, store, validation, workflow
 
 
 def complete_cleaning(
@@ -45,11 +45,9 @@ def open_vegetation_action(
     permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("due_on", due_on)
     with engine.store.transaction():
-        survey = engine.store.fetch_required("vegetation_survey", survey_id)
-        if survey["state"] != "issued":
-            raise errors.RefusalError(
-                "survey_not_issued", f"vegetation survey {survey_id} not issued"
-            )
+        survey = workflow.fetch_in_state(
+            engine, "vegetation_survey", survey_id, "issued", "survey_not_issued"
+        )
         if survey["action"] not in ("trim", "remove"):
             raise errors.RefusalError("no_action_required", "survey calls for no cutting work")
         if day < str(survey["surveyed_on"]):
