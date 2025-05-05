@@ -62,3 +62,9 @@ def test_round7_books_present() -> None:
         "repowering",
     }
     assert expected <= set(reports.REPORTS)
+
+
+def test_entity_fields_do_not_shadow_parser_dests(seeded_engine: Engine) -> None:
+    reserved = {"entity_action", "command", "calc_action"}
+    for entity in seeded_engine.catalog.entities():
+        assert not {field.name for field in entity.fields} & reserved, entity.name
