@@ -99,6 +99,98 @@ class Catalog:
             entity_name, self.unique_hook(entity_name, fields, clash_states, code, message)
         )
 
+    @staticmethod
+    def ordered_hook(
+        earlier: str, later: str, code: str, message: str, *, allow_equal: bool = False
+    ) -> Hook:
+        """Hook refusing a record whose later field precedes its earlier."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            if row[later] < row[earlier] or (not allow_equal and row[later] == row[earlier]):
+                raise errors.RefusalError(code, message)
+
+        return hook
+
+    @staticmethod
+    def cap_hook(field: str, cap_field: str, code: str, message: str) -> Hook:
+        """Hook refusing a field above its stated cap field."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            if int(row[field]) > int(row[cap_field]):
+                raise errors.RefusalError(code, message)
+
+        return hook
+
+    @staticmethod
+    def product_total_hook(quantity: str, price: str, total: str, code: str) -> Hook:
+        """Hook refusing a line total that is not quantity times price."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            expected = int(row[quantity]) * int(row[price])
+            if int(row[total]) != expected:
+                raise errors.RefusalError(
+                    code, f"line total {row[total]} != quantity*price {expected}"
+                )
+
+        return hook
+
+    @staticmethod
+    def sum_total_hook(parts: tuple[str, ...], total: str, code: str, label: str) -> Hook:
+        """Hook refusing a total that is not the sum of its parts."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            expected = sum(int(row[part]) for part in parts)
+            if int(row[total]) != expected:
+                raise errors.RefusalError(
+                    code, f"{label} {row[total]} != {'+'.join(parts)} {expected}"
+                )
+
+        return hook
+
+    @staticmethod
+    def positive_hook(field: str, code: str, message: str) -> Hook:
+        """Hook refusing a field that is not at least one."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            if int(row[field]) < 1:
+                raise errors.RefusalError(code, message)
+
+        return hook
+
+    @staticmethod
+    def flag_hook(field: str, code: str, message: str) -> Hook:
+        """Hook refusing a record whose required flag is not set."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            if not row[field]:
+                raise errors.RefusalError(code, message)
+
+        return hook
+
+    @staticmethod
+    def differ_hook(first: str, second: str, code: str, message: str) -> Hook:
+        """Hook refusing a record whose two fields name the same thing."""
+
+        def hook(
+            store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
+        ) -> None:
+            if str(row[first]) == str(row[second]):
+                raise errors.RefusalError(code, message)
+
+        return hook
+
     def hooks_for(self, entity_name: str) -> list[Hook]:
         return list(self._hooks.get(entity_name, ()))
 
