@@ -25,57 +25,36 @@ def _bill_community_matches(
         )
 
 
-def _single_live_membership(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    clash = store.query_one(
-        "SELECT id FROM community_member WHERE community_id = ? AND customer_id = ? "
-        "AND state IN ('applicant', 'active', 'suspended') AND id != ? LIMIT 1",
-        (row["community_id"], row["customer_id"], row["id"]),
-    )
-    if clash is not None:
-        raise errors.RefusalError(
-            "duplicate_membership",
-            f"customer already holds membership {clash['id']} in this community",
-        )
-
-
-def _charge_point_code_unique_at_site(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    clash = store.query_one(
-        "SELECT id FROM charge_point WHERE site_id = ? AND code = ? AND id != ? LIMIT 1",
-        (row["site_id"], row["code"], row["id"]),
-    )
-    if clash is not None:
-        raise errors.RefusalError(
-            "duplicate_charge_point_code",
-            f"code {row['code']} already used at this site by {clash['id']}",
-        )
-
-
-def _session_completion_delivers_energy(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if int(row["energy_wh"]) <= 0:
-        raise errors.RefusalError(
-            "session_without_energy", "a completed session delivered some energy"
-        )
-
-
-def _allocation_within_generation(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if int(row["allocated_wh"]) > int(row["generated_wh"]):
-        raise errors.RefusalError(
-            "allocation_exceeds_generation",
-            "allocated energy exceeds generated energy",
-        )
-
-
 def register(catalog: engine.Catalog) -> None:
     catalog.on_create("member_bill", _bill_community_matches)
-    catalog.on_create("community_member", _single_live_membership)
-    catalog.on_create("charge_point", _charge_point_code_unique_at_site)
-    catalog.on_transition("charging_session", "completed", _session_completion_delivers_energy)
-    catalog.on_transition("allocation_period", "allocated", _allocation_within_generation)
+    catalog.unique_on_create(
+        "community_member",
+        ("community_id", "customer_id"),
+        ("applicant", "active", "suspended"),
+        "duplicate_membership",
+        "customer already holds membership {id} in this community",
+    )
+    catalog.unique_on_create(
+        "charge_point",
+        ("site_id", "code"),
+        None,
+        "duplicate_charge_point_code",
+        "code {code} already used at this site by {id}",
+    )
+    catalog.on_transition(
+        "charging_session",
+        "completed",
+        catalog.positive_hook(
+            "energy_wh", "session_without_energy", "a completed session delivered some energy"
+        ),
+    )
+    catalog.on_transition(
+        "allocation_period",
+        "allocated",
+        catalog.cap_hook(
+            "allocated_wh",
+            "generated_wh",
+            "allocation_exceeds_generation",
+            "allocated energy exceeds generated energy",
+        ),
+    )
