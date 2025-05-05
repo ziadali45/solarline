@@ -12,12 +12,9 @@ def accept_renewal(engine: engine.Engine, renewal_id: str, actor: str) -> store.
     a renewal for a terminated contract is refused, never applied.
     """
     with workflow.guarded(engine, actor, "commercial.manage") as actor:
-        renewal = engine.store.fetch_required("contract_renewal", renewal_id)
-        if renewal["state"] != "offered":
-            raise errors.RefusalError(
-                "renewal_not_offered",
-                f"renewal {renewal_id} is {renewal['state']}, not offered",
-            )
+        renewal = workflow.fetch_in_state(
+            engine, "contract_renewal", renewal_id, "offered", "renewal_not_offered"
+        )
         contract = engine.store.fetch("service_contract", str(renewal["contract_id"]))
         if contract is None:
             raise errors.not_found("service_contract", str(renewal["contract_id"]))
@@ -42,12 +39,9 @@ def accept_renewal(engine: engine.Engine, renewal_id: str, actor: str) -> store.
 def apply_sla_credit(engine: engine.Engine, credit_id: str, actor: str) -> store.Row:
     """Apply an approved SLA credit, refusing a credit with no shortfall."""
     with workflow.guarded(engine, actor, "finance.manage") as actor:
-        credit = engine.store.fetch_required("sla_credit", credit_id)
-        if credit["state"] != "approved":
-            raise errors.RefusalError(
-                "credit_not_approved",
-                f"credit {credit_id} is {credit['state']}, not approved",
-            )
+        credit = workflow.fetch_in_state(
+            engine, "sla_credit", credit_id, "approved", "credit_not_approved"
+        )
         if int(credit["measured_availability_bp"]) >= int(credit["target_availability_bp"]):
             raise errors.RefusalError(
                 "credit_without_shortfall",

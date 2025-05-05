@@ -15,11 +15,9 @@ from solarline import engine, errors, store, validation, workflow
 def activate_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Activate a planned charge point that states a real rated power."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        point = engine.store.fetch_required("charge_point", charge_point_id)
-        if point["state"] != "planned":
-            raise errors.RefusalError(
-                "charge_point_not_planned", f"charge point {charge_point_id} is {point['state']}"
-            )
+        point = workflow.fetch_in_state(
+            engine, "charge_point", charge_point_id, "planned", "charge_point_not_planned"
+        )
         if int(point["rated_w"]) <= 0:
             raise errors.RefusalError(
                 "charge_point_unrated", "rated power must be positive to activate"
@@ -36,21 +34,17 @@ def complete_session(
     price would bill a driver at a rate nobody agreed to publish.
     """
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        session = engine.store.fetch_required("charging_session", session_id)
-        if session["state"] != "open":
-            raise errors.RefusalError(
-                "session_not_open", f"session {session_id} is {session['state']}"
-            )
+        session = workflow.fetch_in_state(
+            engine, "charging_session", session_id, "open", "session_not_open"
+        )
         point = engine.store.fetch_required("charge_point", str(session["charge_point_id"]))
         if point["state"] != "active":
             raise errors.RefusalError(
                 "charge_point_not_active", f"charge point {point['id']} is {point['state']}"
             )
-        tariff = engine.store.fetch_required("charging_tariff", tariff_id)
-        if tariff["state"] != "active":
-            raise errors.RefusalError(
-                "tariff_not_active", f"tariff {tariff_id} is {tariff['state']}"
-            )
+        tariff = workflow.fetch_in_state(
+            engine, "charging_tariff", tariff_id, "active", "tariff_not_active"
+        )
         energy_cents = int(session["energy_wh"]) * int(tariff["price_cents_per_kwh"]) // 1000
         idle_cents = int(session["idle_minutes"]) * int(tariff["idle_fee_cents_per_hour"]) // 60
         engine.update(
@@ -65,22 +59,18 @@ def complete_session(
 def bill_session(engine: engine.Engine, session_id: str, actor: str) -> store.Row:
     """Bill a completed session; an open session has no final amount."""
     with workflow.guarded(engine, actor, "finance.manage") as actor:
-        session = engine.store.fetch_required("charging_session", session_id)
-        if session["state"] != "completed":
-            raise errors.RefusalError(
-                "session_not_completed", f"session {session_id} is {session['state']}"
-            )
+        workflow.fetch_in_state(
+            engine, "charging_session", session_id, "completed", "session_not_completed"
+        )
         return engine.transition("charging_session", session_id, "billed", actor)
 
 
 def fault_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Fault an active charge point with no session still open on it."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        point = engine.store.fetch_required("charge_point", charge_point_id)
-        if point["state"] != "active":
-            raise errors.RefusalError(
-                "charge_point_not_active", f"charge point {charge_point_id} is {point['state']}"
-            )
+        workflow.fetch_in_state(
+            engine, "charge_point", charge_point_id, "active", "charge_point_not_active"
+        )
         open_sessions = engine.store.query(
             "SELECT id FROM charging_session WHERE charge_point_id = ? AND state = 'open'",
             (charge_point_id,),
@@ -95,22 +85,18 @@ def fault_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) 
 def restore_charge_point(engine: engine.Engine, charge_point_id: str, actor: str) -> store.Row:
     """Return a faulted charge point to active service."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        point = engine.store.fetch_required("charge_point", charge_point_id)
-        if point["state"] != "faulted":
-            raise errors.RefusalError(
-                "charge_point_not_faulted", f"charge point {charge_point_id} is {point['state']}"
-            )
+        workflow.fetch_in_state(
+            engine, "charge_point", charge_point_id, "faulted", "charge_point_not_faulted"
+        )
         return engine.transition("charge_point", charge_point_id, "active", actor)
 
 
 def activate_charging_tariff(engine: engine.Engine, tariff_id: str, actor: str) -> store.Row:
     """Activate a draft charging tariff, superseding its active namesake."""
     with workflow.guarded(engine, actor, "commercial.manage") as actor:
-        tariff = engine.store.fetch_required("charging_tariff", tariff_id)
-        if tariff["state"] != "draft":
-            raise errors.RefusalError(
-                "tariff_not_draft", f"tariff {tariff_id} is {tariff['state']}"
-            )
+        tariff = workflow.fetch_in_state(
+            engine, "charging_tariff", tariff_id, "draft", "tariff_not_draft"
+        )
         if str(tariff["valid_until"]) < str(tariff["valid_from"]):
             raise errors.RefusalError("tariff_period_inverted", "tariff ends before it starts")
         previous = engine.store.query(

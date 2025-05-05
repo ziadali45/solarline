@@ -106,11 +106,9 @@ def complete_activity(
     if not outcome.strip():
         raise errors.RefusalError("bad_value", "outcome must not be blank")
     with engine.store.transaction():
-        activity = engine.store.fetch_required("sales_activity", activity_id)
-        if activity["state"] != "planned":
-            raise errors.RefusalError(
-                "activity_not_planned", f"activity {activity_id} is {activity['state']}"
-            )
+        workflow.fetch_in_state(
+            engine, "sales_activity", activity_id, "planned", "activity_not_planned"
+        )
         engine.update(
             "sales_activity",
             activity_id,
@@ -123,12 +121,9 @@ def complete_activity(
 def win_opportunity(engine: engine.Engine, opportunity_id: str, actor: str) -> store.Row:
     """Win a negotiating opportunity and activate its customer."""
     with workflow.guarded(engine, actor, "commercial.manage") as actor:
-        opportunity = engine.store.fetch_required("opportunity", opportunity_id)
-        if opportunity["state"] != "negotiation":
-            raise errors.RefusalError(
-                "opportunity_not_negotiating",
-                f"opportunity {opportunity_id} is {opportunity['state']}",
-            )
+        opportunity = workflow.fetch_in_state(
+            engine, "opportunity", opportunity_id, "negotiation", "opportunity_not_negotiating"
+        )
         customer = engine.store.fetch_required("customer", str(opportunity["customer_id"]))
         if customer["state"] == "prospect":
             engine.transition("customer", str(customer["id"]), "active", actor)
@@ -145,11 +140,9 @@ def record_campaign_spend(
     permissions.authorize(engine.store, actor, "commercial.write")
     validation.require_non_negative("amount_cents", amount_cents)
     with engine.store.transaction():
-        campaign = engine.store.fetch_required("campaign", campaign_id)
-        if campaign["state"] != "running":
-            raise errors.RefusalError(
-                "campaign_not_running", f"campaign {campaign_id} is {campaign['state']}"
-            )
+        campaign = workflow.fetch_in_state(
+            engine, "campaign", campaign_id, "running", "campaign_not_running"
+        )
         spent = int(campaign["spent_cents"]) + amount_cents
         if spent > int(campaign["budget_cents"]):
             raise errors.RefusalError(
