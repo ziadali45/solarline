@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation, workflow
+from solarline import audit, engine, permissions, store, validation, workflow
 
 
 def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store.Row:
@@ -13,12 +13,9 @@ def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store
     guard keeps severity minor/major handling honest.
     """
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        incident = engine.store.fetch_required("incident_report", incident_id)
-        if incident["state"] != "actions_open":
-            raise errors.RefusalError(
-                "incident_not_closable",
-                f"incident {incident_id} is {incident['state']}, not actions_open",
-            )
+        workflow.fetch_in_state(
+            engine, "incident_report", incident_id, "actions_open", "incident_not_closable"
+        )
         return engine.transition("incident_report", incident_id, "closed", actor)
 
 

@@ -15,11 +15,9 @@ from solarline import audit, engine, errors, store, validation, workflow
 def complete_transfer(engine: engine.Engine, transfer_id: str, actor: str) -> store.Row:
     """Complete an in-transit transfer and move the asset's site."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        transfer = engine.store.fetch_required("asset_transfer", transfer_id)
-        if transfer["state"] != "in_transit":
-            raise errors.RefusalError(
-                "transfer_not_in_transit", f"transfer {transfer_id} is {transfer['state']}"
-            )
+        transfer = workflow.fetch_in_state(
+            engine, "asset_transfer", transfer_id, "in_transit", "transfer_not_in_transit"
+        )
         if str(transfer["from_site_id"]) == str(transfer["to_site_id"]):
             raise errors.RefusalError(
                 "transfer_same_site", "transfer destination is the origin site"
@@ -54,12 +52,9 @@ def complete_transfer(engine: engine.Engine, transfer_id: str, actor: str) -> st
 def complete_retirement(engine: engine.Engine, retirement_id: str, actor: str) -> store.Row:
     """Complete an approved retirement and remove the asset."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        retirement = engine.store.fetch_required("asset_retirement", retirement_id)
-        if retirement["state"] != "approved":
-            raise errors.RefusalError(
-                "retirement_not_approved",
-                f"retirement {retirement_id} is {retirement['state']}",
-            )
+        retirement = workflow.fetch_in_state(
+            engine, "asset_retirement", retirement_id, "approved", "retirement_not_approved"
+        )
         asset = engine.store.fetch_required("installed_asset", str(retirement["asset_id"]))
         if asset["state"] == "removed":
             raise errors.RefusalError("asset_already_removed", "asset is already removed")
@@ -73,11 +68,9 @@ def complete_retirement(engine: engine.Engine, retirement_id: str, actor: str) -
 def issue_valuation(engine: engine.Engine, valuation_id: str, actor: str) -> store.Row:
     """Issue a draft valuation, superseding the previous issued one."""
     with workflow.guarded(engine, actor, "finance.manage") as actor:
-        valuation = engine.store.fetch_required("asset_valuation", valuation_id)
-        if valuation["state"] != "draft":
-            raise errors.RefusalError(
-                "valuation_not_draft", f"valuation {valuation_id} is {valuation['state']}"
-            )
+        valuation = workflow.fetch_in_state(
+            engine, "asset_valuation", valuation_id, "draft", "valuation_not_draft"
+        )
         previous = engine.store.query(
             "SELECT id FROM asset_valuation "
             "WHERE asset_id = ? AND state = 'issued' AND id != ? ORDER BY valued_on",

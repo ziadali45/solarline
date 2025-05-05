@@ -25,11 +25,7 @@ def accept_quote_to_project(
 ) -> store.Row:
     """Accept a sent quote and open its installation project atomically."""
     with workflow.guarded(engine, actor, "commercial.manage") as actor:
-        quote = engine.store.fetch_required("quote", quote_id)
-        if quote["state"] != "sent":
-            raise errors.RefusalError(
-                "quote_not_sent", f"quote {quote_id} is {quote['state']}, not sent"
-            )
+        quote = workflow.fetch_in_state(engine, "quote", quote_id, "sent", "quote_not_sent")
         engine.transition("quote", quote_id, "accepted", actor)
         project = engine.create(
             "project",
@@ -211,12 +207,9 @@ def invoice_milestone(
 ) -> store.Row:
     """Raise an invoice for a reached milestone and mark it invoiced."""
     with workflow.guarded(engine, actor, "finance.manage") as actor:
-        milestone = engine.store.fetch_required("milestone", milestone_id)
-        if milestone["state"] != "reached":
-            raise errors.RefusalError(
-                "milestone_not_reached",
-                f"milestone {milestone_id} is {milestone['state']}",
-            )
+        milestone = workflow.fetch_in_state(
+            engine, "milestone", milestone_id, "reached", "milestone_not_reached"
+        )
         project = engine.store.fetch("project", str(milestone["project_id"]))
         site = engine.store.fetch("site", str(project["site_id"])) if project is not None else None
         if project is None or site is None:

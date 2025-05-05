@@ -113,12 +113,9 @@ def measure_commitment(
     validation.require_non_negative("measured_saving_cents", measured_saving_cents)
     day = validation.parse_date("measured_on", measured_on)
     with engine.store.transaction():
-        commitment = engine.store.fetch_required("savings_commitment", commitment_id)
-        if commitment["state"] != "committed":
-            raise errors.RefusalError(
-                "commitment_not_open",
-                f"commitment {commitment_id} is {commitment['state']}",
-            )
+        commitment = workflow.fetch_in_state(
+            engine, "savings_commitment", commitment_id, "committed", "commitment_not_open"
+        )
         engine.update(
             "savings_commitment",
             commitment_id,
