@@ -9,7 +9,7 @@ committed, with the measured figure recorded either way.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation, workflow
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
@@ -70,12 +70,10 @@ def commit_saving(
     The committed figure may not exceed the run's modelled saving:
     promising more than the model found is refused, not recorded.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_non_negative("committed_saving_cents", committed_saving_cents)
     validation.require_bp("confidence_bp", confidence_bp)
     day = validation.parse_date("committed_on", committed_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] not in ("issued", "accepted"):
             raise errors.RefusalError("run_not_issued", f"run {run_id} is {run['state']}")
@@ -108,11 +106,9 @@ def measure_commitment(
     actor: str,
 ) -> store.Row:
     """Record the measured saving and judge the commitment met/missed."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_non_negative("measured_saving_cents", measured_saving_cents)
     day = validation.parse_date("measured_on", measured_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         commitment = workflow.fetch_in_state(
             engine, "savings_commitment", commitment_id, "committed", "commitment_not_open"
         )

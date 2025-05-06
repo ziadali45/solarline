@@ -11,7 +11,7 @@ admission rather than diluted silently afterwards.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation, workflow
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_community(engine: engine.Engine, community_id: str, actor: str) -> store.Row:
@@ -64,13 +64,11 @@ def allocate_period(
     remainder stays with the community and is reported, not spread
     over members by a rounding rule nobody stated.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     issued = validation.parse_date("issued_on", issued_on)
     due = validation.parse_date("due_on", due_on)
     if due < issued:
         raise errors.RefusalError("bill_due_before_issue", "due date precedes the issue date")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         period = workflow.fetch_in_state(
             engine, "allocation_period", period_id, "draft", "period_not_draft"
         )
@@ -141,10 +139,8 @@ def settle_period(engine: engine.Engine, period_id: str, actor: str) -> store.Ro
 
 def pay_member_bill(engine: engine.Engine, bill_id: str, paid_on: str, actor: str) -> store.Row:
     """Record payment of an issued or overdue member bill on a stated day."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
     day = validation.parse_date("paid_on", paid_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         bill = engine.store.fetch_required("member_bill", bill_id)
         if bill["state"] not in ("issued", "overdue"):
             raise errors.RefusalError("bill_not_open", f"bill {bill_id} is {bill['state']}")
