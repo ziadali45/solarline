@@ -15,18 +15,18 @@ from solarline.checks_round4 import CHECKS_ROUND4
 from solarline.checks_round5 import CHECKS_ROUND5
 from solarline.checks_round7 import CHECKS_ROUND7
 from solarline.checks_round7b import CHECKS_ROUND7B
-from solarline.checkspec import Check
+from solarline.checkspec import Check, checks_from
 
 __all__ = ["CHECKS", "Check", "run_checks"]
 
 
-_CHECKS_CORE: tuple[Check, ...] = (
-    Check(
+_CHECKS_CORE: tuple[Check, ...] = checks_from(
+    (
         "quote_lines_vs_subtotal",
         "Included quote lines sum to the quote subtotal",
         """
         SELECT q.id AS record_id, q.subtotal_cents AS expected,
-               COALESCE(SUM(l.line_total_cents), 0) AS actual
+        COALESCE(SUM(l.line_total_cents), 0) AS actual
         FROM quote q
         LEFT JOIN quote_line l ON l.quote_id = q.id AND l.state = 'included'
         WHERE q.state IN ('sent', 'accepted')
@@ -34,12 +34,12 @@ _CHECKS_CORE: tuple[Check, ...] = (
         HAVING expected != actual
         """,
     ),
-    Check(
+    (
         "invoice_payments_vs_total",
         "Paid invoices have cleared payments covering the total",
         """
         SELECT i.id AS record_id, i.total_cents AS expected,
-               COALESCE(SUM(p.amount_cents), 0) AS actual
+        COALESCE(SUM(p.amount_cents), 0) AS actual
         FROM invoice i
         LEFT JOIN payment p ON p.invoice_id = i.id AND p.state = 'cleared'
         WHERE i.state = 'paid'
@@ -47,29 +47,29 @@ _CHECKS_CORE: tuple[Check, ...] = (
         HAVING actual < expected
         """,
     ),
-    Check(
+    (
         "milestone_shares_whole",
         "Project milestone shares sum to at most 100 percent",
         """
         SELECT project_id AS record_id, 10000 AS expected,
-               SUM(share_bp) AS actual
+        SUM(share_bp) AS actual
         FROM milestone WHERE state != 'cancelled'
         GROUP BY project_id
         HAVING actual > expected
         """,
     ),
-    Check(
+    (
         "stock_balance_non_negative",
         "No spare part has a negative stock balance",
         """
         SELECT part_id AS record_id, 0 AS expected,
-               SUM(quantity_delta) AS actual
+        SUM(quantity_delta) AS actual
         FROM stock_movement WHERE state IN ('recorded', 'verified')
         GROUP BY part_id
         HAVING actual < 0
         """,
     ),
-    Check(
+    (
         "warranty_expired_still_active",
         "Active warranties have not passed their expiry date",
         """
@@ -77,9 +77,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM warranty
         WHERE state IN ('active', 'claim_open') AND expires_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "permit_expired_still_approved",
         "Approved permits have not passed their expiry date",
         """
@@ -87,9 +87,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM permit
         WHERE state = 'approved' AND expires_on IS NOT NULL AND expires_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "project_progress_complete",
         "Complete projects report 100 percent progress",
         """
@@ -97,16 +97,16 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM project WHERE state = 'complete' AND progress_bp != 10000
         """,
     ),
-    Check(
+    (
         "telemetry_rows_accepted_within_received",
         "Accepted telemetry rows never exceed received rows",
         """
         SELECT id AS record_id, rows_received AS expected,
-               rows_accepted AS actual
+        rows_accepted AS actual
         FROM telemetry_import WHERE rows_accepted > rows_received
         """,
     ),
-    Check(
+    (
         "contract_expired_still_active",
         "Active service contracts have not passed their end date",
         """
@@ -114,9 +114,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM service_contract
         WHERE state = 'active' AND ends_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "training_expired_still_verified",
         "Verified training has not passed its expiry date",
         """
@@ -124,9 +124,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM training_record
         WHERE state = 'verified' AND expires_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "ppe_inspection_overdue",
         "Issued PPE has not passed its inspection due date",
         """
@@ -134,14 +134,14 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM ppe_item
         WHERE state = 'issued' AND inspection_due_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "purchase_lines_vs_subtotal",
         "Purchase lines sum to the order subtotal",
         """
         SELECT o.id AS record_id, o.subtotal_cents AS expected,
-               COALESCE(SUM(l.line_total_cents), 0) AS actual
+        COALESCE(SUM(l.line_total_cents), 0) AS actual
         FROM purchase_order o
         LEFT JOIN purchase_line l ON l.order_id = o.id AND l.state != 'cancelled'
         WHERE o.state IN ('sent', 'acknowledged', 'part_received', 'received')
@@ -149,32 +149,32 @@ _CHECKS_CORE: tuple[Check, ...] = (
         HAVING expected != actual
         """,
     ),
-    Check(
+    (
         "sla_credit_without_shortfall",
         "SLA credits only price a measured shortfall",
         """
         SELECT id AS record_id, target_availability_bp AS expected,
-               measured_availability_bp AS actual
+        measured_availability_bp AS actual
         FROM sla_credit
         WHERE state IN ('raised', 'approved', 'applied')
-          AND measured_availability_bp >= target_availability_bp
+        AND measured_availability_bp >= target_availability_bp
         """,
     ),
-    Check(
+    (
         "goods_receipts_exceed_ordered",
         "Verified receipts never exceed ordered units",
         """
         SELECT o.id AS record_id,
-               (SELECT COALESCE(SUM(quantity), 0) FROM purchase_line
-                WHERE order_id = o.id AND state != 'cancelled') AS expected,
-               COALESCE(SUM(g.units_received), 0) AS actual
+        (SELECT COALESCE(SUM(quantity), 0) FROM purchase_line
+        WHERE order_id = o.id AND state != 'cancelled') AS expected,
+        COALESCE(SUM(g.units_received), 0) AS actual
         FROM purchase_order o
         JOIN goods_receipt g ON g.order_id = o.id AND g.state = 'verified'
         GROUP BY o.id
         HAVING actual > expected
         """,
     ),
-    Check(
+    (
         "crew_double_booked",
         "Crews are not booked on overlapping assignments",
         """
@@ -182,22 +182,22 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM assignment a
         JOIN assignment b ON b.crew_id = a.crew_id AND b.id > a.id
         WHERE a.state IN ('booked', 'on_site')
-          AND b.state IN ('booked', 'on_site')
-          AND a.starts_on <= b.ends_on AND b.starts_on <= a.ends_on
+        AND b.state IN ('booked', 'on_site')
+        AND a.starts_on <= b.ends_on AND b.starts_on <= a.ends_on
         """,
     ),
-    Check(
+    (
         "incident_open_stale",
         "Open incidents are not left stale beyond ninety days",
         """
         SELECT id AS record_id, occurred_on AS expected, ? AS actual
         FROM incident_report
         WHERE state IN ('reported', 'investigating', 'actions_open')
-          AND occurred_on < date(?, '-90 days')
+        AND occurred_on < date(?, '-90 days')
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "renewal_on_expired_contract",
         "Offered renewals sit on live contracts",
         """
@@ -207,7 +207,7 @@ _CHECKS_CORE: tuple[Check, ...] = (
         WHERE r.state = 'offered' AND c.state IN ('expired', 'cancelled')
         """,
     ),
-    Check(
+    (
         "guarantee_period_elapsed_unmeasured",
         "Elapsed guarantee periods carry a measurement",
         """
@@ -215,22 +215,22 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM performance_guarantee
         WHERE state IN ('promised', 'measuring') AND assessed_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "ppe_issued_to_expired_training",
         "Issued PPE holders hold verified training",
         """
         SELECT p.id AS record_id, p.staff_id AS expected, p.state AS actual
         FROM ppe_item p
         WHERE p.state = 'issued'
-          AND NOT EXISTS (
-              SELECT 1 FROM training_record t
-              WHERE t.staff_id = p.staff_id AND t.state = 'verified'
-          )
+        AND NOT EXISTS (
+        SELECT 1 FROM training_record t
+        WHERE t.staff_id = p.staff_id AND t.state = 'verified'
+        )
         """,
     ),
-    Check(
+    (
         "open_alert_without_fault",
         "Escalated alerts carry a fault ticket",
         """
@@ -239,32 +239,32 @@ _CHECKS_CORE: tuple[Check, ...] = (
         WHERE state = 'escalated' AND fault_ticket_id IS NULL
         """,
     ),
-    Check(
+    (
         "project_without_manager_training",
         "Installing projects have a trained manager",
         """
         SELECT p.id AS record_id, p.manager_id AS expected, p.state AS actual
         FROM project p
         WHERE p.state IN ('installing', 'commissioning')
-          AND NOT EXISTS (
-              SELECT 1 FROM training_record t
-              WHERE t.staff_id = p.manager_id AND t.state = 'verified'
-          )
+        AND NOT EXISTS (
+        SELECT 1 FROM training_record t
+        WHERE t.staff_id = p.manager_id AND t.state = 'verified'
+        )
         """,
     ),
-    Check(
+    (
         "assessment_over_cover_limit",
         "Assessed value stays within the warranty cover limit",
         """
         SELECT a.id AS record_id, w.cover_limit_cents AS expected,
-               a.assessed_value_cents AS actual
+        a.assessed_value_cents AS actual
         FROM claim_assessment a
         JOIN warranty w ON w.id = a.warranty_id
         WHERE a.state IN ('issued', 'disputed', 'settled')
-          AND a.assessed_value_cents > w.cover_limit_cents
+        AND a.assessed_value_cents > w.cover_limit_cents
         """,
     ),
-    Check(
+    (
         "shipment_delivered_rma_open",
         "Delivered inbound shipments have replaced or closed RMAs",
         """
@@ -272,10 +272,10 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM rma_shipment s
         JOIN rma r ON r.id = s.rma_id
         WHERE s.direction = 'inbound' AND s.state = 'delivered'
-          AND r.state NOT IN ('replaced', 'closed')
+        AND r.state NOT IN ('replaced', 'closed')
         """,
     ),
-    Check(
+    (
         "shipment_overdue_in_transit",
         "In-transit shipments have not passed their expected date",
         """
@@ -283,21 +283,21 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM rma_shipment
         WHERE state = 'in_transit' AND expected_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "dispatch_reserve_floor_breach",
         "Executed discharges respect the schedule reserve floor",
         """
         SELECT e.id AS record_id, s.reserve_floor_bp AS expected,
-               e.ending_soc_bp AS actual
+        e.ending_soc_bp AS actual
         FROM dispatch_event e
         JOIN dispatch_schedule s ON s.id = e.schedule_id
         WHERE e.state = 'executed' AND e.direction = 'discharge'
-          AND e.ending_soc_bp < s.reserve_floor_bp
+        AND e.ending_soc_bp < s.reserve_floor_bp
         """,
     ),
-    Check(
+    (
         "dispatch_schedule_expired_active",
         "Active dispatch schedules have not passed their validity end",
         """
@@ -305,9 +305,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM dispatch_schedule
         WHERE state = 'active' AND valid_until < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "portal_access_expired_active",
         "Active portal grants have not passed their expiry date",
         """
@@ -315,9 +315,9 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM portal_access
         WHERE state = 'active' AND expires_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "portal_export_period_inverted",
         "Portal export periods end on or after they start",
         """
@@ -326,7 +326,7 @@ _CHECKS_CORE: tuple[Check, ...] = (
         WHERE period_end < period_start
         """,
     ),
-    Check(
+    (
         "cleaning_completed_without_measure",
         "Completed cleaning visits carry an after-soiling measure",
         """
@@ -335,7 +335,7 @@ _CHECKS_CORE: tuple[Check, ...] = (
         WHERE state IN ('completed', 'verified') AND soiling_after_bp IS NULL
         """,
     ),
-    Check(
+    (
         "vegetation_survey_overdue",
         "Vegetation surveys are renewed before their next survey date",
         """
@@ -343,20 +343,20 @@ _CHECKS_CORE: tuple[Check, ...] = (
         FROM vegetation_survey
         WHERE state IN ('issued', 'action_open') AND next_survey_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "import_run_counts_balance",
         "Finished import runs account for every received row",
         """
         SELECT id AS record_id, rows_received AS expected,
-               rows_imported + rows_quarantined AS actual
+        rows_imported + rows_quarantined AS actual
         FROM import_run
         WHERE state IN ('completed', 'partial', 'failed')
-          AND rows_imported + rows_quarantined != rows_received
+        AND rows_imported + rows_quarantined != rows_received
         """,
     ),
-    Check(
+    (
         "quarantine_without_run",
         "Quarantined rows belong to a recorded import run",
         """
