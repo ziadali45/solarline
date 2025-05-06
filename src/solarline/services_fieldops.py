@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation, workflow
+from solarline import engine, errors, store, validation, workflow
 
 
 def complete_cleaning(
@@ -13,12 +13,10 @@ def complete_cleaning(
     The after measure must not exceed the before measure: a visit that
     leaves the array dirtier is a recording error, not a completion.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("completed_on", completed_on)
     if soiling_after_bp < 0 or soiling_after_bp > 10000:
         raise errors.RefusalError("bad_value", "soiling_after_bp out of range")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         visit = engine.store.fetch_required("cleaning_visit", visit_id)
         if visit["state"] not in ("scheduled", "in_progress"):
             raise errors.RefusalError("visit_not_open", f"cleaning visit {visit_id} is not open")
@@ -41,10 +39,8 @@ def open_vegetation_action(
     engine: engine.Engine, survey_id: str, task_id: str, due_on: str, actor: str
 ) -> store.Row:
     """Open the follow-up task an issued vegetation survey calls for."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("due_on", due_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         survey = workflow.fetch_in_state(
             engine, "vegetation_survey", survey_id, "issued", "survey_not_issued"
         )

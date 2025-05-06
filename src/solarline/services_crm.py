@@ -9,7 +9,7 @@ the same boundary.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation, workflow
+from solarline import engine, errors, store, validation, workflow
 
 
 def qualify_lead(
@@ -20,10 +20,8 @@ def qualify_lead(
     A lead below the threshold is refused with its score, never
     quietly nurtured under a qualified name.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_bp("minimum_score_bp", minimum_score_bp)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         lead = engine.store.fetch_required("lead", lead_id)
         if lead["state"] not in ("new", "nurture"):
             raise errors.RefusalError("lead_not_qualifiable", f"lead {lead_id} is {lead['state']}")
@@ -51,12 +49,10 @@ def convert_lead(
     yet, reusing the lead contact details; an existing customer is
     linked, never duplicated.  The lead ends converted and frozen.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_non_negative("value_cents", value_cents)
     validation.require_bp("probability_bp", probability_bp)
     close_on = validation.parse_date("expected_close_on", expected_close_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         lead = engine.store.fetch_required("lead", lead_id)
         if lead["state"] != "qualified":
             raise errors.RefusalError("lead_not_qualified", f"lead {lead_id} is {lead['state']}")
@@ -100,12 +96,10 @@ def complete_activity(
     engine: engine.Engine, activity_id: str, completed_on: str, outcome: str, actor: str
 ) -> store.Row:
     """Complete a planned sales activity with its outcome recorded."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.write")
     done_on = validation.parse_date("completed_on", completed_on)
     if not outcome.strip():
         raise errors.RefusalError("bad_value", "outcome must not be blank")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.write") as actor:
         workflow.fetch_in_state(
             engine, "sales_activity", activity_id, "planned", "activity_not_planned"
         )
@@ -136,10 +130,8 @@ def record_campaign_spend(
     engine: engine.Engine, campaign_id: str, amount_cents: int, actor: str
 ) -> store.Row:
     """Add spend to a running campaign, refusing past its budget."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.write")
     validation.require_non_negative("amount_cents", amount_cents)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.write") as actor:
         campaign = workflow.fetch_in_state(
             engine, "campaign", campaign_id, "running", "campaign_not_running"
         )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, permissions, store, validation, workflow
+from solarline import engine, store, validation, workflow
 
 
 def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store.Row:
@@ -25,11 +25,9 @@ def expire_training(engine: engine.Engine, as_of: str, actor: str) -> dict[str, 
     Each record transitions in its own audited step inside one
     transaction, so a failure mid-sweep rolls the whole sweep back.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("as_of", as_of)
     expired: list[str] = []
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         rows = engine.store.query(
             "SELECT id FROM training_record "
             "WHERE state = 'verified' AND expires_on < ? ORDER BY id",

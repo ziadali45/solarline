@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 from solarline.finance_math import quote_total_cents
 
 
@@ -27,13 +27,11 @@ def build_quote(
     from panel count and watt-peak, and totals use the same discount
     then tax arithmetic printed on the proposal.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     if panel_count < 1:
         raise errors.RefusalError("bad_value", "panel_count must be positive")
     if labour_cents < 0:
         raise errors.RefusalError("bad_value", "labour_cents must not be negative")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         panel = engine.store.fetch_required("panel_model", panel_model_id)
         inverter = engine.store.fetch_required("inverter_model", inverter_model_id)
         battery = None
@@ -107,8 +105,6 @@ def import_telemetry_csv(
     Malformed rows are counted and reported, never silently skipped;
     accepted rows land as meter readings in one transaction.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "engineering.manage")
     rows: list[tuple[str, int]] = []
     failures: list[dict[str, object]] = []
     for index, line in enumerate(text.strip().splitlines()):
@@ -136,7 +132,7 @@ def import_telemetry_csv(
             "no_valid_rows",
             f"telemetry import has no valid rows ({len(failures)} failed)",
         )
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "engineering.manage") as actor:
         if engine.store.fetch("site", site_id) is None:
             raise errors.not_found("site", site_id)
         first = rows[0][0]
