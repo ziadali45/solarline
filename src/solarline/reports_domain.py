@@ -38,8 +38,8 @@ def contract_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "active_by_tier": tiers,
-        "open_sla_credits": int(credits.get("n") or 0),
-        "open_sla_credit_cents": int(credits.get("cents") or 0),
+        "open_sla_credits": validation.int_or_zero(credits, "n"),
+        "open_sla_credit_cents": validation.int_or_zero(credits, "cents"),
         "expiring_contracts": expiring,
         "guarantees_by_state": guarantees,
     }
@@ -72,8 +72,8 @@ def procurement_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(units_rejected), 0) AS rejected "
         "FROM goods_receipt WHERE state = 'verified'"
     )
-    received = int(receipts.get("received") or 0)
-    rejected = int(receipts.get("rejected") or 0)
+    received = validation.int_or_zero(receipts, "received")
+    rejected = validation.int_or_zero(receipts, "rejected")
     quality = received * 10000 // (received + rejected) if received + rejected else None
     return {
         "as_of": day,
@@ -114,8 +114,8 @@ def safety_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "open_incidents": incidents,
-        "training_expiring_by": int(training.get("expiring") or 0),
-        "ppe_inspections_overdue": int(ppe.get("overdue") or 0),
-        "toolbox_talks_held": int(talks.get("held") or 0),
-        "toolbox_attendees": int(talks.get("attendees") or 0),
+        "training_expiring_by": validation.int_or_zero(training, "expiring"),
+        "ppe_inspections_overdue": validation.int_or_zero(ppe, "overdue"),
+        "toolbox_talks_held": validation.int_or_zero(talks, "held"),
+        "toolbox_attendees": validation.int_or_zero(talks, "attendees"),
     }

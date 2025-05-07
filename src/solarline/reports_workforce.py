@@ -34,8 +34,8 @@ def workforce_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'submitted' THEN 1 ELSE 0 END) AS awaiting_approval "
         "FROM timesheet WHERE state IN ('submitted', 'approved', 'paid')"
     )
-    minutes = int(hours.get("minutes") or 0)
-    overtime = int(hours.get("overtime") or 0)
+    minutes = validation.int_or_zero(hours, "minutes")
+    overtime = validation.int_or_zero(hours, "overtime")
     expenses = store.aggregate(
         "SELECT COALESCE(SUM(CASE WHEN state IN ('submitted', 'approved') "
         "THEN amount_cents ELSE 0 END), 0) AS outstanding_cents, "
@@ -49,9 +49,9 @@ def workforce_book(store: store.Store, as_of: str) -> Book:
         "minutes_worked": minutes,
         "overtime_minutes": overtime,
         "overtime_bp": validation.ratio_bp("overtime", overtime, "minutes", minutes),
-        "timesheets_awaiting_approval": int(hours.get("awaiting_approval") or 0),
-        "expenses_outstanding_cents": int(expenses.get("outstanding_cents") or 0),
-        "expenses_reimbursed_cents": int(expenses.get("reimbursed_cents") or 0),
+        "timesheets_awaiting_approval": validation.int_or_zero(hours, "awaiting_approval"),
+        "expenses_outstanding_cents": validation.int_or_zero(expenses, "outstanding_cents"),
+        "expenses_reimbursed_cents": validation.int_or_zero(expenses, "reimbursed_cents"),
     }
 
 
@@ -78,8 +78,8 @@ def fleet_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'active' THEN 1 ELSE 0 END) AS active "
         "FROM vehicle WHERE state != 'retired'"
     )
-    vehicles = int(totals.get("vehicles") or 0)
-    active = int(totals.get("active") or 0)
+    vehicles = validation.int_or_zero(totals, "vehicles")
+    active = validation.int_or_zero(totals, "active")
     return {
         "as_of": day,
         "by_kind": rows,

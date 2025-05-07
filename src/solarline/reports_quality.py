@@ -37,9 +37,9 @@ def calibration_book(store: store.Store, as_of: str) -> Book:
         "as_of": day,
         "by_category": rows,
         "calibration_lapsed": lapsed,
-        "certificates": int(certificates.get("certificates") or 0),
-        "certificates_issued": int(certificates.get("issued") or 0),
-        "certificates_failed": int(certificates.get("failed") or 0),
+        "certificates": validation.int_or_zero(certificates, "certificates"),
+        "certificates_issued": validation.int_or_zero(certificates, "issued"),
+        "certificates_failed": validation.int_or_zero(certificates, "failed"),
     }
 
 
@@ -73,8 +73,8 @@ def quality_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN verdict = 'pass' THEN 1 ELSE 0 END) AS passed "
         "FROM lab_test WHERE state = 'reported'"
     )
-    reported = int(totals.get("reported") or 0)
-    passed = int(totals.get("passed") or 0)
+    reported = validation.int_or_zero(totals, "reported")
+    passed = validation.int_or_zero(totals, "passed")
     return {
         "as_of": day,
         "lab_by_kind": lab,

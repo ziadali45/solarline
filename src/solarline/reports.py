@@ -99,9 +99,9 @@ def capacity_book(store: store.Store) -> Book:
         "WHERE state != 'cancelled' GROUP BY grid_region ORDER BY grid_region"
     )
     return {
-        "accepted_quote_w": int(row.get("quoted_w") or 0),
-        "project_w": int(projects.get("project_w") or 0),
-        "project_budget_cents": int(projects.get("budget_cents") or 0),
+        "accepted_quote_w": validation.int_or_zero(row, "quoted_w"),
+        "project_w": validation.int_or_zero(projects, "project_w"),
+        "project_budget_cents": validation.int_or_zero(projects, "budget_cents"),
         "sites_by_region": regions,
     }
 
@@ -199,7 +199,7 @@ def invoice_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_state": rows,
-        "received_cents": int(paid.get("received_cents") or 0),
+        "received_cents": validation.int_or_zero(paid, "received_cents"),
     }
 
 

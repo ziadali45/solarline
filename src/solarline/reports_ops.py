@@ -29,7 +29,7 @@ def crew_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "crews": crews,
-        "active_people": int(active.get("people") or 0),
+        "active_people": validation.int_or_zero(active, "people"),
     }
 
 
@@ -78,9 +78,9 @@ def billing_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "invoiced_by_customer_kind": by_kind,
-        "received_cents": int(received.get("cents") or 0),
-        "overdue_invoices": int(overdue.get("n") or 0),
-        "overdue_cents": int(overdue.get("cents") or 0),
+        "received_cents": validation.int_or_zero(received, "cents"),
+        "overdue_invoices": validation.int_or_zero(overdue, "n"),
+        "overdue_cents": validation.int_or_zero(overdue, "cents"),
     }
 
 
@@ -119,8 +119,8 @@ def quote_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state IN ('accepted', 'rejected') THEN 1 ELSE 0 END) AS decided "
         "FROM quote"
     )
-    won = int(decided.get("won") or 0)
-    total = int(decided.get("decided") or 0)
+    won = validation.int_or_zero(decided, "won")
+    total = validation.int_or_zero(decided, "decided")
     expiring = store.query(
         "SELECT id, customer_id, valid_until, total_cents FROM quote "
         "WHERE state = 'sent' AND valid_until <= ? ORDER BY valid_until",
@@ -238,7 +238,7 @@ def incident_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_kind_severity_state": by_kind,
-        "open_incidents": int(open_rows.get("n") or 0),
+        "open_incidents": validation.int_or_zero(open_rows, "n"),
     }
 
 
@@ -253,7 +253,11 @@ def alert_book(store: store.Store, as_of: str) -> Book:
     open_rows = store.aggregate(
         "SELECT COUNT(*) AS n FROM monitoring_alert WHERE state != 'cleared'"
     )
-    return {"as_of": day, "by_kind_state": rows, "open_alerts": int(open_rows.get("n") or 0)}
+    return {
+        "as_of": day,
+        "by_kind_state": rows,
+        "open_alerts": validation.int_or_zero(open_rows, "n"),
+    }
 
 
 def document_book(store: store.Store, as_of: str) -> Book:
@@ -264,7 +268,7 @@ def document_book(store: store.Store, as_of: str) -> Book:
         "FROM document GROUP BY kind, state ORDER BY kind, state"
     )
     filed = store.aggregate("SELECT COUNT(*) AS n FROM document WHERE state = 'filed'")
-    return {"as_of": day, "by_kind_state": rows, "filed": int(filed.get("n") or 0)}
+    return {"as_of": day, "by_kind_state": rows, "filed": validation.int_or_zero(filed, "n")}
 
 
 def task_book(store: store.Store, as_of: str) -> Book:
@@ -279,7 +283,11 @@ def task_book(store: store.Store, as_of: str) -> Book:
         "SELECT COUNT(*) AS n FROM task WHERE state IN ('open', 'doing') AND due_on < ?",
         (day,),
     )
-    return {"as_of": day, "by_priority_state": rows, "overdue": int(overdue.get("n") or 0)}
+    return {
+        "as_of": day,
+        "by_priority_state": rows,
+        "overdue": validation.int_or_zero(overdue, "n"),
+    }
 
 
 def permit_book(store: store.Store, as_of: str) -> Book:
@@ -296,7 +304,7 @@ def permit_book(store: store.Store, as_of: str) -> Book:
         "AND expires_on <= date(?, '+90 days')",
         (day,),
     )
-    return {"as_of": day, "by_kind_state": rows, "expiring": int(expiring.get("n") or 0)}
+    return {"as_of": day, "by_kind_state": rows, "expiring": validation.int_or_zero(expiring, "n")}
 
 
 def customer_book(store: store.Store, as_of: str) -> Book:
@@ -308,7 +316,7 @@ def customer_book(store: store.Store, as_of: str) -> Book:
         "FROM customer GROUP BY kind, state ORDER BY kind, state"
     )
     sites = store.aggregate("SELECT COUNT(*) AS n FROM site")
-    return {"as_of": day, "by_kind_state": rows, "sites": int(sites.get("n") or 0)}
+    return {"as_of": day, "by_kind_state": rows, "sites": validation.int_or_zero(sites, "n")}
 
 
 def staff_book(store: store.Store, as_of: str) -> Book:
@@ -320,7 +328,11 @@ def staff_book(store: store.Store, as_of: str) -> Book:
     trained = store.aggregate(
         "SELECT COUNT(DISTINCT staff_id) AS n FROM training_record WHERE state = 'verified'"
     )
-    return {"as_of": day, "by_role_state": rows, "trained_staff": int(trained.get("n") or 0)}
+    return {
+        "as_of": day,
+        "by_role_state": rows,
+        "trained_staff": validation.int_or_zero(trained, "n"),
+    }
 
 
 _CATALOG_QUERIES = {
@@ -462,6 +474,6 @@ def rma_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_component_state": rows,
-        "open_returns": int(open_rows.get("n") or 0),
-        "open_claim_cents": int(open_rows.get("cents") or 0),
+        "open_returns": validation.int_or_zero(open_rows, "n"),
+        "open_claim_cents": validation.int_or_zero(open_rows, "cents"),
     }

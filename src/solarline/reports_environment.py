@@ -52,8 +52,8 @@ def environment_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'completed' THEN 1 ELSE 0 END) AS completed "
         "FROM biodiversity_action"
     )
-    action_count = int(totals.get("actions") or 0)
-    completed = int(totals.get("completed") or 0)
+    action_count = validation.int_or_zero(totals, "actions")
+    completed = validation.int_or_zero(totals, "completed")
     return {
         "as_of": day,
         "habitats": habitats,
@@ -62,9 +62,9 @@ def environment_book(store: store.Store, as_of: str) -> Book:
         "biodiversity_completed_bp": validation.ratio_bp(
             "completed", completed, "actions", action_count
         ),
-        "noise_reported": int(noise.get("reported") or 0),
-        "noise_failed": int(noise.get("failed") or 0),
-        "glare_reported": int(glare.get("reported") or 0),
-        "glare_failed": int(glare.get("failed") or 0),
-        "glare_minutes_per_year": int(glare.get("glare_minutes") or 0),
+        "noise_reported": validation.int_or_zero(noise, "reported"),
+        "noise_failed": validation.int_or_zero(noise, "failed"),
+        "glare_reported": validation.int_or_zero(glare, "reported"),
+        "glare_failed": validation.int_or_zero(glare, "failed"),
+        "glare_minutes_per_year": validation.int_or_zero(glare, "glare_minutes"),
     }

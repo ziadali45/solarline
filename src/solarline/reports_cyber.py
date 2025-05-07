@@ -44,8 +44,8 @@ def firmware_book(store: store.Store, as_of: str) -> Book:
         "as_of": day,
         "by_device_kind": rows,
         "campaigns": campaigns,
-        "devices_in_scope": int(totals.get("devices") or 0),
-        "devices_patched": int(totals.get("patched") or 0),
+        "devices_in_scope": validation.int_or_zero(totals, "devices"),
+        "devices_patched": validation.int_or_zero(totals, "patched"),
     }
 
 
@@ -74,8 +74,8 @@ def security_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(accounts_revoked), 0) AS revoked "
         "FROM access_review WHERE state = 'completed'"
     )
-    reviewed = int(totals.get("reviewed") or 0)
-    revoked = int(totals.get("revoked") or 0)
+    reviewed = validation.int_or_zero(totals, "reviewed")
+    revoked = validation.int_or_zero(totals, "revoked")
     return {
         "as_of": day,
         "access_reviews": reviews,

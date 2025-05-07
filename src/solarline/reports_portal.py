@@ -36,8 +36,8 @@ def portal_book(store: store.Store, as_of: str) -> Book:
         "THEN 1 ELSE 0 END) AS finished FROM portal_export WHERE generated_on <= ?",
         (day,),
     )
-    done = int(outcomes.get("done") or 0)
-    finished = int(outcomes.get("finished") or 0)
+    done = validation.int_or_zero(outcomes, "done")
+    finished = validation.int_or_zero(outcomes, "finished")
     expiring = store.query(
         "SELECT id, customer_id, contact_email, expires_on FROM portal_access "
         "WHERE state = 'active' AND expires_on <= date(?, '+30 days') "

@@ -18,8 +18,8 @@ def flexibility_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'breached' THEN 1 ELSE 0 END) AS breached "
         "FROM curtailment_instruction"
     )
-    complied = int(curtailment.get("complied") or 0)
-    breached = int(curtailment.get("breached") or 0)
+    complied = validation.int_or_zero(curtailment, "complied")
+    breached = validation.int_or_zero(curtailment, "breached")
     offers = store.query(
         """
         SELECT market, COUNT(*) AS offers,
@@ -34,8 +34,8 @@ def flexibility_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(settlement_cents), 0) AS settlement_cents "
         "FROM balancing_action WHERE state IN ('delivered', 'settled')"
     )
-    instructed = int(balancing.get("instructed") or 0)
-    delivered = int(balancing.get("delivered") or 0)
+    instructed = validation.int_or_zero(balancing, "instructed")
+    delivered = validation.int_or_zero(balancing, "delivered")
     limits = store.query(
         "SELECT id, site_id, limit_w, effective_until FROM export_limit "
         "WHERE state = 'active' AND effective_until <= ? ORDER BY effective_until",
@@ -54,8 +54,8 @@ def flexibility_book(store: store.Store, as_of: str) -> Book:
         ),
         "accepted_offers_by_market": offers,
         "balancing_delivery_bp": services_flexibility.delivery_bp(instructed, delivered),
-        "balancing_settlement_cents": int(balancing.get("settlement_cents") or 0),
+        "balancing_settlement_cents": validation.int_or_zero(balancing, "settlement_cents"),
         "export_limits_expiring": limits,
-        "ancillary_capacity_w": int(ancillary.get("capacity_w") or 0),
-        "ancillary_contracts": int(ancillary.get("contracts") or 0),
+        "ancillary_capacity_w": validation.int_or_zero(ancillary, "capacity_w"),
+        "ancillary_contracts": validation.int_or_zero(ancillary, "contracts"),
     }
