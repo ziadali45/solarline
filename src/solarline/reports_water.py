@@ -57,15 +57,15 @@ def water_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN verdict = 'pass' THEN 1 ELSE 0 END) AS passed "
         "FROM water_quality_sample WHERE state = 'reported'"
     )
-    reported = int(samples.get("reported") or 0)
-    passed = int(samples.get("passed") or 0)
+    reported = validation.int_or_zero(samples, "reported")
+    passed = validation.int_or_zero(samples, "passed")
     return {
         "as_of": day,
         "drainage_cover": cover,
         "consents_expiring": consents,
         "silt_inspection_overdue": silt_due,
-        "flood_assessments_issued": int(flood.get("issued") or 0),
-        "flood_assessments_failed": int(flood.get("failed") or 0),
-        "deepest_peak_depth_mm": int(flood.get("deepest_mm") or 0),
+        "flood_assessments_issued": validation.int_or_zero(flood, "issued"),
+        "flood_assessments_failed": validation.int_or_zero(flood, "failed"),
+        "deepest_peak_depth_mm": validation.int_or_zero(flood, "deepest_mm"),
         "water_quality_pass_bp": validation.ratio_bp("passed", passed, "reported", reported),
     }

@@ -35,8 +35,8 @@ def audit_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'closed' THEN 1 ELSE 0 END) AS closed "
         "FROM audit_finding"
     )
-    finding_count = int(totals.get("findings") or 0)
-    closed = int(totals.get("closed") or 0)
+    finding_count = validation.int_or_zero(totals, "findings")
+    closed = validation.int_or_zero(totals, "closed")
     programmes = store.aggregate(
         "SELECT COUNT(*) AS programmes, "
         "SUM(CASE WHEN state = 'completed' THEN 1 ELSE 0 END) AS completed "
@@ -48,6 +48,6 @@ def audit_book(store: store.Store, as_of: str) -> Book:
         "overdue_actions": overdue_actions,
         "obligations_due": obligations_due,
         "finding_closed_bp": validation.ratio_bp("closed", closed, "findings", finding_count),
-        "programmes": int(programmes.get("programmes") or 0),
-        "programmes_completed": int(programmes.get("completed") or 0),
+        "programmes": validation.int_or_zero(programmes, "programmes"),
+        "programmes_completed": validation.int_or_zero(programmes, "completed"),
     }

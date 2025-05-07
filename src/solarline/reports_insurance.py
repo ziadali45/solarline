@@ -37,8 +37,8 @@ def insurance_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_cover_kind": rows,
-        "policy_count": int(totals.get("policies") or 0),
-        "active_policies": int(totals.get("active") or 0),
+        "policy_count": validation.int_or_zero(totals, "policies"),
+        "active_policies": validation.int_or_zero(totals, "active"),
         "expired_but_active": expiring,
     }
 
@@ -74,7 +74,7 @@ def claims_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "claims": claims,
-        "claim_count": int(totals.get("claims") or 0),
-        "open_claims": int(totals.get("open_claims") or 0),
-        "open_reserve_cents": int(totals.get("open_reserve_cents") or 0),
+        "claim_count": validation.int_or_zero(totals, "claims"),
+        "open_claims": validation.int_or_zero(totals, "open_claims"),
+        "open_reserve_cents": validation.int_or_zero(totals, "open_reserve_cents"),
     }

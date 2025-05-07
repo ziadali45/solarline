@@ -40,10 +40,10 @@ def land_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "leases": leases,
-        "lease_count": int(totals.get("leases") or 0),
-        "live_leases": int(totals.get("live") or 0),
-        "live_rent_cents": int(totals.get("live_rent_cents") or 0),
-        "breaks_passed_unserved": int(totals.get("breaks_passed") or 0),
+        "lease_count": validation.int_or_zero(totals, "leases"),
+        "live_leases": validation.int_or_zero(totals, "live"),
+        "live_rent_cents": validation.int_or_zero(totals, "live_rent_cents"),
+        "breaks_passed_unserved": validation.int_or_zero(totals, "breaks_passed"),
         "open_reviews": reviews,
     }
 
@@ -65,8 +65,8 @@ def easement_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'registered' THEN 1 ELSE 0 END) AS registered "
         "FROM easement WHERE state != 'lapsed'"
     )
-    total = int(totals.get("total") or 0)
-    registered = int(totals.get("registered") or 0)
+    total = validation.int_or_zero(totals, "total")
+    registered = validation.int_or_zero(totals, "registered")
     lapsing = store.query(
         "SELECT id, site_id, beneficiary, kind, expires_on FROM easement "
         "WHERE state IN ('granted', 'registered') AND expires_on IS NOT NULL "
@@ -112,8 +112,8 @@ def bond_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "bonds": bonds,
-        "bond_count": int(totals.get("bonds") or 0),
-        "active_cover_cents": int(totals.get("active_cover_cents") or 0),
-        "expired_but_active": int(totals.get("expired_but_active") or 0),
+        "bond_count": validation.int_or_zero(totals, "bonds"),
+        "active_cover_cents": validation.int_or_zero(totals, "active_cover_cents"),
+        "expired_but_active": validation.int_or_zero(totals, "expired_but_active"),
         "leases_without_bond": uncovered,
     }

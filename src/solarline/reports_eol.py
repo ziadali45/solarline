@@ -40,8 +40,8 @@ def eol_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(mass_recovered_kg), 0) AS recovered "
         "FROM recycling_batch WHERE state = 'processed'"
     )
-    mass_in = int(totals.get("mass_in") or 0)
-    recovered = int(totals.get("recovered") or 0)
+    mass_in = validation.int_or_zero(totals, "mass_in")
+    recovered = validation.int_or_zero(totals, "recovered")
     proceeds = store.aggregate(
         "SELECT COALESCE(SUM(proceeds_cents), 0) AS settled, "
         "COALESCE(SUM(CASE WHEN state != 'settled' "
@@ -60,9 +60,9 @@ def eol_book(store: store.Store, as_of: str) -> Book:
         "recycling": recycling,
         "overdue_restoration": overdue_restoration,
         "recovery_bp": validation.ratio_bp("recovered", recovered, "sent", mass_in),
-        "proceeds_settled_cents": int(proceeds.get("settled") or 0),
-        "proceeds_outstanding_cents": int(proceeds.get("outstanding") or 0),
-        "waste_notes": int(waste.get("notes") or 0),
-        "waste_mass_kg": int(waste.get("mass_kg") or 0),
-        "waste_open_notes": int(waste.get("open_notes") or 0),
+        "proceeds_settled_cents": validation.int_or_zero(proceeds, "settled"),
+        "proceeds_outstanding_cents": validation.int_or_zero(proceeds, "outstanding"),
+        "waste_notes": validation.int_or_zero(waste, "notes"),
+        "waste_mass_kg": validation.int_or_zero(waste, "mass_kg"),
+        "waste_open_notes": validation.int_or_zero(waste, "open_notes"),
     }

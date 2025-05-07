@@ -31,8 +31,8 @@ def charging_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state = 'faulted' THEN 1 ELSE 0 END) AS faulted, "
         "COALESCE(SUM(rated_w), 0) AS rated_w FROM charge_point"
     )
-    point_count = int(totals.get("points") or 0)
-    active = int(totals.get("active") or 0)
+    point_count = validation.int_or_zero(totals, "points")
+    active = validation.int_or_zero(totals, "active")
     open_sessions = store.query(
         "SELECT id, charge_point_id, customer_id, started_on FROM charging_session "
         "WHERE state = 'open' ORDER BY started_on"
@@ -42,8 +42,8 @@ def charging_book(store: store.Store, as_of: str) -> Book:
         "charge_points": points,
         "point_count": point_count,
         "active_points": active,
-        "faulted_points": int(totals.get("faulted") or 0),
-        "rated_w": int(totals.get("rated_w") or 0),
+        "faulted_points": validation.int_or_zero(totals, "faulted"),
+        "rated_w": validation.int_or_zero(totals, "rated_w"),
         "availability_bp": validation.ratio_bp("active_points", active, "point_count", point_count),
         "open_sessions": open_sessions,
     }
@@ -76,7 +76,7 @@ def roaming_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "partners": partners,
-        "partner_count": int(totals.get("partners") or 0),
-        "active_partners": int(totals.get("active") or 0),
+        "partner_count": validation.int_or_zero(totals, "partners"),
+        "active_partners": validation.int_or_zero(totals, "active"),
         "expired_but_active_tariffs": expired,
     }

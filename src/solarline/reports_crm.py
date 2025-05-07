@@ -45,14 +45,14 @@ def pipeline_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state IN ('won', 'lost') THEN 1 ELSE 0 END) AS decided "
         "FROM opportunity"
     )
-    won = int(decided.get("won") or 0)
-    decided_count = int(decided.get("decided") or 0)
+    won = validation.int_or_zero(decided, "won")
+    decided_count = validation.int_or_zero(decided, "decided")
     return {
         "as_of": day,
         "by_state": by_state,
-        "open_opportunities": int(open_totals.get("open_count") or 0),
-        "open_value_cents": int(open_totals.get("open_value_cents") or 0),
-        "weighted_value_cents": int(open_totals.get("weighted_cents") or 0),
+        "open_opportunities": validation.int_or_zero(open_totals, "open_count"),
+        "open_value_cents": validation.int_or_zero(open_totals, "open_value_cents"),
+        "weighted_value_cents": validation.int_or_zero(open_totals, "weighted_cents"),
         "overdue_close": overdue,
         "win_rate_bp": validation.ratio_bp("won", won, "decided", decided_count),
     }
@@ -83,9 +83,9 @@ def lead_funnel_book(store: store.Store, as_of: str) -> Book:
         "ORDER BY next_action_on",
         (day,),
     )
-    leads = int(totals.get("leads") or 0)
-    converted = int(totals.get("converted") or 0)
-    decided = int(totals.get("decided") or 0)
+    leads = validation.int_or_zero(totals, "leads")
+    converted = validation.int_or_zero(totals, "converted")
+    decided = validation.int_or_zero(totals, "decided")
     return {
         "as_of": day,
         "by_source": by_source,
@@ -118,15 +118,15 @@ def campaign_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(target_leads), 0) AS target_leads FROM campaign "
         "WHERE state IN ('running', 'paused')"
     )
-    budget = int(totals.get("budget_cents") or 0)
-    spent = int(totals.get("spent_cents") or 0)
+    budget = validation.int_or_zero(totals, "budget_cents")
+    spent = validation.int_or_zero(totals, "spent_cents")
     return {
         "as_of": day,
         "campaigns": campaigns,
         "live_budget_cents": budget,
         "live_spent_cents": spent,
         "live_burn_bp": spent * validation.FULL_BP // budget if budget else None,
-        "live_target_leads": int(totals.get("target_leads") or 0),
+        "live_target_leads": validation.int_or_zero(totals, "target_leads"),
     }
 
 
@@ -150,8 +150,8 @@ def activity_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state IN ('done', 'cancelled') THEN 1 ELSE 0 END) "
         "AS finished FROM sales_activity"
     )
-    done = int(totals.get("done") or 0)
-    finished = int(totals.get("finished") or 0)
+    done = validation.int_or_zero(totals, "done")
+    finished = validation.int_or_zero(totals, "finished")
     return {
         "as_of": day,
         "by_kind": by_kind,
