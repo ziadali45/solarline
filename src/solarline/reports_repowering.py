@@ -40,8 +40,8 @@ def repowering_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(actual_kwh), 0) AS actual, COUNT(*) AS records "
         "FROM yield_uplift_record WHERE state = 'verified'"
     )
-    baseline = int(uplift.get("baseline") or 0)
-    actual = int(uplift.get("actual") or 0)
+    baseline = validation.int_or_zero(uplift, "baseline")
+    actual = validation.int_or_zero(uplift, "actual")
     upgrades = store.aggregate(
         "SELECT COUNT(*) AS commissioned, "
         "COALESCE(SUM(new_capacity_w - old_capacity_w), 0) AS capacity_gain_w "
@@ -49,12 +49,12 @@ def repowering_book(store: store.Store, as_of: str) -> Book:
     )
     return {
         "as_of": day,
-        "assessments_issued": int(assessments.get("issued") or 0),
-        "capacity_gain_w": int(assessments.get("capacity_gain_w") or 0),
-        "projected_gain_kwh": int(assessments.get("projected_gain_kwh") or 0),
+        "assessments_issued": validation.int_or_zero(assessments, "issued"),
+        "capacity_gain_w": validation.int_or_zero(assessments, "capacity_gain_w"),
+        "projected_gain_kwh": validation.int_or_zero(assessments, "projected_gain_kwh"),
         "programmes_in_progress": progress,
         "verified_uplift_bp": services_repowering.uplift_bp(baseline, actual),
-        "uplift_records_verified": int(uplift.get("records") or 0),
-        "inverter_upgrades_commissioned": int(upgrades.get("commissioned") or 0),
-        "inverter_capacity_gain_w": int(upgrades.get("capacity_gain_w") or 0),
+        "uplift_records_verified": validation.int_or_zero(uplift, "records"),
+        "inverter_upgrades_commissioned": validation.int_or_zero(upgrades, "commissioned"),
+        "inverter_capacity_gain_w": validation.int_or_zero(upgrades, "capacity_gain_w"),
     }

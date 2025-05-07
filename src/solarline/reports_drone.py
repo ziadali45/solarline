@@ -40,15 +40,15 @@ def drone_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, survey_id, defect_kind, location_ref FROM defect_finding "
         "WHERE severity = 'critical' AND state = 'open' ORDER BY id"
     )
-    modules = int(surveys.get("modules_scanned") or 0)
-    hot_spots = int(surveys.get("hot_spots") or 0)
+    modules = validation.int_or_zero(surveys, "modules_scanned")
+    hot_spots = validation.int_or_zero(surveys, "hot_spots")
     return {
         "as_of": day,
-        "flights": int(flights.get("flights") or 0),
-        "flights_flown": int(flights.get("flown") or 0),
-        "flights_aborted": int(flights.get("aborted") or 0),
-        "flown_minutes": int(flights.get("flown_minutes") or 0),
-        "surveys_delivered": int(surveys.get("delivered") or 0),
+        "flights": validation.int_or_zero(flights, "flights"),
+        "flights_flown": validation.int_or_zero(flights, "flown"),
+        "flights_aborted": validation.int_or_zero(flights, "aborted"),
+        "flown_minutes": validation.int_or_zero(flights, "flown_minutes"),
+        "surveys_delivered": validation.int_or_zero(surveys, "delivered"),
         "modules_scanned": modules,
         "hot_spots": hot_spots,
         "hot_spot_rate_bp": services_drone.hot_spot_rate_bp(hot_spots, modules)

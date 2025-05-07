@@ -58,7 +58,7 @@ def obsolescence_book(store: store.Store, as_of: str) -> Book:
         "notices_past_last_order": urgent,
         "forecast_shortfalls": shortfalls,
         "total_shortfall": sum(item["shortfall"] for item in shortfalls),
-        "buys_committed_cents": int(buys.get("committed_cents") or 0),
-        "buys_received_cents": int(buys.get("received_cents") or 0),
-        "supersessions_effective": int(supersessions.get("effective") or 0),
+        "buys_committed_cents": validation.int_or_zero(buys, "committed_cents"),
+        "buys_received_cents": validation.int_or_zero(buys, "received_cents"),
+        "supersessions_effective": validation.int_or_zero(supersessions, "effective"),
     }

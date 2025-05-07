@@ -54,7 +54,7 @@ def access_book(store: store.Store, as_of: str) -> Book:
         "laydown": laydown,
         "laydown_used_bp": validation.ratio_bp("used", used, "capacity", capacity),
         "upcoming_movements": movements,
-        "abnormal_loads_moved": int(loads.get("moved") or 0),
-        "heaviest_load_kg": int(loads.get("heaviest_kg") or 0),
-        "traffic_plans_approved": int(plans.get("approved") or 0),
+        "abnormal_loads_moved": validation.int_or_zero(loads, "moved"),
+        "heaviest_load_kg": validation.int_or_zero(loads, "heaviest_kg"),
+        "traffic_plans_approved": validation.int_or_zero(plans, "approved"),
     }
