@@ -268,4 +268,42 @@ MIGRATIONS_ROUND7B: list[Migration] = [
             ),
         ),
     ),
+    (
+        44,
+        (
+            entity_table(
+                "lightning_protection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "protection_class TEXT NOT NULL,\n        "
+                "air_terminal_count INTEGER NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,\n        "
+                "inspection_due_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "earthing_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "resistance_milliohm INTEGER NOT NULL,\n        "
+                "limit_milliohm INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,",
+            ),
+            entity_table(
+                "surge_device",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "location_ref TEXT NOT NULL,\n        "
+                "device_type TEXT NOT NULL,\n        "
+                "rating_ka INTEGER NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,\n        "
+                "replacement_due_on TEXT NOT NULL,",
+            ),
+            entity_table(
+                "arc_flash_study",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "studied_on TEXT NOT NULL,\n        "
+                "incident_energy_cal_x100 INTEGER NOT NULL,\n        "
+                "working_distance_mm INTEGER NOT NULL,\n        "
+                "ppe_category TEXT NOT NULL,",
+            ),
+        ),
+    ),
 ]
