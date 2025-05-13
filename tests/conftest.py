@@ -517,6 +517,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "module_replacement_programme": ("site1", "4200", "0", "2028-03-01", "2028-06-30", "640000.00"),
     "inverter_upgrade": ("site1", "INV-50K-G2", "INV-60K-G3", "4000000", "4600000", "2028-05-15"),
     "yield_uplift_record": ("site1", "2028-07-01", "2029-06-30", "3900000", "4780000"),
+    "lightning_protection": ("site1", "II", "24", "2027-06-01", "2028-06-01"),
+    "earthing_test": ("site1", "2027-06-10", "820", "1000", "pass"),
+    "surge_device": ("site1", "Inverter station 1", "type1", "25", "2027-06-01", "2032-06-01"),
+    "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -671,6 +675,10 @@ _SEED_IDS = {
     "module_replacement_programme": "mrp1",
     "inverter_upgrade": "invup1",
     "yield_uplift_record": "uplift1",
+    "lightning_protection": "lp1",
+    "earthing_test": "earth1",
+    "surge_device": "spd1",
+    "arc_flash_study": "arc1",
 }
 
 
