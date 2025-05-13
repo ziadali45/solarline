@@ -153,6 +153,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("module_replacement_programme", "mrp1", seed_payload("module_replacement_programme")),
     ("inverter_upgrade", "invup1", seed_payload("inverter_upgrade")),
     ("yield_uplift_record", "uplift1", seed_payload("yield_uplift_record")),
+    ("lightning_protection", "lp1", seed_payload("lightning_protection")),
+    ("earthing_test", "earth1", seed_payload("earthing_test")),
+    ("surge_device", "spd1", seed_payload("surge_device")),
+    ("arc_flash_study", "arc1", seed_payload("arc_flash_study")),
 ]
 
 
