@@ -324,4 +324,63 @@ CHECKS_ROUND7B: tuple[Check, ...] = checks_from(
         AND measured_until <= measured_from
         """,
     ),
+    Check(
+        "verified_earthing_verdict_mismatch",
+        "Verified earthing verdicts match measurements",
+        """
+        SELECT id AS record_id,
+               CASE WHEN resistance_milliohm > limit_milliohm
+                    THEN 'fail'
+                    WHEN resistance_milliohm > limit_milliohm * 9 / 10
+                    THEN 'marginal' ELSE 'pass' END AS expected,
+               verdict AS actual
+        FROM earthing_test
+        WHERE state = 'verified' AND verdict !=
+               CASE WHEN resistance_milliohm > limit_milliohm
+                    THEN 'fail'
+                    WHEN resistance_milliohm > limit_milliohm * 9 / 10
+                    THEN 'marginal' ELSE 'pass' END
+        """,
+    ),
+    Check(
+        "issued_arc_flash_ppe_mismatch",
+        "Issued arc-flash PPE matches incident energy",
+        """
+        SELECT id AS record_id,
+               CASE WHEN incident_energy_cal_x100 <= 400 THEN 'cat1'
+                    WHEN incident_energy_cal_x100 <= 800 THEN 'cat2'
+                    WHEN incident_energy_cal_x100 <= 2500 THEN 'cat3'
+                    ELSE 'cat4' END AS expected,
+               ppe_category AS actual
+        FROM arc_flash_study
+        WHERE state = 'issued' AND ppe_category !=
+               CASE WHEN incident_energy_cal_x100 <= 400 THEN 'cat1'
+                    WHEN incident_energy_cal_x100 <= 800 THEN 'cat2'
+                    WHEN incident_energy_cal_x100 <= 2500 THEN 'cat3'
+                    ELSE 'cat4' END
+        """,
+    ),
+    Check(
+        "lightning_inspection_overdue",
+        "Lightning protection is inspected by its due day",
+        """
+        SELECT id AS record_id, inspection_due_on AS expected,
+               ? AS actual
+        FROM lightning_protection
+        WHERE state IN ('installed', 'inspected')
+          AND inspection_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
+    Check(
+        "degraded_surge_past_replacement",
+        "Degraded surge devices are replaced by due day",
+        """
+        SELECT id AS record_id, replacement_due_on AS expected,
+               ? AS actual
+        FROM surge_device
+        WHERE state = 'degraded' AND replacement_due_on < ?
+        """,
+        needs_as_of=True,
+    ),
 )
