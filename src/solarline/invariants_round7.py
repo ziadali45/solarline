@@ -238,6 +238,20 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_yield_uplift",
         "uplift record already recorded as {id}",
     ),
+    (
+        "lightning_protection",
+        ("site_id",),
+        ("designed", "installed", "inspected"),
+        "duplicate_lightning_protection",
+        "live lightning protection already recorded as {id}",
+    ),
+    (
+        "surge_device",
+        ("site_id", "location_ref", "device_type"),
+        ("installed", "degraded"),
+        "duplicate_surge_device",
+        "surge device already recorded as {id}",
+    ),
 )
 
 
