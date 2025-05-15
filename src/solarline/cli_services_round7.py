@@ -15,6 +15,7 @@ from solarline import (
     services_insurance,
     services_land,
     services_obsolescence,
+    services_protection,
     services_quality,
     services_repowering,
     services_water,
@@ -207,6 +208,13 @@ ROUND7_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
         ("upgrade_id",),
     ),
     "verify-yield-uplift": (services_repowering.verify_yield_uplift, ("record_id",)),
+    "verify-earthing-test": (services_protection.verify_earthing_test, ("test_id",)),
+    "issue-arc-flash-study": (services_protection.issue_arc_flash_study, ("study_id",)),
+    "inspect-lightning-protection": (
+        services_protection.inspect_lightning_protection,
+        ("record_id", "inspected_on", "interval_days"),
+    ),
+    "replace-surge-device": (services_protection.replace_surge_device, ("device_id",)),
 }
 
 ROUND7_PARSER_SPECS: dict[
@@ -355,4 +363,14 @@ ROUND7_PARSER_SPECS: dict[
     ),
     "commission-inverter-upgrade": ("commission an inverter upgrade", ("upgrade_id",), (), {}, ()),
     "verify-yield-uplift": ("verify measured yield uplift", ("record_id",), (), {}, ()),
+    "verify-earthing-test": ("verify an earthing test", ("test_id",), (), {}, ()),
+    "issue-arc-flash-study": ("issue an arc-flash study", ("study_id",), (), {}, ()),
+    "inspect-lightning-protection": (
+        "inspect lightning protection",
+        ("record_id",),
+        ("interval_days",),
+        {},
+        (),
+    ),
+    "replace-surge-device": ("replace a degraded surge device", ("device_id",), (), {}, ()),
 }
