@@ -265,4 +265,15 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, site_id AS label, finishes_on AS due_on FROM module_replacement_programme "
         "WHERE state = 'in_progress' AND finishes_on <= ?",
     ),
+    (
+        "lightning_protection",
+        "SELECT id, protection_class AS label, inspection_due_on AS due_on "
+        "FROM lightning_protection "
+        "WHERE state IN ('installed', 'inspected') AND inspection_due_on <= ?",
+    ),
+    (
+        "surge_device",
+        "SELECT id, location_ref AS label, replacement_due_on AS due_on FROM surge_device "
+        "WHERE state IN ('installed', 'degraded') AND replacement_due_on <= ?",
+    ),
 ]
