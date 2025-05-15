@@ -324,7 +324,7 @@ CHECKS_ROUND7B: tuple[Check, ...] = checks_from(
         AND measured_until <= measured_from
         """,
     ),
-    Check(
+    (
         "verified_earthing_verdict_mismatch",
         "Verified earthing verdicts match measurements",
         """
@@ -342,7 +342,7 @@ CHECKS_ROUND7B: tuple[Check, ...] = checks_from(
                     THEN 'marginal' ELSE 'pass' END
         """,
     ),
-    Check(
+    (
         "issued_arc_flash_ppe_mismatch",
         "Issued arc-flash PPE matches incident energy",
         """
@@ -360,7 +360,7 @@ CHECKS_ROUND7B: tuple[Check, ...] = checks_from(
                     ELSE 'cat4' END
         """,
     ),
-    Check(
+    (
         "lightning_inspection_overdue",
         "Lightning protection is inspected by its due day",
         """
@@ -370,9 +370,9 @@ CHECKS_ROUND7B: tuple[Check, ...] = checks_from(
         WHERE state IN ('installed', 'inspected')
           AND inspection_due_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
-    Check(
+    (
         "degraded_surge_past_replacement",
         "Degraded surge devices are replaced by due day",
         """
@@ -381,6 +381,6 @@ CHECKS_ROUND7B: tuple[Check, ...] = checks_from(
         FROM surge_device
         WHERE state = 'degraded' AND replacement_due_on < ?
         """,
-        needs_as_of=True,
+        True,
     ),
 )
