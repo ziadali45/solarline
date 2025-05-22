@@ -719,3 +719,22 @@ solarline --db $DB --actor boss report repowering --as-of 2028-04-01
 
 A replacement programme completes only when every planned module
 is replaced, and uplift verifies only over a real window.
+
+## 49. Lightning, earthing, surge and arc flash
+
+```bash
+solarline --db $DB --actor boss lightning_protection create lp1 --site-id site1 --protection-class II --air-terminal-count 24 --installed-on 2027-06-01 --inspection-due-on 2028-06-01
+solarline --db $DB --actor boss lightning_protection transition lp1 --to installed
+solarline --db $DB --actor boss inspect-lightning-protection lp1 --inspected-on 2028-05-20 --interval-days 365
+solarline --db $DB --actor boss earthing_test create earth1 --site-id site1 --tested-on 2027-06-10 --resistance-milliohm 820 --limit-milliohm 1000 --verdict pass
+solarline --db $DB --actor boss earthing_test transition earth1 --to recorded
+solarline --db $DB --actor boss verify-earthing-test earth1
+solarline --db $DB --actor boss surge_device create spd1 --site-id site1 --location-ref "Inverter station 1" --device-type type1 --rating-ka 25 --installed-on 2027-06-01 --replacement-due-on 2032-06-01
+solarline --db $DB --actor boss arc_flash_study create arc1 --site-id site1 --studied-on 2027-06-15 --incident-energy-cal-x100 640 --working-distance-mm 455 --ppe-category cat2
+solarline --db $DB --actor boss arc_flash_study transition arc1 --to in_progress
+solarline --db $DB --actor boss issue-arc-flash-study arc1
+solarline --db $DB --actor boss report protection --as-of 2028-07-01
+```
+
+Earthing verdicts follow measured resistance against its limit,
+and arc-flash PPE category follows incident-energy bands.
