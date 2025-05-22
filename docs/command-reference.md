@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection.
 
 ## abnormal_load
 
@@ -83,6 +83,20 @@ States: draft, active, expired, terminated.
 | ends_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## arc_flash_study
+
+States: commissioned, in_progress, issued.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| studied_on | date | yes |
+| incident_energy_cal_x100 | int | yes |
+| working_distance_mm | int | yes |
+| ppe_category | enum:cat1/cat2/cat3/cat4 | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## asset_component
 
@@ -608,6 +622,20 @@ States: planned, flown, aborted.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## earthing_test
+
+States: scheduled, recorded, verified.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| tested_on | date | yes |
+| resistance_milliohm | int | yes |
+| limit_milliohm | int | yes |
+| verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## easement
 
 States: proposed, granted, registered, lapsed.
@@ -1007,6 +1035,20 @@ States: new, qualified, nurture, converted, disqualified.
 | next_action_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## lightning_protection
+
+States: designed, installed, inspected, failed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| protection_class | enum:I/II/III/IV | yes |
+| air_terminal_count | int | yes |
+| installed_on | date | yes |
+| inspection_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## maintenance_plan
 
@@ -1767,6 +1809,21 @@ States: prospect, approved, preferred, suspended, closed, cancelled.
 | credit_limit_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## surge_device
+
+States: installed, degraded, replaced, removed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| location_ref | text | yes |
+| device_type | enum:type1/type2/type3 | yes |
+| rating_ka | int | yes |
+| installed_on | date | yes |
+| replacement_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## survey
 

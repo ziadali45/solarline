@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Electrical protection (lightning protection, earthing tests,
+  surge devices, arc-flash studies) with measured-verdict and
+  PPE-band gates, inspection currency, protection book and
+  checks.
+
 - Repowering (assessments, module replacement programmes,
   inverter upgrades, yield uplift records) with projected-uplift
   issue gates, monotonic replacement progress, repowering book
