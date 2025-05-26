@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 - 2026-12-26
 
 - Electrical protection (lightning protection, earthing tests,
   surge devices, arc-flash studies) with measured-verdict and
