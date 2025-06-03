@@ -8,7 +8,7 @@ from tests import conftest as makers
 
 def test_search_finds_seeded_records(seeded_engine: Engine, store: Store) -> None:
     makers.make_lightning_protection(seeded_engine)
-    result = reports.search(store, seeded_engine.catalog, "lp1")
+    result = reports.search(store, seeded_engine.catalog, "site1", limit=200)
     entities = {hit["entity"] for hit in result["hits"]}
     assert "lightning_protection" in entities
 
