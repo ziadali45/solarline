@@ -23,3 +23,19 @@ def test_search_unknown_text_empty(seeded_engine: Engine, store: Store) -> None:
     result = reports.search(store, seeded_engine.catalog, "no-such-record-xyz")
     assert result["hits"] == []
     assert result["query"] == "no-such-record-xyz"
+
+
+def test_search_blank_text_refused(seeded_engine: Engine, store: Store) -> None:
+    import pytest
+
+    from solarline import errors
+
+    with pytest.raises(errors.InputError):
+        reports.search(store, seeded_engine.catalog, "  ")
+
+
+def test_search_limit_respected(seeded_engine: Engine, store: Store) -> None:
+    makers.make_lightning_protection(seeded_engine)
+    makers.make_surge_device(seeded_engine)
+    result = reports.search(store, seeded_engine.catalog, "site1", limit=1)
+    assert len(result["hits"]) <= 1
