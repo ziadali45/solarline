@@ -223,11 +223,13 @@ def search(store: store.Store, catalog: engine.Catalog, text: str, limit: int = 
     pattern = f"%{validation.escape_like(text.strip())}%"
     hits: list[dict[str, Any]] = []
     for entity in catalog.entities():
+        if len(hits) >= limit:
+            break
         fields = entity.summary_fields or ("id",)
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
         rows = store.query(
             f"SELECT id, state FROM {entity.table} WHERE {clauses} ORDER BY id LIMIT ?",
-            (*[pattern for _ in fields], limit),
+            (*[pattern for _ in fields], limit - len(hits)),
         )
         for row in rows:
             hits.append({"entity": entity.name, **row})
