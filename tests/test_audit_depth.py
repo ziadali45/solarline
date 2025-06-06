@@ -21,3 +21,10 @@ def test_audit_rows_have_timestamps(seeded_engine: Engine, store: Store) -> None
     rows = store.query("SELECT at FROM audit_log WHERE entity = ?", ("surge_device",))
     assert rows
     assert all(row["at"] for row in rows)
+
+
+def test_audit_detail_recorded(seeded_engine: Engine, store: Store) -> None:
+    makers.make_arc_flash_study(seeded_engine)
+    rows = store.query("SELECT detail FROM audit_log WHERE entity = ?", ("arc_flash_study",))
+    assert rows
+    assert all(isinstance(row["detail"], str) for row in rows)
