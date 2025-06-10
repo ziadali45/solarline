@@ -43,8 +43,6 @@ def test_update_quote_line_unrelated_field_allowed(seeded_engine: Engine) -> Non
         },
         "boss",
     )
-    row = seeded_engine.update(
-        "quote_line", "ql1", {"description": "panel array"}, "boss"
-    )
+    row = seeded_engine.update("quote_line", "ql1", {"description": "panel array"}, "boss")
     assert row["description"] == "panel array"
     assert row["line_total_cents"] == 24000
