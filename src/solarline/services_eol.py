@@ -17,7 +17,10 @@ def recovery_bp(mass_in_kg: int, mass_recovered_kg: int) -> int:
     )
     if mass_recovered_kg > mass_in_kg:
         raise errors.RefusalError("recovery_exceeds_input", "recovered mass exceeds mass sent")
-    return validation.ratio_bp("recovered", mass_recovered_kg, "sent", mass_in_kg)
+    share = validation.ratio_bp("recovered", mass_recovered_kg, "sent", mass_in_kg)
+    if share is None:
+        raise errors.RefusalError("recovery_no_input", "no mass sent to recover from")
+    return share
 
 
 def approve_decommissioning(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
