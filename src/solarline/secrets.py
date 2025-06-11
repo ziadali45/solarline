@@ -14,9 +14,6 @@ from __future__ import annotations
 import os
 from typing import Any, Protocol
 
-import hvac
-import hvac.exceptions
-
 from solarline import errors
 
 
@@ -29,6 +26,8 @@ class VaultClient(Protocol):
 
 
 def _vault_client() -> VaultClient:
+    import hvac
+
     client = hvac.Client(
         url=os.environ["SOLARLINE_VAULT_ADDR"],
         token=os.environ.get("SOLARLINE_VAULT_TOKEN"),
@@ -49,9 +48,14 @@ def resolve_secret(env_name: str, vault_key: str, client: VaultClient | None = N
     if client is None and not os.environ.get("SOLARLINE_VAULT_ADDR"):
         return None
     path = os.environ.get("SOLARLINE_VAULT_SECRET_PATH", "solarline/sentry")
+    vault_errors: tuple[type[BaseException], ...] = (OSError,)
+    if client is None:
+        import hvac.exceptions
+
+        vault_errors = (hvac.exceptions.VaultError, OSError)
     try:
         payload = (client or _vault_client()).read_secret_version(path)
-    except (hvac.exceptions.VaultError, OSError) as error:
+    except vault_errors as error:
         raise errors.InputError("vault_unreachable", f"vault read failed: {error}") from None
     data = payload.get("data", {}).get("data", {})
     value = data.get(vault_key)
