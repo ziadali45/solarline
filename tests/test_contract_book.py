@@ -1,6 +1,8 @@
 """Contract book aggregates over active contracts and open credits."""
 
-from solarline import reports
+import pytest
+
+from solarline import errors, reports
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import RunCli, bootstrap_cli, make_sla_credit
@@ -24,12 +26,9 @@ def test_contract_book_empty_and_bad_date(seeded_engine: Engine, store: Store) -
     book = reports.contract_book(store, "2027-01-01")
     assert book["active_by_tier"] == []
     assert book["open_sla_credit_cents"] == 0
-    try:
+    with pytest.raises(errors.InputError) as caught:
         reports.contract_book(store, "2027-13-01")
-    except Exception as error:  # typed refusal, code pinned below
-        assert getattr(error, "code", "") == "bad_date"
-    else:  # pragma: no cover
-        raise AssertionError("bad date accepted")
+    assert caught.value.code == "bad_date"
 
 
 def test_contract_report_cli(run_cli: RunCli) -> None:
