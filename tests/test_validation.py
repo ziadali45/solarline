@@ -95,9 +95,6 @@ def test_require_bp_band() -> None:
     assert require_bp("loss_bp", 10000) == 10000
     assert require_bp("loss_bp", 0) == 0
     for bad in (-1, 10001):
-        try:
+        with pytest.raises(errors.InputError) as caught:
             require_bp("loss_bp", bad)
-        except Exception as error:
-            assert getattr(error, "code", "") in ("negative_loss_bp", "bad_value")
-        else:  # pragma: no cover
-            raise AssertionError("out-of-band bp accepted")
+        assert caught.value.code in ("negative_loss_bp", "bad_value")
