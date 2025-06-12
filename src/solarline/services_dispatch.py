@@ -7,7 +7,7 @@ the executed event and its audit land in one transaction.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def execute_dispatch(
@@ -25,15 +25,11 @@ def execute_dispatch(
     actor: str,
 ) -> store.Row:
     """Record an executed dispatch event, enforcing schedule limits."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("event_on", event_on)
-    with engine.store.transaction():
-        schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
-        if schedule["state"] != "active":
-            raise errors.RefusalError(
-                "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
-            )
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
+        schedule = workflow.fetch_in_state(
+            engine, "dispatch_schedule", schedule_id, "active", "schedule_not_active"
+        )
         if not str(schedule["valid_from"]) <= day <= str(schedule["valid_until"]):
             raise errors.RefusalError(
                 "event_outside_validity",
@@ -79,12 +75,8 @@ def execute_dispatch(
 
 def suspend_schedule(engine: engine.Engine, schedule_id: str, actor: str) -> store.Row:
     """Suspend an active schedule; planned events stay planned."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
-        schedule = engine.store.fetch_required("dispatch_schedule", schedule_id)
-        if schedule["state"] != "active":
-            raise errors.RefusalError(
-                "schedule_not_active", f"schedule {schedule_id} is {schedule['state']}"
-            )
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
+        workflow.fetch_in_state(
+            engine, "dispatch_schedule", schedule_id, "active", "schedule_not_active"
+        )
         return engine.transition("dispatch_schedule", schedule_id, "suspended", actor)

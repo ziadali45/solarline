@@ -2,9 +2,8 @@
 
 import pytest
 
-from solarline import errors
+from solarline import errors, validation
 from solarline.engine import Engine
-from solarline import validation
 from solarline.finance_math import line_total_cents, quote_total_cents
 from tests.conftest import make_quote
 

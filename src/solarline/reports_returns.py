@@ -32,8 +32,8 @@ def rma_logistics_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state IN ('delivered', 'lost', 'returned') THEN 1 ELSE 0 END) "
         "AS finished FROM rma_shipment"
     )
-    done = int(delivered.get("done") or 0)
-    finished = int(delivered.get("finished") or 0)
+    done = validation.int_or_zero(delivered, "done")
+    finished = validation.int_or_zero(delivered, "finished")
     return {
         "as_of": day,
         "by_lane": by_lane,
@@ -63,8 +63,8 @@ def claim_decision_book(store: store.Store, as_of: str) -> Book:
         "WHERE state IN ('issued', 'disputed', 'settled') AND assessed_on <= ?",
         (day,),
     )
-    decided = int(totals.get("decided") or 0)
-    covered = int(totals.get("covered") or 0)
+    decided = validation.int_or_zero(totals, "decided")
+    covered = validation.int_or_zero(totals, "covered")
     open_disputes = store.query(
         "SELECT id, warranty_id, assessed_value_cents, assessed_on "
         "FROM claim_assessment WHERE state = 'disputed' ORDER BY assessed_on"

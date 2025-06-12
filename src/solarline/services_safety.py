@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, store, validation, workflow
 
 
 def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store.Row:
@@ -12,15 +12,10 @@ def close_incident(engine: engine.Engine, incident_id: str, actor: str) -> store
     to closed: the lifecycle requires actions_open first, and this
     guard keeps severity minor/major handling honest.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
-        incident = engine.store.fetch_required("incident_report", incident_id)
-        if incident["state"] != "actions_open":
-            raise errors.RefusalError(
-                "incident_not_closable",
-                f"incident {incident_id} is {incident['state']}, not actions_open",
-            )
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
+        workflow.fetch_in_state(
+            engine, "incident_report", incident_id, "actions_open", "incident_not_closable"
+        )
         return engine.transition("incident_report", incident_id, "closed", actor)
 
 
@@ -30,11 +25,9 @@ def expire_training(engine: engine.Engine, as_of: str, actor: str) -> dict[str, 
     Each record transitions in its own audited step inside one
     transaction, so a failure mid-sweep rolls the whole sweep back.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("as_of", as_of)
     expired: list[str] = []
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         rows = engine.store.query(
             "SELECT id FROM training_record "
             "WHERE state = 'verified' AND expires_on < ? ORDER BY id",

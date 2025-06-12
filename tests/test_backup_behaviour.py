@@ -2,6 +2,7 @@
 
 import pathlib
 import stat
+import sys
 
 import pytest
 
@@ -17,7 +18,8 @@ def test_backup_create_and_restore_round_trip(
     dest = tmp_path / "snap.db"
     result = backup.create_backup(store, str(dest), "boss")
     assert result["bytes"] > 0
-    assert stat.S_IMODE(dest.stat().st_mode) == 0o600
+    if sys.platform != "win32":
+        assert stat.S_IMODE(dest.stat().st_mode) == 0o600
     create(
         seeded_engine,
         "task",

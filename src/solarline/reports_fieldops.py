@@ -41,11 +41,11 @@ def fieldops_book(store: store.Store, as_of: str) -> Book:
     )
     return {
         "as_of": day,
-        "completed_visits": int(cleaning.get("visits") or 0),
-        "cleaning_cost_cents": int(cleaning.get("cost_cents") or 0),
-        "water_litres": int(cleaning.get("water_litres") or 0),
-        "avg_soiling_recovery_bp": int(recovery.get("avg_bp") or 0),
+        "completed_visits": validation.int_or_zero(cleaning, "visits"),
+        "cleaning_cost_cents": validation.int_or_zero(cleaning, "cost_cents"),
+        "water_litres": validation.int_or_zero(cleaning, "water_litres"),
+        "avg_soiling_recovery_bp": validation.int_or_zero(recovery, "avg_bp"),
         "overdue_cleaning": overdue,
         "open_vegetation": vegetation,
-        "vegetation_surveys_due": int(due.get("n") or 0),
+        "vegetation_surveys_due": validation.int_or_zero(due, "n"),
     }
