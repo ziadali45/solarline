@@ -102,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _add_entity_commands(sub: Any, entity: declarations.Entity) -> None:
     group = sub.add_parser(entity.name, help=f"{entity.name} records")
-    actions = group.add_subparsers(dest="action", required=True)
+    actions = group.add_subparsers(dest="entity_action", required=True)
 
     create = actions.add_parser("create")
     create.add_argument("id")
@@ -253,32 +253,32 @@ def run(args: argparse.Namespace) -> int:
             _emit(result, args.json)
             return 1 if isinstance(result, dict) and result.get("failures") else 0
         entity = engine.catalog.get(args.command)
-        if args.action == "create":
+        if args.entity_action == "create":
             raw = {
                 f.name: getattr(args, f.name)
                 for f in entity.fields
                 if getattr(args, f.name) is not None
             }
             _emit(engine.create(entity.name, args.id, raw, _actor(args)), args.json)
-        elif args.action == "update":
+        elif args.entity_action == "update":
             raw = {
                 f.name: getattr(args, f.name)
                 for f in entity.fields
                 if getattr(args, f.name) is not None
             }
             _emit(engine.update(entity.name, args.id, raw, _actor(args)), args.json)
-        elif args.action == "transition":
+        elif args.entity_action == "transition":
             _emit(
                 engine.transition(entity.name, args.id, args.to, _actor(args)),
                 args.json,
             )
-        elif args.action == "show":
+        elif args.entity_action == "show":
             _emit(engine.show(entity.name, args.id, args.actor), args.json)
-        elif args.action == "list":
+        elif args.entity_action == "list":
             rows = engine.list(entity.name, args.actor, args.state, args.limit, args.offset)
             _emit(rows, args.json)
         else:  # pragma: no cover - argparse constrains actions
-            raise errors.InputError("bad_value", f"unknown action {args.action}")
+            raise errors.InputError("bad_value", f"unknown action {args.entity_action}")
         return 0
     finally:
         store.close()

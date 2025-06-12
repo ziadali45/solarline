@@ -9,16 +9,26 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import engine, errors, store, validation
+from solarline import engine, errors, reports_diary, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
+from solarline.reports_access import access_book
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
+from solarline.reports_audit import audit_book
 from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
+from solarline.reports_cyber import firmware_book, security_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
+from solarline.reports_drone import drone_book
+from solarline.reports_environment import environment_book
+from solarline.reports_eol import eol_book
 from solarline.reports_fieldops import fieldops_book
+from solarline.reports_flexibility import flexibility_book
+from solarline.reports_insurance import claims_book, insurance_book
+from solarline.reports_land import bond_book, easement_book, land_book
+from solarline.reports_obsolescence import obsolescence_book
 from solarline.reports_ops import (
     ageing_book,
     alert_book,
@@ -47,8 +57,13 @@ from solarline.reports_ops import (
     training_book,
 )
 from solarline.reports_portal import portal_book
+from solarline.reports_protection import protection_book
+from solarline.reports_quality import calibration_book, quality_book
+from solarline.reports_repowering import repowering_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
+from solarline.reports_water import water_book
+from solarline.reports_workforce import fleet_book, workforce_book
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
@@ -85,9 +100,9 @@ def capacity_book(store: store.Store) -> Book:
         "WHERE state != 'cancelled' GROUP BY grid_region ORDER BY grid_region"
     )
     return {
-        "accepted_quote_w": int(row.get("quoted_w") or 0),
-        "project_w": int(projects.get("project_w") or 0),
-        "project_budget_cents": int(projects.get("budget_cents") or 0),
+        "accepted_quote_w": validation.int_or_zero(row, "quoted_w"),
+        "project_w": validation.int_or_zero(projects, "project_w"),
+        "project_budget_cents": validation.int_or_zero(projects, "budget_cents"),
         "sites_by_region": regions,
     }
 
@@ -185,111 +200,14 @@ def invoice_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_state": rows,
-        "received_cents": int(paid.get("received_cents") or 0),
+        "received_cents": validation.int_or_zero(paid, "received_cents"),
     }
 
 
 def diary(store: store.Store, as_of: str) -> Book:
     """Everything due on or before the date, across operational areas."""
     day = validation.parse_date("as_of", as_of)
-    sources = [
-        (
-            "task",
-            "SELECT id, title AS label, due_on FROM task "
-            "WHERE state IN ('open', 'doing') AND due_on <= ?",
-        ),
-        (
-            "fault_ticket",
-            "SELECT id, summary AS label, due_on FROM fault_ticket "
-            "WHERE state IN ('open', 'triaged', 'in_progress') "
-            "AND due_on <= ?",
-        ),
-        (
-            "maintenance_plan",
-            "SELECT id, kind AS label, next_due_on AS due_on "
-            "FROM maintenance_plan WHERE state = 'active' "
-            "AND next_due_on <= ?",
-        ),
-        (
-            "invoice",
-            "SELECT id, number AS label, due_on FROM invoice "
-            "WHERE state IN ('issued', 'part_paid', 'overdue') "
-            "AND due_on <= ?",
-        ),
-        (
-            "quote",
-            "SELECT id, customer_id AS label, valid_until AS due_on "
-            "FROM quote WHERE state = 'sent' AND valid_until <= ?",
-        ),
-        (
-            "permit",
-            "SELECT id, kind AS label, expires_on AS due_on FROM permit "
-            "WHERE state = 'approved' AND expires_on IS NOT NULL "
-            "AND expires_on <= ?",
-        ),
-        (
-            "service_contract",
-            "SELECT id, tier AS label, ends_on AS due_on FROM service_contract "
-            "WHERE state = 'active' AND ends_on <= ?",
-        ),
-        (
-            "training_record",
-            "SELECT id, course AS label, expires_on AS due_on FROM training_record "
-            "WHERE state = 'verified' AND expires_on <= ?",
-        ),
-        (
-            "ppe_item",
-            "SELECT id, kind AS label, inspection_due_on AS due_on FROM ppe_item "
-            "WHERE state = 'issued' AND inspection_due_on <= ?",
-        ),
-        (
-            "purchase_order",
-            "SELECT id, number AS label, expected_on AS due_on FROM purchase_order "
-            "WHERE state IN ('sent', 'acknowledged', 'part_received') "
-            "AND expected_on <= ?",
-        ),
-        (
-            "contract_renewal",
-            "SELECT id, contract_id AS label, offered_on AS due_on "
-            "FROM contract_renewal WHERE state = 'offered' AND offered_on <= ?",
-        ),
-        (
-            "sales_activity",
-            "SELECT id, kind AS label, due_on FROM sales_activity "
-            "WHERE state = 'planned' AND due_on <= ?",
-        ),
-        (
-            "campaign",
-            "SELECT id, name AS label, ends_on AS due_on FROM campaign "
-            "WHERE state = 'running' AND ends_on <= ?",
-        ),
-        (
-            "tariff_plan",
-            "SELECT id, plan_code AS label, valid_until AS due_on "
-            "FROM tariff_plan WHERE state = 'active' AND valid_until <= ?",
-        ),
-        (
-            "member_bill",
-            "SELECT id, member_id AS label, due_on FROM member_bill "
-            "WHERE state IN ('issued', 'overdue') AND due_on <= ?",
-        ),
-        (
-            "charging_tariff",
-            "SELECT id, name AS label, valid_until AS due_on "
-            "FROM charging_tariff WHERE state = 'active' AND valid_until <= ?",
-        ),
-        (
-            "allocation_period",
-            "SELECT id, community_id AS label, period_end AS due_on "
-            "FROM allocation_period WHERE state = 'draft' AND period_end <= ?",
-        ),
-        (
-            "lead",
-            "SELECT id, contact_name AS label, next_action_on AS due_on "
-            "FROM lead WHERE state IN ('new', 'nurture', 'qualified') "
-            "AND next_action_on <= ?",
-        ),
-    ]
+    sources = reports_diary.DIARY_SOURCES
     items: list[dict[str, Any]] = []
     for entity, sql in sources:
         for row in store.query(sql, (day,)):
@@ -305,79 +223,115 @@ def search(store: store.Store, catalog: engine.Catalog, text: str, limit: int = 
     pattern = f"%{validation.escape_like(text.strip())}%"
     hits: list[dict[str, Any]] = []
     for entity in catalog.entities():
+        if len(hits) >= limit:
+            break
         fields = entity.summary_fields or ("id",)
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
         rows = store.query(
             f"SELECT id, state FROM {entity.table} WHERE {clauses} ORDER BY id LIMIT ?",
-            (*[pattern for _ in fields], limit),
+            (*[pattern for _ in fields], limit - len(hits)),
         )
         for row in rows:
             hits.append({"entity": entity.name, **row})
     return {"query": text, "hits": hits}
 
 
-_BOOKS: dict[str, Any] = {
-    "pipeline": lambda store, catalog, as_of, config: pipeline(store, catalog),
-    "quote-conversion": lambda store, catalog, as_of, config: quote_conversion(store),
-    "capacity": lambda store, catalog, as_of, config: capacity_book(store),
-    "performance": lambda store, catalog, as_of, config: performance_book(store),
-    "faults": lambda store, catalog, as_of, config: fault_book(store, as_of),
-    "warranties": lambda store, catalog, as_of, config: warranty_book(store, as_of),
-    "stock": lambda store, catalog, as_of, config: stock_book(store),
-    "invoices": lambda store, catalog, as_of, config: invoice_book(store, as_of),
-    "diary": lambda store, catalog, as_of, config: diary(store, as_of),
-    "ageing": lambda store, catalog, as_of, config: ageing_book(store, as_of),
-    "export": lambda store, catalog, as_of, config: export_book(
-        store, config.export_price_cents_per_kwh
-    ),
-    "maintenance": lambda store, catalog, as_of, config: maintenance_book(store, as_of),
-    "assets": lambda store, catalog, as_of, config: asset_book(store),
-    "contracts": lambda store, catalog, as_of, config: contract_book(store, as_of),
-    "procurement": lambda store, catalog, as_of, config: procurement_book(store, as_of),
-    "safety": lambda store, catalog, as_of, config: safety_book(store, as_of),
-    "crews": lambda store, catalog, as_of, config: crew_book(store, as_of),
-    "projects": lambda store, catalog, as_of, config: project_book(store, as_of),
-    "billing": lambda store, catalog, as_of, config: billing_book(store, as_of),
-    "metering": lambda store, catalog, as_of, config: metering_book(store, as_of),
-    "quotes": lambda store, catalog, as_of, config: quote_book(store, as_of),
-    "maintenance-due": lambda store, catalog, as_of, config: maintenance_due_book(store, as_of),
-    "fault-age": lambda store, catalog, as_of, config: fault_age_book(store, as_of),
-    "suppliers": lambda store, catalog, as_of, config: supplier_book(store, as_of),
-    "contract-expiry": lambda store, catalog, as_of, config: contract_expiry_book(store, as_of),
-    "training": lambda store, catalog, as_of, config: training_book(store, as_of),
-    "incidents": lambda store, catalog, as_of, config: incident_book(store, as_of),
-    "alerts": lambda store, catalog, as_of, config: alert_book(store, as_of),
-    "documents": lambda store, catalog, as_of, config: document_book(store, as_of),
-    "tasks": lambda store, catalog, as_of, config: task_book(store, as_of),
-    "permits": lambda store, catalog, as_of, config: permit_book(store, as_of),
-    "customers": lambda store, catalog, as_of, config: customer_book(store, as_of),
-    "staff": lambda store, catalog, as_of, config: staff_book(store, as_of),
-    "catalog": lambda store, catalog, as_of, config: catalog_book(store, as_of),
-    "surveys": lambda store, catalog, as_of, config: survey_book(store, as_of),
-    "grid": lambda store, catalog, as_of, config: grid_book(store, as_of),
-    "returns": lambda store, catalog, as_of, config: rma_book(store, as_of),
-    "rma-logistics": lambda store, catalog, as_of, config: rma_logistics_book(store, as_of),
-    "claim-decisions": lambda store, catalog, as_of, config: claim_decision_book(store, as_of),
-    "dispatch": lambda store, catalog, as_of, config: dispatch_book(store, as_of),
-    "portal": lambda store, catalog, as_of, config: portal_book(store, as_of),
-    "fieldops": lambda store, catalog, as_of, config: fieldops_book(store, as_of),
-    "dataops": lambda store, catalog, as_of, config: dataops_book(store, as_of),
-    "crm-pipeline": lambda store, catalog, as_of, config: pipeline_book(store, as_of),
-    "lead-funnel": lambda store, catalog, as_of, config: lead_funnel_book(store, as_of),
-    "campaigns": lambda store, catalog, as_of, config: campaign_book(store, as_of),
-    "sales-activities": lambda store, catalog, as_of, config: activity_book(store, as_of),
-    "components": lambda store, catalog, as_of, config: component_book(store, as_of),
-    "asset-transfers": lambda store, catalog, as_of, config: transfer_book(store, as_of),
-    "retirements": lambda store, catalog, as_of, config: retirement_book(store, as_of),
-    "valuations": lambda store, catalog, as_of, config: valuation_book(store, as_of),
-    "tariffs": lambda store, catalog, as_of, config: tariff_book(store, as_of),
-    "optimisation": lambda store, catalog, as_of, config: optimisation_book(store, as_of),
-    "commitments": lambda store, catalog, as_of, config: commitment_book(store, as_of),
-    "communities": lambda store, catalog, as_of, config: community_book(store, as_of),
-    "allocations": lambda store, catalog, as_of, config: allocation_book(store, as_of),
-    "charging": lambda store, catalog, as_of, config: charging_book(store, as_of),
-    "roaming": lambda store, catalog, as_of, config: roaming_book(store, as_of),
-}
+_BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
+    ("pipeline", pipeline, "catalog"),
+    ("quote-conversion", quote_conversion, "store"),
+    ("capacity", capacity_book, "store"),
+    ("performance", performance_book, "store"),
+    ("faults", fault_book),
+    ("warranties", warranty_book),
+    ("stock", stock_book, "store"),
+    ("invoices", invoice_book),
+    ("diary", diary),
+    ("ageing", ageing_book),
+    ("export", export_book, "export"),
+    ("maintenance", maintenance_book),
+    ("assets", asset_book, "store"),
+    ("contracts", contract_book),
+    ("procurement", procurement_book),
+    ("safety", safety_book),
+    ("crews", crew_book),
+    ("projects", project_book),
+    ("billing", billing_book),
+    ("metering", metering_book),
+    ("quotes", quote_book),
+    ("maintenance-due", maintenance_due_book),
+    ("fault-age", fault_age_book),
+    ("suppliers", supplier_book),
+    ("contract-expiry", contract_expiry_book),
+    ("training", training_book),
+    ("incidents", incident_book),
+    ("alerts", alert_book),
+    ("documents", document_book),
+    ("tasks", task_book),
+    ("permits", permit_book),
+    ("customers", customer_book),
+    ("staff", staff_book),
+    ("catalog", catalog_book),
+    ("surveys", survey_book),
+    ("grid", grid_book),
+    ("returns", rma_book),
+    ("rma-logistics", rma_logistics_book),
+    ("claim-decisions", claim_decision_book),
+    ("dispatch", dispatch_book),
+    ("portal", portal_book),
+    ("fieldops", fieldops_book),
+    ("dataops", dataops_book),
+    ("crm-pipeline", pipeline_book),
+    ("lead-funnel", lead_funnel_book),
+    ("campaigns", campaign_book),
+    ("sales-activities", activity_book),
+    ("components", component_book),
+    ("asset-transfers", transfer_book),
+    ("retirements", retirement_book),
+    ("valuations", valuation_book),
+    ("tariffs", tariff_book),
+    ("optimisation", optimisation_book),
+    ("commitments", commitment_book),
+    ("communities", community_book),
+    ("allocations", allocation_book),
+    ("charging", charging_book),
+    ("roaming", roaming_book),
+    ("land", land_book),
+    ("easements", easement_book),
+    ("bonds", bond_book),
+    ("insurance", insurance_book),
+    ("claims", claims_book),
+    ("firmware", firmware_book),
+    ("security", security_book),
+    ("workforce", workforce_book),
+    ("fleet", fleet_book),
+    ("calibration", calibration_book),
+    ("quality", quality_book),
+    ("environment", environment_book),
+    ("eol", eol_book),
+    ("audit", audit_book),
+    ("drone", drone_book),
+    ("obsolescence", obsolescence_book),
+    ("access", access_book),
+    ("water", water_book),
+    ("flexibility", flexibility_book),
+    ("repowering", repowering_book),
+    ("protection", protection_book),
+)
+
+
+def _book_runner(row: tuple[Any, ...]) -> Any:
+    kind = row[2] if len(row) > 2 else "as_of"
+    func = row[1]
+    if kind == "store":
+        return lambda store, catalog, as_of, config: func(store)
+    if kind == "catalog":
+        return lambda store, catalog, as_of, config: func(store, catalog)
+    if kind == "export":
+        return lambda store, catalog, as_of, config: func(store, config.export_price_cents_per_kwh)
+    return lambda store, catalog, as_of, config: func(store, as_of)
+
+
+_BOOKS: dict[str, Any] = {row[0]: _book_runner(row) for row in _BOOK_ROWS}
 
 REPORTS = tuple(_BOOKS)
 

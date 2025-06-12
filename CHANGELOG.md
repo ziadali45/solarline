@@ -1,6 +1,80 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 - 2026-12-26
+
+- Electrical protection (lightning protection, earthing tests,
+  surge devices, arc-flash studies) with measured-verdict and
+  PPE-band gates, inspection currency, protection book and
+  checks.
+
+- Repowering (assessments, module replacement programmes,
+  inverter upgrades, yield uplift records) with projected-uplift
+  issue gates, monotonic replacement progress, repowering book
+  and checks.
+
+- Grid flexibility (curtailment instructions, flexibility
+  offers, balancing actions, export limits, ancillary contracts)
+  with peak-export compliance judgement, delivery-tolerance
+  settlement, flexibility book and checks.
+
+- Water and drainage (flood risk assessments, drainage plans,
+  watercourse consents, silt controls, water quality samples)
+  with exact attenuation arithmetic wired through the calculator
+  registry, verdict-band reporting, water book and checks.
+
+- Site access and logistics (access tracks, laydown areas,
+  traffic management plans, delivery bookings, abnormal loads)
+  with movement-limit and mass-cap booking gates, escort-gated
+  abnormal movements, laydown capacity gates, access book and
+  checks.
+
+- Obsolescence and spares (notices, last-time buys, spare
+  forecasts, supersessions) with rounded-up demand cover,
+  last-order deadline gates, compatibility-gated supersession,
+  obsolescence book and checks.
+
+- Drone inspection (flights, thermography surveys, defect
+  findings, imagery deliveries) with wind-limit and coverage
+  gates, critical-defect delivery block, drone book and checks.
+
+- Audit and compliance (audit programmes, findings, corrective
+  actions, compliance obligations) with evidence-gated segregated
+  verification, finding closure gates, obligation review by
+  interval, audit book and checks.
+
+- End of life (decommissioning plans, recycling batches, waste
+  transfer notes, material recovery) with mass-balance gates,
+  restoration-day completion, end-of-life book and checks.
+
+- Environmental compliance (habitat surveys, biodiversity
+  actions, noise and glare assessments) with verdict-consistency
+  gates, delivery-day completion, overdue sweep, environment
+  book and checks.
+
+- Quality assurance (calibration certificates, lab tests,
+  structural assessments, tool assets) with calibration-gated
+  checkout, one-transaction calibration renewal, fail-verdict
+  issue refusal, calibration/quality books and checks.
+
+- Workforce operations (subcontractors, timesheets, expense
+  claims, vehicles) with live-insurance approval, segregated
+  timesheet and expense approval, receipt-gated reimbursement,
+  MOT/insurance fleet gates, workforce/fleet books and checks.
+
+- Cyber operations (firmware releases, patch campaigns, access
+  reviews, vendor risk assessments) with checksum-gated approval,
+  exact patched-device completion, tier-matches-score approval,
+  firmware/security books, checks and diary deadlines.
+
+- Insurance cover (policies, endorsements, claim notices, claim
+  payments) with incident-inside-period invariants, endorsement
+  limit and premium moves in one transaction, payments capped at
+  the sum insured, insurance/claims books and diary deadlines.
+
+- Land rights (leases, easements, rent reviews, reinstatement
+  bonds) with break-notice timing, one-transaction rent review
+  application, bond release gated on lease end, land/easement/bond
+  books, reconciliation checks and diary deadlines.
 
 ## 0.6.0
 

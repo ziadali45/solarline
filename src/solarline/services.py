@@ -7,7 +7,7 @@ a failure anywhere leaves no partial workflow behind.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import audit, engine, errors, permissions, store, validation, workflow
 from solarline.electrical_math import cold_voc_mv, dc_ac_ratio_bp
 from solarline.finance_math import quote_total_cents
 from solarline.reliability_math import next_due_date
@@ -24,14 +24,8 @@ def accept_quote_to_project(
     actor: str,
 ) -> store.Row:
     """Accept a sent quote and open its installation project atomically."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
-        quote = engine.store.fetch_required("quote", quote_id)
-        if quote["state"] != "sent":
-            raise errors.RefusalError(
-                "quote_not_sent", f"quote {quote_id} is {quote['state']}, not sent"
-            )
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
+        quote = workflow.fetch_in_state(engine, "quote", quote_id, "sent", "quote_not_sent")
         engine.transition("quote", quote_id, "accepted", actor)
         project = engine.create(
             "project",
@@ -132,9 +126,7 @@ def raise_fault_from_alert(
     engine: engine.Engine, alert_id: str, ticket_id: str, due_on: str, actor: str
 ) -> store.Row:
     """Escalate a monitoring alert into a fault ticket, linked both ways."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         alert = engine.store.fetch_required("monitoring_alert", alert_id)
         if alert["state"] == "cleared":
             raise errors.RefusalError("alert_cleared", f"alert {alert_id} already cleared")
@@ -176,9 +168,7 @@ def check_string_layout(engine: engine.Engine, layout_id: str, actor: str) -> st
     within the stated oversizing bound; otherwise it is refused with
     the figures, never silently adjusted.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "engineering.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "engineering.manage") as actor:
         layout = engine.store.fetch_required("string_layout", layout_id)
         panel = engine.store.fetch("panel_model", str(layout["panel_model_id"]))
         inverter = engine.store.fetch("inverter_model", str(layout["inverter_model_id"]))
@@ -216,15 +206,10 @@ def invoice_milestone(
     actor: str,
 ) -> store.Row:
     """Raise an invoice for a reached milestone and mark it invoiced."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
-        milestone = engine.store.fetch_required("milestone", milestone_id)
-        if milestone["state"] != "reached":
-            raise errors.RefusalError(
-                "milestone_not_reached",
-                f"milestone {milestone_id} is {milestone['state']}",
-            )
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
+        milestone = workflow.fetch_in_state(
+            engine, "milestone", milestone_id, "reached", "milestone_not_reached"
+        )
         project = engine.store.fetch("project", str(milestone["project_id"]))
         site = engine.store.fetch("site", str(project["site_id"])) if project is not None else None
         if project is None or site is None:
@@ -261,9 +246,7 @@ def record_payment(
     actor: str,
 ) -> store.Row:
     """Record a cleared payment and settle the invoice state from cover."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         invoice = engine.store.fetch_required("invoice", invoice_id)
         if invoice["state"] not in ("issued", "part_paid", "overdue"):
             raise errors.RefusalError(

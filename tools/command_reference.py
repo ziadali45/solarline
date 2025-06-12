@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 
 from solarline.catalog import build_catalog
+from solarline.cli_services import SERVICE_CALLS
 from solarline.reports import REPORTS
 
 
@@ -26,7 +27,14 @@ def render() -> str:
         "",
         f"Reports: {', '.join(REPORTS)}.",
         "",
+        "## Service commands",
+        "",
+        "Workflow commands beyond entity actions:",
+        "",
     ]
+    for command in sorted(SERVICE_CALLS):
+        lines.append(f"- `{command}`")
+    lines.append("")
     for entity in build_catalog().entities():
         lines.append(f"## {entity.name}")
         lines.append("")

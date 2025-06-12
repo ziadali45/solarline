@@ -39,8 +39,8 @@ def component_book(store: store.Store, as_of: str) -> Book:
         "SUM(CASE WHEN state IN ('in_service', 'degraded', 'failed') THEN 1 ELSE 0 END) "
         "AS live FROM asset_component"
     )
-    unhealthy = int(totals.get("unhealthy") or 0)
-    live = int(totals.get("live") or 0)
+    unhealthy = validation.int_or_zero(totals, "unhealthy")
+    live = validation.int_or_zero(totals, "live")
     return {
         "as_of": day,
         "by_kind": by_kind,
@@ -117,8 +117,8 @@ def valuation_book(store: store.Store, as_of: str) -> Book:
         "FROM asset_valuation WHERE state = 'issued' AND valued_on <= ?",
         (day,),
     )
-    book_cents = int(totals.get("book_cents") or 0)
-    market_cents = int(totals.get("market_cents") or 0)
+    book_cents = validation.int_or_zero(totals, "book_cents")
+    market_cents = validation.int_or_zero(totals, "market_cents")
     impaired = [row for row in issued if int(row["variance_cents"]) < 0]
     return {
         "as_of": day,

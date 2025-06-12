@@ -63,8 +63,8 @@ def optimisation_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "by_strategy": by_strategy,
-        "modelled_saving_cents": int(totals.get("saving_cents") or 0),
-        "shifted_wh": int(totals.get("shifted_wh") or 0),
+        "modelled_saving_cents": validation.int_or_zero(totals, "saving_cents"),
+        "shifted_wh": validation.int_or_zero(totals, "shifted_wh"),
     }
 
 
@@ -89,12 +89,12 @@ def commitment_book(store: store.Store, as_of: str) -> Book:
         "FROM savings_commitment WHERE committed_on <= ?",
         (day,),
     )
-    met = int(judged.get("met") or 0)
-    judged_count = int(judged.get("judged") or 0)
+    met = validation.int_or_zero(judged, "met")
+    judged_count = validation.int_or_zero(judged, "judged")
     return {
         "as_of": day,
         "commitments": commitments,
-        "committed_cents": int(judged.get("committed_cents") or 0),
-        "measured_cents": int(judged.get("measured_cents") or 0),
+        "committed_cents": validation.int_or_zero(judged, "committed_cents"),
+        "measured_cents": validation.int_or_zero(judged, "measured_cents"),
         "hit_rate_bp": validation.ratio_bp("met", met, "judged", judged_count),
     }

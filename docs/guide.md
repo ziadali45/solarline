@@ -450,3 +450,291 @@ Every arithmetic module is reachable through the calculator
 registry: describe states the exact integer parameters, run
 parses whole numbers at the boundary and refuses unknown
 modules, functions, arities and fractional inputs.
+
+## 35. Land leases and reinstatement bonds
+
+```bash
+solarline --db $DB --actor boss land_lease create lease1 --site-id site1 --landlord "Hartley Estates" --parcel-ref HE-114 --annual-rent-cents 12000.00 --indexation-bp 250 --starts-on 2027-01-01 --ends-on 2052-01-01 --break-on 2042-01-01
+solarline --db $DB --actor boss activate-lease lease1
+solarline --db $DB --actor boss easement create ease1 --site-id site1 --beneficiary GridCo --kind cable --width-mm 3000 --granted-on 2027-02-01
+solarline --db $DB --actor boss easement transition ease1 --to granted
+solarline --db $DB --actor boss register-easement ease1
+solarline --db $DB --actor boss reinstatement_bond create bond1 --site-id site1 --provider "Surety Mutual" --amount-cents 250000.00 --issued-on 2027-01-15 --expires-on 2052-06-01
+solarline --db $DB --actor boss activate-bond bond1
+solarline --db $DB --actor boss rent_review create review1 --lease-id lease1 --review-on 2032-01-01 --current-rent-cents 12000.00 --proposed-rent-cents 13200.00
+solarline --db $DB --actor boss propose-rent-review review1
+solarline --db $DB --actor boss agree-rent-review review1 --agreed-rent-cents 1290000
+solarline --db $DB --actor boss apply-rent-review review1
+solarline --db $DB --actor boss report land --as-of 2032-02-01
+solarline --db $DB --actor boss report bonds --as-of 2032-02-01
+```
+
+A lease activates only with a positive rent over a sound period, a
+rent review moves the lease rent in the same transaction that
+applies it, and the reinstatement bond cannot be released while a
+live lease remains on the site it protects.
+
+## 36. Insurance cover and claims
+
+```bash
+solarline --db $DB --actor boss insurance_policy create pol1 --site-id site1 --insurer "Helios Mutual" --policy-number HM-2027-114 --cover-kind property --sum-insured-cents 5000000.00 --deductible-cents 25000.00 --premium-cents 42000.00 --starts-on 2027-01-01 --ends-on 2028-01-01
+solarline --db $DB --actor boss activate-policy pol1
+solarline --db $DB --actor boss policy_endorsement create end1 --policy-id pol1 --kind limit_change --effective-on 2027-07-01 --premium-delta-cents 1500.00 --new-sum-insured-cents 5500000.00 --summary "Battery extension added"
+solarline --db $DB --actor boss policy_endorsement transition end1 --to agreed
+solarline --db $DB --actor boss apply-endorsement end1
+solarline --db $DB --actor boss claim_notice create claim1 --policy-id pol1 --incident-on 2027-03-14 --notified-on 2027-03-16 --reserve-cents 180000.00 --description "Storm damage to tracker row"
+solarline --db $DB --actor boss acknowledge-claim claim1 --acknowledged-on 2027-03-17
+solarline --db $DB --actor boss claim_notice transition claim1 --to investigating
+solarline --db $DB --actor boss claim_payment create cpay1 --claim-id claim1 --kind interim --amount-cents 60000.00
+solarline --db $DB --actor boss pay-claim cpay1 --paid-on 2027-04-01
+solarline --db $DB --actor boss report insurance --as-of 2027-06-01
+solarline --db $DB --actor boss report claims --as-of 2027-06-01
+```
+
+A claim incident must fall inside the policy period, an
+endorsement moves the limit and premium together, and claim
+payments never take the total paid past the sum insured. A final
+payment settles the claim in the same transaction.
+
+## 37. Firmware patching and access reviews
+
+```bash
+solarline --db $DB --actor boss firmware_release create fw1 --device-kind inverter --version 4.2.1 --released-on 2027-03-01 --checksum 9f2ac41bd807e6a5 --critical true
+solarline --db $DB --actor boss approve-release fw1
+solarline --db $DB --actor boss publish-release fw1
+solarline --db $DB --actor boss patch_campaign create patch1 --release-id fw1 --site-id site1 --scheduled-on 2027-03-10 --window-minutes 120 --devices-total 40 --devices-patched 0
+solarline --db $DB --actor boss start-campaign patch1
+solarline --db $DB --actor boss complete-campaign patch1 --devices-patched 40
+solarline --db $DB --actor boss access_review create review-access1 --system portal --reviewer-id boss --due-on 2027-04-01 --accounts-reviewed 0 --accounts-revoked 0
+solarline --db $DB --actor boss access_review transition review-access1 --to in_progress
+solarline --db $DB --actor boss complete-access-review review-access1 --accounts-reviewed 120 --accounts-revoked 7
+solarline --db $DB --actor boss report firmware --as-of 2027-06-01
+solarline --db $DB --actor boss report security --as-of 2027-06-01
+```
+
+A campaign runs only against a released build, completion means
+every device in scope was patched, and a vendor risk tier must
+agree with the assessed score before it can be approved.
+
+## 38. Subcontractors, time and vehicles
+
+```bash
+solarline --db $DB --actor boss subcontractor create sub1 --name "BrightSpark Electrical" --trade electrical --contact-email ops@brightspark.example --insurance-expires-on 2027-12-31 --day-rate-cents 450.00
+solarline --db $DB --actor boss approve-subcontractor sub1 --as-of 2027-03-01
+solarline --db $DB --actor boss timesheet create ts1 --staff-id boss --week-starting 2027-03-08 --minutes-worked 2400 --overtime-minutes 180
+solarline --db $DB --actor boss submit-timesheet ts1
+solarline --db $DB --actor boss expense_claim create exp1 --staff-id boss --category fuel --amount-cents 86.40 --incurred-on 2027-03-09 --receipt-ref RCPT-114
+solarline --db $DB --actor boss vehicle create van1 --registration "SL27 VAN" --kind van --odometer-km 48200 --mot-due-on 2027-11-01 --insured-until 2027-12-01
+solarline --db $DB --actor boss report workforce --as-of 2027-06-01
+solarline --db $DB --actor boss report fleet --as-of 2027-06-01
+```
+
+A subcontractor is approved only while their insurance is live, a
+timesheet is approved by somebody other than the worker, and a
+vehicle returns to service only with MOT and insurance in date.
+
+## 39. Calibration, lab tests and structural sign-off
+
+```bash
+solarline --db $DB --actor boss tool_asset create tool1 --name "Torque wrench" --serial TW-2214 --category torque --calibration-due-on 2028-02-01 --location store
+solarline --db $DB --actor boss checkout-tool tool1 --location site1 --as-of 2027-06-01
+solarline --db $DB --actor boss return-tool tool1
+solarline --db $DB --actor boss lab_test create lab1 --site-id site1 --sample-ref SOIL-01 --test-kind soil_resistivity --tested-on 2027-02-10 --measured-value 84 --unit ohm_m --verdict pass
+solarline --db $DB --actor boss lab_test transition lab1 --to received
+solarline --db $DB --actor boss report-lab-test lab1
+solarline --db $DB --actor boss structural_assessment create struct1 --site-id site1 --structure-kind roof --assessed-on 2027-02-12 --design-load-pa 1450 --reserve-bp 1800 --verdict pass
+solarline --db $DB --actor boss structural_assessment transition struct1 --to in_progress
+solarline --db $DB --actor boss issue-structural struct1
+solarline --db $DB --actor boss report calibration --as-of 2027-06-01
+solarline --db $DB --actor boss report quality --as-of 2027-06-01
+```
+
+A tool past its calibration due day cannot leave the store, and a
+structural assessment with a fail verdict is never issued as if
+the roof had passed.
+
+## 40. Habitat, biodiversity, noise and glare
+
+```bash
+solarline --db $DB --actor boss habitat_survey create hab1 --site-id site1 --surveyed-on 2027-04-15 --habitat-kind grassland --condition-bp 6200 --species-count 47
+solarline --db $DB --actor boss habitat_survey transition hab1 --to in_progress
+solarline --db $DB --actor boss issue-habitat-survey hab1
+solarline --db $DB --actor boss biodiversity_action create bio1 --site-id site1 --action-kind planting --due-on 2027-10-01 --area-m2 8500
+solarline --db $DB --actor boss biodiversity_action transition bio1 --to in_progress
+solarline --db $DB --actor boss complete-biodiversity bio1 --completed-on 2027-09-20
+solarline --db $DB --actor boss noise_assessment create noise1 --site-id site1 --assessed-on 2027-04-20 --receptor "Mill Cottage" --measured-db-x10 372 --limit-db-x10 400 --verdict pass
+solarline --db $DB --actor boss report-noise noise1
+solarline --db $DB --actor boss glare_assessment create glare1 --site-id site1 --assessed-on 2027-04-22 --receptor-kind road --minutes-per-year 35 --verdict marginal
+solarline --db $DB --actor boss report-glare glare1
+solarline --db $DB --actor boss report environment --as-of 2027-10-15
+```
+
+A noise verdict must agree with the measured level against its
+limit, and any glare minutes at an aviation receptor earn a fail.
+
+## 41. Decommissioning, recycling and waste
+
+```bash
+solarline --db $DB --actor boss decommissioning_plan create decom1 --site-id site1 --planned-start-on 2047-03-01 --restoration-due-on 2047-09-01 --panel-count 4200 --estimated-mass-kg 92400 --estimated-cost-cents 185000.00
+solarline --db $DB --actor boss approve-decommissioning decom1
+solarline --db $DB --actor boss recycling_batch create rec1 --site-id site1 --material module --mass-in-kg 12000 --mass-recovered-kg 10800 --processor "PanelCycle Ltd" --sent-on 2027-05-10
+solarline --db $DB --actor boss recycling_batch transition rec1 --to in_transit
+solarline --db $DB --actor boss process-recycling-batch rec1
+solarline --db $DB --actor boss waste_transfer_note create wtn1 --site-id site1 --note-ref WTN-2047-001 --carrier GreenHaul --destination "PanelCycle Ltd" --mass-kg 12000 --collected-on 2027-05-10
+solarline --db $DB --actor boss waste_transfer_note transition wtn1 --to collected
+solarline --db $DB --actor boss receive-waste-note wtn1
+solarline --db $DB --actor boss material_recovery_record create mrr1 --site-id site1 --material aluminium --mass-kg 3400 --proceeds-cents 6120.00 --sold-on 2027-05-20 --buyer MetalWorks
+solarline --db $DB --actor boss material_recovery_record transition mrr1 --to invoiced
+solarline --db $DB --actor boss settle-material-recovery mrr1
+solarline --db $DB --actor boss report eol --as-of 2027-06-01
+```
+
+Recovered mass never exceeds mass sent, and completing
+decommissioning after the restoration day is refused loudly.
+
+## 42. Audits, findings and compliance obligations
+
+```bash
+solarline --db $DB --actor boss audit_programme create aud1 --standard "ISO 9001" --year 2027 --auditor CertAssure --planned-on 2027-06-14
+solarline --db $DB --actor boss audit_finding create find1 --programme-id aud1 --severity minor --clause 7.1.5 --summary "Calibration register incomplete" --raised-on 2027-06-15 --due-on 2027-09-15
+solarline --db $DB --actor boss corrective_action create ca1 --finding-id find1 --owner boss --action "Complete calibration register" --due-on 2027-08-31 --evidence-ref EV-114
+solarline --db $DB --actor boss compliance_obligation create obl1 --title "Environmental permit annual return" --source permit --owner boss --review-on 2027-12-01 --review-interval-days 365
+solarline --db $DB --actor boss review-obligation obl1 --reviewed-on 2027-12-01
+solarline --db $DB --actor boss report audit --as-of 2027-12-15
+```
+
+A finding closes only when every corrective action is verified on
+evidence by somebody other than its owner.
+
+## 43. Drone flights and thermography
+
+```bash
+solarline --db $DB --actor boss drone_flight create flight1 --site-id site1 --pilot boss --airframe-serial UAV-009 --flown-on 2027-07-10 --duration-minutes 95 --wind-ms-x10 42
+solarline --db $DB --actor boss fly-drone flight1
+solarline --db $DB --actor boss thermography_survey create therm1 --site-id site1 --flight-id flight1 --surveyed-on 2027-07-10 --coverage-bp 9850 --modules-scanned 4200 --hot-spots 17
+solarline --db $DB --actor boss thermography_survey transition therm1 --to captured
+solarline --db $DB --actor boss thermography_survey transition therm1 --to analysed
+solarline --db $DB --actor boss defect_finding create defect1 --survey-id therm1 --defect-kind hot_spot --severity major --module-count 17 --location-ref "Block C row 12"
+solarline --db $DB --actor boss deliver-thermography therm1
+solarline --db $DB --actor boss imagery_delivery create img1 --survey-id therm1 --recipient acme --delivered-on 2027-07-15 --file-count 1840 --checksum sha256:9f2c41aa07bd
+solarline --db $DB --actor boss send-imagery img1
+solarline --db $DB --actor boss report drone --as-of 2027-07-20
+```
+
+A flight beyond the wind limit is aborted, not flown, and a
+survey delivers only at stated coverage with critical defects
+actioned.
+
+## 44. Obsolescence, last-time buys and spare forecasts
+
+```bash
+solarline --db $DB --actor boss obsolescence_notice create obs1 --part-ref INV-50K-G2 --manufacturer VoltEdge --notice-on 2027-08-01 --last-order-on 2027-11-30 --severity major
+solarline --db $DB --actor boss last_time_buy create ltb1 --notice-id obs1 --quantity 14 --unit-cost-cents 3200.00 --order-by-on 2027-11-15 --cover-years 12
+solarline --db $DB --actor boss approve-last-time-buy ltb1
+solarline --db $DB --actor boss spare_forecast create fc1 --part-ref INV-50K-G2 --installed-base 240 --annual-failure-bp 180 --stock-on-hand 9 --horizon-years 15
+solarline --db $DB --actor boss issue-spare-forecast fc1
+solarline --db $DB --actor boss supersession create sup1 --old-part-ref INV-50K-G2 --new-part-ref INV-60K-G3 --compatibility adapter --effective-on 2028-01-01 --notes "Mounting adapter and firmware profile required"
+solarline --db $DB --actor boss supersession transition sup1 --to approved
+solarline --db $DB --actor boss make-supersession-effective sup1
+solarline --db $DB --actor boss report obsolescence --as-of 2027-12-15
+```
+
+Expected demand rounds up to whole units, and a last-time buy
+orders only before the manufacturer's last order day.
+
+## 45. Access tracks, laydown and delivery movements
+
+```bash
+solarline --db $DB --actor boss access_track create track1 --site-id site1 --name "Main access" --length-m 850 --load-rating-kg 44000 --surface stone --inspected-on 2027-09-01
+solarline --db $DB --actor boss access_track transition track1 --to built
+solarline --db $DB --actor boss open-access-track track1
+solarline --db $DB --actor boss laydown_area create lay1 --site-id site1 --name "North compound" --capacity-m2 6000 --used-m2 2400 --available-from 2027-09-01 --available-until 2028-03-31
+solarline --db $DB --actor boss laydown_area transition lay1 --to available
+solarline --db $DB --actor boss traffic_management_plan create tmp1 --site-id site1 --max-movements-per-day 24 --max-vehicle-kg 44000 --route-ref TMP-01 --approved-on 2027-08-15
+solarline --db $DB --actor boss traffic_management_plan transition tmp1 --to approved
+solarline --db $DB --actor boss book-delivery del1 --site-id site1 --supplier PanelWorks --booked-on 2027-09-10 --vehicle-kg 32000 --load-ref MOD-114
+solarline --db $DB --actor boss abnormal_load create abn1 --site-id site1 --load-ref TX-01 --mass-kg 68000 --length-m 18 --movement-on 2027-09-20 --escort-ref ESC-7
+solarline --db $DB --actor boss abnormal_load transition abn1 --to approved
+solarline --db $DB --actor boss move-abnormal-load abn1
+solarline --db $DB --actor boss report access --as-of 2027-09-01
+```
+
+A delivery books only inside the approved traffic plan's daily
+movement limit and vehicle mass cap.
+
+## 46. Flood risk, drainage and water quality
+
+```bash
+solarline --db $DB --actor boss flood_risk_assessment create flood1 --site-id site1 --assessed-on 2027-10-05 --design-event-years 100 --peak-depth-mm 180 --verdict marginal
+solarline --db $DB --actor boss flood_risk_assessment transition flood1 --to in_progress
+solarline --db $DB --actor boss issue-flood-assessment flood1
+solarline --db $DB --actor boss drainage_plan create drain1 --site-id site1 --impermeable-area-m2 42000 --design-rainfall-mm 65 --attenuation-m3 2900 --discharge-limit-lps 85
+solarline --db $DB --actor boss approve-drainage-plan drain1
+solarline --db $DB --actor boss watercourse_consent create wc1 --site-id site1 --watercourse "Mill Brook" --consent-ref WC-2027-114 --granted-on 2027-09-15 --expires-on 2032-09-14
+solarline --db $DB --actor boss grant-watercourse-consent wc1
+solarline --db $DB --actor boss silt_control create silt1 --site-id site1 --kind silt_fence --location-ref "South boundary" --installed-on 2027-09-20 --inspection-due-on 2027-10-20
+solarline --db $DB --actor boss inspect-silt-control silt1 --inspected-on 2027-10-18 --interval-days 30
+solarline --db $DB --actor boss calc run drainage_math required_attenuation_m3 42000 65 85 360
+solarline --db $DB --actor boss report water --as-of 2027-11-01
+```
+
+A drainage plan approves only when its attenuation covers the
+design-event runoff beyond permitted discharge.
+
+## 47. Curtailment, flexibility and export limits
+
+```bash
+solarline --db $DB --actor boss curtailment_instruction create cur1 --site-id site1 --instruction-ref CUR-2027-081 --starts-on 2027-11-05 --ends-on 2027-11-06 --export-cap-w 2000000 --reason network_constraint
+solarline --db $DB --actor boss curtailment_instruction transition cur1 --to acknowledged
+solarline --db $DB --actor boss comply-curtailment cur1 --peak-export-w 1900000
+solarline --db $DB --actor boss flexibility_offer create flex1 --site-id site1 --market local_flex --delivery-on 2027-11-12 --capacity-w 1500000 --price-cents-per-mwh 145.00 --duration-minutes 120
+solarline --db $DB --actor boss submit-flexibility-offer flex1
+solarline --db $DB --actor boss balancing_action create bal1 --site-id site1 --action-on 2027-11-12 --direction turn_down --instructed-wh 3000000 --delivered-wh 2940000 --settlement-cents 426.30
+solarline --db $DB --actor boss balancing_action transition bal1 --to delivered
+solarline --db $DB --actor boss settle-balancing-action bal1
+solarline --db $DB --actor boss export_limit create exp1 --site-id site1 --limit-w 4500000 --effective-from 2027-01-01 --effective-until 2032-12-31 --agreement-ref CON-114
+solarline --db $DB --actor boss activate-export-limit exp1
+solarline --db $DB --actor boss ancillary_contract create anc1 --site-id site1 --service frequency_response --capacity-w 1000000 --availability-cents-per-mw-month 8200.00 --starts-on 2027-04-01 --ends-on 2029-03-31
+solarline --db $DB --actor boss activate-ancillary-contract anc1
+solarline --db $DB --actor boss report flexibility --as-of 2027-12-01
+```
+
+Curtailment compliance is judged against the export cap, and
+balancing settlement follows delivered energy inside tolerance.
+
+## 48. Repowering assessments and yield uplift
+
+```bash
+solarline --db $DB --actor boss repowering_assessment create rep1 --site-id site1 --assessed-on 2027-12-10 --current-capacity-w 4200000 --proposed-capacity-w 5100000 --current-yield-kwh 3900000 --projected-yield-kwh 4850000
+solarline --db $DB --actor boss repowering_assessment transition rep1 --to in_progress
+solarline --db $DB --actor boss issue-repowering-assessment rep1
+solarline --db $DB --actor boss module_replacement_programme create mrp1 --site-id site1 --modules-planned 4200 --modules-replaced 0 --starts-on 2028-03-01 --finishes-on 2028-06-30 --budget-cents 640000.00
+solarline --db $DB --actor boss module_replacement_programme transition mrp1 --to in_progress
+solarline --db $DB --actor boss record-modules-replaced mrp1 --modules-replaced 2100
+solarline --db $DB --actor boss inverter_upgrade create invup1 --site-id site1 --old-model INV-50K-G2 --new-model INV-60K-G3 --old-capacity-w 4000000 --new-capacity-w 4600000 --upgraded-on 2028-05-15
+solarline --db $DB --actor boss inverter_upgrade transition invup1 --to installed
+solarline --db $DB --actor boss commission-inverter-upgrade invup1
+solarline --db $DB --actor boss report repowering --as-of 2028-04-01
+```
+
+A replacement programme completes only when every planned module
+is replaced, and uplift verifies only over a real window.
+
+## 49. Lightning, earthing, surge and arc flash
+
+```bash
+solarline --db $DB --actor boss lightning_protection create lp1 --site-id site1 --protection-class II --air-terminal-count 24 --installed-on 2027-06-01 --inspection-due-on 2028-06-01
+solarline --db $DB --actor boss lightning_protection transition lp1 --to installed
+solarline --db $DB --actor boss inspect-lightning-protection lp1 --inspected-on 2028-05-20 --interval-days 365
+solarline --db $DB --actor boss earthing_test create earth1 --site-id site1 --tested-on 2027-06-10 --resistance-milliohm 820 --limit-milliohm 1000 --verdict pass
+solarline --db $DB --actor boss earthing_test transition earth1 --to recorded
+solarline --db $DB --actor boss verify-earthing-test earth1
+solarline --db $DB --actor boss surge_device create spd1 --site-id site1 --location-ref "Inverter station 1" --device-type type1 --rating-ka 25 --installed-on 2027-06-01 --replacement-due-on 2032-06-01
+solarline --db $DB --actor boss arc_flash_study create arc1 --site-id site1 --studied-on 2027-06-15 --incident-energy-cal-x100 640 --working-distance-mm 455 --ppe-category cat2
+solarline --db $DB --actor boss arc_flash_study transition arc1 --to in_progress
+solarline --db $DB --actor boss issue-arc-flash-study arc1
+solarline --db $DB --actor boss report protection --as-of 2028-07-01
+```
+
+Earthing verdicts follow measured resistance against its limit,
+and arc-flash PPE category follows incident-energy bands.

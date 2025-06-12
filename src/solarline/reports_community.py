@@ -34,9 +34,9 @@ def community_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "communities": communities,
-        "community_count": int(totals.get("communities") or 0),
-        "active_communities": int(totals.get("active") or 0),
-        "capacity_w": int(totals.get("capacity_w") or 0),
+        "community_count": validation.int_or_zero(totals, "communities"),
+        "active_communities": validation.int_or_zero(totals, "active"),
+        "capacity_w": validation.int_or_zero(totals, "capacity_w"),
     }
 
 
@@ -77,7 +77,7 @@ def allocation_book(store: store.Store, as_of: str) -> Book:
     return {
         "as_of": day,
         "periods": periods,
-        "open_bills": int(open_totals.get("open_bills") or 0),
-        "open_cents": int(open_totals.get("open_cents") or 0),
+        "open_bills": validation.int_or_zero(open_totals, "open_bills"),
+        "open_cents": validation.int_or_zero(open_totals, "open_cents"),
         "overdue_bills": overdue,
     }

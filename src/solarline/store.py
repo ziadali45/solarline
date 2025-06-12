@@ -44,6 +44,10 @@ class Store:
         self.conn.execute("PRAGMA busy_timeout=5000")
         # Tighten pre-existing files too: the database holds the ledger.
         os.chmod(self.path, 0o600)
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(str(self.path) + suffix)
+            if sidecar.exists():
+                os.chmod(sidecar, 0o600)
         self._depth = 0
 
     def close(self) -> None:

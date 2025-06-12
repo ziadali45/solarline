@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
-from solarline import audit, engine, permissions, validation
+from solarline import engine, validation, workflow
 
 Sweep = dict[str, Any]
 
@@ -30,12 +30,10 @@ def _open_task(engine: engine.Engine, task_id: str, title: str, due_on: str, act
 
 def nurture_stale_leads(engine: engine.Engine, as_of: str, stale_days: int, actor: str) -> Sweep:
     """Move untouched new leads whose next action is long overdue."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_non_negative("stale_days", stale_days)
     day = validation.parse_date("as_of", as_of)
     cutoff = (date.fromisoformat(day) - timedelta(days=stale_days)).isoformat()
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         stale = engine.store.query(
             "SELECT id FROM lead WHERE state = 'new' AND next_action_on < ? "
             "ORDER BY next_action_on, id",
@@ -48,10 +46,8 @@ def nurture_stale_leads(engine: engine.Engine, as_of: str, stale_days: int, acto
 
 def escalate_overdue_activities(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Open one escalation task per overdue planned sales activity."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     day = validation.parse_date("as_of", as_of)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         overdue = engine.store.query(
             "SELECT id, kind, owner_id, due_on FROM sales_activity "
             "WHERE state = 'planned' AND due_on < ? ORDER BY due_on, id",
@@ -70,10 +66,8 @@ def escalate_overdue_activities(engine: engine.Engine, as_of: str, actor: str) -
 
 def expire_tariff_plans(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Expire active tariff plans past their validity end."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     day = validation.parse_date("as_of", as_of)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         lapsed = engine.store.query(
             "SELECT id FROM tariff_plan WHERE state = 'active' "
             "AND valid_until < ? ORDER BY valid_until, id",
@@ -86,10 +80,8 @@ def expire_tariff_plans(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
 
 def flag_components_past_life(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Open replacement tasks for live components past expected life."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("as_of", as_of)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         aged = engine.store.query(
             "SELECT id, asset_id, kind FROM asset_component "
             "WHERE state IN ('in_service', 'degraded') "
@@ -111,10 +103,8 @@ def overdue_member_bills(engine: engine.Engine, as_of: str, actor: str) -> Sweep
     Idempotent because the sweep selects only issued bills; a second
     run on the same date finds the bills already overdue.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
     day = validation.parse_date("as_of", as_of)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         late = engine.store.query(
             "SELECT id FROM member_bill WHERE state = 'issued' AND due_on < ? ORDER BY due_on, id",
             (day,),
@@ -126,10 +116,8 @@ def overdue_member_bills(engine: engine.Engine, as_of: str, actor: str) -> Sweep
 
 def expire_charging_tariffs(engine: engine.Engine, as_of: str, actor: str) -> Sweep:
     """Expire active charging tariffs past their validity end."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     day = validation.parse_date("as_of", as_of)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         lapsed = engine.store.query(
             "SELECT id FROM charging_tariff WHERE state = 'active' "
             "AND valid_until < ? ORDER BY valid_until, id",
@@ -147,10 +135,8 @@ def flag_stale_open_sessions(engine: engine.Engine, as_of: str, actor: str) -> S
     never finished or a point that never reported; either way it is
     named work, with a deterministic task id per session.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     day = validation.parse_date("as_of", as_of)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         stale = engine.store.query(
             "SELECT id, charge_point_id, started_on FROM charging_session "
             "WHERE state = 'open' AND started_on < ? ORDER BY started_on, id",
