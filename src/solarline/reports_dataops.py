@@ -37,6 +37,6 @@ def dataops_book(store: store.Store, as_of: str) -> Book:
         "as_of": day,
         "runs_by_state": runs,
         "quarantine_by_code": by_code,
-        "quarantine_awaiting_review": int(awaiting.get("n") or 0),
+        "quarantine_awaiting_review": validation.int_or_zero(awaiting, "n"),
         "recent_runs": recent,
     }

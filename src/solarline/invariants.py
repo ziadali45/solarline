@@ -1,22 +1,14 @@
 """Cross-record invariants enforced through engine hooks.
 
 Each rule re-reads inside the write transaction, so concurrent
-writers cannot slip past a check-then-write gap.
+writers cannot slip past a check-then-write gap.  Single-record
+rules are stated as data through the engine hook factories; rules
+that aggregate other records stay explicit.
 """
 
 from __future__ import annotations
 
 from solarline import declarations, engine, errors, store
-
-
-def _safety_permit_needs_assessment(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if not row["risk_assessment_done"]:
-        raise errors.RefusalError(
-            "risk_assessment_missing",
-            "safety permit cannot activate without a risk assessment",
-        )
 
 
 def _invoice_paid_needs_cover(
@@ -99,37 +91,6 @@ def _project_commissioning_needs_tests(
         )
 
 
-def _contract_dates_ordered(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if str(row["ends_on"]) <= str(row["starts_on"]):
-        raise errors.RefusalError(
-            "contract_dates_unordered",
-            "service contract must end after it starts",
-        )
-
-
-def _purchase_total_matches_parts(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    expected = int(row["subtotal_cents"]) + int(row["freight_cents"])
-    if int(row["total_cents"]) != expected:
-        raise errors.RefusalError(
-            "purchase_total_mismatch",
-            f"purchase total {row['total_cents']} != subtotal+freight {expected}",
-        )
-
-
-def _training_expiry_after_completion(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if str(row["expires_on"]) <= str(row["completed_on"]):
-        raise errors.RefusalError(
-            "training_dates_unordered",
-            "training must expire after it was completed",
-        )
-
-
 def _renewal_extends_contract(
     store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
@@ -151,16 +112,6 @@ def _incident_lost_days_match_severity(
         )
 
 
-def _toolbox_attendees_positive(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if int(row["attendees"]) < 1:
-        raise errors.RefusalError(
-            "toolbox_no_attendees",
-            "a toolbox talk needs at least one attendee",
-        )
-
-
 def _goods_receipt_units_positive(
     store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
 ) -> None:
@@ -171,52 +122,76 @@ def _goods_receipt_units_positive(
         )
 
 
-def _sla_credit_period_ordered(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    if str(row["period_end"]) < str(row["period_start"]):
-        raise errors.RefusalError(
-            "sla_period_unordered",
-            "SLA credit period must end on or after it starts",
-        )
-
-
-def _purchase_line_total_matches(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    expected = int(row["quantity"]) * int(row["unit_price_cents"])
-    if int(row["line_total_cents"]) != expected:
-        raise errors.RefusalError(
-            "purchase_line_total_mismatch",
-            f"line total {row['line_total_cents']} != quantity*price {expected}",
-        )
-
-
-def _quote_line_total_matches(
-    store: store.Store, entity: declarations.Entity, row: store.Row, actor: str
-) -> None:
-    expected = int(row["quantity"]) * int(row["unit_price_cents"])
-    if int(row["line_total_cents"]) != expected:
-        raise errors.RefusalError(
-            "quote_line_total_mismatch",
-            f"line total {row['line_total_cents']} != quantity*price {expected}",
-        )
-
-
 def register(catalog: engine.Catalog) -> None:
-    catalog.on_transition("safety_permit", "active", _safety_permit_needs_assessment)
+    catalog.on_transition(
+        "safety_permit",
+        "active",
+        catalog.flag_hook(
+            "risk_assessment_done",
+            "risk_assessment_missing",
+            "safety permit cannot activate without a risk assessment",
+        ),
+    )
     catalog.on_transition("invoice", "paid", _invoice_paid_needs_cover)
     catalog.on_transition("project", "handover", _project_commissioning_needs_tests)
     catalog.on_create("stock_movement", _stock_never_negative)
     catalog.on_create("assignment", _assignment_no_overlap)
     catalog.on_create("milestone", _milestone_shares_within_whole)
-    catalog.on_create("service_contract", _contract_dates_ordered)
-    catalog.on_create("purchase_order", _purchase_total_matches_parts)
-    catalog.on_create("training_record", _training_expiry_after_completion)
+    catalog.on_create(
+        "service_contract",
+        catalog.ordered_hook(
+            "starts_on",
+            "ends_on",
+            "contract_dates_unordered",
+            "service contract must end after it starts",
+        ),
+    )
+    catalog.on_create(
+        "purchase_order",
+        catalog.sum_total_hook(
+            ("subtotal_cents", "freight_cents"),
+            "total_cents",
+            "purchase_total_mismatch",
+            "purchase total",
+        ),
+    )
+    catalog.on_create(
+        "training_record",
+        catalog.ordered_hook(
+            "completed_on",
+            "expires_on",
+            "training_dates_unordered",
+            "training must expire after it was completed",
+        ),
+    )
     catalog.on_create("contract_renewal", _renewal_extends_contract)
     catalog.on_create("incident_report", _incident_lost_days_match_severity)
-    catalog.on_create("toolbox_talk", _toolbox_attendees_positive)
+    catalog.on_create(
+        "toolbox_talk",
+        catalog.positive_hook(
+            "attendees", "toolbox_no_attendees", "a toolbox talk needs at least one attendee"
+        ),
+    )
     catalog.on_create("goods_receipt", _goods_receipt_units_positive)
-    catalog.on_create("sla_credit", _sla_credit_period_ordered)
-    catalog.on_create("purchase_line", _purchase_line_total_matches)
-    catalog.on_create("quote_line", _quote_line_total_matches)
+    catalog.on_create(
+        "sla_credit",
+        catalog.ordered_hook(
+            "period_start",
+            "period_end",
+            "sla_period_unordered",
+            "SLA credit period must end on or after it starts",
+            allow_equal=True,
+        ),
+    )
+    catalog.on_create(
+        "purchase_line",
+        catalog.product_total_hook(
+            "quantity", "unit_price_cents", "line_total_cents", "purchase_line_total_mismatch"
+        ),
+    )
+    catalog.on_create(
+        "quote_line",
+        catalog.product_total_hook(
+            "quantity", "unit_price_cents", "line_total_cents", "quote_line_total_mismatch"
+        ),
+    )

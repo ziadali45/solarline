@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store
+from solarline import engine, errors, store, workflow
 
 
 def receive_goods(
@@ -20,11 +20,9 @@ def receive_goods(
     outstanding and to received once receipts cover every line.
     Rejected units never count toward coverage.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "ops.manage")
     if units_received < 0 or units_rejected < 0:
         raise errors.RefusalError("bad_value", "units must not be negative")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "ops.manage") as actor:
         order = engine.store.fetch_required("purchase_order", order_id)
         if order["state"] not in ("acknowledged", "part_received"):
             raise errors.RefusalError(

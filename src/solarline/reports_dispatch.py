@@ -29,8 +29,8 @@ def dispatch_book(store: store.Store, as_of: str) -> Book:
         "AS finished FROM dispatch_event WHERE event_on <= ?",
         (day,),
     )
-    done = int(outcomes.get("done") or 0)
-    finished = int(outcomes.get("finished") or 0)
+    done = validation.int_or_zero(outcomes, "done")
+    finished = validation.int_or_zero(outcomes, "finished")
     active = store.query(
         "SELECT id, site_id, strategy, valid_until, reserve_floor_bp "
         "FROM dispatch_schedule WHERE state = 'active' ORDER BY valid_until"

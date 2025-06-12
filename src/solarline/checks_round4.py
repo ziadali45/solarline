@@ -2,25 +2,24 @@
 
 Declared as data like the core checks; the runner in checks.py
 assembles both registries so a check is stated once and run by
-the same code path.
-"""
+the same code path."""
 
 from __future__ import annotations
 
-from solarline.checkspec import Check
+from solarline.checkspec import Check, checks_from
 
-CHECKS_ROUND4: tuple[Check, ...] = (
-    Check(
+CHECKS_ROUND4: tuple[Check, ...] = checks_from(
+    (
         "campaign_spend_over_budget",
         "Campaign spend never exceeds the stated budget",
         """
         SELECT id AS record_id, budget_cents AS expected,
-               spent_cents AS actual
+        spent_cents AS actual
         FROM campaign
         WHERE spent_cents > budget_cents
         """,
     ),
-    Check(
+    (
         "campaign_period_inverted",
         "Campaign periods end on or after they start",
         """
@@ -29,39 +28,39 @@ CHECKS_ROUND4: tuple[Check, ...] = (
         WHERE ends_on < starts_on
         """,
     ),
-    Check(
+    (
         "converted_lead_without_opportunity",
         "Converted leads have an opportunity to show for it",
         """
         SELECT l.id AS record_id, 'opportunity' AS expected,
-               'missing' AS actual
+        'missing' AS actual
         FROM lead l
         LEFT JOIN opportunity o ON o.lead_id = l.id
         WHERE l.state = 'converted' AND o.id IS NULL
         """,
     ),
-    Check(
+    (
         "activity_done_without_outcome",
         "Completed sales activities record what happened",
         """
         SELECT id AS record_id, 'outcome' AS expected, 'missing' AS actual
         FROM sales_activity
         WHERE state = 'done'
-          AND (outcome IS NULL OR TRIM(outcome) = '')
+        AND (outcome IS NULL OR TRIM(outcome) = '')
         """,
     ),
-    Check(
+    (
         "transfer_completed_asset_at_destination",
         "Completed transfers leave the asset at the destination site",
         """
         SELECT t.id AS record_id, t.to_site_id AS expected,
-               a.site_id AS actual
+        a.site_id AS actual
         FROM asset_transfer t
         JOIN installed_asset a ON a.id = t.asset_id
         WHERE t.state = 'completed' AND a.site_id != t.to_site_id
         """,
     ),
-    Check(
+    (
         "retirement_completed_asset_removed",
         "Completed retirements leave the asset removed",
         """
@@ -71,7 +70,7 @@ CHECKS_ROUND4: tuple[Check, ...] = (
         WHERE r.state = 'completed' AND a.state != 'removed'
         """,
     ),
-    Check(
+    (
         "valuation_single_issued_per_asset",
         "At most one issued valuation stands per asset",
         """
@@ -82,7 +81,7 @@ CHECKS_ROUND4: tuple[Check, ...] = (
         HAVING actual > expected
         """,
     ),
-    Check(
+    (
         "component_on_removed_asset",
         "Live components do not sit on removed assets",
         """
@@ -90,10 +89,10 @@ CHECKS_ROUND4: tuple[Check, ...] = (
         FROM asset_component c
         JOIN installed_asset a ON a.id = c.asset_id
         WHERE c.state IN ('in_service', 'degraded', 'failed')
-          AND a.state IN ('replaced', 'removed')
+        AND a.state IN ('replaced', 'removed')
         """,
     ),
-    Check(
+    (
         "tariff_single_active_plan_per_customer",
         "At most one active tariff plan stands per customer",
         """
@@ -104,28 +103,28 @@ CHECKS_ROUND4: tuple[Check, ...] = (
         HAVING actual > expected
         """,
     ),
-    Check(
+    (
         "tariff_period_window_inverted",
         "Tariff period windows end after they start",
         """
         SELECT id AS record_id, starts_minute AS expected,
-               ends_minute AS actual
+        ends_minute AS actual
         FROM tariff_period
         WHERE ends_minute <= starts_minute
         """,
     ),
-    Check(
+    (
         "optimisation_issued_without_saving",
         "Issued optimisation runs beat their baseline",
         """
         SELECT id AS record_id, baseline_cost_cents AS expected,
-               optimised_cost_cents AS actual
+        optimised_cost_cents AS actual
         FROM optimisation_run
         WHERE state IN ('issued', 'accepted')
-          AND optimised_cost_cents >= baseline_cost_cents
+        AND optimised_cost_cents >= baseline_cost_cents
         """,
     ),
-    Check(
+    (
         "commitment_judged_without_measurement",
         "Judged commitments carry a measured figure",
         """

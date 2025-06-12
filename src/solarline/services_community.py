@@ -11,19 +11,15 @@ admission rather than diluted silently afterwards.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_community(engine: engine.Engine, community_id: str, actor: str) -> store.Row:
     """Activate a forming community that has at least one active member."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
-        community = engine.store.fetch_required("energy_community", community_id)
-        if community["state"] != "forming":
-            raise errors.RefusalError(
-                "community_not_forming", f"community {community_id} is {community['state']}"
-            )
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
+        workflow.fetch_in_state(
+            engine, "energy_community", community_id, "forming", "community_not_forming"
+        )
         members = engine.store.query(
             "SELECT id FROM community_member WHERE community_id = ? AND state = 'active'",
             (community_id,),
@@ -42,14 +38,10 @@ def admit_member(engine: engine.Engine, member_id: str, actor: str) -> store.Row
     10,000 bp: over-subscribing the community would promise energy
     the allocation arithmetic cannot honour.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
-        member = engine.store.fetch_required("community_member", member_id)
-        if member["state"] != "applicant":
-            raise errors.RefusalError(
-                "member_not_applicant", f"member {member_id} is {member['state']}"
-            )
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
+        member = workflow.fetch_in_state(
+            engine, "community_member", member_id, "applicant", "member_not_applicant"
+        )
         totals = engine.store.aggregate(
             "SELECT COALESCE(SUM(allocation_bp), 0) AS allocated_bp "
             "FROM community_member WHERE community_id = ? AND state = 'active'",
@@ -72,18 +64,14 @@ def allocate_period(
     remainder stays with the community and is reported, not spread
     over members by a rounding rule nobody stated.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     issued = validation.parse_date("issued_on", issued_on)
     due = validation.parse_date("due_on", due_on)
     if due < issued:
         raise errors.RefusalError("bill_due_before_issue", "due date precedes the issue date")
-    with engine.store.transaction():
-        period = engine.store.fetch_required("allocation_period", period_id)
-        if period["state"] != "draft":
-            raise errors.RefusalError(
-                "period_not_draft", f"period {period_id} is {period['state']}"
-            )
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
+        period = workflow.fetch_in_state(
+            engine, "allocation_period", period_id, "draft", "period_not_draft"
+        )
         if str(period["period_end"]) < str(period["period_start"]):
             raise errors.RefusalError("period_inverted", "period ends before it starts")
         generated = int(period["generated_wh"])
@@ -134,14 +122,10 @@ def allocate_period(
 
 def settle_period(engine: engine.Engine, period_id: str, actor: str) -> store.Row:
     """Settle an allocated period once no member bill is still open."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
-    with engine.store.transaction():
-        period = engine.store.fetch_required("allocation_period", period_id)
-        if period["state"] != "allocated":
-            raise errors.RefusalError(
-                "period_not_allocated", f"period {period_id} is {period['state']}"
-            )
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
+        workflow.fetch_in_state(
+            engine, "allocation_period", period_id, "allocated", "period_not_allocated"
+        )
         open_bills = engine.store.query(
             "SELECT id FROM member_bill WHERE period_id = ? AND state IN ('issued', 'overdue')",
             (period_id,),
@@ -155,10 +139,8 @@ def settle_period(engine: engine.Engine, period_id: str, actor: str) -> store.Ro
 
 def pay_member_bill(engine: engine.Engine, bill_id: str, paid_on: str, actor: str) -> store.Row:
     """Record payment of an issued or overdue member bill on a stated day."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "finance.manage")
     day = validation.parse_date("paid_on", paid_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "finance.manage") as actor:
         bill = engine.store.fetch_required("member_bill", bill_id)
         if bill["state"] not in ("issued", "overdue"):
             raise errors.RefusalError("bill_not_open", f"bill {bill_id} is {bill['state']}")

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from solarline import (
+    cli_services_round7,
     services,
     services_assets,
     services_charging,
@@ -204,6 +205,8 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 }
 
 
+SERVICE_CALLS.update(cli_services_round7.ROUND7_CALLS)
+
 # Fields for service commands dispatched outside SERVICE_CALLS.
 _EXTRA_FIELDS: dict[str, tuple[str, ...]] = {"diagnose": ("as_of",)}
 
@@ -362,6 +365,7 @@ _PARSER_SPECS: dict[
         (),
     ),
 }
+_PARSER_SPECS.update(cli_services_round7.ROUND7_PARSER_SPECS)
 
 
 def add_service_parsers(sub: Any) -> None:

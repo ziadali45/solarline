@@ -9,7 +9,7 @@ committed, with the measured figure recorded either way.
 
 from __future__ import annotations
 
-from solarline import audit, engine, errors, permissions, store, validation
+from solarline import engine, errors, store, validation, workflow
 
 
 def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
@@ -18,9 +18,7 @@ def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
     The plan must carry at least one active priced period; a plan
     with no prices cannot become the customer's live tariff.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         plan = engine.store.fetch_required("tariff_plan", plan_id)
         if plan["state"] != "draft":
             raise errors.RefusalError("plan_not_draft", f"plan {plan_id} is {plan['state']}")
@@ -43,9 +41,7 @@ def activate_plan(engine: engine.Engine, plan_id: str, actor: str) -> store.Row:
 
 def issue_run(engine: engine.Engine, run_id: str, actor: str) -> store.Row:
     """Issue a draft optimisation run that beats its baseline."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "engineering.manage")
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "engineering.manage") as actor:
         run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] != "draft":
             raise errors.RefusalError("run_not_draft", f"run {run_id} is {run['state']}")
@@ -74,12 +70,10 @@ def commit_saving(
     The committed figure may not exceed the run's modelled saving:
     promising more than the model found is refused, not recorded.
     """
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_non_negative("committed_saving_cents", committed_saving_cents)
     validation.require_bp("confidence_bp", confidence_bp)
     day = validation.parse_date("committed_on", committed_on)
-    with engine.store.transaction():
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
         run = engine.store.fetch_required("optimisation_run", run_id)
         if run["state"] not in ("issued", "accepted"):
             raise errors.RefusalError("run_not_issued", f"run {run_id} is {run['state']}")
@@ -112,17 +106,12 @@ def measure_commitment(
     actor: str,
 ) -> store.Row:
     """Record the measured saving and judge the commitment met/missed."""
-    actor = audit.require_actor(actor)
-    permissions.authorize(engine.store, actor, "commercial.manage")
     validation.require_non_negative("measured_saving_cents", measured_saving_cents)
     day = validation.parse_date("measured_on", measured_on)
-    with engine.store.transaction():
-        commitment = engine.store.fetch_required("savings_commitment", commitment_id)
-        if commitment["state"] != "committed":
-            raise errors.RefusalError(
-                "commitment_not_open",
-                f"commitment {commitment_id} is {commitment['state']}",
-            )
+    with workflow.guarded(engine, actor, "commercial.manage") as actor:
+        commitment = workflow.fetch_in_state(
+            engine, "savings_commitment", commitment_id, "committed", "commitment_not_open"
+        )
         engine.update(
             "savings_commitment",
             commitment_id,

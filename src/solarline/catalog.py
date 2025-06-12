@@ -3,37 +3,53 @@
 from __future__ import annotations
 
 from solarline import (
+    catalog_access,
     catalog_asset_registry,
     catalog_assets,
+    catalog_audit,
     catalog_billing,
     catalog_charging,
     catalog_commissioning,
     catalog_community,
     catalog_contracts,
     catalog_crm,
+    catalog_cyber,
     catalog_dataops,
     catalog_dispatch,
+    catalog_drone,
+    catalog_environment,
+    catalog_eol,
     catalog_equipment,
     catalog_fieldops,
+    catalog_flexibility,
+    catalog_insurance,
+    catalog_land,
     catalog_maintenance,
     catalog_metering,
+    catalog_obsolescence,
     catalog_ops,
     catalog_people,
     catalog_permits,
     catalog_portal,
     catalog_procurement,
     catalog_projects,
+    catalog_protection,
+    catalog_quality,
     catalog_quotes,
+    catalog_repowering,
     catalog_returns,
     catalog_safety,
     catalog_stock,
     catalog_survey,
     catalog_tariff,
     catalog_warranty,
+    catalog_water,
+    catalog_workforce,
     engine,
     invariants,
     invariants_round4,
     invariants_round5,
+    invariants_round7,
 )
 
 AREAS = (
@@ -64,6 +80,21 @@ AREAS = (
     catalog_tariff,
     catalog_community,
     catalog_charging,
+    catalog_land,
+    catalog_insurance,
+    catalog_cyber,
+    catalog_workforce,
+    catalog_quality,
+    catalog_environment,
+    catalog_eol,
+    catalog_audit,
+    catalog_drone,
+    catalog_obsolescence,
+    catalog_access,
+    catalog_water,
+    catalog_flexibility,
+    catalog_repowering,
+    catalog_protection,
 )
 
 
@@ -76,4 +107,5 @@ def build_catalog() -> engine.Catalog:
     invariants.register(catalog)
     invariants_round4.register(catalog)
     invariants_round5.register(catalog)
+    invariants_round7.register(catalog)
     return catalog
