@@ -520,6 +520,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "lightning_protection": ("site1", "II", "24", "2027-06-01", "2028-06-01"),
     "earthing_test": ("site1", "2027-06-10", "820", "1000", "pass"),
     "surge_device": ("site1", "Inverter station 1", "type1", "25", "2027-06-01", "2032-06-01"),
+    "frequency_response_test": ("site1", "2027-05-10", "180", "250", "420", "400"),
+    "voltage_dip_test": ("site1", "2027-05-11", "1500", "140", "150", "stayed_connected"),
+    "power_quality_measurement": ("site1", "2027-05-12", "320", "72", "140", "pass"),
+    "harmonic_assessment": ("site1", "2027-05-13", "310", "500", "5", "passive filter"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -679,6 +683,10 @@ _SEED_IDS = {
     "earthing_test": "earth1",
     "surge_device": "spd1",
     "arc_flash_study": "arc1",
+    "frequency_response_test": "r8gridcode1",
+    "voltage_dip_test": "r8gridcode2",
+    "power_quality_measurement": "r8gridcode3",
+    "harmonic_assessment": "r8gridcode4",
 }
 
 
