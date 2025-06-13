@@ -22,6 +22,7 @@ from solarline import (
     catalog_equipment,
     catalog_fieldops,
     catalog_flexibility,
+    catalog_gridcode,
     catalog_insurance,
     catalog_land,
     catalog_maintenance,
@@ -50,6 +51,7 @@ from solarline import (
     invariants_round4,
     invariants_round5,
     invariants_round7,
+    invariants_round8,
 )
 
 AREAS = (
@@ -95,6 +97,7 @@ AREAS = (
     catalog_flexibility,
     catalog_repowering,
     catalog_protection,
+    catalog_gridcode,
 )
 
 
@@ -108,4 +111,5 @@ def build_catalog() -> engine.Catalog:
     invariants_round4.register(catalog)
     invariants_round5.register(catalog)
     invariants_round7.register(catalog)
+    invariants_round8.register(catalog)
     return catalog
