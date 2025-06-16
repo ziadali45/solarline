@@ -521,7 +521,7 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "earthing_test": ("site1", "2027-06-10", "820", "1000", "pass"),
     "surge_device": ("site1", "Inverter station 1", "type1", "25", "2027-06-01", "2032-06-01"),
     "frequency_response_test": ("site1", "2027-05-10", "180", "250", "420", "400"),
-    "voltage_dip_test": ("site1", "2027-05-11", "1500", "140", "150", "stayed_connected"),
+    "voltage_dip_test": ("site1", "2027-05-11", "1500", "160", "150", "stayed_connected"),
     "power_quality_measurement": ("site1", "2027-05-12", "320", "72", "140", "pass"),
     "harmonic_assessment": ("site1", "2027-05-13", "310", "500", "5", "passive filter"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
