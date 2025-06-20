@@ -738,3 +738,22 @@ solarline --db $DB --actor boss report protection --as-of 2028-07-01
 
 Earthing verdicts follow measured resistance against its limit,
 and arc-flash PPE category follows incident-energy bands.
+
+## 50. Grid code compliance
+
+```bash
+solarline --db $DB --actor boss frequency_response_test create r8gridcode1 --site-id site1 --tested-on 2027-05-10 --response-ms 180 --limit-ms 250 --delivered-kw 420 --contracted-kw 400
+solarline --db $DB --actor boss frequency_response_test transition r8gridcode1 --to performed
+solarline --db $DB --actor boss accept-frequency-response r8gridcode1
+solarline --db $DB --actor boss voltage_dip_test create r8gridcode2 --site-id site1 --tested-on 2027-05-11 --retained-voltage-bp 1500 --dip-duration-ms 160 --required-duration-ms 150 --outcome stayed_connected
+solarline --db $DB --actor boss voltage_dip_test transition r8gridcode2 --to performed
+solarline --db $DB --actor boss accept-voltage-dip r8gridcode2
+solarline --db $DB --actor boss power_quality_measurement create r8gridcode3 --site-id site1 --measured-on 2027-05-12 --voltage-deviation-bp 320 --flicker-x100 72 --unbalance-bp 140 --verdict pass
+solarline --db $DB --actor boss power_quality_measurement transition r8gridcode3 --to analysed
+solarline --db $DB --actor boss report-power-quality r8gridcode3
+solarline --db $DB --actor boss harmonic_assessment create r8gridcode4 --site-id site1 --assessed-on 2027-05-13 --thd-bp 310 --limit-bp 500 --dominant-order 5 --mitigation "passive filter"
+solarline --db $DB --actor boss issue-harmonic-assessment r8gridcode4
+solarline --db $DB --actor boss report gridcode --as-of 2027-12-31
+```
+
+Frequency response, voltage dips, power quality and harmonics proven against the connection agreement, not asserted.
