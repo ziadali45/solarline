@@ -8,14 +8,16 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode.
 
 ## Service commands
 
 Workflow commands beyond entity actions:
 
+- `accept-frequency-response`
 - `accept-quote`
 - `accept-renewal`
+- `accept-voltage-dip`
 - `acknowledge-claim`
 - `action-obsolescence-notice`
 - `activate-ancillary-contract`
@@ -86,6 +88,7 @@ Workflow commands beyond entity actions:
 - `issue-arc-flash-study`
 - `issue-flood-assessment`
 - `issue-habitat-survey`
+- `issue-harmonic-assessment`
 - `issue-repowering-assessment`
 - `issue-run`
 - `issue-spare-forecast`
@@ -121,6 +124,7 @@ Workflow commands beyond entity actions:
 - `report-glare`
 - `report-lab-test`
 - `report-noise`
+- `report-power-quality`
 - `report-water-quality`
 - `resolve-defect`
 - `restore-charge-point`
@@ -889,6 +893,21 @@ States: commissioned, in_progress, issued.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## frequency_response_test
+
+States: planned, performed, accepted, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| tested_on | date | yes |
+| response_ms | int | yes |
+| limit_ms | int | yes |
+| delivered_kw | int | yes |
+| contracted_kw | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## glare_assessment
 
 States: commissioned, reported.
@@ -945,6 +964,21 @@ States: commissioned, in_progress, issued.
 | habitat_kind | enum:grassland/woodland/wetland/hedgerow | yes |
 | condition_bp | bp | yes |
 | species_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## harmonic_assessment
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| assessed_on | date | yes |
+| thd_bp | bp | yes |
+| limit_bp | bp | yes |
+| dominant_order | int | yes |
+| mitigation | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -1488,6 +1522,21 @@ States: queued, generated, downloaded, expired, failed.
 | generated_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## power_quality_measurement
+
+States: taken, analysed, reported.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| measured_on | date | yes |
+| voltage_deviation_bp | bp | yes |
+| flicker_x100 | int | yes |
+| unbalance_bp | int | yes |
+| verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## ppe_item
 
@@ -2167,6 +2216,21 @@ States: draft, approved, expired.
 | next_due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## voltage_dip_test
+
+States: planned, performed, accepted, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| tested_on | date | yes |
+| retained_voltage_bp | bp | yes |
+| dip_duration_ms | int | yes |
+| required_duration_ms | int | yes |
+| outcome | enum:stayed_connected/tripped | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## warranty
 
