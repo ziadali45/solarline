@@ -524,6 +524,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "voltage_dip_test": ("site1", "2027-05-11", "1500", "160", "150", "stayed_connected"),
     "power_quality_measurement": ("site1", "2027-05-12", "320", "72", "140", "pass"),
     "harmonic_assessment": ("site1", "2027-05-13", "310", "500", "5", "passive filter"),
+    "roof_condition_survey": ("site1", "2027-05-10", "membrane", "22", "2", "sound"),
+    "roof_load_assessment": ("site1", "14", "45", "90", "R. Iqbal"),
+    "penetration_detail": ("site1", "PD-01", "48", "48", "flashing"),
+    "membrane_inspection": ("site1", "2027-05-14", "3", "0", "2028-05-14"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -687,6 +691,10 @@ _SEED_IDS = {
     "voltage_dip_test": "r8gridcode2",
     "power_quality_measurement": "r8gridcode3",
     "harmonic_assessment": "r8gridcode4",
+    "roof_condition_survey": "r8roofing1",
+    "roof_load_assessment": "r8roofing2",
+    "penetration_detail": "r8roofing3",
+    "membrane_inspection": "r8roofing4",
 }
 
 

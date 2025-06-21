@@ -33,6 +33,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_harmonic_assessment",
         "harmonic assessment already recorded as {id}",
     ),
+    (
+        "roof_condition_survey",
+        ("site_id", "surveyed_on"),
+        ("commissioned", "surveyed"),
+        "duplicate_roof_condition_survey",
+        "roof condition survey already recorded as {id}",
+    ),
+    (
+        "roof_load_assessment",
+        ("site_id", "engineer"),
+        ("draft", "checked", "approved"),
+        "duplicate_roof_load_assessment",
+        "roof load assessment already recorded as {id}",
+    ),
+    (
+        "penetration_detail",
+        ("site_id", "detail_ref"),
+        ("designed", "installed", "sealed"),
+        "duplicate_penetration_detail",
+        "penetration detail already recorded as {id}",
+    ),
+    (
+        "membrane_inspection",
+        ("site_id", "inspected_on"),
+        ("scheduled", "inspected"),
+        "duplicate_membrane_inspection",
+        "membrane inspection already recorded as {id}",
+    ),
 )
 
 
