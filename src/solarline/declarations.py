@@ -232,3 +232,29 @@ def seated_linear(
         readonly_fields=readonly_fields,
         summary_fields=summary_fields,
     )
+
+
+def chain(
+    seat: str,
+    name: str,
+    fields: tuple[Field, ...],
+    states: tuple[str, ...],
+    readonly_fields: tuple[str, ...] = (),
+    summary_fields: tuple[str, ...] = (),
+) -> Entity:
+    """Seated entity whose lifecycle walks ``states`` in order.
+
+    Unlike ``linear`` no cancelled state is added: the declared
+    states are the whole lifecycle, each moving only to the next.
+    """
+    transitions = {current: (following,) for current, following in pairwise(states)}
+    transitions[states[-1]] = ()
+    return seated(
+        seat,
+        name=name,
+        fields=fields,
+        states=states,
+        transitions=transitions,
+        readonly_fields=readonly_fields,
+        summary_fields=summary_fields,
+    )
