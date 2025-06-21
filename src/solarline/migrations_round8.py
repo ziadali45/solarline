@@ -50,4 +50,42 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        46,
+        (
+            entity_table(
+                "roof_condition_survey",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "surveyed_on TEXT NOT NULL,\n        "
+                "covering TEXT NOT NULL,\n        "
+                "remaining_life_years INTEGER NOT NULL,\n        "
+                "defect_count INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "roof_load_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "dead_load_kg_m2 INTEGER NOT NULL,\n        "
+                "snow_load_kg_m2 INTEGER NOT NULL,\n        "
+                "capacity_kg_m2 INTEGER NOT NULL,\n        "
+                "engineer TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "penetration_detail",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "detail_ref TEXT NOT NULL,\n        "
+                "penetration_count INTEGER NOT NULL,\n        "
+                "sealed_count INTEGER NOT NULL,\n        "
+                "seal_kind TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "membrane_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "blister_count INTEGER NOT NULL,\n        "
+                "seam_failures INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
