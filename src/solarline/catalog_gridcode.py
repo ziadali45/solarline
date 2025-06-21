@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-FREQUENCY_RESPONSE_TEST = declarations.seated(
+FREQUENCY_RESPONSE_TEST = declarations.chain(
     "engineering",
     name="frequency_response_test",
     fields=(
@@ -19,17 +19,11 @@ FREQUENCY_RESPONSE_TEST = declarations.seated(
         declarations.integer("contracted_kw", minimum=0),
     ),
     states=("planned", "performed", "accepted", "rejected"),
-    transitions={
-        "planned": ("performed",),
-        "performed": ("accepted",),
-        "accepted": ("rejected",),
-        "rejected": (),
-    },
     readonly_fields=("site_id", "tested_on"),
     summary_fields=("site_id", "tested_on", "response_ms", "limit_ms"),
 )
 
-VOLTAGE_DIP_TEST = declarations.seated(
+VOLTAGE_DIP_TEST = declarations.chain(
     "engineering",
     name="voltage_dip_test",
     fields=(
@@ -41,17 +35,11 @@ VOLTAGE_DIP_TEST = declarations.seated(
         declarations.enum("outcome", ("stayed_connected", "tripped")),
     ),
     states=("planned", "performed", "accepted", "rejected"),
-    transitions={
-        "planned": ("performed",),
-        "performed": ("accepted",),
-        "accepted": ("rejected",),
-        "rejected": (),
-    },
     readonly_fields=("site_id", "tested_on"),
     summary_fields=("site_id", "tested_on", "retained_voltage_bp", "dip_duration_ms"),
 )
 
-POWER_QUALITY_MEASUREMENT = declarations.seated(
+POWER_QUALITY_MEASUREMENT = declarations.chain(
     "engineering",
     name="power_quality_measurement",
     fields=(
@@ -63,16 +51,11 @@ POWER_QUALITY_MEASUREMENT = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("taken", "analysed", "reported"),
-    transitions={
-        "taken": ("analysed",),
-        "analysed": ("reported",),
-        "reported": (),
-    },
     readonly_fields=("site_id", "measured_on"),
     summary_fields=("site_id", "measured_on", "voltage_deviation_bp", "flicker_x100"),
 )
 
-HARMONIC_ASSESSMENT = declarations.seated(
+HARMONIC_ASSESSMENT = declarations.chain(
     "engineering",
     name="harmonic_assessment",
     fields=(
@@ -84,11 +67,6 @@ HARMONIC_ASSESSMENT = declarations.seated(
         declarations.text("mitigation"),
     ),
     states=("draft", "issued", "superseded"),
-    transitions={
-        "draft": ("issued",),
-        "issued": ("superseded",),
-        "superseded": (),
-    },
     readonly_fields=("site_id", "assessed_on"),
     summary_fields=("site_id", "assessed_on", "thd_bp", "limit_bp"),
 )
