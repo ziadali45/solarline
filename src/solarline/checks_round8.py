@@ -34,4 +34,31 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "harmonic_assessment WHERE state = 'issued' AND thd_bp > limit_bp AND "
         "mitigation = 'none'",
     ),
+    (
+        "issued_roof_sound_short_life",
+        "Issued sound roofs state fifteen years of life",
+        "SELECT id AS record_id, 15 AS expected, remaining_life_years AS "
+        "actual FROM roof_condition_survey WHERE state = 'issued' AND verdict "
+        "= 'sound' AND remaining_life_years < 15",
+    ),
+    (
+        "approved_roof_over_capacity",
+        "Approved roof loads stay inside capacity",
+        "SELECT id AS record_id, capacity_kg_m2 AS expected, dead_load_kg_m2 "
+        "+ snow_load_kg_m2 AS actual FROM roof_load_assessment WHERE state = "
+        "'approved' AND dead_load_kg_m2 + snow_load_kg_m2 > capacity_kg_m2",
+    ),
+    (
+        "sealed_penetrations_incomplete",
+        "Sealed penetration details seal every hole",
+        "SELECT id AS record_id, penetration_count AS expected, sealed_count "
+        "AS actual FROM penetration_detail WHERE state IN "
+        "('sealed','inspected') AND sealed_count < penetration_count",
+    ),
+    (
+        "closed_membrane_seam_failures",
+        "Closed membrane inspections hold no seam failures",
+        "SELECT id AS record_id, 0 AS expected, seam_failures AS actual FROM "
+        "membrane_inspection WHERE state = 'closed' AND seam_failures > 0",
+    ),
 )
