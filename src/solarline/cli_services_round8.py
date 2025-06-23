@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import services_gridcode
+from solarline import services_gridcode, services_roofing
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "issue-roof-survey": (services_roofing.issue_roof_survey, ("record_id",)),
+    "approve-roof-load": (services_roofing.approve_roof_load, ("record_id",)),
+    "seal-penetrations": (services_roofing.seal_penetrations, ("record_id",)),
+    "close-membrane-inspection": (services_roofing.close_membrane_inspection, ("record_id",)),
     "accept-frequency-response": (services_gridcode.accept_frequency_response, ("record_id",)),
     "accept-voltage-dip": (services_gridcode.accept_voltage_dip, ("record_id",)),
     "report-power-quality": (services_gridcode.report_power_quality, ("record_id",)),
@@ -16,6 +20,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "issue-roof-survey": ("issue roof survey", ("record_id",), (), {}, ()),
+    "approve-roof-load": ("approve roof load", ("record_id",), (), {}, ()),
+    "seal-penetrations": ("seal penetrations", ("record_id",), (), {}, ()),
+    "close-membrane-inspection": ("close membrane inspection", ("record_id",), (), {}, ()),
     "accept-frequency-response": ("accept frequency response", ("record_id",), (), {}, ()),
     "accept-voltage-dip": ("accept voltage dip", ("record_id",), (), {}, ()),
     "report-power-quality": ("report power quality", ("record_id",), (), {}, ()),
