@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing.
 
 ## Service commands
 
@@ -41,6 +41,7 @@ Workflow commands beyond entity actions:
 - `approve-last-time-buy`
 - `approve-release`
 - `approve-rma`
+- `approve-roof-load`
 - `approve-subcontractor`
 - `approve-timesheet`
 - `approve-vendor-risk`
@@ -52,6 +53,7 @@ Workflow commands beyond entity actions:
 - `checkout-tool`
 - `close-audit-finding`
 - `close-incident`
+- `close-membrane-inspection`
 - `commission-inverter-upgrade`
 - `commit-saving`
 - `complete-access-review`
@@ -90,6 +92,7 @@ Workflow commands beyond entity actions:
 - `issue-habitat-survey`
 - `issue-harmonic-assessment`
 - `issue-repowering-assessment`
+- `issue-roof-survey`
 - `issue-run`
 - `issue-spare-forecast`
 - `issue-structural`
@@ -133,6 +136,7 @@ Workflow commands beyond entity actions:
 - `reverse-payment`
 - `review-obligation`
 - `schedule-visits`
+- `seal-penetrations`
 - `send-imagery`
 - `serve-break`
 - `settle-assessment`
@@ -1278,6 +1282,20 @@ States: issued, paid, overdue, written_off.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## membrane_inspection
+
+States: scheduled, inspected, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| inspected_on | date | yes |
+| blister_count | int | yes |
+| seam_failures | int | yes |
+| next_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## meter_reading
 
 States: recorded, verified, disputed, superseded.
@@ -1444,6 +1462,20 @@ States: recorded, cleared, bounced, refunded.
 | reference | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## penetration_detail
+
+States: designed, installed, sealed, inspected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| detail_ref | text | yes |
+| penetration_count | int | yes |
+| sealed_count | int | yes |
+| seal_kind | enum:flashing/boot/clamp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## performance_guarantee
 
@@ -1752,6 +1784,35 @@ States: prospect, active, suspended, ended.
 | ended_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## roof_condition_survey
+
+States: commissioned, surveyed, issued.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| surveyed_on | date | yes |
+| covering | enum:membrane/metal/tile/slate | yes |
+| remaining_life_years | int | yes |
+| defect_count | int | yes |
+| verdict | enum:sound/repairable/unsound | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## roof_load_assessment
+
+States: draft, checked, approved, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| dead_load_kg_m2 | int | yes |
+| snow_load_kg_m2 | int | yes |
+| capacity_kg_m2 | int | yes |
+| engineer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## safety_permit
 
