@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Roofing and mounting substrate (roof condition survey, roof load assessment, penetration detail, membrane inspection) with gated workflows, roofing book and checks.
+
 - Grid code compliance (frequency response test, voltage dip test, power quality measurement, harmonic assessment) with gated workflows, gridcode book and checks.
 
 ## 0.7.0 - 2026-12-26

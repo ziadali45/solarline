@@ -757,3 +757,23 @@ solarline --db $DB --actor boss report gridcode --as-of 2027-12-31
 ```
 
 Frequency response, voltage dips, power quality and harmonics proven against the connection agreement, not asserted.
+
+## 51. Roofing and mounting substrate
+
+```bash
+solarline --db $DB --actor boss roof_condition_survey create r8roofing1 --site-id site1 --surveyed-on 2027-05-10 --covering membrane --remaining-life-years 22 --defect-count 2 --verdict sound
+solarline --db $DB --actor boss roof_condition_survey transition r8roofing1 --to surveyed
+solarline --db $DB --actor boss issue-roof-survey r8roofing1
+solarline --db $DB --actor boss roof_load_assessment create r8roofing2 --site-id site1 --dead-load-kg-m2 14 --snow-load-kg-m2 45 --capacity-kg-m2 90 --engineer "R. Iqbal"
+solarline --db $DB --actor boss roof_load_assessment transition r8roofing2 --to checked
+solarline --db $DB --actor boss approve-roof-load r8roofing2
+solarline --db $DB --actor boss penetration_detail create r8roofing3 --site-id site1 --detail-ref PD-01 --penetration-count 48 --sealed-count 48 --seal-kind flashing
+solarline --db $DB --actor boss penetration_detail transition r8roofing3 --to installed
+solarline --db $DB --actor boss seal-penetrations r8roofing3
+solarline --db $DB --actor boss membrane_inspection create r8roofing4 --site-id site1 --inspected-on 2027-05-14 --blister-count 3 --seam-failures 0 --next-due-on 2028-05-14
+solarline --db $DB --actor boss membrane_inspection transition r8roofing4 --to inspected
+solarline --db $DB --actor boss close-membrane-inspection r8roofing4
+solarline --db $DB --actor boss report roofing --as-of 2027-12-31
+```
+
+The roof carries the array for decades: condition, load, penetrations and membrane are surveyed before rails land.
