@@ -88,4 +88,43 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        47,
+        (
+            entity_table(
+                "fire_risk_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "risk TEXT NOT NULL,\n        "
+                "open_actions INTEGER NOT NULL,\n        "
+                "review_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "dc_isolator_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "isolator_ref TEXT NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "contact_resistance_milliohm INTEGER NOT NULL,\n        "
+                "limit_milliohm INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "thermal_runaway_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "battery_kwh INTEGER NOT NULL,\n        "
+                "separation_m INTEGER NOT NULL,\n        "
+                "required_separation_m INTEGER NOT NULL,\n        "
+                "suppression TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fire_break_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "width_m INTEGER NOT NULL,\n        "
+                "required_width_m INTEGER NOT NULL,\n        "
+                "obstruction_count INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

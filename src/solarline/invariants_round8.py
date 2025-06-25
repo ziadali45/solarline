@@ -61,6 +61,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_membrane_inspection",
         "membrane inspection already recorded as {id}",
     ),
+    (
+        "fire_risk_assessment",
+        ("site_id", "assessed_on"),
+        ("draft", "issued"),
+        "duplicate_fire_risk_assessment",
+        "fire risk assessment already recorded as {id}",
+    ),
+    (
+        "dc_isolator_inspection",
+        ("site_id", "isolator_ref"),
+        ("scheduled", "inspected", "failed"),
+        "duplicate_dc_isolator_inspection",
+        "dc isolator inspection already recorded as {id}",
+    ),
+    (
+        "thermal_runaway_plan",
+        ("site_id", "battery_kwh"),
+        ("draft", "approved"),
+        "duplicate_thermal_runaway_plan",
+        "thermal runaway plan already recorded as {id}",
+    ),
+    (
+        "fire_break_inspection",
+        ("site_id", "inspected_on"),
+        ("scheduled", "inspected"),
+        "duplicate_fire_break_inspection",
+        "fire break inspection already recorded as {id}",
+    ),
 )
 
 
