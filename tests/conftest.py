@@ -528,6 +528,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "roof_load_assessment": ("site1", "14", "45", "90", "R. Iqbal"),
     "penetration_detail": ("site1", "PD-01", "48", "48", "flashing"),
     "membrane_inspection": ("site1", "2027-05-14", "3", "0", "2028-05-14"),
+    "fire_risk_assessment": ("site1", "2027-05-10", "medium", "0", "2028-05-10"),
+    "dc_isolator_inspection": ("site1", "ISO-1", "2027-05-15", "12", "50", "2028-05-15"),
+    "thermal_runaway_plan": ("site1", "215", "6", "5", "aerosol"),
+    "fire_break_inspection": ("site1", "2027-05-16", "4", "3", "0", "2027-11-16"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -695,6 +699,10 @@ _SEED_IDS = {
     "roof_load_assessment": "r8roofing2",
     "penetration_detail": "r8roofing3",
     "membrane_inspection": "r8roofing4",
+    "fire_risk_assessment": "r8fire1",
+    "dc_isolator_inspection": "r8fire2",
+    "thermal_runaway_plan": "r8fire3",
+    "fire_break_inspection": "r8fire4",
 }
 
 
