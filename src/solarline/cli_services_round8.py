@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import services_gridcode, services_roofing
+from solarline import services_fire, services_gridcode, services_roofing
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "issue-fire-assessment": (services_fire.issue_fire_assessment, ("record_id",)),
+    "pass-dc-isolator": (services_fire.pass_dc_isolator, ("record_id",)),
+    "approve-runaway-plan": (services_fire.approve_runaway_plan, ("record_id",)),
+    "close-fire-break": (services_fire.close_fire_break, ("record_id",)),
     "issue-roof-survey": (services_roofing.issue_roof_survey, ("record_id",)),
     "approve-roof-load": (services_roofing.approve_roof_load, ("record_id",)),
     "seal-penetrations": (services_roofing.seal_penetrations, ("record_id",)),
@@ -20,6 +24,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "issue-fire-assessment": ("issue fire assessment", ("record_id",), (), {}, ()),
+    "pass-dc-isolator": ("pass dc isolator", ("record_id",), (), {}, ()),
+    "approve-runaway-plan": ("approve runaway plan", ("record_id",), (), {}, ()),
+    "close-fire-break": ("close fire break", ("record_id",), (), {}, ()),
     "issue-roof-survey": ("issue roof survey", ("record_id",), (), {}, ()),
     "approve-roof-load": ("approve roof load", ("record_id",), (), {}, ()),
     "seal-penetrations": ("seal penetrations", ("record_id",), (), {}, ()),
