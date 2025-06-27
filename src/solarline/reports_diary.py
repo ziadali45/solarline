@@ -274,4 +274,9 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "SELECT id, site_id AS label, next_due_on AS due_on "
         "FROM membrane_inspection WHERE state IN ('scheduled', 'inspected') AND next_due_on <= ?",
     ),
+    (
+        "fire_risk_assessment",
+        "SELECT id, site_id AS label, review_due_on AS due_on "
+        "FROM fire_risk_assessment WHERE state IN ('draft', 'issued') AND review_due_on <= ?",
+    ),
 ]
