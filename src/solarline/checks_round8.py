@@ -61,4 +61,33 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "SELECT id AS record_id, 0 AS expected, seam_failures AS actual FROM "
         "membrane_inspection WHERE state = 'closed' AND seam_failures > 0",
     ),
+    (
+        "issued_fire_high_open_actions",
+        "Issued high fire risks hold no open actions",
+        "SELECT id AS record_id, 0 AS expected, open_actions AS actual FROM "
+        "fire_risk_assessment WHERE state = 'issued' AND risk = 'high' AND "
+        "open_actions > 0",
+    ),
+    (
+        "replaced_isolator_over_limit",
+        "Replaced isolators were inside resistance limit",
+        "SELECT id AS record_id, limit_milliohm AS expected, "
+        "contact_resistance_milliohm AS actual FROM dc_isolator_inspection "
+        "WHERE state = 'replaced' AND contact_resistance_milliohm > "
+        "limit_milliohm",
+    ),
+    (
+        "approved_runaway_separation_short",
+        "Approved runaway plans meet separation",
+        "SELECT id AS record_id, required_separation_m AS expected, "
+        "separation_m AS actual FROM thermal_runaway_plan WHERE state = "
+        "'approved' AND separation_m < required_separation_m",
+    ),
+    (
+        "closed_fire_break_blocked",
+        "Closed fire breaks are wide and clear",
+        "SELECT id AS record_id, required_width_m AS expected, width_m AS "
+        "actual FROM fire_break_inspection WHERE state = 'closed' AND "
+        "(width_m < required_width_m OR obstruction_count > 0)",
+    ),
 )
