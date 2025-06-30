@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fire safety (fire risk assessment, dc isolator inspection, thermal runaway plan, fire break inspection) with gated workflows, fire book and checks.
+
 - Roofing and mounting substrate (roof condition survey, roof load assessment, penetration detail, membrane inspection) with gated workflows, roofing book and checks.
 
 - Grid code compliance (frequency response test, voltage dip test, power quality measurement, harmonic assessment) with gated workflows, gridcode book and checks.
