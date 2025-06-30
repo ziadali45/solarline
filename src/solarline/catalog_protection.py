@@ -31,7 +31,7 @@ LIGHTNING_PROTECTION = declarations.seated(
     summary_fields=("site_id", "protection_class", "inspection_due_on"),
 )
 
-EARTHING_TEST = declarations.seated(
+EARTHING_TEST = declarations.chain(
     "engineering",
     name="earthing_test",
     fields=(
@@ -42,11 +42,6 @@ EARTHING_TEST = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("scheduled", "recorded", "verified"),
-    transitions={
-        "scheduled": ("recorded",),
-        "recorded": ("verified",),
-        "verified": (),
-    },
     readonly_fields=("site_id", "tested_on"),
     summary_fields=("site_id", "tested_on", "resistance_milliohm", "verdict"),
 )
@@ -73,7 +68,7 @@ SURGE_DEVICE = declarations.seated(
     summary_fields=("site_id", "location_ref", "device_type", "replacement_due_on"),
 )
 
-ARC_FLASH_STUDY = declarations.seated(
+ARC_FLASH_STUDY = declarations.chain(
     "engineering",
     name="arc_flash_study",
     fields=(
@@ -84,11 +79,6 @@ ARC_FLASH_STUDY = declarations.seated(
         declarations.enum("ppe_category", ("cat1", "cat2", "cat3", "cat4")),
     ),
     states=("commissioned", "in_progress", "issued"),
-    transitions={
-        "commissioned": ("in_progress",),
-        "in_progress": ("issued",),
-        "issued": (),
-    },
     readonly_fields=("site_id", "studied_on"),
     summary_fields=("site_id", "studied_on", "incident_energy_cal_x100", "ppe_category"),
 )
