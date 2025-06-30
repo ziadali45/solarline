@@ -33,7 +33,7 @@ DC_ISOLATOR_INSPECTION = declarations.chain(
         declarations.integer("limit_milliohm", minimum=0),
         declarations.day("next_due_on"),
     ),
-    states=("scheduled", "inspected", "failed", "replaced"),
+    states=("scheduled", "inspected", "passed", "failed"),
     readonly_fields=("site_id", "isolator_ref"),
     summary_fields=("site_id", "isolator_ref", "inspected_on", "contact_resistance_milliohm"),
 )

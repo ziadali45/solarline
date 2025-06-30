@@ -20,7 +20,7 @@ def issue_fire_assessment(engine: engine.Engine, record_id: str, actor: str) -> 
 
 
 def pass_dc_isolator(engine: engine.Engine, record_id: str, actor: str) -> store.Row:
-    """Move a dc isolator inspection to replaced when its stated terms hold."""
+    """Move a dc isolator inspection to passed when its stated terms hold."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
         row = workflow.fetch_in_state(
             engine,
@@ -33,7 +33,7 @@ def pass_dc_isolator(engine: engine.Engine, record_id: str, actor: str) -> store
             raise errors.RefusalError(
                 "isolator_resistance_high", "contact resistance over stated limit"
             )
-        return engine.transition("dc_isolator_inspection", record_id, "replaced", actor)
+        return engine.transition("dc_isolator_inspection", record_id, "passed", actor)
 
 
 def approve_runaway_plan(engine: engine.Engine, record_id: str, actor: str) -> store.Row:

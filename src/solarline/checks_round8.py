@@ -69,11 +69,11 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "open_actions > 0",
     ),
     (
-        "replaced_isolator_over_limit",
-        "Replaced isolators were inside resistance limit",
+        "passed_isolator_over_limit",
+        "Passed isolators were inside resistance limit",
         "SELECT id AS record_id, limit_milliohm AS expected, "
         "contact_resistance_milliohm AS actual FROM dc_isolator_inspection "
-        "WHERE state = 'replaced' AND contact_resistance_milliohm > "
+        "WHERE state = 'passed' AND contact_resistance_milliohm > "
         "limit_milliohm",
     ),
     (
