@@ -32,7 +32,7 @@ CALIBRATION_CERTIFICATE = declarations.seated(
     summary_fields=("instrument", "serial", "due_on", "result"),
 )
 
-LAB_TEST = declarations.seated(
+LAB_TEST = declarations.chain(
     "engineering",
     name="lab_test",
     fields=(
@@ -48,16 +48,11 @@ LAB_TEST = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("requested", "received", "reported"),
-    transitions={
-        "requested": ("received",),
-        "received": ("reported",),
-        "reported": (),
-    },
     readonly_fields=("site_id", "sample_ref", "test_kind"),
     summary_fields=("site_id", "sample_ref", "test_kind", "verdict"),
 )
 
-STRUCTURAL_ASSESSMENT = declarations.seated(
+STRUCTURAL_ASSESSMENT = declarations.chain(
     "engineering",
     name="structural_assessment",
     fields=(
@@ -69,11 +64,6 @@ STRUCTURAL_ASSESSMENT = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("commissioned", "in_progress", "issued"),
-    transitions={
-        "commissioned": ("in_progress",),
-        "in_progress": ("issued",),
-        "issued": (),
-    },
     readonly_fields=("site_id", "structure_kind", "assessed_on"),
     summary_fields=("site_id", "structure_kind", "verdict", "reserve_bp"),
 )

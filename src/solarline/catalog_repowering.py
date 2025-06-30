@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-REPOWERING_ASSESSMENT = declarations.seated(
+REPOWERING_ASSESSMENT = declarations.chain(
     "engineering",
     name="repowering_assessment",
     fields=(
@@ -22,11 +22,6 @@ REPOWERING_ASSESSMENT = declarations.seated(
         declarations.integer("projected_yield_kwh", minimum=0),
     ),
     states=("commissioned", "in_progress", "issued"),
-    transitions={
-        "commissioned": ("in_progress",),
-        "in_progress": ("issued",),
-        "issued": (),
-    },
     readonly_fields=("site_id", "assessed_on"),
     summary_fields=("site_id", "current_capacity_w", "proposed_capacity_w"),
 )
@@ -53,7 +48,7 @@ MODULE_REPLACEMENT_PROGRAMME = declarations.seated(
     summary_fields=("site_id", "modules_planned", "modules_replaced", "finishes_on"),
 )
 
-INVERTER_UPGRADE = declarations.seated(
+INVERTER_UPGRADE = declarations.chain(
     "engineering",
     name="inverter_upgrade",
     fields=(
@@ -65,16 +60,11 @@ INVERTER_UPGRADE = declarations.seated(
         declarations.day("upgraded_on"),
     ),
     states=("planned", "installed", "commissioned"),
-    transitions={
-        "planned": ("installed",),
-        "installed": ("commissioned",),
-        "commissioned": (),
-    },
     readonly_fields=("site_id", "old_model", "new_model"),
     summary_fields=("site_id", "old_model", "new_model", "new_capacity_w"),
 )
 
-YIELD_UPLIFT_RECORD = declarations.seated(
+YIELD_UPLIFT_RECORD = declarations.chain(
     "engineering",
     name="yield_uplift_record",
     fields=(
@@ -85,11 +75,6 @@ YIELD_UPLIFT_RECORD = declarations.seated(
         declarations.integer("actual_kwh", minimum=0),
     ),
     states=("measuring", "reported", "verified"),
-    transitions={
-        "measuring": ("reported",),
-        "reported": ("verified",),
-        "verified": (),
-    },
     readonly_fields=("site_id", "measured_from"),
     summary_fields=("site_id", "measured_from", "baseline_kwh", "actual_kwh"),
 )
