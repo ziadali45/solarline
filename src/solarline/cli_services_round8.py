@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import services_fire, services_gridcode, services_roofing
+from solarline import services_fire, services_gridcode, services_roofing, services_trading
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "activate-ppa": (services_trading.activate_ppa, ("record_id",)),
+    "settle-imbalance": (services_trading.settle_imbalance, ("record_id",)),
+    "issue-guarantee-of-origin": (services_trading.issue_guarantee_of_origin, ("record_id",)),
+    "submit-capacity-bid": (services_trading.submit_capacity_bid, ("record_id",)),
     "issue-fire-assessment": (services_fire.issue_fire_assessment, ("record_id",)),
     "pass-dc-isolator": (services_fire.pass_dc_isolator, ("record_id",)),
     "approve-runaway-plan": (services_fire.approve_runaway_plan, ("record_id",)),
@@ -24,6 +28,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "activate-ppa": ("activate ppa", ("record_id",), (), {}, ()),
+    "settle-imbalance": ("settle imbalance", ("record_id",), (), {}, ()),
+    "issue-guarantee-of-origin": ("issue guarantee of origin", ("record_id",), (), {}, ()),
+    "submit-capacity-bid": ("submit capacity bid", ("record_id",), (), {}, ()),
     "issue-fire-assessment": ("issue fire assessment", ("record_id",), (), {}, ()),
     "pass-dc-isolator": ("pass dc isolator", ("record_id",), (), {}, ()),
     "approve-runaway-plan": ("approve runaway plan", ("record_id",), (), {}, ()),
