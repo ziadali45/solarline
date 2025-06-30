@@ -777,3 +777,21 @@ solarline --db $DB --actor boss report roofing --as-of 2027-12-31
 ```
 
 The roof carries the array for decades: condition, load, penetrations and membrane are surveyed before rails land.
+
+## 52. Fire safety
+
+```bash
+solarline --db $DB --actor boss fire_risk_assessment create r8fire1 --site-id site1 --assessed-on 2027-05-10 --risk medium --open-actions 0 --review-due-on 2028-05-10
+solarline --db $DB --actor boss issue-fire-assessment r8fire1
+solarline --db $DB --actor boss dc_isolator_inspection create r8fire2 --site-id site1 --isolator-ref ISO-1 --inspected-on 2027-05-15 --contact-resistance-milliohm 12 --limit-milliohm 50 --next-due-on 2028-05-15
+solarline --db $DB --actor boss dc_isolator_inspection transition r8fire2 --to inspected
+solarline --db $DB --actor boss pass-dc-isolator r8fire2
+solarline --db $DB --actor boss thermal_runaway_plan create r8fire3 --site-id site1 --battery-kwh 215 --separation-m 6 --required-separation-m 5 --suppression aerosol
+solarline --db $DB --actor boss approve-runaway-plan r8fire3
+solarline --db $DB --actor boss fire_break_inspection create r8fire4 --site-id site1 --inspected-on 2027-05-16 --width-m 4 --required-width-m 3 --obstruction-count 0 --next-due-on 2027-11-16
+solarline --db $DB --actor boss fire_break_inspection transition r8fire4 --to inspected
+solarline --db $DB --actor boss close-fire-break r8fire4
+solarline --db $DB --actor boss report fire --as-of 2027-12-31
+```
+
+DC arcs and hot batteries are the fire load: assessments, isolators, runaway plans and fire breaks stay current.

@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire.
 
 ## Service commands
 
@@ -42,6 +42,7 @@ Workflow commands beyond entity actions:
 - `approve-release`
 - `approve-rma`
 - `approve-roof-load`
+- `approve-runaway-plan`
 - `approve-subcontractor`
 - `approve-timesheet`
 - `approve-vendor-risk`
@@ -52,6 +53,7 @@ Workflow commands beyond entity actions:
 - `check-string`
 - `checkout-tool`
 - `close-audit-finding`
+- `close-fire-break`
 - `close-incident`
 - `close-membrane-inspection`
 - `commission-inverter-upgrade`
@@ -88,6 +90,7 @@ Workflow commands beyond entity actions:
 - `inspect-lightning-protection`
 - `inspect-silt-control`
 - `issue-arc-flash-study`
+- `issue-fire-assessment`
 - `issue-flood-assessment`
 - `issue-habitat-survey`
 - `issue-harmonic-assessment`
@@ -105,6 +108,7 @@ Workflow commands beyond entity actions:
 - `open-vegetation-action`
 - `overdue-invoices`
 - `overdue-member-bills`
+- `pass-dc-isolator`
 - `pay-claim`
 - `pay-member-bill`
 - `pay-timesheet`
@@ -643,6 +647,21 @@ States: prospect, active, on_hold, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## dc_isolator_inspection
+
+States: scheduled, inspected, passed, failed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| isolator_ref | text | yes |
+| inspected_on | date | yes |
+| contact_resistance_milliohm | int | yes |
+| limit_milliohm | int | yes |
+| next_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## decommissioning_plan
 
 States: draft, approved, in_progress, completed.
@@ -853,6 +872,35 @@ States: open, triaged, in_progress, resolved, closed, cancelled.
 | lost_yield_wh | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## fire_break_inspection
+
+States: scheduled, inspected, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| inspected_on | date | yes |
+| width_m | int | yes |
+| required_width_m | int | yes |
+| obstruction_count | int | yes |
+| next_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## fire_risk_assessment
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| assessed_on | date | yes |
+| risk | enum:low/medium/high | yes |
+| open_actions | int | yes |
+| review_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## firmware_release
 
@@ -2144,6 +2192,20 @@ States: received, validated, applied, rejected.
 | rows_received | int | yes |
 | rows_accepted | int | yes |
 | checksum | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## thermal_runaway_plan
+
+States: draft, approved, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| battery_kwh | int | yes |
+| separation_m | int | yes |
+| required_separation_m | int | yes |
+| suppression | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
