@@ -19,7 +19,7 @@ def fire_book(store: store.Store, as_of: str) -> Book:
         "SELECT COUNT(*) AS v FROM fire_risk_assessment WHERE state = 'issued'"
     )
     isolators_inspected = store.aggregate(
-        "SELECT COUNT(*) AS v FROM dc_isolator_inspection WHERE state IN ('inspected','replaced')"
+        "SELECT COUNT(*) AS v FROM dc_isolator_inspection WHERE state IN ('inspected','passed')"
     )
     runaway_plans_approved = store.aggregate(
         "SELECT COUNT(*) AS v FROM thermal_runaway_plan WHERE state = 'approved'"
