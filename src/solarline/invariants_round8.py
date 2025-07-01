@@ -89,6 +89,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_fire_break_inspection",
         "fire break inspection already recorded as {id}",
     ),
+    (
+        "power_purchase_agreement",
+        ("site_id", "offtaker"),
+        ("negotiating", "signed", "active"),
+        "duplicate_power_purchase_agreement",
+        "power purchase agreement already recorded as {id}",
+    ),
+    (
+        "imbalance_settlement",
+        ("site_id", "period_start"),
+        ("open", "calculated", "settled"),
+        "duplicate_imbalance_settlement",
+        "imbalance settlement already recorded as {id}",
+    ),
+    (
+        "guarantee_of_origin",
+        ("registry_ref",),
+        ("applied", "issued", "cancelled"),
+        "duplicate_guarantee_of_origin",
+        "guarantee of origin already recorded as {id}",
+    ),
+    (
+        "capacity_bid",
+        ("site_id", "auction_ref"),
+        ("draft", "submitted", "accepted"),
+        "duplicate_capacity_bid",
+        "capacity bid already recorded as {id}",
+    ),
 )
 
 

@@ -127,4 +127,42 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        48,
+        (
+            entity_table(
+                "power_purchase_agreement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "offtaker TEXT NOT NULL,\n        "
+                "price_cents_per_mwh INTEGER NOT NULL,\n        "
+                "annual_mwh INTEGER NOT NULL,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "ends_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "imbalance_settlement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "contracted_mwh INTEGER NOT NULL,\n        "
+                "delivered_mwh INTEGER NOT NULL,\n        "
+                "charge_cents INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "guarantee_of_origin",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "registry_ref TEXT NOT NULL,\n        "
+                "mwh INTEGER NOT NULL,\n        "
+                "issued_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "capacity_bid",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "auction_ref TEXT NOT NULL,\n        "
+                "bid_kw INTEGER NOT NULL,\n        "
+                "available_kw INTEGER NOT NULL,\n        "
+                "price_cents_per_kw INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
