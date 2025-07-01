@@ -45,6 +45,7 @@ from solarline import (
     catalog_stock,
     catalog_survey,
     catalog_tariff,
+    catalog_trading,
     catalog_warranty,
     catalog_water,
     catalog_workforce,
@@ -102,6 +103,7 @@ AREAS = (
     catalog_gridcode,
     catalog_roofing,
     catalog_fire,
+    catalog_trading,
 )
 
 

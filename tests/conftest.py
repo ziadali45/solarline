@@ -532,6 +532,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "dc_isolator_inspection": ("site1", "ISO-1", "2027-05-15", "12", "50", "2028-05-15"),
     "thermal_runaway_plan": ("site1", "215", "6", "5", "aerosol"),
     "fire_break_inspection": ("site1", "2027-05-16", "4", "3", "0", "2027-11-16"),
+    "power_purchase_agreement": ("site1", "GridCo", "8500", "4200", "2027-06-01", "2037-05-31"),
+    "imbalance_settlement": ("site1", "2027-05-01", "350", "338", "1250.00"),
+    "guarantee_of_origin": ("site1", "GO-2027-001", "1200", "2027-05-20", "2028-05-20"),
+    "capacity_bid": ("site1", "CM-2028", "500", "640", "4200"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -703,6 +707,10 @@ _SEED_IDS = {
     "dc_isolator_inspection": "r8fire2",
     "thermal_runaway_plan": "r8fire3",
     "fire_break_inspection": "r8fire4",
+    "power_purchase_agreement": "r8trading1",
+    "imbalance_settlement": "r8trading2",
+    "guarantee_of_origin": "r8trading3",
+    "capacity_bid": "r8trading4",
 }
 
 
