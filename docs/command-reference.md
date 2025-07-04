@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading.
 
 ## Service commands
 
@@ -29,6 +29,7 @@ Workflow commands beyond entity actions:
 - `activate-lease`
 - `activate-plan`
 - `activate-policy`
+- `activate-ppa`
 - `admit-member`
 - `agree-rent-review`
 - `allocate-period`
@@ -92,6 +93,7 @@ Workflow commands beyond entity actions:
 - `issue-arc-flash-study`
 - `issue-fire-assessment`
 - `issue-flood-assessment`
+- `issue-guarantee-of-origin`
 - `issue-habitat-survey`
 - `issue-harmonic-assessment`
 - `issue-repowering-assessment`
@@ -145,10 +147,12 @@ Workflow commands beyond entity actions:
 - `serve-break`
 - `settle-assessment`
 - `settle-balancing-action`
+- `settle-imbalance`
 - `settle-material-recovery`
 - `settle-period`
 - `ship-rma`
 - `start-campaign`
+- `submit-capacity-bid`
 - `submit-flexibility-offer`
 - `submit-timesheet`
 - `verify-corrective-action`
@@ -422,6 +426,20 @@ States: draft, running, paused, completed, cancelled.
 | target_leads | int | yes |
 | starts_on | date | yes |
 | ends_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## capacity_bid
+
+States: draft, submitted, accepted, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| auction_ref | text | yes |
+| bid_kw | int | yes |
+| available_kw | int | yes |
+| price_cents_per_kw | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
@@ -1005,6 +1023,20 @@ States: applied, offered, accepted, energised, suspended, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## guarantee_of_origin
+
+States: applied, issued, cancelled, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| registry_ref | text | yes |
+| mwh | int | yes |
+| issued_on | date | yes |
+| expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## habitat_survey
 
 States: commissioned, in_progress, issued.
@@ -1047,6 +1079,20 @@ States: prepared, sent, acknowledged.
 | checksum | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## imbalance_settlement
+
+States: open, calculated, settled, disputed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| period_start | date | yes |
+| contracted_mwh | int | yes |
+| delivered_mwh | int | yes |
+| charge_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## import_run
 
@@ -1602,6 +1648,21 @@ States: queued, generated, downloaded, expired, failed.
 | generated_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## power_purchase_agreement
+
+States: negotiating, signed, active, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| offtaker | text | yes |
+| price_cents_per_mwh | int | yes |
+| annual_mwh | int | yes |
+| starts_on | date | yes |
+| ends_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## power_quality_measurement
 

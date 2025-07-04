@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Energy trading (power purchase agreement, imbalance settlement, guarantee of origin, capacity bid) with gated workflows, trading book and checks.
+
 - Fire safety (fire risk assessment, dc isolator inspection, thermal runaway plan, fire break inspection) with gated workflows, fire book and checks.
 
 - Roofing and mounting substrate (roof condition survey, roof load assessment, penetration detail, membrane inspection) with gated workflows, roofing book and checks.
