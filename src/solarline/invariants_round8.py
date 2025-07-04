@@ -117,6 +117,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_capacity_bid",
         "capacity bid already recorded as {id}",
     ),
+    (
+        "carbon_inventory",
+        ("site_id", "year"),
+        ("draft", "verified"),
+        "duplicate_carbon_inventory",
+        "carbon inventory already recorded as {id}",
+    ),
+    (
+        "embodied_carbon_record",
+        ("batch_ref",),
+        ("declared", "checked"),
+        "duplicate_embodied_carbon_record",
+        "embodied carbon record already recorded as {id}",
+    ),
+    (
+        "offset_retirement",
+        ("registry_ref",),
+        ("purchased", "retired"),
+        "duplicate_offset_retirement",
+        "offset retirement already recorded as {id}",
+    ),
+    (
+        "avoided_emissions_statement",
+        ("site_id", "period_start"),
+        ("draft", "issued"),
+        "duplicate_avoided_emissions_statement",
+        "avoided emissions statement already recorded as {id}",
+    ),
 )
 
 

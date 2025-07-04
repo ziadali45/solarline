@@ -536,6 +536,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "imbalance_settlement": ("site1", "2027-05-01", "350", "338", "1250.00"),
     "guarantee_of_origin": ("site1", "GO-2027-001", "1200", "2027-05-20", "2028-05-20"),
     "capacity_bid": ("site1", "CM-2028", "500", "640", "4200"),
+    "carbon_inventory": ("site1", "2027", "4200", "1800", "26000"),
+    "embodied_carbon_record": ("site1", "MOD-2027-A", "1200", "420", "504000"),
+    "offset_retirement": ("site1", "OFF-991", "320", "2027-05-21", "Acme"),
+    "avoided_emissions_statement": ("site1", "2027-01-01", "5100", "380", "1938000"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -711,6 +715,10 @@ _SEED_IDS = {
     "imbalance_settlement": "r8trading2",
     "guarantee_of_origin": "r8trading3",
     "capacity_bid": "r8trading4",
+    "carbon_inventory": "r8carbon1",
+    "embodied_carbon_record": "r8carbon2",
+    "offset_retirement": "r8carbon3",
+    "avoided_emissions_statement": "r8carbon4",
 }
 
 
