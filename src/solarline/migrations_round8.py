@@ -165,4 +165,41 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        49,
+        (
+            entity_table(
+                "carbon_inventory",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "year INTEGER NOT NULL,\n        "
+                "scope1_kg INTEGER NOT NULL,\n        "
+                "scope2_kg INTEGER NOT NULL,\n        "
+                "scope3_kg INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "embodied_carbon_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "batch_ref TEXT NOT NULL,\n        "
+                "module_count INTEGER NOT NULL,\n        "
+                "kg_per_module INTEGER NOT NULL,\n        "
+                "declared_total_kg INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "offset_retirement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "registry_ref TEXT NOT NULL,\n        "
+                "tonnes INTEGER NOT NULL,\n        "
+                "retired_on TEXT NOT NULL,\n        "
+                "beneficiary TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "avoided_emissions_statement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "generation_mwh INTEGER NOT NULL,\n        "
+                "grid_factor_kg_per_mwh INTEGER NOT NULL,\n        "
+                "avoided_kg INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
