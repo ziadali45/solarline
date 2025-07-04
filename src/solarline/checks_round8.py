@@ -90,4 +90,32 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "actual FROM fire_break_inspection WHERE state = 'closed' AND "
         "(width_m < required_width_m OR obstruction_count > 0)",
     ),
+    (
+        "active_ppa_unordered_dates",
+        "Active PPAs end after they start",
+        "SELECT id AS record_id, starts_on AS expected, ends_on AS actual "
+        "FROM power_purchase_agreement WHERE state = 'active' AND ends_on <= "
+        "starts_on",
+    ),
+    (
+        "settled_imbalance_implausible",
+        "Settled imbalances stay near contracted volume",
+        "SELECT id AS record_id, contracted_mwh * 2 AS expected, "
+        "delivered_mwh AS actual FROM imbalance_settlement WHERE state = "
+        "'settled' AND delivered_mwh > contracted_mwh * 2",
+    ),
+    (
+        "issued_guarantee_unordered_dates",
+        "Issued guarantees expire after issue",
+        "SELECT id AS record_id, issued_on AS expected, expires_on AS actual "
+        "FROM guarantee_of_origin WHERE state = 'issued' AND expires_on <= "
+        "issued_on",
+    ),
+    (
+        "submitted_capacity_bid_over_available",
+        "Submitted capacity bids stay inside availability",
+        "SELECT id AS record_id, available_kw AS expected, bid_kw AS actual "
+        "FROM capacity_bid WHERE state IN ('submitted','accepted') AND bid_kw "
+        "> available_kw",
+    ),
 )
