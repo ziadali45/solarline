@@ -795,3 +795,21 @@ solarline --db $DB --actor boss report fire --as-of 2027-12-31
 ```
 
 DC arcs and hot batteries are the fire load: assessments, isolators, runaway plans and fire breaks stay current.
+
+## 53. Energy trading
+
+```bash
+solarline --db $DB --actor boss power_purchase_agreement create r8trading1 --site-id site1 --offtaker GridCo --price-cents-per-mwh 8500 --annual-mwh 4200 --starts-on 2027-06-01 --ends-on 2037-05-31
+solarline --db $DB --actor boss power_purchase_agreement transition r8trading1 --to signed
+solarline --db $DB --actor boss activate-ppa r8trading1
+solarline --db $DB --actor boss imbalance_settlement create r8trading2 --site-id site1 --period-start 2027-05-01 --contracted-mwh 350 --delivered-mwh 338 --charge-cents 1250.00
+solarline --db $DB --actor boss imbalance_settlement transition r8trading2 --to calculated
+solarline --db $DB --actor boss settle-imbalance r8trading2
+solarline --db $DB --actor boss guarantee_of_origin create r8trading3 --site-id site1 --registry-ref GO-2027-001 --mwh 1200 --issued-on 2027-05-20 --expires-on 2028-05-20
+solarline --db $DB --actor boss issue-guarantee-of-origin r8trading3
+solarline --db $DB --actor boss capacity_bid create r8trading4 --site-id site1 --auction-ref CM-2028 --bid-kw 500 --available-kw 640 --price-cents-per-kw 4200
+solarline --db $DB --actor boss submit-capacity-bid r8trading4
+solarline --db $DB --actor boss report trading --as-of 2027-12-31
+```
+
+Power sold is power settled: PPAs, imbalance, guarantees of origin and capacity bids reconcile to the meter.
