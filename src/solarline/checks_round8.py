@@ -118,4 +118,32 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "FROM capacity_bid WHERE state IN ('submitted','accepted') AND bid_kw "
         "> available_kw",
     ),
+    (
+        "verified_carbon_inventory_empty",
+        "Verified inventories state emissions",
+        "SELECT id AS record_id, 1 AS expected, scope1_kg + scope2_kg + "
+        "scope3_kg AS actual FROM carbon_inventory WHERE state IN "
+        "('verified','published') AND scope1_kg + scope2_kg + scope3_kg <= 0",
+    ),
+    (
+        "accepted_embodied_carbon_mismatch",
+        "Accepted embodied carbon multiplies out",
+        "SELECT id AS record_id, module_count * kg_per_module AS expected, "
+        "declared_total_kg AS actual FROM embodied_carbon_record WHERE state "
+        "= 'accepted' AND module_count * kg_per_module != declared_total_kg",
+    ),
+    (
+        "retired_offset_no_tonnes",
+        "Retired offsets state tonnes",
+        "SELECT id AS record_id, 1 AS expected, tonnes AS actual FROM "
+        "offset_retirement WHERE state = 'retired' AND tonnes <= 0",
+    ),
+    (
+        "issued_avoided_emissions_mismatch",
+        "Issued avoided statements multiply out",
+        "SELECT id AS record_id, generation_mwh * grid_factor_kg_per_mwh AS "
+        "expected, avoided_kg AS actual FROM avoided_emissions_statement "
+        "WHERE state = 'issued' AND generation_mwh * grid_factor_kg_per_mwh "
+        "!= avoided_kg",
+    ),
 )
