@@ -4,9 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import services_fire, services_gridcode, services_roofing, services_trading
+from solarline import (
+    services_carbon,
+    services_fire,
+    services_gridcode,
+    services_roofing,
+    services_trading,
+)
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "verify-carbon-inventory": (services_carbon.verify_carbon_inventory, ("record_id",)),
+    "accept-embodied-carbon": (services_carbon.accept_embodied_carbon, ("record_id",)),
+    "retire-offset": (services_carbon.retire_offset, ("record_id",)),
+    "issue-avoided-statement": (services_carbon.issue_avoided_statement, ("record_id",)),
     "activate-ppa": (services_trading.activate_ppa, ("record_id",)),
     "settle-imbalance": (services_trading.settle_imbalance, ("record_id",)),
     "issue-guarantee-of-origin": (services_trading.issue_guarantee_of_origin, ("record_id",)),
@@ -28,6 +38,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "verify-carbon-inventory": ("verify carbon inventory", ("record_id",), (), {}, ()),
+    "accept-embodied-carbon": ("accept embodied carbon", ("record_id",), (), {}, ()),
+    "retire-offset": ("retire offset", ("record_id",), (), {}, ()),
+    "issue-avoided-statement": ("issue avoided statement", ("record_id",), (), {}, ()),
     "activate-ppa": ("activate ppa", ("record_id",), (), {}, ()),
     "settle-imbalance": ("settle imbalance", ("record_id",), (), {}, ()),
     "issue-guarantee-of-origin": ("issue guarantee of origin", ("record_id",), (), {}, ()),
