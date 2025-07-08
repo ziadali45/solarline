@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Carbon accounting (carbon inventory, embodied carbon record, offset retirement, avoided emissions statement) with gated workflows, carbon book and checks.
+
 - Energy trading (power purchase agreement, imbalance settlement, guarantee of origin, capacity bid) with gated workflows, trading book and checks.
 
 - Fire safety (fire risk assessment, dc isolator inspection, thermal runaway plan, fire break inspection) with gated workflows, fire book and checks.

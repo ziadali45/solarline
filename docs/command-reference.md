@@ -8,12 +8,13 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon.
 
 ## Service commands
 
 Workflow commands beyond entity actions:
 
+- `accept-embodied-carbon`
 - `accept-frequency-response`
 - `accept-quote`
 - `accept-renewal`
@@ -91,6 +92,7 @@ Workflow commands beyond entity actions:
 - `inspect-lightning-protection`
 - `inspect-silt-control`
 - `issue-arc-flash-study`
+- `issue-avoided-statement`
 - `issue-fire-assessment`
 - `issue-flood-assessment`
 - `issue-guarantee-of-origin`
@@ -137,6 +139,7 @@ Workflow commands beyond entity actions:
 - `report-water-quality`
 - `resolve-defect`
 - `restore-charge-point`
+- `retire-offset`
 - `return-tool`
 - `return-vehicle`
 - `reverse-payment`
@@ -155,6 +158,7 @@ Workflow commands beyond entity actions:
 - `submit-capacity-bid`
 - `submit-flexibility-offer`
 - `submit-timesheet`
+- `verify-carbon-inventory`
 - `verify-corrective-action`
 - `verify-earthing-test`
 - `verify-yield-uplift`
@@ -351,6 +355,20 @@ States: planned, in_progress, completed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## avoided_emissions_statement
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| period_start | date | yes |
+| generation_mwh | int | yes |
+| grid_factor_kg_per_mwh | int | yes |
+| avoided_kg | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## balancing_action
 
 States: instructed, delivered, settled, failed.
@@ -442,6 +460,20 @@ States: draft, submitted, accepted, rejected.
 | price_cents_per_kw | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## carbon_inventory
+
+States: draft, verified, published.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| year | int | yes |
+| scope1_kg | int | yes |
+| scope2_kg | int | yes |
+| scope3_kg | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## charge_point
 
@@ -830,6 +862,20 @@ States: proposed, granted, registered, lapsed.
 | expires_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## embodied_carbon_record
+
+States: declared, checked, accepted.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| batch_ref | text | yes |
+| module_count | int | yes |
+| kg_per_module | int | yes |
+| declared_total_kg | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## energy_community
 
@@ -1476,6 +1522,20 @@ States: received, assessed, actioned.
 | severity | enum:critical/major/minor | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## offset_retirement
+
+States: purchased, retired, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| registry_ref | text | yes |
+| tonnes | int | yes |
+| retired_on | date | yes |
+| beneficiary | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## opportunity
 
