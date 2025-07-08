@@ -813,3 +813,20 @@ solarline --db $DB --actor boss report trading --as-of 2027-12-31
 ```
 
 Power sold is power settled: PPAs, imbalance, guarantees of origin and capacity bids reconcile to the meter.
+
+## 54. Carbon accounting
+
+```bash
+solarline --db $DB --actor boss carbon_inventory create r8carbon1 --site-id site1 --year 2027 --scope1-kg 4200 --scope2-kg 1800 --scope3-kg 26000
+solarline --db $DB --actor boss verify-carbon-inventory r8carbon1
+solarline --db $DB --actor boss embodied_carbon_record create r8carbon2 --site-id site1 --batch-ref MOD-2027-A --module-count 1200 --kg-per-module 420 --declared-total-kg 504000
+solarline --db $DB --actor boss embodied_carbon_record transition r8carbon2 --to checked
+solarline --db $DB --actor boss accept-embodied-carbon r8carbon2
+solarline --db $DB --actor boss offset_retirement create r8carbon3 --site-id site1 --registry-ref OFF-991 --tonnes 320 --retired-on 2027-05-21 --beneficiary Acme
+solarline --db $DB --actor boss retire-offset r8carbon3
+solarline --db $DB --actor boss avoided_emissions_statement create r8carbon4 --site-id site1 --period-start 2027-01-01 --generation-mwh 5100 --grid-factor-kg-per-mwh 380 --avoided-kg 1938000
+solarline --db $DB --actor boss issue-avoided-statement r8carbon4
+solarline --db $DB --actor boss report carbon --as-of 2027-12-31
+```
+
+Avoided emissions are claimed only from metered generation, and embodied carbon is stated per module batch.
