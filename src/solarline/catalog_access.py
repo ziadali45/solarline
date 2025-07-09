@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-ACCESS_TRACK = declarations.seated(
+ACCESS_TRACK = declarations.chain(
     "ops",
     name="access_track",
     fields=(
@@ -22,12 +22,6 @@ ACCESS_TRACK = declarations.seated(
         declarations.day("inspected_on"),
     ),
     states=("planned", "built", "in_use", "reinstated"),
-    transitions={
-        "planned": ("built",),
-        "built": ("in_use",),
-        "in_use": ("reinstated",),
-        "reinstated": (),
-    },
     readonly_fields=("site_id", "name"),
     summary_fields=("site_id", "name", "load_rating_kg", "surface"),
 )
@@ -54,7 +48,7 @@ LAYDOWN_AREA = declarations.seated(
     summary_fields=("site_id", "name", "capacity_m2", "used_m2"),
 )
 
-TRAFFIC_MANAGEMENT_PLAN = declarations.seated(
+TRAFFIC_MANAGEMENT_PLAN = declarations.chain(
     "engineering",
     name="traffic_management_plan",
     fields=(
@@ -65,11 +59,6 @@ TRAFFIC_MANAGEMENT_PLAN = declarations.seated(
         declarations.day("approved_on"),
     ),
     states=("draft", "approved", "superseded"),
-    transitions={
-        "draft": ("approved",),
-        "approved": ("superseded",),
-        "superseded": (),
-    },
     readonly_fields=("site_id", "route_ref"),
     summary_fields=("site_id", "max_movements_per_day", "max_vehicle_kg", "route_ref"),
 )
