@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care.
 
 ## Service commands
 
@@ -55,6 +55,7 @@ Workflow commands beyond entity actions:
 - `check-string`
 - `checkout-tool`
 - `close-audit-finding`
+- `close-escalation`
 - `close-fire-break`
 - `close-incident`
 - `close-membrane-inspection`
@@ -101,6 +102,7 @@ Workflow commands beyond entity actions:
 - `issue-repowering-assessment`
 - `issue-roof-survey`
 - `issue-run`
+- `issue-service-credit`
 - `issue-spare-forecast`
 - `issue-structural`
 - `issue-valuation`
@@ -136,7 +138,9 @@ Workflow commands beyond entity actions:
 - `report-lab-test`
 - `report-noise`
 - `report-power-quality`
+- `report-satisfaction`
 - `report-water-quality`
+- `resolve-complaint`
 - `resolve-defect`
 - `restore-charge-point`
 - `retire-offset`
@@ -612,6 +616,20 @@ States: applicant, active, suspended, exited.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## complaint_case
+
+States: open, investigating, resolved, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| opened_on | date | yes |
+| category | enum:billing/performance/damage/delay/other | yes |
+| severity | enum:low/medium/high | yes |
+| due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## compliance_obligation
 
 States: active, suspended, retired.
@@ -889,6 +907,20 @@ States: forming, active, suspended, dissolved.
 | capacity_w | int | yes |
 | share_price_cents | cents | yes |
 | founded_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## escalation_record
+
+States: open, in_progress, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| escalated_on | date | yes |
+| level | int | yes |
+| owner | text | yes |
+| due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
@@ -2014,6 +2046,20 @@ States: planned, done, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## satisfaction_survey
+
+States: sent, answered, reported.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| sent_on | date | yes |
+| score | int | yes |
+| responses | int | yes |
+| invited | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## savings_commitment
 
 States: committed, measured, met, missed, withdrawn.
@@ -2048,6 +2094,20 @@ States: draft, active, suspended, expired, terminated, cancelled.
 | auto_renew | bool | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## service_credit_note
+
+States: draft, issued, applied, void.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| amount_cents | cents | yes |
+| invoice_total_cents | cents | yes |
+| issued_on | date | yes |
+| reason | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## silt_control
 

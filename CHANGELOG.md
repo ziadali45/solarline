@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Customer care (complaint case, satisfaction survey, escalation record, service credit note) with gated workflows, care book and checks.
+
 - Carbon accounting (carbon inventory, embodied carbon record, offset retirement, avoided emissions statement) with gated workflows, carbon book and checks.
 
 - Energy trading (power purchase agreement, imbalance settlement, guarantee of origin, capacity bid) with gated workflows, trading book and checks.
