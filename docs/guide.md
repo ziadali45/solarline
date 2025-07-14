@@ -830,3 +830,22 @@ solarline --db $DB --actor boss report carbon --as-of 2027-12-31
 ```
 
 Avoided emissions are claimed only from metered generation, and embodied carbon is stated per module batch.
+
+## 55. Customer care
+
+```bash
+solarline --db $DB --actor boss complaint_case create r8care1 --customer-id acme --opened-on 2027-05-10 --category performance --severity medium --due-on 2027-05-24
+solarline --db $DB --actor boss complaint_case transition r8care1 --to investigating
+solarline --db $DB --actor boss resolve-complaint r8care1
+solarline --db $DB --actor boss satisfaction_survey create r8care2 --customer-id acme --sent-on 2027-05-11 --score 9 --responses 1 --invited 1
+solarline --db $DB --actor boss satisfaction_survey transition r8care2 --to answered
+solarline --db $DB --actor boss report-satisfaction r8care2
+solarline --db $DB --actor boss escalation_record create r8care3 --customer-id acme --escalated-on 2027-05-12 --level 2 --owner boss --due-on 2027-05-19
+solarline --db $DB --actor boss escalation_record transition r8care3 --to in_progress
+solarline --db $DB --actor boss close-escalation r8care3
+solarline --db $DB --actor boss service_credit_note create r8care4 --customer-id acme --amount-cents 250.00 --invoice-total-cents 1200.00 --issued-on 2027-05-13 --reason outage
+solarline --db $DB --actor boss issue-service-credit r8care4
+solarline --db $DB --actor boss report care --as-of 2027-12-31
+```
+
+Complaints, satisfaction, escalations and service credits are tracked to closure, not inbox memory.
