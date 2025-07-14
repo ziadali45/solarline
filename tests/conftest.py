@@ -540,6 +540,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "embodied_carbon_record": ("site1", "MOD-2027-A", "1200", "420", "504000"),
     "offset_retirement": ("site1", "OFF-991", "320", "2027-05-21", "Acme"),
     "avoided_emissions_statement": ("site1", "2027-01-01", "5100", "380", "1938000"),
+    "complaint_case": ("acme", "2027-05-10", "performance", "medium", "2027-05-24"),
+    "satisfaction_survey": ("acme", "2027-05-11", "9", "1", "1"),
+    "escalation_record": ("acme", "2027-05-12", "2", "boss", "2027-05-19"),
+    "service_credit_note": ("acme", "250.00", "1200.00", "2027-05-13", "outage"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -719,6 +723,10 @@ _SEED_IDS = {
     "embodied_carbon_record": "r8carbon2",
     "offset_retirement": "r8carbon3",
     "avoided_emissions_statement": "r8carbon4",
+    "complaint_case": "r8care1",
+    "satisfaction_survey": "r8care2",
+    "escalation_record": "r8care3",
+    "service_credit_note": "r8care4",
 }
 
 

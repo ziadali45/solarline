@@ -145,6 +145,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_avoided_emissions_statement",
         "avoided emissions statement already recorded as {id}",
     ),
+    (
+        "complaint_case",
+        ("customer_id", "opened_on", "category"),
+        ("open", "investigating", "resolved"),
+        "duplicate_complaint_case",
+        "complaint case already recorded as {id}",
+    ),
+    (
+        "satisfaction_survey",
+        ("customer_id", "sent_on"),
+        ("sent", "answered"),
+        "duplicate_satisfaction_survey",
+        "satisfaction survey already recorded as {id}",
+    ),
+    (
+        "escalation_record",
+        ("customer_id", "escalated_on"),
+        ("open", "in_progress"),
+        "duplicate_escalation_record",
+        "escalation record already recorded as {id}",
+    ),
+    (
+        "service_credit_note",
+        ("customer_id", "issued_on", "reason"),
+        ("draft", "issued", "applied"),
+        "duplicate_service_credit_note",
+        "service credit note already recorded as {id}",
+    ),
 )
 
 

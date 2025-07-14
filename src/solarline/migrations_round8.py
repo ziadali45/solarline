@@ -202,4 +202,41 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        50,
+        (
+            entity_table(
+                "complaint_case",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "opened_on TEXT NOT NULL,\n        "
+                "category TEXT NOT NULL,\n        "
+                "severity TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "satisfaction_survey",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "sent_on TEXT NOT NULL,\n        "
+                "score INTEGER NOT NULL,\n        "
+                "responses INTEGER NOT NULL,\n        "
+                "invited INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "escalation_record",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "escalated_on TEXT NOT NULL,\n        "
+                "level INTEGER NOT NULL,\n        "
+                "owner TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "service_credit_note",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "invoice_total_cents INTEGER NOT NULL,\n        "
+                "issued_on TEXT NOT NULL,\n        "
+                "reason TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
