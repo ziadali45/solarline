@@ -146,4 +146,32 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "WHERE state = 'issued' AND generation_mwh * grid_factor_kg_per_mwh "
         "!= avoided_kg",
     ),
+    (
+        "resolved_complaint_dates_unordered",
+        "Resolved complaints were due after opening",
+        "SELECT id AS record_id, opened_on AS expected, due_on AS actual FROM "
+        "complaint_case WHERE state IN ('resolved','closed') AND due_on < "
+        "opened_on",
+    ),
+    (
+        "reported_satisfaction_implausible",
+        "Reported satisfaction stays plausible",
+        "SELECT id AS record_id, 10 AS expected, score AS actual FROM "
+        "satisfaction_survey WHERE state = 'reported' AND (score > 10 OR "
+        "responses > invited)",
+    ),
+    (
+        "closed_escalation_level_invalid",
+        "Closed escalations state a valid level",
+        "SELECT id AS record_id, 3 AS expected, level AS actual FROM "
+        "escalation_record WHERE state = 'closed' AND (level < 1 OR level > "
+        "3)",
+    ),
+    (
+        "issued_credit_over_invoice",
+        "Issued service credits stay inside invoice totals",
+        "SELECT id AS record_id, invoice_total_cents AS expected, "
+        "amount_cents AS actual FROM service_credit_note WHERE state IN "
+        "('issued','applied') AND amount_cents > invoice_total_cents",
+    ),
 )
