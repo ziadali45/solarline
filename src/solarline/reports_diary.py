@@ -285,4 +285,10 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "FROM guarantee_of_origin WHERE state IN ('applied', 'issued', 'cancelled') "
         "AND expires_on <= ?",
     ),
+    (
+        "complaint_case",
+        "SELECT id, customer_id AS label, due_on AS due_on "
+        "FROM complaint_case WHERE state IN ('open', 'investigating', 'resolved') "
+        "AND due_on <= ?",
+    ),
 ]
