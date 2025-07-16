@@ -239,4 +239,41 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        51,
+        (
+            entity_table(
+                "vehicle_inspection",
+                "registration TEXT NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        "
+                "defect_count INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fuel_log",
+                "registration TEXT NOT NULL,\n        "
+                "filled_on TEXT NOT NULL,\n        "
+                "litres_x10 INTEGER NOT NULL,\n        "
+                "cost_cents INTEGER NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "driver_licence_check",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "licence_ref TEXT NOT NULL,\n        "
+                "checked_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "points INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "vehicle_service_record",
+                "registration TEXT NOT NULL,\n        "
+                "serviced_on TEXT NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        "
+                "cost_cents INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

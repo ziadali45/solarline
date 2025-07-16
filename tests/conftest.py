@@ -544,6 +544,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "satisfaction_survey": ("acme", "2027-05-11", "9", "1", "1"),
     "escalation_record": ("acme", "2027-05-12", "2", "boss", "2027-05-19"),
     "service_credit_note": ("acme", "250.00", "1200.00", "2027-05-13", "outage"),
+    "vehicle_inspection": ("AB12 CDE", "2027-05-10", "84200", "0", "2028-05-10"),
+    "fuel_log": ("AB12 CDE", "2027-05-11", "452", "68.40", "84510"),
+    "driver_licence_check": ("boss", "LIC-77", "2027-05-12", "2029-05-12", "0"),
+    "vehicle_service_record": ("AB12 CDE", "2027-05-13", "85000", "420.00", "2028-05-13"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -727,6 +731,10 @@ _SEED_IDS = {
     "satisfaction_survey": "r8care2",
     "escalation_record": "r8care3",
     "service_credit_note": "r8care4",
+    "vehicle_inspection": "r8fleetops1",
+    "fuel_log": "r8fleetops2",
+    "driver_licence_check": "r8fleetops3",
+    "vehicle_service_record": "r8fleetops4",
 }
 
 
