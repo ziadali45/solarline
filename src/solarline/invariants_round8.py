@@ -173,6 +173,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_service_credit_note",
         "service credit note already recorded as {id}",
     ),
+    (
+        "vehicle_inspection",
+        ("registration", "inspected_on"),
+        ("scheduled", "inspected", "passed"),
+        "duplicate_vehicle_inspection",
+        "vehicle inspection already recorded as {id}",
+    ),
+    (
+        "fuel_log",
+        ("registration", "filled_on", "odometer_km"),
+        ("recorded", "checked"),
+        "duplicate_fuel_log",
+        "fuel log already recorded as {id}",
+    ),
+    (
+        "driver_licence_check",
+        ("staff_id", "licence_ref"),
+        ("due", "checked"),
+        "duplicate_driver_licence_check",
+        "driver licence check already recorded as {id}",
+    ),
+    (
+        "vehicle_service_record",
+        ("registration", "serviced_on"),
+        ("booked", "serviced"),
+        "duplicate_vehicle_service_record",
+        "vehicle service record already recorded as {id}",
+    ),
 )
 
 
