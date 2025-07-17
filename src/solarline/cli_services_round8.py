@@ -8,12 +8,17 @@ from solarline import (
     services_carbon,
     services_care,
     services_fire,
+    services_fleetops,
     services_gridcode,
     services_roofing,
     services_trading,
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "pass-vehicle-inspection": (services_fleetops.pass_vehicle_inspection, ("record_id",)),
+    "post-fuel-log": (services_fleetops.post_fuel_log, ("record_id",)),
+    "complete-licence-check": (services_fleetops.complete_licence_check, ("record_id",)),
+    "close-vehicle-service": (services_fleetops.close_vehicle_service, ("record_id",)),
     "resolve-complaint": (services_care.resolve_complaint, ("record_id",)),
     "report-satisfaction": (services_care.report_satisfaction, ("record_id",)),
     "close-escalation": (services_care.close_escalation, ("record_id",)),
@@ -43,6 +48,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "pass-vehicle-inspection": ("pass vehicle inspection", ("record_id",), (), {}, ()),
+    "post-fuel-log": ("post fuel log", ("record_id",), (), {}, ()),
+    "complete-licence-check": ("complete licence check", ("record_id",), (), {}, ()),
+    "close-vehicle-service": ("close vehicle service", ("record_id",), (), {}, ()),
     "resolve-complaint": ("resolve complaint", ("record_id",), (), {}, ()),
     "report-satisfaction": ("report satisfaction", ("record_id",), (), {}, ()),
     "close-escalation": ("close escalation", ("record_id",), (), {}, ()),
