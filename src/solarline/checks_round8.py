@@ -174,4 +174,31 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "amount_cents AS actual FROM service_credit_note WHERE state IN "
         "('issued','applied') AND amount_cents > invoice_total_cents",
     ),
+    (
+        "passed_vehicle_defects_open",
+        "Passed vehicles hold no open defects",
+        "SELECT id AS record_id, 0 AS expected, defect_count AS actual FROM "
+        "vehicle_inspection WHERE state = 'passed' AND defect_count > 0",
+    ),
+    (
+        "posted_fuel_log_empty",
+        "Posted fuel logs state fuel and cost",
+        "SELECT id AS record_id, 1 AS expected, litres_x10 AS actual FROM "
+        "fuel_log WHERE state = 'posted' AND (litres_x10 <= 0 OR cost_cents "
+        "<= 0)",
+    ),
+    (
+        "checked_licence_invalid",
+        "Checked licences were valid at check",
+        "SELECT id AS record_id, checked_on AS expected, expires_on AS actual "
+        "FROM driver_licence_check WHERE state = 'checked' AND (expires_on <= "
+        "checked_on OR points >= 12)",
+    ),
+    (
+        "closed_vehicle_service_dates_unordered",
+        "Closed services schedule the next after this one",
+        "SELECT id AS record_id, serviced_on AS expected, next_due_on AS "
+        "actual FROM vehicle_service_record WHERE state = 'closed' AND "
+        "next_due_on <= serviced_on",
+    ),
 )
