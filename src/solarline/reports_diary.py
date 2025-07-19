@@ -291,4 +291,10 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "FROM complaint_case WHERE state IN ('open', 'investigating', 'resolved') "
         "AND due_on <= ?",
     ),
+    (
+        "vehicle_inspection",
+        "SELECT id, registration AS label, next_due_on AS due_on "
+        "FROM vehicle_inspection WHERE state IN ('scheduled', 'inspected', 'passed') "
+        "AND next_due_on <= ?",
+    ),
 ]
