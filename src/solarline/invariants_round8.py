@@ -201,6 +201,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_vehicle_service_record",
         "vehicle service record already recorded as {id}",
     ),
+    (
+        "warehouse_location",
+        ("code",),
+        ("active", "full"),
+        "duplicate_warehouse_location",
+        "warehouse location already recorded as {id}",
+    ),
+    (
+        "cycle_count",
+        ("location_code", "counted_on"),
+        ("planned", "counted"),
+        "duplicate_cycle_count",
+        "cycle count already recorded as {id}",
+    ),
+    (
+        "pallet_record",
+        ("pallet_ref",),
+        ("stored", "picked", "shipped"),
+        "duplicate_pallet_record",
+        "pallet record already recorded as {id}",
+    ),
+    (
+        "goods_issue",
+        ("site_id", "part_ref", "issued_on"),
+        ("requested", "issued"),
+        "duplicate_goods_issue",
+        "goods issue already recorded as {id}",
+    ),
 )
 
 
