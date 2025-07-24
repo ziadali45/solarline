@@ -849,3 +849,22 @@ solarline --db $DB --actor boss report care --as-of 2027-12-31
 ```
 
 Complaints, satisfaction, escalations and service credits are tracked to closure, not inbox memory.
+
+## 56. Fleet operations
+
+```bash
+solarline --db $DB --actor boss vehicle_inspection create r8fleetops1 --registration "AB12 CDE" --inspected-on 2027-05-10 --odometer-km 84200 --defect-count 0 --next-due-on 2028-05-10
+solarline --db $DB --actor boss vehicle_inspection transition r8fleetops1 --to inspected
+solarline --db $DB --actor boss pass-vehicle-inspection r8fleetops1
+solarline --db $DB --actor boss fuel_log create r8fleetops2 --registration "AB12 CDE" --filled-on 2027-05-11 --litres-x10 452 --cost-cents 68.40 --odometer-km 84510
+solarline --db $DB --actor boss fuel_log transition r8fleetops2 --to checked
+solarline --db $DB --actor boss post-fuel-log r8fleetops2
+solarline --db $DB --actor boss driver_licence_check create r8fleetops3 --staff-id boss --licence-ref LIC-77 --checked-on 2027-05-12 --expires-on 2029-05-12 --points 0
+solarline --db $DB --actor boss complete-licence-check r8fleetops3
+solarline --db $DB --actor boss vehicle_service_record create r8fleetops4 --registration "AB12 CDE" --serviced-on 2027-05-13 --odometer-km 85000 --cost-cents 420.00 --next-due-on 2028-05-13
+solarline --db $DB --actor boss vehicle_service_record transition r8fleetops4 --to serviced
+solarline --db $DB --actor boss close-vehicle-service r8fleetops4
+solarline --db $DB --actor boss report fleetops --as-of 2027-12-31
+```
+
+Vans carry crews and kit: inspections, fuel, licences and servicing stay road-legal and costed.
