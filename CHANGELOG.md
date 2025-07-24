@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fleet operations (vehicle inspection, fuel log, driver licence check, vehicle service record) with gated workflows, fleetops book and checks.
+
 - Customer care (complaint case, satisfaction survey, escalation record, service credit note) with gated workflows, care book and checks.
 
 - Carbon accounting (carbon inventory, embodied carbon record, offset retirement, avoided emissions statement) with gated workflows, carbon book and checks.
