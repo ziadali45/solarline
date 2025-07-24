@@ -276,4 +276,40 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        52,
+        (
+            entity_table(
+                "warehouse_location",
+                "code TEXT NOT NULL,\n        "
+                "zone TEXT NOT NULL,\n        "
+                "capacity_pallets INTEGER NOT NULL,\n        "
+                "used_pallets INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "cycle_count",
+                "location_code TEXT NOT NULL,\n        "
+                "counted_on TEXT NOT NULL,\n        "
+                "expected_units INTEGER NOT NULL,\n        "
+                "counted_units INTEGER NOT NULL,\n        "
+                "counter TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "pallet_record",
+                "pallet_ref TEXT NOT NULL,\n        "
+                "location_code TEXT NOT NULL,\n        "
+                "weight_kg INTEGER NOT NULL,\n        "
+                "rated_kg INTEGER NOT NULL,\n        "
+                "contents TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "goods_issue",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "part_ref TEXT NOT NULL,\n        "
+                "quantity INTEGER NOT NULL,\n        "
+                "stock_before INTEGER NOT NULL,\n        "
+                "issued_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
