@@ -201,4 +201,31 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "actual FROM vehicle_service_record WHERE state = 'closed' AND "
         "next_due_on <= serviced_on",
     ),
+    (
+        "full_location_below_capacity",
+        "Full locations are at capacity",
+        "SELECT id AS record_id, capacity_pallets AS expected, used_pallets "
+        "AS actual FROM warehouse_location WHERE state = 'full' AND "
+        "used_pallets < capacity_pallets",
+    ),
+    (
+        "reconciled_cycle_count_variance",
+        "Reconciled cycle counts match expectation",
+        "SELECT id AS record_id, expected_units AS expected, counted_units AS "
+        "actual FROM cycle_count WHERE state = 'reconciled' AND counted_units "
+        "!= expected_units",
+    ),
+    (
+        "picked_pallet_overweight",
+        "Picked pallets stay inside rating",
+        "SELECT id AS record_id, rated_kg AS expected, weight_kg AS actual "
+        "FROM pallet_record WHERE state IN ('picked','shipped') AND weight_kg "
+        "> rated_kg",
+    ),
+    (
+        "issued_goods_over_stock",
+        "Issued goods stayed inside stock",
+        "SELECT id AS record_id, stock_before AS expected, quantity AS actual "
+        "FROM goods_issue WHERE state = 'issued' AND quantity > stock_before",
+    ),
 )
