@@ -12,9 +12,14 @@ from solarline import (
     services_gridcode,
     services_roofing,
     services_trading,
+    services_warehouse,
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "mark-location-full": (services_warehouse.mark_location_full, ("record_id",)),
+    "reconcile-cycle-count": (services_warehouse.reconcile_cycle_count, ("record_id",)),
+    "pick-pallet": (services_warehouse.pick_pallet, ("record_id",)),
+    "issue-goods": (services_warehouse.issue_goods, ("record_id",)),
     "pass-vehicle-inspection": (services_fleetops.pass_vehicle_inspection, ("record_id",)),
     "post-fuel-log": (services_fleetops.post_fuel_log, ("record_id",)),
     "complete-licence-check": (services_fleetops.complete_licence_check, ("record_id",)),
@@ -48,6 +53,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "mark-location-full": ("mark location full", ("record_id",), (), {}, ()),
+    "reconcile-cycle-count": ("reconcile cycle count", ("record_id",), (), {}, ()),
+    "pick-pallet": ("pick pallet", ("record_id",), (), {}, ()),
+    "issue-goods": ("issue goods", ("record_id",), (), {}, ()),
     "pass-vehicle-inspection": ("pass vehicle inspection", ("record_id",), (), {}, ()),
     "post-fuel-log": ("post fuel log", ("record_id",), (), {}, ()),
     "complete-licence-check": ("complete licence check", ("record_id",), (), {}, ()),
