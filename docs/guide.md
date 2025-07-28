@@ -868,3 +868,20 @@ solarline --db $DB --actor boss report fleetops --as-of 2027-12-31
 ```
 
 Vans carry crews and kit: inspections, fuel, licences and servicing stay road-legal and costed.
+
+## 57. Warehouse and stores
+
+```bash
+solarline --db $DB --actor boss warehouse_location create r8warehouse1 --code A-01-01 --zone A --capacity-pallets 24 --used-pallets 24
+solarline --db $DB --actor boss mark-location-full r8warehouse1
+solarline --db $DB --actor boss cycle_count create r8warehouse2 --location-code A-01-01 --counted-on 2027-05-10 --expected-units 140 --counted-units 140 --counter boss
+solarline --db $DB --actor boss cycle_count transition r8warehouse2 --to counted
+solarline --db $DB --actor boss reconcile-cycle-count r8warehouse2
+solarline --db $DB --actor boss pallet_record create r8warehouse3 --pallet-ref PAL-001 --location-code A-01-01 --weight-kg 640 --rated-kg 1000 --contents modules
+solarline --db $DB --actor boss pick-pallet r8warehouse3
+solarline --db $DB --actor boss goods_issue create r8warehouse4 --site-id site1 --part-ref MC4-SET --quantity 25 --stock-before 60 --issued-on 2027-05-11
+solarline --db $DB --actor boss issue-goods r8warehouse4
+solarline --db $DB --actor boss report warehouse --as-of 2027-12-31
+```
+
+Pallets, locations and cycle counts keep spares findable when a site is down.
