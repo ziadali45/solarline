@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Warehouse and stores (warehouse location, cycle count, pallet record, goods issue) with gated workflows, warehouse book and checks.
+
 - Fleet operations (vehicle inspection, fuel log, driver licence check, vehicle service record) with gated workflows, fleetops book and checks.
 
 - Customer care (complaint case, satisfaction survey, escalation record, service credit note) with gated workflows, care book and checks.
