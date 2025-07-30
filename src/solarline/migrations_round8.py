@@ -312,4 +312,42 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        53,
+        (
+            entity_table(
+                "electrical_design_review",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "drawing_ref TEXT NOT NULL,\n        "
+                "revision INTEGER NOT NULL,\n        "
+                "open_comments INTEGER NOT NULL,\n        "
+                "reviewer TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "cable_schedule",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "circuit_ref TEXT NOT NULL,\n        "
+                "length_m INTEGER NOT NULL,\n        "
+                "size_mm2_x10 INTEGER NOT NULL,\n        "
+                "voltage_drop_bp INTEGER NOT NULL,\n        "
+                "limit_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "protection_coordination_study",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "studied_on TEXT NOT NULL,\n        "
+                "fault_current_a INTEGER NOT NULL,\n        "
+                "breaker_rating_a INTEGER NOT NULL,\n        "
+                "grading_margin_ms INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "earthing_design",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "electrode_count INTEGER NOT NULL,\n        "
+                "target_milliohm INTEGER NOT NULL,\n        "
+                "calculated_milliohm INTEGER NOT NULL,\n        "
+                "soil_ref TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

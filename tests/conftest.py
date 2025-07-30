@@ -552,6 +552,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "cycle_count": ("A-01-01", "2027-05-10", "140", "140", "boss"),
     "pallet_record": ("PAL-001", "A-01-01", "640", "1000", "modules"),
     "goods_issue": ("site1", "MC4-SET", "25", "60", "2027-05-11"),
+    "electrical_design_review": ("site1", "DWG-E-01", "3", "0", "M. Chen"),
+    "cable_schedule": ("site1", "DC-STR-01", "85", "60", "120", "200"),
+    "protection_coordination_study": ("site1", "2027-05-10", "4200", "6300", "180"),
+    "earthing_design": ("site1", "8", "10000", "7200", "SOIL-1"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -743,6 +747,10 @@ _SEED_IDS = {
     "cycle_count": "r8warehouse2",
     "pallet_record": "r8warehouse3",
     "goods_issue": "r8warehouse4",
+    "electrical_design_review": "r8design1",
+    "cable_schedule": "r8design2",
+    "protection_coordination_study": "r8design3",
+    "earthing_design": "r8design4",
 }
 
 
