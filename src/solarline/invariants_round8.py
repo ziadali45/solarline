@@ -229,6 +229,34 @@ _UNIQUE: tuple[tuple[str, tuple[str, ...], tuple[str, ...] | None, str, str], ..
         "duplicate_goods_issue",
         "goods issue already recorded as {id}",
     ),
+    (
+        "electrical_design_review",
+        ("site_id", "drawing_ref", "revision"),
+        ("draft", "in_review", "approved"),
+        "duplicate_electrical_design_review",
+        "electrical design review already recorded as {id}",
+    ),
+    (
+        "cable_schedule",
+        ("site_id", "circuit_ref"),
+        ("draft", "checked"),
+        "duplicate_cable_schedule",
+        "cable schedule already recorded as {id}",
+    ),
+    (
+        "protection_coordination_study",
+        ("site_id", "studied_on"),
+        ("draft", "issued"),
+        "duplicate_protection_coordination_study",
+        "protection coordination study already recorded as {id}",
+    ),
+    (
+        "earthing_design",
+        ("site_id", "soil_ref"),
+        ("draft", "approved"),
+        "duplicate_earthing_design",
+        "earthing design already recorded as {id}",
+    ),
 )
 
 
