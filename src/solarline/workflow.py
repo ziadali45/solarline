@@ -36,3 +36,28 @@ def fetch_in_state(
     """Fetch a record and require its lifecycle state in one step."""
     row = engine.store.fetch_required(entity, record_id)
     return require_state(row, entity.replace("_", " "), state, code)
+
+
+def gated_transition(
+    engine: engine.Engine,
+    actor: str,
+    permission: str,
+    entity: str,
+    record_id: str,
+    from_state: str,
+    to_state: str,
+    refusal: object,
+    code: str,
+    message: str,
+) -> store.Row:
+    """Transition when a row predicate holds, else refuse by code.
+
+    ``refusal`` is a callable taking the fetched row and returning
+    True when the move must be refused; the check and the move
+    share one authorised write transaction.
+    """
+    with guarded(engine, actor, permission) as checked:
+        row = fetch_in_state(engine, entity, record_id, from_state, f"{entity}_not_{from_state}")
+        if refusal(row):  # type: ignore[operator]
+            raise errors.RefusalError(code, message)
+        return engine.transition(entity, record_id, to_state, checked)
