@@ -7,6 +7,7 @@ from typing import Any
 from solarline import (
     services_carbon,
     services_care,
+    services_design,
     services_fire,
     services_fleetops,
     services_gridcode,
@@ -16,6 +17,10 @@ from solarline import (
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "approve-design-review": (services_design.approve_design_review, ("record_id",)),
+    "issue-cable-schedule": (services_design.issue_cable_schedule, ("record_id",)),
+    "issue-coordination-study": (services_design.issue_coordination_study, ("record_id",)),
+    "approve-earthing-design": (services_design.approve_earthing_design, ("record_id",)),
     "mark-location-full": (services_warehouse.mark_location_full, ("record_id",)),
     "reconcile-cycle-count": (services_warehouse.reconcile_cycle_count, ("record_id",)),
     "pick-pallet": (services_warehouse.pick_pallet, ("record_id",)),
@@ -53,6 +58,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "approve-design-review": ("approve design review", ("record_id",), (), {}, ()),
+    "issue-cable-schedule": ("issue cable schedule", ("record_id",), (), {}, ()),
+    "issue-coordination-study": ("issue coordination study", ("record_id",), (), {}, ()),
+    "approve-earthing-design": ("approve earthing design", ("record_id",), (), {}, ()),
     "mark-location-full": ("mark location full", ("record_id",), (), {}, ()),
     "reconcile-cycle-count": ("reconcile cycle count", ("record_id",), (), {}, ()),
     "pick-pallet": ("pick pallet", ("record_id",), (), {}, ()),
