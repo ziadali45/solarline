@@ -885,3 +885,21 @@ solarline --db $DB --actor boss report warehouse --as-of 2027-12-31
 ```
 
 Pallets, locations and cycle counts keep spares findable when a site is down.
+
+## 58. Electrical design review
+
+```bash
+solarline --db $DB --actor boss electrical_design_review create r8design1 --site-id site1 --drawing-ref DWG-E-01 --revision 3 --open-comments 0 --reviewer "M. Chen"
+solarline --db $DB --actor boss electrical_design_review transition r8design1 --to in_review
+solarline --db $DB --actor boss approve-design-review r8design1
+solarline --db $DB --actor boss cable_schedule create r8design2 --site-id site1 --circuit-ref DC-STR-01 --length-m 85 --size-mm2-x10 60 --voltage-drop-bp 120 --limit-bp 200
+solarline --db $DB --actor boss cable_schedule transition r8design2 --to checked
+solarline --db $DB --actor boss issue-cable-schedule r8design2
+solarline --db $DB --actor boss protection_coordination_study create r8design3 --site-id site1 --studied-on 2027-05-10 --fault-current-a 4200 --breaker-rating-a 6300 --grading-margin-ms 180
+solarline --db $DB --actor boss issue-coordination-study r8design3
+solarline --db $DB --actor boss earthing_design create r8design4 --site-id site1 --electrode-count 8 --target-milliohm 10000 --calculated-milliohm 7200 --soil-ref SOIL-1
+solarline --db $DB --actor boss approve-earthing-design r8design4
+solarline --db $DB --actor boss report design --as-of 2027-12-31
+```
+
+Designs are checked before they are built: reviews, cable schedules, protection coordination and earthing.

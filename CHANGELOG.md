@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Electrical design review (electrical design review, cable schedule, protection coordination study, earthing design) with gated workflows, design book and checks.
+
 - Warehouse and stores (warehouse location, cycle count, pallet record, goods issue) with gated workflows, warehouse book and checks.
 
 - Fleet operations (vehicle inspection, fuel log, driver licence check, vehicle service record) with gated workflows, fleetops book and checks.
