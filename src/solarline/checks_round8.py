@@ -228,4 +228,33 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "SELECT id AS record_id, stock_before AS expected, quantity AS actual "
         "FROM goods_issue WHERE state = 'issued' AND quantity > stock_before",
     ),
+    (
+        "approved_design_comments_open",
+        "Approved designs hold no open comments",
+        "SELECT id AS record_id, 0 AS expected, open_comments AS actual FROM "
+        "electrical_design_review WHERE state = 'approved' AND open_comments "
+        "> 0",
+    ),
+    (
+        "issued_cable_drop_over_limit",
+        "Issued cable schedules stay inside drop limit",
+        "SELECT id AS record_id, limit_bp AS expected, voltage_drop_bp AS "
+        "actual FROM cable_schedule WHERE state = 'issued' AND "
+        "voltage_drop_bp > limit_bp",
+    ),
+    (
+        "issued_coordination_inadequate",
+        "Issued coordination studies are adequate",
+        "SELECT id AS record_id, fault_current_a AS expected, "
+        "breaker_rating_a AS actual FROM protection_coordination_study WHERE "
+        "state = 'issued' AND (breaker_rating_a < fault_current_a OR "
+        "grading_margin_ms < 100)",
+    ),
+    (
+        "approved_earthing_over_target",
+        "Approved earthing designs meet target",
+        "SELECT id AS record_id, target_milliohm AS expected, "
+        "calculated_milliohm AS actual FROM earthing_design WHERE state IN "
+        "('approved','built') AND calculated_milliohm > target_milliohm",
+    ),
 )
