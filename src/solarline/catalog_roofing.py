@@ -21,6 +21,7 @@ ROOF_CONDITION_SURVEY = declarations.chain(
     states=("commissioned", "surveyed", "issued"),
     readonly_fields=("site_id", "surveyed_on"),
     summary_fields=("site_id", "surveyed_on", "covering", "remaining_life_years"),
+    unique_fields=("site_id", "surveyed_on"),
 )
 
 ROOF_LOAD_ASSESSMENT = declarations.chain(
@@ -36,6 +37,7 @@ ROOF_LOAD_ASSESSMENT = declarations.chain(
     states=("draft", "checked", "approved", "superseded"),
     readonly_fields=("site_id", "dead_load_kg_m2"),
     summary_fields=("site_id", "dead_load_kg_m2", "snow_load_kg_m2", "capacity_kg_m2"),
+    unique_fields=("site_id", "engineer"),
 )
 
 PENETRATION_DETAIL = declarations.chain(
@@ -51,6 +53,7 @@ PENETRATION_DETAIL = declarations.chain(
     states=("designed", "installed", "sealed", "inspected"),
     readonly_fields=("site_id", "detail_ref"),
     summary_fields=("site_id", "detail_ref", "penetration_count", "sealed_count"),
+    unique_fields=("site_id", "detail_ref"),
 )
 
 MEMBRANE_INSPECTION = declarations.chain(
@@ -66,6 +69,7 @@ MEMBRANE_INSPECTION = declarations.chain(
     states=("scheduled", "inspected", "closed"),
     readonly_fields=("site_id", "inspected_on"),
     summary_fields=("site_id", "inspected_on", "blister_count", "seam_failures"),
+    unique_fields=("site_id", "inspected_on"),
 )
 
 ENTITIES = (ROOF_CONDITION_SURVEY, ROOF_LOAD_ASSESSMENT, PENETRATION_DETAIL, MEMBRANE_INSPECTION)

@@ -20,6 +20,7 @@ FIRE_RISK_ASSESSMENT = declarations.chain(
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "assessed_on"),
     summary_fields=("site_id", "assessed_on", "risk", "open_actions"),
+    unique_fields=("site_id", "assessed_on"),
 )
 
 DC_ISOLATOR_INSPECTION = declarations.chain(
@@ -36,6 +37,7 @@ DC_ISOLATOR_INSPECTION = declarations.chain(
     states=("scheduled", "inspected", "passed", "failed"),
     readonly_fields=("site_id", "isolator_ref"),
     summary_fields=("site_id", "isolator_ref", "inspected_on", "contact_resistance_milliohm"),
+    unique_fields=("site_id", "isolator_ref"),
 )
 
 THERMAL_RUNAWAY_PLAN = declarations.chain(
@@ -51,6 +53,7 @@ THERMAL_RUNAWAY_PLAN = declarations.chain(
     states=("draft", "approved", "superseded"),
     readonly_fields=("site_id", "battery_kwh"),
     summary_fields=("site_id", "battery_kwh", "separation_m", "required_separation_m"),
+    unique_fields=("site_id", "battery_kwh"),
 )
 
 FIRE_BREAK_INSPECTION = declarations.chain(
@@ -67,6 +70,7 @@ FIRE_BREAK_INSPECTION = declarations.chain(
     states=("scheduled", "inspected", "closed"),
     readonly_fields=("site_id", "inspected_on"),
     summary_fields=("site_id", "inspected_on", "width_m", "required_width_m"),
+    unique_fields=("site_id", "inspected_on"),
 )
 
 ENTITIES = (
