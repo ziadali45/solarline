@@ -20,6 +20,7 @@ CARBON_INVENTORY = declarations.chain(
     states=("draft", "verified", "published"),
     readonly_fields=("site_id", "year"),
     summary_fields=("site_id", "year", "scope1_kg", "scope2_kg"),
+    unique_fields=("site_id", "year"),
 )
 
 EMBODIED_CARBON_RECORD = declarations.chain(
@@ -35,6 +36,7 @@ EMBODIED_CARBON_RECORD = declarations.chain(
     states=("declared", "checked", "accepted"),
     readonly_fields=("site_id", "batch_ref"),
     summary_fields=("site_id", "batch_ref", "module_count", "kg_per_module"),
+    unique_fields=("batch_ref",),
 )
 
 OFFSET_RETIREMENT = declarations.chain(
@@ -50,6 +52,7 @@ OFFSET_RETIREMENT = declarations.chain(
     states=("purchased", "retired", "cancelled"),
     readonly_fields=("site_id", "registry_ref"),
     summary_fields=("site_id", "registry_ref", "tonnes", "retired_on"),
+    unique_fields=("registry_ref",),
 )
 
 AVOIDED_EMISSIONS_STATEMENT = declarations.chain(
@@ -65,6 +68,7 @@ AVOIDED_EMISSIONS_STATEMENT = declarations.chain(
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "period_start"),
     summary_fields=("site_id", "period_start", "generation_mwh", "grid_factor_kg_per_mwh"),
+    unique_fields=("site_id", "period_start"),
 )
 
 ENTITIES = (

@@ -20,6 +20,7 @@ COMPLAINT_CASE = declarations.chain(
     states=("open", "investigating", "resolved", "closed"),
     readonly_fields=("customer_id", "opened_on"),
     summary_fields=("customer_id", "opened_on", "category", "severity"),
+    unique_fields=("customer_id", "opened_on", "category"),
 )
 
 SATISFACTION_SURVEY = declarations.chain(
@@ -35,6 +36,7 @@ SATISFACTION_SURVEY = declarations.chain(
     states=("sent", "answered", "reported"),
     readonly_fields=("customer_id", "sent_on"),
     summary_fields=("customer_id", "sent_on", "score", "responses"),
+    unique_fields=("customer_id", "sent_on"),
 )
 
 ESCALATION_RECORD = declarations.chain(
@@ -50,6 +52,7 @@ ESCALATION_RECORD = declarations.chain(
     states=("open", "in_progress", "closed"),
     readonly_fields=("customer_id", "escalated_on"),
     summary_fields=("customer_id", "escalated_on", "level", "owner"),
+    unique_fields=("customer_id", "escalated_on"),
 )
 
 SERVICE_CREDIT_NOTE = declarations.chain(
@@ -65,6 +68,7 @@ SERVICE_CREDIT_NOTE = declarations.chain(
     states=("draft", "issued", "applied", "void"),
     readonly_fields=("customer_id", "amount_cents"),
     summary_fields=("customer_id", "amount_cents", "invoice_total_cents", "issued_on"),
+    unique_fields=("customer_id", "issued_on", "reason"),
 )
 
 ENTITIES = (COMPLAINT_CASE, SATISFACTION_SURVEY, ESCALATION_RECORD, SERVICE_CREDIT_NOTE)

@@ -21,6 +21,7 @@ FREQUENCY_RESPONSE_TEST = declarations.chain(
     states=("planned", "performed", "accepted", "rejected"),
     readonly_fields=("site_id", "tested_on"),
     summary_fields=("site_id", "tested_on", "response_ms", "limit_ms"),
+    unique_fields=("site_id", "tested_on"),
 )
 
 VOLTAGE_DIP_TEST = declarations.chain(
@@ -37,6 +38,7 @@ VOLTAGE_DIP_TEST = declarations.chain(
     states=("planned", "performed", "accepted", "rejected"),
     readonly_fields=("site_id", "tested_on"),
     summary_fields=("site_id", "tested_on", "retained_voltage_bp", "dip_duration_ms"),
+    unique_fields=("site_id", "tested_on"),
 )
 
 POWER_QUALITY_MEASUREMENT = declarations.chain(
@@ -53,6 +55,7 @@ POWER_QUALITY_MEASUREMENT = declarations.chain(
     states=("taken", "analysed", "reported"),
     readonly_fields=("site_id", "measured_on"),
     summary_fields=("site_id", "measured_on", "voltage_deviation_bp", "flicker_x100"),
+    unique_fields=("site_id", "measured_on"),
 )
 
 HARMONIC_ASSESSMENT = declarations.chain(
@@ -69,6 +72,7 @@ HARMONIC_ASSESSMENT = declarations.chain(
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "assessed_on"),
     summary_fields=("site_id", "assessed_on", "thd_bp", "limit_bp"),
+    unique_fields=("site_id", "assessed_on"),
 )
 
 ENTITIES = (
