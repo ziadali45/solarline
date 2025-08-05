@@ -21,6 +21,7 @@ POWER_PURCHASE_AGREEMENT = declarations.chain(
     states=("negotiating", "signed", "active", "expired"),
     readonly_fields=("site_id", "offtaker"),
     summary_fields=("site_id", "offtaker", "price_cents_per_mwh", "annual_mwh"),
+    unique_fields=("site_id", "offtaker"),
 )
 
 IMBALANCE_SETTLEMENT = declarations.chain(
@@ -36,6 +37,7 @@ IMBALANCE_SETTLEMENT = declarations.chain(
     states=("open", "calculated", "settled", "disputed"),
     readonly_fields=("site_id", "period_start"),
     summary_fields=("site_id", "period_start", "contracted_mwh", "delivered_mwh"),
+    unique_fields=("site_id", "period_start"),
 )
 
 GUARANTEE_OF_ORIGIN = declarations.chain(
@@ -51,6 +53,7 @@ GUARANTEE_OF_ORIGIN = declarations.chain(
     states=("applied", "issued", "cancelled", "expired"),
     readonly_fields=("site_id", "registry_ref"),
     summary_fields=("site_id", "registry_ref", "mwh", "issued_on"),
+    unique_fields=("registry_ref",),
 )
 
 CAPACITY_BID = declarations.chain(
@@ -66,6 +69,7 @@ CAPACITY_BID = declarations.chain(
     states=("draft", "submitted", "accepted", "rejected"),
     readonly_fields=("site_id", "auction_ref"),
     summary_fields=("site_id", "auction_ref", "bid_kw", "available_kw"),
+    unique_fields=("site_id", "auction_ref"),
 )
 
 ENTITIES = (POWER_PURCHASE_AGREEMENT, IMBALANCE_SETTLEMENT, GUARANTEE_OF_ORIGIN, CAPACITY_BID)

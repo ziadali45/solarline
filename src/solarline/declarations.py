@@ -108,6 +108,7 @@ class Entity:
     manage_permission: str = "ops.manage"
     readonly_fields: tuple[str, ...] = ()
     summary_fields: tuple[str, ...] = ()
+    unique_fields: tuple[str, ...] = ()
 
     @property
     def table(self) -> str:
@@ -197,6 +198,7 @@ def seated(
     transitions: dict[str, tuple[str, ...]] | None = None,
     readonly_fields: tuple[str, ...] = (),
     summary_fields: tuple[str, ...] = (),
+    unique_fields: tuple[str, ...] = (),
 ) -> Entity:
     """Entity whose create/update/manage seats follow one discipline."""
     write, manage = SEATS[seat]
@@ -210,6 +212,7 @@ def seated(
         manage_permission=manage,
         readonly_fields=readonly_fields,
         summary_fields=summary_fields,
+        unique_fields=unique_fields,
     )
 
 
@@ -241,6 +244,7 @@ def chain(
     states: tuple[str, ...],
     readonly_fields: tuple[str, ...] = (),
     summary_fields: tuple[str, ...] = (),
+    unique_fields: tuple[str, ...] = (),
 ) -> Entity:
     """Seated entity whose lifecycle walks ``states`` in order.
 
@@ -257,4 +261,5 @@ def chain(
         transitions=transitions,
         readonly_fields=readonly_fields,
         summary_fields=summary_fields,
+        unique_fields=unique_fields,
     )

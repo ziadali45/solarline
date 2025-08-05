@@ -20,6 +20,7 @@ VEHICLE_INSPECTION = declarations.chain(
     states=("scheduled", "inspected", "passed", "failed"),
     readonly_fields=("registration", "inspected_on"),
     summary_fields=("registration", "inspected_on", "odometer_km", "defect_count"),
+    unique_fields=("registration", "inspected_on"),
 )
 
 FUEL_LOG = declarations.chain(
@@ -35,6 +36,7 @@ FUEL_LOG = declarations.chain(
     states=("recorded", "checked", "posted"),
     readonly_fields=("registration", "filled_on"),
     summary_fields=("registration", "filled_on", "litres_x10", "cost_cents"),
+    unique_fields=("registration", "filled_on", "odometer_km"),
 )
 
 DRIVER_LICENCE_CHECK = declarations.chain(
@@ -50,6 +52,7 @@ DRIVER_LICENCE_CHECK = declarations.chain(
     states=("due", "checked", "expired"),
     readonly_fields=("staff_id", "licence_ref"),
     summary_fields=("staff_id", "licence_ref", "checked_on", "expires_on"),
+    unique_fields=("staff_id", "licence_ref"),
 )
 
 VEHICLE_SERVICE_RECORD = declarations.chain(
@@ -65,6 +68,7 @@ VEHICLE_SERVICE_RECORD = declarations.chain(
     states=("booked", "serviced", "closed"),
     readonly_fields=("registration", "serviced_on"),
     summary_fields=("registration", "serviced_on", "odometer_km", "cost_cents"),
+    unique_fields=("registration", "serviced_on"),
 )
 
 ENTITIES = (VEHICLE_INSPECTION, FUEL_LOG, DRIVER_LICENCE_CHECK, VEHICLE_SERVICE_RECORD)
