@@ -19,6 +19,7 @@ WAREHOUSE_LOCATION = declarations.chain(
     states=("active", "full", "closed"),
     readonly_fields=("code", "zone"),
     summary_fields=("code", "zone", "capacity_pallets", "used_pallets"),
+    unique_fields=("code",),
 )
 
 CYCLE_COUNT = declarations.chain(
@@ -34,6 +35,7 @@ CYCLE_COUNT = declarations.chain(
     states=("planned", "counted", "reconciled"),
     readonly_fields=("location_code", "counted_on"),
     summary_fields=("location_code", "counted_on", "expected_units", "counted_units"),
+    unique_fields=("location_code", "counted_on"),
 )
 
 PALLET_RECORD = declarations.chain(
@@ -49,6 +51,7 @@ PALLET_RECORD = declarations.chain(
     states=("stored", "picked", "shipped", "returned"),
     readonly_fields=("pallet_ref", "location_code"),
     summary_fields=("pallet_ref", "location_code", "weight_kg", "rated_kg"),
+    unique_fields=("pallet_ref",),
 )
 
 GOODS_ISSUE = declarations.chain(
@@ -64,6 +67,7 @@ GOODS_ISSUE = declarations.chain(
     states=("requested", "issued", "returned"),
     readonly_fields=("site_id", "part_ref"),
     summary_fields=("site_id", "part_ref", "quantity", "stock_before"),
+    unique_fields=("site_id", "part_ref", "issued_on"),
 )
 
 ENTITIES = (WAREHOUSE_LOCATION, CYCLE_COUNT, PALLET_RECORD, GOODS_ISSUE)

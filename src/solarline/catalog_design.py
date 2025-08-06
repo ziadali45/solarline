@@ -20,6 +20,7 @@ ELECTRICAL_DESIGN_REVIEW = declarations.chain(
     states=("draft", "in_review", "approved", "superseded"),
     readonly_fields=("site_id", "drawing_ref"),
     summary_fields=("site_id", "drawing_ref", "revision", "open_comments"),
+    unique_fields=("site_id", "drawing_ref", "revision"),
 )
 
 CABLE_SCHEDULE = declarations.chain(
@@ -36,6 +37,7 @@ CABLE_SCHEDULE = declarations.chain(
     states=("draft", "checked", "issued"),
     readonly_fields=("site_id", "circuit_ref"),
     summary_fields=("site_id", "circuit_ref", "length_m", "size_mm2_x10"),
+    unique_fields=("site_id", "circuit_ref"),
 )
 
 PROTECTION_COORDINATION_STUDY = declarations.chain(
@@ -51,6 +53,7 @@ PROTECTION_COORDINATION_STUDY = declarations.chain(
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "studied_on"),
     summary_fields=("site_id", "studied_on", "fault_current_a", "breaker_rating_a"),
+    unique_fields=("site_id", "studied_on"),
 )
 
 EARTHING_DESIGN = declarations.chain(
@@ -66,6 +69,7 @@ EARTHING_DESIGN = declarations.chain(
     states=("draft", "approved", "built"),
     readonly_fields=("site_id", "electrode_count"),
     summary_fields=("site_id", "electrode_count", "target_milliohm", "calculated_milliohm"),
+    unique_fields=("site_id", "soil_ref"),
 )
 
 ENTITIES = (
