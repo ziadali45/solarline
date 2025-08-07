@@ -1,6 +1,5 @@
 """Availability guarantee arithmetic in exact integer units.
 
-Availability and shares are basis points (bp, 10_000 bp is 100%),
 money is integer cents, energy is watt-hours (Wh), power is watts
 (W) and periods are whole days or minutes as each name states.
 Signed results stay signed: a shortfall below zero is a surplus
