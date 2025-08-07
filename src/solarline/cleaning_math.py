@@ -1,6 +1,5 @@
 """Panel-cleaning arithmetic for solar PV operations.
 
-Money is integer cents, ratios are integer basis points
 (10000 bp = 100%), energy is watt-hours (Wh) where named, water
 is millilitres and durations are whole days or minutes as named.
 Models are stated per function; unknown denominators return None.

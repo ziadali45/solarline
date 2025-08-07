@@ -1,6 +1,5 @@
 """Community solar subscription allocation and bill-credit arithmetic.
 
-Money is integer cents, ratios are integer basis points (bp, where ``FULL_BP`` is 100%),
 subscribed capacity is watts (W) and energy is watt-hours (Wh). All arithmetic is exact integer
 arithmetic; where a division cannot be exact the rounding direction is stated in the function
 docstring, and credits and fees floor so a subscriber is never promised a fraction of a cent. A
