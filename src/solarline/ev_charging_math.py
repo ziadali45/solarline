@@ -1,6 +1,5 @@
 """EV charging arithmetic for solar contractors in exact integers.
 
-Money is integer cents, rates are integer basis points where
 10000 bp is 100 percent, power is watts and energy is watt-hours.
 Prices are cents per kilowatt-hour, so priced energy divides
 watt-hours by 1000 with the floor stated in each model. A share

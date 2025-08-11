@@ -3,7 +3,6 @@
 One certificate stands for one megawatt-hour (1_000_000 Wh) of
 eligible generation.  Energy is integer watt-hours, money integer
 cents, certificate counts are whole certificates and obligation or
-expiry shares are basis points (bp, 10_000 bp is 100%).  Only whole
 megawatt-hours mint a certificate; the residue carries toward the
 next one.  Division truncates toward zero, signed net positions
 included.  Coverage may exceed 100% and is reported as such, while
