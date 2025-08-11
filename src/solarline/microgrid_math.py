@@ -1,6 +1,5 @@
 """Microgrid islanding arithmetic in exact integers.
 
-Money is integer cents, rates are integer basis points where
 10000 bp is 100 percent, power is watts and energy is watt-hours.
 Fuel is millilitres so generator figures stay whole. A share
 whose total is absent returns None, signed headroom keeps its

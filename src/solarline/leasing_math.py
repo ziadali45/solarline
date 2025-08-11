@@ -1,6 +1,5 @@
 """Leasing arithmetic for solar equipment and roofs, in integers.
 
-Money is integer cents, rates are integer basis points where 10000
 bp is 100 percent, and terms are whole months, days or years as
 each model states. Present values are integer loops that floor at
 each stated step rather than float discounting. A ratio without a
