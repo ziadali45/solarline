@@ -1,6 +1,5 @@
 """Sales pipeline arithmetic: weighted value, velocity and coverage.
 
-Money is integer cents, win probabilities and coverage are basis
 points (bp, 10_000 bp is 100%) and cycle lengths are whole days.
 Coverage and attainment may exceed 10_000 bp -- a pipeline three
 times its target is a real answer, not an error -- while a win rate

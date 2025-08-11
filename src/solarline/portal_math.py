@@ -1,6 +1,5 @@
 """Customer portal arithmetic in exact integer units.
 
-Money is integer cents, shares and rates are basis points (bp,
 10_000 bp is 100%), energy is watt-hours (Wh), power is watts (W)
 and periods are whole days or minutes as each name states.  Signed
 results stay signed: a freshness lag below zero means the newest
