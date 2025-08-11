@@ -1,6 +1,5 @@
 """Grid services arithmetic: frequency response, capacity and ancillary markets.
 
-Money is integer cents, committed and delivered power is watts (W), energy is
 watt-hours (Wh), frequency deviation is millihertz and ratios are integer
 basis points (bp, where ``FULL_BP`` is 100%). All arithmetic is exact integer
 arithmetic; where a division cannot be exact the rounding direction is stated
