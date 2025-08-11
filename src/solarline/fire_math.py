@@ -4,7 +4,6 @@ Vegetation heights, break widths and access widths are whole
 millimetres, areas are square metres, water is litres, temperatures
 are whole degrees Celsius, durations are minutes or seconds as
 named, electrical energy is watt-hours, money is integer cents and
-shares are basis points (bp, 10_000 bp is 100%).  Every result is
 reproducible by hand from the stated model.  A ratio whose
 denominator is absent returns ``None`` -- unknown -- rather than a
 fabricated zero.  Margins stay signed: a thermal margin below zero
