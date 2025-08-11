@@ -2,7 +2,6 @@
 
 Lengths, gaps, embedments and slack are whole millimetres, mass is
 kilograms, forces are newtons, moments are newton-metres, money is
-integer cents and shares are basis points (bp, 10_000 bp is 100%,
 and for acceleration 10_000 bp is one gravity).  Power elsewhere in
 Solarline is watts and watt-hours; seismic figures need neither, so
 none is invented.  Every result is reproducible by hand from the
