@@ -1,6 +1,5 @@
 """Panel and battery degradation arithmetic in exact integer units.
 
-Rates and shares are basis points (bp, 10_000 bp is 100%), power is watts
 and energy is watt-hours.  Degradation is modelled linearly unless a
 function says otherwise, because warranty terms are written that way and
 a linear model never flatters an ageing fleet.  A figure whose
