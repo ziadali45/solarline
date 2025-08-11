@@ -1,6 +1,5 @@
 """Demand response arithmetic in exact integers.
 
-Money is integer cents, rates are integer basis points where
 10000 bp is 100 percent, power is watts and energy is watt-hours.
 Incentives price curtailed energy in cents per kilowatt-hour.
 A baseline or share whose denominator is absent returns None,
