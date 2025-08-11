@@ -1,6 +1,5 @@
 """Power purchase agreement arithmetic in exact integer cents.
 
-Money is integer cents, rates are integer basis points where 10000
 bp is 100 percent, energy is watt-hours and prices are cents per
 kilowatt-hour. Escalation and discounting run as integer loops
 that floor once per year. Ratios with an absent denominator return
