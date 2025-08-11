@@ -1,6 +1,5 @@
 """Procurement and inventory arithmetic for solar PV supply chains.
 
-Money is integer cents, rates are integer basis points (bp) and stock
 is whole units.  A rate whose denominator is absent returns ``None``.
 Stated models are spelled out in each docstring; nothing is clamped
 silently and no float ever enters a calculation.
