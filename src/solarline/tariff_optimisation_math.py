@@ -1,6 +1,5 @@
 """Tariff optimisation arithmetic: load shifting and peak shaving.
 
-Money is integer cents, energy integer watt-hours, power integer
 watts, prices cents per kilowatt-hour and shares basis points (bp,
 10_000 bp is 100%).  An energy charge is ``wh * price // 1000`` with
 the sub-cent remainder truncated toward zero.  A load-shift saving
