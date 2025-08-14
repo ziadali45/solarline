@@ -1,6 +1,5 @@
 """Vegetation-management arithmetic for solar PV sites.
 
-Money is integer cents, ratios are integer basis points
 (10000 bp = 100%), energy is watt-hours (Wh) where named,
 heights and widths are millimetres, areas are square metres
 and durations are whole days.  Signed margins stay signed.

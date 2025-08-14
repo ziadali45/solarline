@@ -1,6 +1,5 @@
 """Virtual power plant aggregation, dispatch and settlement arithmetic.
 
-Money is integer cents, ratios are integer basis points (bp, where ``FULL_BP`` is 100%),
 capacity is watts (W), energy is watt-hours (Wh) and durations are whole minutes or seconds
 where named. All arithmetic is exact integer arithmetic; where a division cannot be exact the
 rounding direction is stated in the function docstring. A ratio or rate whose denominator is
