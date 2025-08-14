@@ -2,7 +2,6 @@
 
 Counts are whole picks, orders, pallets and units; time is whole
 minutes; floor area is square centimetres; money is integer cents;
-shares are basis points (bp, 10_000 bp is 100%) and hourly rates
 are thousandths so a slow hour is not rounded to a whole order.
 A rate over no labour, no orders or no positions is ``None``
 (unknown).  Occupancy above the space that exists is a contradiction
