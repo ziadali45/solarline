@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import services_drone, store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def drone_book(store: store.Store, as_of: str) -> Book:

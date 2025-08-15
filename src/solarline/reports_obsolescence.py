@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import services_obsolescence, store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def obsolescence_book(store: store.Store, as_of: str) -> Book:
