@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import errors, store, validation
 from solarline.reliability_math import age_days, ageing_bucket
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def crew_book(store: store.Store, as_of: str) -> Book:
