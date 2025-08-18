@@ -12,11 +12,16 @@ from solarline import (
     services_fleetops,
     services_gridcode,
     services_roofing,
+    services_storm,
     services_trading,
     services_warehouse,
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "issue-snow-assessment": (services_storm.issue_snow_assessment, ("record_id",)),
+    "pass-wind-uplift": (services_storm.pass_wind_uplift, ("record_id",)),
+    "verify-hail-resistance": (services_storm.verify_hail_resistance, ("record_id",)),
+    "clear-storm-damage": (services_storm.clear_storm_damage, ("record_id",)),
     "approve-design-review": (services_design.approve_design_review, ("record_id",)),
     "issue-cable-schedule": (services_design.issue_cable_schedule, ("record_id",)),
     "issue-coordination-study": (services_design.issue_coordination_study, ("record_id",)),
@@ -58,6 +63,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "issue-snow-assessment": ("issue snow assessment", ("record_id",), (), {}, ()),
+    "pass-wind-uplift": ("pass wind uplift", ("record_id",), (), {}, ()),
+    "verify-hail-resistance": ("verify hail resistance", ("record_id",), (), {}, ()),
+    "clear-storm-damage": ("clear storm damage", ("record_id",), (), {}, ()),
     "approve-design-review": ("approve design review", ("record_id",), (), {}, ()),
     "issue-cable-schedule": ("issue cable schedule", ("record_id",), (), {}, ()),
     "issue-coordination-study": ("issue coordination study", ("record_id",), (), {}, ()),
