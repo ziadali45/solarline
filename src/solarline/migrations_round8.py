@@ -350,4 +350,41 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        54,
+        (
+            entity_table(
+                "snow_load_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "design_snow_kg_m2 INTEGER NOT NULL,\n        "
+                "module_rating_kg_m2 INTEGER NOT NULL,\n        "
+                "drift_factor_bp INTEGER NOT NULL,\n        "
+                "assessed_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "wind_uplift_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "applied_pa INTEGER NOT NULL,\n        "
+                "design_pa INTEGER NOT NULL,\n        "
+                "clamp_failures INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "hail_resistance_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "module_ref TEXT NOT NULL,\n        "
+                "stone_mm INTEGER NOT NULL,\n        "
+                "required_mm INTEGER NOT NULL,\n        "
+                "cracked_cells INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "storm_damage_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "storm_on TEXT NOT NULL,\n        "
+                "damaged_modules INTEGER NOT NULL,\n        "
+                "isolated_strings INTEGER NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
