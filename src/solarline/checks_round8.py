@@ -257,4 +257,33 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "calculated_milliohm AS actual FROM earthing_design WHERE state IN "
         "('approved','built') AND calculated_milliohm > target_milliohm",
     ),
+    (
+        "issued_snow_over_rating",
+        "Issued snow assessments stay inside rating",
+        "SELECT id AS record_id, module_rating_kg_m2 * 10000 AS expected, "
+        "design_snow_kg_m2 * drift_factor_bp AS actual FROM "
+        "snow_load_assessment WHERE state = 'issued' AND design_snow_kg_m2 * "
+        "drift_factor_bp > module_rating_kg_m2 * 10000",
+    ),
+    (
+        "passed_wind_uplift_failed",
+        "Passed wind tests met design pressure",
+        "SELECT id AS record_id, design_pa AS expected, applied_pa AS actual "
+        "FROM wind_uplift_test WHERE state = 'passed' AND (applied_pa < "
+        "design_pa OR clamp_failures > 0)",
+    ),
+    (
+        "verified_hail_failed",
+        "Verified hail records met stone size",
+        "SELECT id AS record_id, required_mm AS expected, stone_mm AS actual "
+        "FROM hail_resistance_record WHERE state = 'verified' AND (stone_mm < "
+        "required_mm OR cracked_cells > 0)",
+    ),
+    (
+        "cleared_storm_not_isolated",
+        "Cleared storm damage was isolated",
+        "SELECT id AS record_id, 1 AS expected, isolated_strings AS actual "
+        "FROM storm_damage_inspection WHERE state = 'cleared' AND "
+        "damaged_modules > 0 AND isolated_strings = 0",
+    ),
 )
