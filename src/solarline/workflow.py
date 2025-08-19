@@ -61,3 +61,32 @@ def gated_transition(
         if refusal(row):  # type: ignore[operator]
             raise errors.RefusalError(code, message)
         return engine.transition(entity, record_id, to_state, checked)
+
+
+def gate(
+    permission: str,
+    entity: str,
+    from_state: str,
+    to_state: str,
+    refusal: object,
+    code: str,
+    message: str,
+) -> object:
+    """Build a workflow gate function from its stated terms."""
+
+    def run(engine: engine.Engine, record_id: str, actor: str) -> store.Row:
+        return gated_transition(
+            engine,
+            actor,
+            permission,
+            entity,
+            record_id,
+            from_state,
+            to_state,
+            refusal,
+            code,
+            message,
+        )
+
+    run.__doc__ = f"Move a {entity.replace('_', ' ')} to {to_state} when its terms hold."
+    return run
