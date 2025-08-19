@@ -903,3 +903,21 @@ solarline --db $DB --actor boss report design --as-of 2027-12-31
 ```
 
 Designs are checked before they are built: reviews, cable schedules, protection coordination and earthing.
+
+## 59. Weather resilience
+
+```bash
+solarline --db $DB --actor boss snow_load_assessment create r8storm1 --site-id site1 --design-snow-kg-m2 60 --module-rating-kg-m2 90 --drift-factor-bp 12000 --assessed-on 2027-05-10
+solarline --db $DB --actor boss issue-snow-assessment r8storm1
+solarline --db $DB --actor boss wind_uplift_test create r8storm2 --site-id site1 --tested-on 2027-05-11 --applied-pa 2400 --design-pa 1800 --clamp-failures 0
+solarline --db $DB --actor boss wind_uplift_test transition r8storm2 --to performed
+solarline --db $DB --actor boss pass-wind-uplift r8storm2
+solarline --db $DB --actor boss hail_resistance_record create r8storm3 --site-id site1 --module-ref MOD-HAIL --stone-mm 35 --required-mm 25 --cracked-cells 0
+solarline --db $DB --actor boss verify-hail-resistance r8storm3
+solarline --db $DB --actor boss storm_damage_inspection create r8storm4 --site-id site1 --storm-on 2027-05-12 --damaged-modules 6 --isolated-strings 2 --inspected-on 2027-05-13
+solarline --db $DB --actor boss storm_damage_inspection transition r8storm4 --to inspected
+solarline --db $DB --actor boss clear-storm-damage r8storm4
+solarline --db $DB --actor boss report storm --as-of 2027-12-31
+```
+
+Snow, wind and hail loads are assessed against the mounting, and storm damage is inspected before re-energising.
