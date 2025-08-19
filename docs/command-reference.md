@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm.
 
 ## Service commands
 
@@ -38,7 +38,9 @@ Workflow commands beyond entity actions:
 - `apply-rent-review`
 - `apply-sla-credit`
 - `approve-decommissioning`
+- `approve-design-review`
 - `approve-drainage-plan`
+- `approve-earthing-design`
 - `approve-expense`
 - `approve-last-time-buy`
 - `approve-release`
@@ -54,6 +56,7 @@ Workflow commands beyond entity actions:
 - `build-quote`
 - `check-string`
 - `checkout-tool`
+- `clear-storm-damage`
 - `close-audit-finding`
 - `close-escalation`
 - `close-fire-break`
@@ -96,6 +99,8 @@ Workflow commands beyond entity actions:
 - `inspect-silt-control`
 - `issue-arc-flash-study`
 - `issue-avoided-statement`
+- `issue-cable-schedule`
+- `issue-coordination-study`
 - `issue-fire-assessment`
 - `issue-flood-assessment`
 - `issue-goods`
@@ -106,6 +111,7 @@ Workflow commands beyond entity actions:
 - `issue-roof-survey`
 - `issue-run`
 - `issue-service-credit`
+- `issue-snow-assessment`
 - `issue-spare-forecast`
 - `issue-structural`
 - `issue-valuation`
@@ -120,6 +126,7 @@ Workflow commands beyond entity actions:
 - `overdue-member-bills`
 - `pass-dc-isolator`
 - `pass-vehicle-inspection`
+- `pass-wind-uplift`
 - `pay-claim`
 - `pay-member-bill`
 - `pay-timesheet`
@@ -173,6 +180,7 @@ Workflow commands beyond entity actions:
 - `verify-carbon-inventory`
 - `verify-corrective-action`
 - `verify-earthing-test`
+- `verify-hail-resistance`
 - `verify-yield-uplift`
 - `win-opportunity`
 - `withdraw-release`
@@ -427,6 +435,21 @@ States: planned, in_progress, completed, overdue.
 | completed_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## cable_schedule
+
+States: draft, checked, issued.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| circuit_ref | text | yes |
+| length_m | int | yes |
+| size_mm2_x10 | int | yes |
+| voltage_drop_bp | int | yes |
+| limit_bp | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## calibration_certificate
 
@@ -888,6 +911,20 @@ States: planned, flown, aborted.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## earthing_design
+
+States: draft, approved, built.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| electrode_count | int | yes |
+| target_milliohm | int | yes |
+| calculated_milliohm | int | yes |
+| soil_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## earthing_test
 
 States: scheduled, recorded, verified.
@@ -916,6 +953,20 @@ States: proposed, granted, registered, lapsed.
 | expires_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## electrical_design_review
+
+States: draft, in_review, approved, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drawing_ref | text | yes |
+| revision | int | yes |
+| open_comments | int | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## embodied_carbon_record
 
@@ -1190,6 +1241,20 @@ States: commissioned, in_progress, issued.
 | habitat_kind | enum:grassland/woodland/wetland/hedgerow | yes |
 | condition_bp | bp | yes |
 | species_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## hail_resistance_record
+
+States: recorded, verified, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| module_ref | text | yes |
+| stone_mm | int | yes |
+| required_mm | int | yes |
+| cracked_cells | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -1881,6 +1946,20 @@ States: planned, scheduled, installing, commissioning, handover, complete, cance
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## protection_coordination_study
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| studied_on | date | yes |
+| fault_current_a | int | yes |
+| breaker_rating_a | int | yes |
+| grading_margin_ms | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## purchase_line
 
 States: ordered, part_received, received, cancelled.
@@ -2233,6 +2312,20 @@ States: raised, approved, applied, rejected, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## snow_load_assessment
+
+States: draft, issued, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| design_snow_kg_m2 | int | yes |
+| module_rating_kg_m2 | int | yes |
+| drift_factor_bp | int | yes |
+| assessed_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## spare_forecast
 
 States: draft, issued, superseded.
@@ -2285,6 +2378,20 @@ States: recorded, verified, reversed.
 | moved_on | date | yes |
 | site_id | ref:site | no |
 | reference | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## storm_damage_inspection
+
+States: reported, inspected, cleared, repairing.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| storm_on | date | yes |
+| damaged_modules | int | yes |
+| isolated_strings | int | yes |
+| inspected_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -2711,6 +2818,20 @@ States: applied, granted, expired, refused.
 | consent_ref | text | yes |
 | granted_on | date | yes |
 | expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## wind_uplift_test
+
+States: planned, performed, passed, failed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| tested_on | date | yes |
+| applied_pa | int | yes |
+| design_pa | int | yes |
+| clamp_failures | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
