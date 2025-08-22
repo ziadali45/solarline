@@ -561,7 +561,7 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "hail_resistance_record": ("site1", "MOD-HAIL", "35", "25", "0"),
     "storm_damage_inspection": ("site1", "2027-05-12", "6", "2", "2027-05-13"),
     "competency_assessment": ("boss", "dc_isolation", "2027-05-10", "9200", "8000"),
-    "apprenticeship_record": ("boss", "electrical_l3", "2026-09-01", "1240", "1800"),
+    "apprenticeship_record": ("boss", "electrical_l3", "2026-09-01", "1900", "1800"),
     "certification_renewal": (
         "boss",
         "working_at_height",
