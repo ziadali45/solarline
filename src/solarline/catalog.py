@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from solarline import (
+    catalog_academy,
     catalog_access,
     catalog_asset_registry,
     catalog_assets,
@@ -116,6 +117,7 @@ AREAS = (
     catalog_warehouse,
     catalog_design,
     catalog_storm,
+    catalog_academy,
 )
 
 
