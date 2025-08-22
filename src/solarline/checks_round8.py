@@ -286,4 +286,31 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "FROM storm_damage_inspection WHERE state = 'cleared' AND "
         "damaged_modules > 0 AND isolated_strings = 0",
     ),
+    (
+        "passed_competency_below_pass",
+        "Passed competencies met the pass mark",
+        "SELECT id AS record_id, pass_bp AS expected, score_bp AS actual FROM "
+        "competency_assessment WHERE state = 'passed' AND score_bp < pass_bp",
+    ),
+    (
+        "completed_apprenticeship_hours_short",
+        "Completed apprenticeships logged required hours",
+        "SELECT id AS record_id, hours_required AS expected, hours_logged AS "
+        "actual FROM apprenticeship_record WHERE state = 'completed' AND "
+        "hours_logged < hours_required",
+    ),
+    (
+        "renewed_certification_not_extended",
+        "Renewed certifications extend expiry",
+        "SELECT id AS record_id, expires_on AS expected, new_expires_on AS "
+        "actual FROM certification_renewal WHERE state = 'renewed' AND "
+        "new_expires_on <= expires_on",
+    ),
+    (
+        "closed_drill_over_limit",
+        "Closed drills evacuated inside limit",
+        "SELECT id AS record_id, limit_seconds AS expected, "
+        "evacuation_seconds AS actual FROM safety_drill WHERE state = "
+        "'closed' AND evacuation_seconds > limit_seconds",
+    ),
 )
