@@ -11,6 +11,7 @@ from typing import Any
 
 from solarline import engine, errors, reports_diary, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
+from solarline.reports_academy import academy_book
 from solarline.reports_access import access_book
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
 from solarline.reports_audit import audit_book
@@ -336,6 +337,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("warehouse", warehouse_book),
     ("design", design_book),
     ("storm", storm_book),
+    ("academy", academy_book),
 )
 
 
