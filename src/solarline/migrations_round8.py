@@ -387,4 +387,42 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        55,
+        (
+            entity_table(
+                "competency_assessment",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "skill TEXT NOT NULL,\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "score_bp INTEGER NOT NULL,\n        "
+                "pass_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "apprenticeship_record",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "programme TEXT NOT NULL,\n        "
+                "started_on TEXT NOT NULL,\n        "
+                "hours_logged INTEGER NOT NULL,\n        "
+                "hours_required INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "certification_renewal",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "certification TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "renewed_on TEXT NOT NULL,\n        "
+                "new_expires_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "safety_drill",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "drilled_on TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "participants INTEGER NOT NULL,\n        "
+                "evacuation_seconds INTEGER NOT NULL,\n        "
+                "limit_seconds INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from solarline import (
+    services_academy,
     services_carbon,
     services_care,
     services_design,
@@ -18,6 +19,10 @@ from solarline import (
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "pass-competency": (services_academy.pass_competency, ("record_id",)),
+    "complete-apprenticeship": (services_academy.complete_apprenticeship, ("record_id",)),
+    "renew-certification": (services_academy.renew_certification, ("record_id",)),
+    "close-safety-drill": (services_academy.close_safety_drill, ("record_id",)),
     "issue-snow-assessment": (services_storm.issue_snow_assessment, ("record_id",)),
     "pass-wind-uplift": (services_storm.pass_wind_uplift, ("record_id",)),
     "verify-hail-resistance": (services_storm.verify_hail_resistance, ("record_id",)),
@@ -63,6 +68,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "pass-competency": ("pass competency", ("record_id",), (), {}, ()),
+    "complete-apprenticeship": ("complete apprenticeship", ("record_id",), (), {}, ()),
+    "renew-certification": ("renew certification", ("record_id",), (), {}, ()),
+    "close-safety-drill": ("close safety drill", ("record_id",), (), {}, ()),
     "issue-snow-assessment": ("issue snow assessment", ("record_id",), (), {}, ()),
     "pass-wind-uplift": ("pass wind uplift", ("record_id",), (), {}, ()),
     "verify-hail-resistance": ("verify hail resistance", ("record_id",), (), {}, ()),

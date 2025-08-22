@@ -560,6 +560,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "wind_uplift_test": ("site1", "2027-05-11", "2400", "1800", "0"),
     "hail_resistance_record": ("site1", "MOD-HAIL", "35", "25", "0"),
     "storm_damage_inspection": ("site1", "2027-05-12", "6", "2", "2027-05-13"),
+    "competency_assessment": ("boss", "dc_isolation", "2027-05-10", "9200", "8000"),
+    "apprenticeship_record": ("boss", "electrical_l3", "2026-09-01", "1240", "1800"),
+    "certification_renewal": (
+        "boss",
+        "working_at_height",
+        "2027-06-30",
+        "2027-05-20",
+        "2030-05-20",
+    ),
+    "safety_drill": ("site1", "2027-05-14", "fire", "14", "210", "300"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -759,6 +769,10 @@ _SEED_IDS = {
     "wind_uplift_test": "r8storm2",
     "hail_resistance_record": "r8storm3",
     "storm_damage_inspection": "r8storm4",
+    "competency_assessment": "r8academy1",
+    "apprenticeship_record": "r8academy2",
+    "certification_renewal": "r8academy3",
+    "safety_drill": "r8academy4",
 }
 
 
