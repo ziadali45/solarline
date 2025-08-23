@@ -570,6 +570,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
         "2030-05-20",
     ),
     "safety_drill": ("site1", "2027-05-14", "fire", "14", "210", "300"),
+    "contract_dispute": ("acme", "2027-05-10", "45000.00", "delay", "2027-06-09"),
+    "settlement_agreement": ("acme", "30000.00", "45000.00", "2027-05-20", "3"),
+    "limitation_deadline": ("acme", "MAT-01", "2021-06-01", "2027-06-01", "boss"),
+    "legal_notice": ("acme", "breach", "2027-05-15", "14", "2027-05-29"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -773,6 +777,10 @@ _SEED_IDS = {
     "apprenticeship_record": "r8academy2",
     "certification_renewal": "r8academy3",
     "safety_drill": "r8academy4",
+    "contract_dispute": "r8legal1",
+    "settlement_agreement": "r8legal2",
+    "limitation_deadline": "r8legal3",
+    "legal_notice": "r8legal4",
 }
 
 

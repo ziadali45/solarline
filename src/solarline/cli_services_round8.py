@@ -12,6 +12,7 @@ from solarline import (
     services_fire,
     services_fleetops,
     services_gridcode,
+    services_legal,
     services_roofing,
     services_storm,
     services_trading,
@@ -19,6 +20,10 @@ from solarline import (
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "settle-dispute": (services_legal.settle_dispute, ("record_id",)),
+    "sign-settlement": (services_legal.sign_settlement, ("record_id",)),
+    "protect-limitation": (services_legal.protect_limitation, ("record_id",)),
+    "serve-legal-notice": (services_legal.serve_legal_notice, ("record_id",)),
     "pass-competency": (services_academy.pass_competency, ("record_id",)),
     "complete-apprenticeship": (services_academy.complete_apprenticeship, ("record_id",)),
     "renew-certification": (services_academy.renew_certification, ("record_id",)),
@@ -68,6 +73,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "settle-dispute": ("settle dispute", ("record_id",), (), {}, ()),
+    "sign-settlement": ("sign settlement", ("record_id",), (), {}, ()),
+    "protect-limitation": ("protect limitation", ("record_id",), (), {}, ()),
+    "serve-legal-notice": ("serve legal notice", ("record_id",), (), {}, ()),
     "pass-competency": ("pass competency", ("record_id",), (), {}, ()),
     "complete-apprenticeship": ("complete apprenticeship", ("record_id",), (), {}, ()),
     "renew-certification": ("renew certification", ("record_id",), (), {}, ()),
