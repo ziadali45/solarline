@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Training academy (competency assessment, apprenticeship record, certification renewal, safety drill) with gated workflows, academy book and checks.
+
 - Weather resilience (snow load assessment, wind uplift test, hail resistance record, storm damage inspection) with gated workflows, storm book and checks.
 
 - Electrical design review (electrical design review, cable schedule, protection coordination study, earthing design) with gated workflows, design book and checks.
