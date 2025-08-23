@@ -425,4 +425,41 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        56,
+        (
+            entity_table(
+                "contract_dispute",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "raised_on TEXT NOT NULL,\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "grounds TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "settlement_agreement",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "settlement_cents INTEGER NOT NULL,\n        "
+                "claimed_cents INTEGER NOT NULL,\n        "
+                "signed_on TEXT NOT NULL,\n        "
+                "instalments INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "limitation_deadline",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "matter_ref TEXT NOT NULL,\n        "
+                "accrued_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "owner TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "legal_notice",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "kind TEXT NOT NULL,\n        "
+                "served_on TEXT NOT NULL,\n        "
+                "cure_days INTEGER NOT NULL,\n        "
+                "cure_by_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
