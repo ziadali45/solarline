@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy.
 
 ## Service commands
 
@@ -62,11 +62,13 @@ Workflow commands beyond entity actions:
 - `close-fire-break`
 - `close-incident`
 - `close-membrane-inspection`
+- `close-safety-drill`
 - `close-vehicle-service`
 - `commission-inverter-upgrade`
 - `commit-saving`
 - `complete-access-review`
 - `complete-activity`
+- `complete-apprenticeship`
 - `complete-audit-programme`
 - `complete-biodiversity`
 - `complete-campaign`
@@ -124,6 +126,7 @@ Workflow commands beyond entity actions:
 - `open-vegetation-action`
 - `overdue-invoices`
 - `overdue-member-bills`
+- `pass-competency`
 - `pass-dc-isolator`
 - `pass-vehicle-inspection`
 - `pass-wind-uplift`
@@ -147,6 +150,7 @@ Workflow commands beyond entity actions:
 - `reimburse-expense`
 - `release-bond`
 - `renew-calibration`
+- `renew-certification`
 - `replace-component`
 - `replace-surge-device`
 - `report-glare`
@@ -258,6 +262,20 @@ States: draft, active, expired, terminated.
 | ends_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## apprenticeship_record
+
+States: enrolled, in_progress, completed, withdrawn.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| programme | text | yes |
+| started_on | date | yes |
+| hours_logged | int | yes |
+| hours_required | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## arc_flash_study
 
@@ -510,6 +528,20 @@ States: draft, verified, published.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## certification_renewal
+
+States: due, renewed, lapsed.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| certification | text | yes |
+| expires_on | date | yes |
+| renewed_on | date | yes |
+| new_expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## charge_point
 
 States: planned, active, faulted, retired.
@@ -646,6 +678,20 @@ States: applicant, active, suspended, exited.
 | exited_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## competency_assessment
+
+States: booked, assessed, passed, failed.
+
+| Field | Kind | Required |
+|---|---|---|
+| staff_id | ref:staff | yes |
+| skill | text | yes |
+| assessed_on | date | yes |
+| score_bp | int | yes |
+| pass_bp | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## complaint_case
 
@@ -2171,6 +2217,21 @@ States: draft, checked, approved, superseded.
 | engineer | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## safety_drill
+
+States: planned, performed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drilled_on | date | yes |
+| kind | enum:fire/rescue/spill/medical | yes |
+| participants | int | yes |
+| evacuation_seconds | int | yes |
+| limit_seconds | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## safety_permit
 
