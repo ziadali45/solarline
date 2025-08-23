@@ -921,3 +921,22 @@ solarline --db $DB --actor boss report storm --as-of 2027-12-31
 ```
 
 Snow, wind and hail loads are assessed against the mounting, and storm damage is inspected before re-energising.
+
+## 60. Training academy
+
+```bash
+solarline --db $DB --actor boss competency_assessment create r8academy1 --staff-id boss --skill dc_isolation --assessed-on 2027-05-10 --score-bp 9200 --pass-bp 8000
+solarline --db $DB --actor boss competency_assessment transition r8academy1 --to assessed
+solarline --db $DB --actor boss pass-competency r8academy1
+solarline --db $DB --actor boss apprenticeship_record create r8academy2 --staff-id boss --programme electrical_l3 --started-on 2026-09-01 --hours-logged 1900 --hours-required 1800
+solarline --db $DB --actor boss apprenticeship_record transition r8academy2 --to in_progress
+solarline --db $DB --actor boss complete-apprenticeship r8academy2
+solarline --db $DB --actor boss certification_renewal create r8academy3 --staff-id boss --certification working_at_height --expires-on 2027-06-30 --renewed-on 2027-05-20 --new-expires-on 2030-05-20
+solarline --db $DB --actor boss renew-certification r8academy3
+solarline --db $DB --actor boss safety_drill create r8academy4 --site-id site1 --drilled-on 2027-05-14 --kind fire --participants 14 --evacuation-seconds 210 --limit-seconds 300
+solarline --db $DB --actor boss safety_drill transition r8academy4 --to performed
+solarline --db $DB --actor boss close-safety-drill r8academy4
+solarline --db $DB --actor boss report academy --as-of 2027-12-31
+```
+
+Competency is assessed, apprentices progress, certifications renew and drills are practised before they are needed.
