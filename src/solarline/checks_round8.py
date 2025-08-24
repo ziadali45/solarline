@@ -313,4 +313,31 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "evacuation_seconds AS actual FROM safety_drill WHERE state = "
         "'closed' AND evacuation_seconds > limit_seconds",
     ),
+    (
+        "settled_dispute_no_amount",
+        "Settled disputes state an amount",
+        "SELECT id AS record_id, 1 AS expected, amount_cents AS actual FROM "
+        "contract_dispute WHERE state = 'settled' AND amount_cents <= 0",
+    ),
+    (
+        "signed_settlement_over_claim",
+        "Signed settlements stay inside claims",
+        "SELECT id AS record_id, claimed_cents AS expected, settlement_cents "
+        "AS actual FROM settlement_agreement WHERE state IN "
+        "('signed','performed') AND settlement_cents > claimed_cents",
+    ),
+    (
+        "protected_limitation_unordered",
+        "Protected limitations expire after accrual",
+        "SELECT id AS record_id, accrued_on AS expected, expires_on AS actual "
+        "FROM limitation_deadline WHERE state = 'protected' AND expires_on <= "
+        "accrued_on",
+    ),
+    (
+        "served_notice_terms_invalid",
+        "Served notices state a cure period",
+        "SELECT id AS record_id, served_on AS expected, cure_by_on AS actual "
+        "FROM legal_notice WHERE state IN ('served','cured','escalated') AND "
+        "cure_by_on <= served_on",
+    ),
 )
