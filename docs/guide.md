@@ -940,3 +940,20 @@ solarline --db $DB --actor boss report academy --as-of 2027-12-31
 ```
 
 Competency is assessed, apprentices progress, certifications renew and drills are practised before they are needed.
+
+## 61. Legal matters
+
+```bash
+solarline --db $DB --actor boss contract_dispute create r8legal1 --customer-id acme --raised-on 2027-05-10 --amount-cents 45000.00 --grounds delay --due-on 2027-06-09
+solarline --db $DB --actor boss contract_dispute transition r8legal1 --to negotiating
+solarline --db $DB --actor boss settle-dispute r8legal1
+solarline --db $DB --actor boss settlement_agreement create r8legal2 --customer-id acme --settlement-cents 30000.00 --claimed-cents 45000.00 --signed-on 2027-05-20 --instalments 3
+solarline --db $DB --actor boss sign-settlement r8legal2
+solarline --db $DB --actor boss limitation_deadline create r8legal3 --customer-id acme --matter-ref MAT-01 --accrued-on 2021-06-01 --expires-on 2027-06-01 --owner boss
+solarline --db $DB --actor boss protect-limitation r8legal3
+solarline --db $DB --actor boss legal_notice create r8legal4 --customer-id acme --kind breach --served-on 2027-05-15 --cure-days 14 --cure-by-on 2027-05-29
+solarline --db $DB --actor boss serve-legal-notice r8legal4
+solarline --db $DB --actor boss report legal --as-of 2027-12-31
+```
+
+Disputes, settlements, limitation deadlines and formal notices are diarised before rights expire.

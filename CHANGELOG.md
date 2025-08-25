@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Legal matters (contract dispute, settlement agreement, limitation deadline, legal notice) with gated workflows, legal book and checks.
+
 - Training academy (competency assessment, apprenticeship record, certification renewal, safety drill) with gated workflows, academy book and checks.
 
 - Weather resilience (snow load assessment, wind uplift test, hail resistance record, storm damage inspection) with gated workflows, storm book and checks.
