@@ -16,10 +16,15 @@ from solarline import (
     services_roofing,
     services_storm,
     services_trading,
+    services_treasury,
     services_warehouse,
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "activate-bank-mandate": (services_treasury.activate_bank_mandate, ("record_id",)),
+    "approve-payment-run": (services_treasury.approve_payment_run, ("record_id",)),
+    "settle-fx-hedge": (services_treasury.settle_fx_hedge, ("record_id",)),
+    "activate-credit-facility": (services_treasury.activate_credit_facility, ("record_id",)),
     "settle-dispute": (services_legal.settle_dispute, ("record_id",)),
     "sign-settlement": (services_legal.sign_settlement, ("record_id",)),
     "protect-limitation": (services_legal.protect_limitation, ("record_id",)),
@@ -73,6 +78,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "activate-bank-mandate": ("activate bank mandate", ("record_id",), (), {}, ()),
+    "approve-payment-run": ("approve payment run", ("record_id",), (), {}, ()),
+    "settle-fx-hedge": ("settle fx hedge", ("record_id",), (), {}, ()),
+    "activate-credit-facility": ("activate credit facility", ("record_id",), (), {}, ()),
     "settle-dispute": ("settle dispute", ("record_id",), (), {}, ()),
     "sign-settlement": ("sign settlement", ("record_id",), (), {}, ()),
     "protect-limitation": ("protect limitation", ("record_id",), (), {}, ()),

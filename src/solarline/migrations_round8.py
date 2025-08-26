@@ -462,4 +462,41 @@ MIGRATIONS_ROUND8: list[Migration] = [
             ),
         ),
     ),
+    (
+        57,
+        (
+            entity_table(
+                "bank_mandate",
+                "bank TEXT NOT NULL,\n        "
+                "account_ref TEXT NOT NULL,\n        "
+                "signatory_count INTEGER NOT NULL,\n        "
+                "required_signatures INTEGER NOT NULL,\n        "
+                "review_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "payment_run",
+                "run_on TEXT NOT NULL,\n        "
+                "payment_count INTEGER NOT NULL,\n        "
+                "total_cents INTEGER NOT NULL,\n        "
+                "limit_cents INTEGER NOT NULL,\n        "
+                "approved_by TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fx_hedge",
+                "currency_pair TEXT NOT NULL,\n        "
+                "notional_cents INTEGER NOT NULL,\n        "
+                "hedged_bp INTEGER NOT NULL,\n        "
+                "matures_on TEXT NOT NULL,\n        "
+                "rate_x10000 INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "credit_facility",
+                "lender TEXT NOT NULL,\n        "
+                "limit_cents INTEGER NOT NULL,\n        "
+                "drawn_cents INTEGER NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "margin_bp INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
