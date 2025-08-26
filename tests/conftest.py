@@ -574,6 +574,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "settlement_agreement": ("acme", "30000.00", "45000.00", "2027-05-20", "3"),
     "limitation_deadline": ("acme", "MAT-01", "2021-06-01", "2027-06-01", "boss"),
     "legal_notice": ("acme", "breach", "2027-05-15", "14", "2027-05-29"),
+    "bank_mandate": ("NorthBank", "ACC-01", "3", "2", "2028-05-10"),
+    "payment_run": ("2027-05-14", "26", "184000.00", "250000.00", "boss"),
+    "fx_hedge": ("EURUSD", "50000000", "8000", "2027-11-30", "10850"),
+    "credit_facility": ("NorthBank", "2000000.00", "650000.00", "2029-05-31", "275"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -781,6 +785,10 @@ _SEED_IDS = {
     "settlement_agreement": "r8legal2",
     "limitation_deadline": "r8legal3",
     "legal_notice": "r8legal4",
+    "bank_mandate": "r8treasury1",
+    "payment_run": "r8treasury2",
+    "fx_hedge": "r8treasury3",
+    "credit_facility": "r8treasury4",
 }
 
 
