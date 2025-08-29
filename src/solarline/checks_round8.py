@@ -340,4 +340,33 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "FROM legal_notice WHERE state IN ('served','cured','escalated') AND "
         "cure_by_on <= served_on",
     ),
+    (
+        "active_mandate_signatures_invalid",
+        "Active mandates can be signed as required",
+        "SELECT id AS record_id, signatory_count AS expected, "
+        "required_signatures AS actual FROM bank_mandate WHERE state = "
+        "'active' AND (required_signatures > signatory_count OR "
+        "required_signatures < 1)",
+    ),
+    (
+        "approved_payment_run_over_limit",
+        "Approved payment runs stay inside limit",
+        "SELECT id AS record_id, limit_cents AS expected, total_cents AS "
+        "actual FROM payment_run WHERE state IN ('approved','executed') AND "
+        "total_cents > limit_cents",
+    ),
+    (
+        "settled_hedge_terms_invalid",
+        "Settled hedges state valid terms",
+        "SELECT id AS record_id, 10000 AS expected, hedged_bp AS actual FROM "
+        "fx_hedge WHERE state = 'settled' AND (hedged_bp > 10000 OR "
+        "notional_cents <= 0)",
+    ),
+    (
+        "active_facility_overdrawn",
+        "Active facilities stay inside limit",
+        "SELECT id AS record_id, limit_cents AS expected, drawn_cents AS "
+        "actual FROM credit_facility WHERE state = 'active' AND drawn_cents > "
+        "limit_cents",
+    ),
 )
