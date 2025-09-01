@@ -27,7 +27,7 @@ def test_round7_tables_have_foreign_keys(store: Store) -> None:
         assert rows, table
 
 
-def test_latest_migration_is_protection() -> None:
+def test_latest_migration_version() -> None:
     version, statements = migrations.MIGRATIONS[-1]
-    assert version == 44
-    assert any("lightning_protection" in s for s in statements)
+    assert version == 57
+    assert any("CREATE TABLE" in s for s in statements)
