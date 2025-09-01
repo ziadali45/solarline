@@ -14,7 +14,9 @@ from tests.conftest import (
 
 def test_recovery_bp_exact_and_capped() -> None:
     assert services_eol.recovery_bp(12000, 10800) == 9000
-    assert services_eol.recovery_bp(0, 0) is None
+    with pytest.raises(errors.RefusalError) as caught:
+        services_eol.recovery_bp(0, 0)
+    assert caught.value.code == "recovery_no_input"
     with pytest.raises(errors.RefusalError) as caught:
         services_eol.recovery_bp(100, 101)
     assert caught.value.code == "recovery_exceeds_input"
