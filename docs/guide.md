@@ -957,3 +957,19 @@ solarline --db $DB --actor boss report legal --as-of 2027-12-31
 ```
 
 Disputes, settlements, limitation deadlines and formal notices are diarised before rights expire.
+
+## 62. Treasury
+
+```bash
+solarline --db $DB --actor boss bank_mandate create r8treasury1 --bank NorthBank --account-ref ACC-01 --signatory-count 3 --required-signatures 2 --review-due-on 2028-05-10
+solarline --db $DB --actor boss activate-bank-mandate r8treasury1
+solarline --db $DB --actor boss payment_run create r8treasury2 --run-on 2027-05-14 --payment-count 26 --total-cents 184000.00 --limit-cents 250000.00 --approved-by boss
+solarline --db $DB --actor boss approve-payment-run r8treasury2
+solarline --db $DB --actor boss fx_hedge create r8treasury3 --currency-pair EURUSD --notional-cents 50000000 --hedged-bp 8000 --matures-on 2027-11-30 --rate-x10000 10850
+solarline --db $DB --actor boss settle-fx-hedge r8treasury3
+solarline --db $DB --actor boss credit_facility create r8treasury4 --lender NorthBank --limit-cents 2000000.00 --drawn-cents 650000.00 --expires-on 2029-05-31 --margin-bp 275
+solarline --db $DB --actor boss activate-credit-facility r8treasury4
+solarline --db $DB --actor boss report treasury --as-of 2027-12-31
+```
+
+Bank mandates, payment runs, currency hedges and credit facilities keep cash controlled and authorised.
