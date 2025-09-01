@@ -303,4 +303,16 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "FROM certification_renewal WHERE state IN ('due', 'renewed') "
         "AND expires_on <= ?",
     ),
+    (
+        "contract_dispute",
+        "SELECT id, customer_id AS label, due_on AS due_on "
+        "FROM contract_dispute WHERE state IN ('open', 'negotiating', 'settled') "
+        "AND due_on <= ?",
+    ),
+    (
+        "bank_mandate",
+        "SELECT id, bank AS label, review_due_on AS due_on "
+        "FROM bank_mandate WHERE state IN ('draft', 'active') "
+        "AND review_due_on <= ?",
+    ),
 ]
