@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Treasury (bank mandate, payment run, fx hedge, credit facility) with gated workflows, treasury book and checks.
+
 - Legal matters (contract dispute, settlement agreement, limitation deadline, legal notice) with gated workflows, legal book and checks.
 
 - Training academy (competency assessment, apprenticeship record, certification renewal, safety drill) with gated workflows, academy book and checks.

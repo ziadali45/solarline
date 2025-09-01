@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury.
 
 ## Service commands
 
@@ -22,10 +22,12 @@ Workflow commands beyond entity actions:
 - `acknowledge-claim`
 - `action-obsolescence-notice`
 - `activate-ancillary-contract`
+- `activate-bank-mandate`
 - `activate-bond`
 - `activate-charge-point`
 - `activate-charging-tariff`
 - `activate-community`
+- `activate-credit-facility`
 - `activate-export-limit`
 - `activate-lease`
 - `activate-plan`
@@ -43,6 +45,7 @@ Workflow commands beyond entity actions:
 - `approve-earthing-design`
 - `approve-expense`
 - `approve-last-time-buy`
+- `approve-payment-run`
 - `approve-release`
 - `approve-rma`
 - `approve-roof-load`
@@ -176,6 +179,7 @@ Workflow commands beyond entity actions:
 - `settle-assessment`
 - `settle-balancing-action`
 - `settle-dispute`
+- `settle-fx-hedge`
 - `settle-imbalance`
 - `settle-material-recovery`
 - `settle-period`
@@ -425,6 +429,20 @@ States: instructed, delivered, settled, failed.
 | settlement_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## bank_mandate
+
+States: draft, active, revoked.
+
+| Field | Kind | Required |
+|---|---|---|
+| bank | text | yes |
+| account_ref | text | yes |
+| signatory_count | int | yes |
+| required_signatures | int | yes |
+| review_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## battery_model
 
@@ -767,6 +785,20 @@ States: agreed, in_progress, done, verified.
 | evidence_ref | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## credit_facility
+
+States: negotiating, active, expired, repaid.
+
+| Field | Kind | Required |
+|---|---|---|
+| lender | text | yes |
+| limit_cents | cents | yes |
+| drawn_cents | cents | yes |
+| expires_on | date | yes |
+| margin_bp | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## crew
 
@@ -1220,6 +1252,20 @@ States: recorded, checked, posted.
 | odometer_km | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## fx_hedge
+
+States: open, settled, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| currency_pair | text | yes |
+| notional_cents | int | yes |
+| hedged_bp | int | yes |
+| matures_on | date | yes |
+| rate_x10000 | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## glare_assessment
 
@@ -1881,6 +1927,20 @@ States: recorded, cleared, bounced, refunded.
 | received_on | date | yes |
 | method | enum:bank_transfer/card/cash/direct_debit | yes |
 | reference | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## payment_run
+
+States: prepared, approved, executed, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| run_on | date | yes |
+| payment_count | int | yes |
+| total_cents | cents | yes |
+| limit_cents | cents | yes |
+| approved_by | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
