@@ -13,6 +13,7 @@ from solarline import (
     services_fleetops,
     services_gridcode,
     services_legal,
+    services_logistics,
     services_roofing,
     services_storm,
     services_trading,
@@ -21,6 +22,10 @@ from solarline import (
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "book-shipment": (services_logistics.book_shipment, ("record_id",)),
+    "clear-customs-entry": (services_logistics.clear_customs_entry, ("record_id",)),
+    "approve-freight-invoice": (services_logistics.approve_freight_invoice, ("record_id",)),
+    "approve-route-survey": (services_logistics.approve_route_survey, ("record_id",)),
     "activate-bank-mandate": (services_treasury.activate_bank_mandate, ("record_id",)),
     "approve-payment-run": (services_treasury.approve_payment_run, ("record_id",)),
     "settle-fx-hedge": (services_treasury.settle_fx_hedge, ("record_id",)),
@@ -78,6 +83,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "book-shipment": ("book shipment", ("record_id",), (), {}, ()),
+    "clear-customs-entry": ("clear customs entry", ("record_id",), (), {}, ()),
+    "approve-freight-invoice": ("approve freight invoice", ("record_id",), (), {}, ()),
+    "approve-route-survey": ("approve route survey", ("record_id",), (), {}, ()),
     "activate-bank-mandate": ("activate bank mandate", ("record_id",), (), {}, ()),
     "approve-payment-run": ("approve payment run", ("record_id",), (), {}, ()),
     "settle-fx-hedge": ("settle fx hedge", ("record_id",), (), {}, ()),
