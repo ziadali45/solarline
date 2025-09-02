@@ -578,6 +578,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "payment_run": ("2027-05-14", "26", "184000.00", "250000.00", "boss"),
     "fx_hedge": ("EURUSD", "50000000", "8000", "2027-11-30", "10850"),
     "credit_facility": ("NorthBank", "2000000.00", "650000.00", "2029-05-31", "275"),
+    "shipment_plan": ("site1", "FastFreight", "42", "48", "2027-05-18"),
+    "customs_entry": ("CUS-2027-01", "854143", "12400.00", "620000.00", "2027-05-19"),
+    "freight_invoice": ("FastFreight", "FR-1001", "8400.00", "8000.00", "1000"),
+    "route_survey": ("site1", "RTE-01", "26000", "30000", "2"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -789,6 +793,10 @@ _SEED_IDS = {
     "payment_run": "r8treasury2",
     "fx_hedge": "r8treasury3",
     "credit_facility": "r8treasury4",
+    "shipment_plan": "r8logistics1",
+    "customs_entry": "r8logistics2",
+    "freight_invoice": "r8logistics3",
+    "route_survey": "r8logistics4",
 }
 
 

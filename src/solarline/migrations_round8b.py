@@ -232,4 +232,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        58,
+        (
+            entity_table(
+                "shipment_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "carrier TEXT NOT NULL,\n        "
+                "pallet_count INTEGER NOT NULL,\n        "
+                "vehicle_capacity_pallets INTEGER NOT NULL,\n        "
+                "ship_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "customs_entry",
+                "entry_ref TEXT NOT NULL,\n        "
+                "commodity_code TEXT NOT NULL,\n        "
+                "duty_cents INTEGER NOT NULL,\n        "
+                "goods_value_cents INTEGER NOT NULL,\n        "
+                "cleared_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "freight_invoice",
+                "carrier TEXT NOT NULL,\n        "
+                "invoice_ref TEXT NOT NULL,\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "quoted_cents INTEGER NOT NULL,\n        "
+                "tolerance_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "route_survey",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "route_ref TEXT NOT NULL,\n        "
+                "max_vehicle_kg INTEGER NOT NULL,\n        "
+                "bridge_limit_kg INTEGER NOT NULL,\n        "
+                "tight_turns INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
