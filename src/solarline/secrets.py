@@ -14,6 +14,12 @@ from __future__ import annotations
 import os
 from typing import Any, Protocol
 
+try:
+    import hvac
+    import hvac.exceptions
+except ImportError:  # optional dependency, only needed with Vault
+    hvac = None  # type: ignore[assignment]
+
 from solarline import errors
 
 
@@ -26,8 +32,8 @@ class VaultClient(Protocol):
 
 
 def _vault_client() -> VaultClient:
-    import hvac
-
+    if hvac is None:
+        raise errors.RefusalError("secret_unavailable", "hvac is not installed for Vault access")
     client = hvac.Client(
         url=os.environ["SOLARLINE_VAULT_ADDR"],
         token=os.environ.get("SOLARLINE_VAULT_TOKEN"),
@@ -49,9 +55,7 @@ def resolve_secret(env_name: str, vault_key: str, client: VaultClient | None = N
         return None
     path = os.environ.get("SOLARLINE_VAULT_SECRET_PATH", "solarline/sentry")
     vault_errors: tuple[type[BaseException], ...] = (OSError,)
-    if client is None:
-        import hvac.exceptions
-
+    if client is None and hvac is not None:
         vault_errors = (hvac.exceptions.VaultError, OSError)
     try:
         payload = (client or _vault_client()).read_secret_version(path)
