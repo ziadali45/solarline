@@ -369,4 +369,33 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "actual FROM credit_facility WHERE state = 'active' AND drawn_cents > "
         "limit_cents",
     ),
+    (
+        "booked_shipment_over_capacity",
+        "Booked shipments fit the vehicle",
+        "SELECT id AS record_id, vehicle_capacity_pallets AS expected, "
+        "pallet_count AS actual FROM shipment_plan WHERE state IN "
+        "('booked','shipped','delivered') AND pallet_count > "
+        "vehicle_capacity_pallets",
+    ),
+    (
+        "cleared_customs_duty_over_value",
+        "Cleared customs duty stays inside value",
+        "SELECT id AS record_id, goods_value_cents AS expected, duty_cents AS "
+        "actual FROM customs_entry WHERE state = 'cleared' AND duty_cents > "
+        "goods_value_cents",
+    ),
+    (
+        "approved_freight_over_quote",
+        "Approved freight stays inside quote tolerance",
+        "SELECT id AS record_id, quoted_cents AS expected, amount_cents AS "
+        "actual FROM freight_invoice WHERE state = 'approved' AND "
+        "amount_cents * 10000 > quoted_cents * (10000 + tolerance_bp)",
+    ),
+    (
+        "approved_route_over_bridge",
+        "Approved routes stay inside bridge limits",
+        "SELECT id AS record_id, bridge_limit_kg AS expected, max_vehicle_kg "
+        "AS actual FROM route_survey WHERE state = 'approved' AND "
+        "max_vehicle_kg > bridge_limit_kg",
+    ),
 )
