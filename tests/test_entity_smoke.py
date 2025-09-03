@@ -254,6 +254,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("voltage_dip_test", "smoke-voltage_dip_test", seed_payload("voltage_dip_test")),
     ("warehouse_location", "smoke-warehouse_location", seed_payload("warehouse_location")),
     ("wind_uplift_test", "smoke-wind_uplift_test", seed_payload("wind_uplift_test")),
+    ("shipment_plan", "smoke-shipment_plan", seed_payload("shipment_plan")),
+    ("customs_entry", "smoke-customs_entry", seed_payload("customs_entry")),
+    ("freight_invoice", "smoke-freight_invoice", seed_payload("freight_invoice")),
+    ("route_survey", "smoke-route_survey", seed_payload("route_survey")),
 ]
 
 
