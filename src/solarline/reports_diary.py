@@ -315,4 +315,10 @@ DIARY_SOURCES: list[tuple[str, str]] = [
         "FROM bank_mandate WHERE state IN ('draft', 'active') "
         "AND review_due_on <= ?",
     ),
+    (
+        "shipment_plan",
+        "SELECT id, carrier AS label, ship_on AS due_on "
+        "FROM shipment_plan WHERE state IN ('planned', 'booked', 'shipped') "
+        "AND ship_on <= ?",
+    ),
 ]
