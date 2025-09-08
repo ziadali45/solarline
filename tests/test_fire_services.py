@@ -1,10 +1,9 @@
 """Fire safety workflow gates assert outcomes."""
 
-import pytest
-
-from solarline import errors, services_fire
+from solarline import services_fire
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_gate,
     make_dc_isolator_inspection,
     make_fire_break_inspection,
     make_fire_risk_assessment,
@@ -13,44 +12,64 @@ from tests.conftest import (
 
 
 def test_issue_fire_assessment_gate(seeded_engine: Engine) -> None:
-    make_fire_risk_assessment(seeded_engine, "r8fire1bad", risk="high", open_actions="3")
-    with pytest.raises(errors.RefusalError) as caught:
-        services_fire.issue_fire_assessment(seeded_engine, "r8fire1bad", "boss")
-    assert caught.value.code == "fire_actions_open"
-    make_fire_risk_assessment(seeded_engine, "r8fire1", assessed_on="2027-08-15")
-    done = services_fire.issue_fire_assessment(seeded_engine, "r8fire1", "boss")
-    assert done["state"] == "issued"
+    assert_gate(
+        seeded_engine,
+        make_fire_risk_assessment,
+        services_fire.issue_fire_assessment,
+        "fire_risk_assessment",
+        "r8fire1bad",
+        "r8fire1",
+        "fire_actions_open",
+        "issued",
+        path=(),
+        bad={"risk": "high", "open_actions": "3"},
+        good={"assessed_on": "2027-08-15"},
+    )
 
 
 def test_pass_dc_isolator_gate(seeded_engine: Engine) -> None:
-    make_dc_isolator_inspection(seeded_engine, "r8fire2bad", contact_resistance_milliohm="90")
-    seeded_engine.transition("dc_isolator_inspection", "r8fire2bad", "inspected", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
-        services_fire.pass_dc_isolator(seeded_engine, "r8fire2bad", "boss")
-    assert caught.value.code == "isolator_resistance_high"
-    make_dc_isolator_inspection(seeded_engine, "r8fire2", isolator_ref="ISO-1-2")
-    seeded_engine.transition("dc_isolator_inspection", "r8fire2", "inspected", "boss")
-    done = services_fire.pass_dc_isolator(seeded_engine, "r8fire2", "boss")
-    assert done["state"] == "passed"
+    assert_gate(
+        seeded_engine,
+        make_dc_isolator_inspection,
+        services_fire.pass_dc_isolator,
+        "dc_isolator_inspection",
+        "r8fire2bad",
+        "r8fire2",
+        "isolator_resistance_high",
+        "passed",
+        path=("inspected",),
+        bad={"contact_resistance_milliohm": "90"},
+        good={"isolator_ref": "ISO-1-2"},
+    )
 
 
 def test_approve_runaway_plan_gate(seeded_engine: Engine) -> None:
-    make_thermal_runaway_plan(seeded_engine, "r8fire3bad", separation_m="2")
-    with pytest.raises(errors.RefusalError) as caught:
-        services_fire.approve_runaway_plan(seeded_engine, "r8fire3bad", "boss")
-    assert caught.value.code == "runaway_separation_short"
-    make_thermal_runaway_plan(seeded_engine, "r8fire3", battery_kwh="216")
-    done = services_fire.approve_runaway_plan(seeded_engine, "r8fire3", "boss")
-    assert done["state"] == "approved"
+    assert_gate(
+        seeded_engine,
+        make_thermal_runaway_plan,
+        services_fire.approve_runaway_plan,
+        "thermal_runaway_plan",
+        "r8fire3bad",
+        "r8fire3",
+        "runaway_separation_short",
+        "approved",
+        path=(),
+        bad={"separation_m": "2"},
+        good={"battery_kwh": "216"},
+    )
 
 
 def test_close_fire_break_gate(seeded_engine: Engine) -> None:
-    make_fire_break_inspection(seeded_engine, "r8fire4bad", obstruction_count="1")
-    seeded_engine.transition("fire_break_inspection", "r8fire4bad", "inspected", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
-        services_fire.close_fire_break(seeded_engine, "r8fire4bad", "boss")
-    assert caught.value.code == "fire_break_blocked"
-    make_fire_break_inspection(seeded_engine, "r8fire4", inspected_on="2027-08-15")
-    seeded_engine.transition("fire_break_inspection", "r8fire4", "inspected", "boss")
-    done = services_fire.close_fire_break(seeded_engine, "r8fire4", "boss")
-    assert done["state"] == "closed"
+    assert_gate(
+        seeded_engine,
+        make_fire_break_inspection,
+        services_fire.close_fire_break,
+        "fire_break_inspection",
+        "r8fire4bad",
+        "r8fire4",
+        "fire_break_blocked",
+        "closed",
+        path=("inspected",),
+        bad={"obstruction_count": "1"},
+        good={"inspected_on": "2027-08-15"},
+    )
