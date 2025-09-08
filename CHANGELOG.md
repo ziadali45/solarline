@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Logistics and freight (shipment plan, customs entry, freight invoice, route survey) with gated workflows, logistics book and checks.
+
 - Treasury (bank mandate, payment run, fx hedge, credit facility) with gated workflows, treasury book and checks.
 
 - Legal matters (contract dispute, settlement agreement, limitation deadline, legal notice) with gated workflows, legal book and checks.

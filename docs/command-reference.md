@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics.
 
 ## Service commands
 
@@ -44,11 +44,13 @@ Workflow commands beyond entity actions:
 - `approve-drainage-plan`
 - `approve-earthing-design`
 - `approve-expense`
+- `approve-freight-invoice`
 - `approve-last-time-buy`
 - `approve-payment-run`
 - `approve-release`
 - `approve-rma`
 - `approve-roof-load`
+- `approve-route-survey`
 - `approve-runaway-plan`
 - `approve-subcontractor`
 - `approve-timesheet`
@@ -56,9 +58,11 @@ Workflow commands beyond entity actions:
 - `assess-performance`
 - `bill-session`
 - `book-delivery`
+- `book-shipment`
 - `build-quote`
 - `check-string`
 - `checkout-tool`
+- `clear-customs-entry`
 - `clear-storm-damage`
 - `close-audit-finding`
 - `close-escalation`
@@ -842,6 +846,20 @@ States: prospect, active, on_hold, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## customs_entry
+
+States: filed, cleared, queried.
+
+| Field | Kind | Required |
+|---|---|---|
+| entry_ref | text | yes |
+| commodity_code | text | yes |
+| duty_cents | cents | yes |
+| goods_value_cents | cents | yes |
+| cleared_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## cycle_count
 
 States: planned, counted, reconciled.
@@ -1223,6 +1241,20 @@ States: commissioned, in_progress, issued.
 | verdict | enum:pass/marginal/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## freight_invoice
+
+States: received, checked, approved, disputed.
+
+| Field | Kind | Required |
+|---|---|---|
+| carrier | text | yes |
+| invoice_ref | text | yes |
+| amount_cents | cents | yes |
+| quoted_cents | cents | yes |
+| tolerance_bp | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## frequency_response_test
 
@@ -2324,6 +2356,20 @@ States: draft, checked, approved, superseded.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## route_survey
+
+States: commissioned, surveyed, approved.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| route_ref | text | yes |
+| max_vehicle_kg | int | yes |
+| bridge_limit_kg | int | yes |
+| tight_turns | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## safety_drill
 
 States: planned, performed, closed.
@@ -2446,6 +2492,20 @@ States: draft, signed, performed, breached.
 | instalments | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## shipment_plan
+
+States: planned, booked, shipped, delivered.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| carrier | text | yes |
+| pallet_count | int | yes |
+| vehicle_capacity_pallets | int | yes |
+| ship_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## silt_control
 
