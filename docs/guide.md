@@ -973,3 +973,21 @@ solarline --db $DB --actor boss report treasury --as-of 2027-12-31
 ```
 
 Bank mandates, payment runs, currency hedges and credit facilities keep cash controlled and authorised.
+
+## 63. Logistics and freight
+
+```bash
+solarline --db $DB --actor boss shipment_plan create r8logistics1 --site-id site1 --carrier FastFreight --pallet-count 42 --vehicle-capacity-pallets 48 --ship-on 2027-05-18
+solarline --db $DB --actor boss book-shipment r8logistics1
+solarline --db $DB --actor boss customs_entry create r8logistics2 --entry-ref CUS-2027-01 --commodity-code 854143 --duty-cents 12400.00 --goods-value-cents 620000.00 --cleared-on 2027-05-19
+solarline --db $DB --actor boss clear-customs-entry r8logistics2
+solarline --db $DB --actor boss freight_invoice create r8logistics3 --carrier FastFreight --invoice-ref FR-1001 --amount-cents 8400.00 --quoted-cents 8000.00 --tolerance-bp 1000
+solarline --db $DB --actor boss freight_invoice transition r8logistics3 --to checked
+solarline --db $DB --actor boss approve-freight-invoice r8logistics3
+solarline --db $DB --actor boss route_survey create r8logistics4 --site-id site1 --route-ref RTE-01 --max-vehicle-kg 26000 --bridge-limit-kg 30000 --tight-turns 2
+solarline --db $DB --actor boss route_survey transition r8logistics4 --to surveyed
+solarline --db $DB --actor boss approve-route-survey r8logistics4
+solarline --db $DB --actor boss report logistics --as-of 2027-12-31
+```
+
+Shipments, customs, freight invoices and route surveys get modules to site without surprises.
