@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from solarline import schema
+from solarline import errors, schema
 from solarline.catalog import build_catalog
 from solarline.cli import main
 from solarline.engine import Engine
@@ -931,3 +931,30 @@ def seed_live_charging(engine: Engine) -> None:
     services_charging.activate_charging_tariff(engine, "ctariff1", "boss")
     _seed_maker("charge_point")(engine)
     services_charging.activate_charge_point(engine, "cp1", "boss")
+
+
+def assert_gate(
+    engine: Engine,
+    maker: object,
+    func: object,
+    entity: str,
+    bad_id: str,
+    good_id: str,
+    code: str,
+    to_state: str,
+    path: tuple[str, ...] = (),
+    bad: dict[str, str] | None = None,
+    good: dict[str, str] | None = None,
+) -> None:
+    """A gate refuses the bad record by code and moves the good one."""
+    maker(engine, bad_id, **(bad or {}))  # type: ignore[operator]
+    for step in path:
+        engine.transition(entity, bad_id, step, "boss")
+    with pytest.raises(errors.RefusalError) as caught:
+        func(engine, bad_id, "boss")  # type: ignore[operator]
+    assert caught.value.code == code
+    maker(engine, good_id, **(good or {}))  # type: ignore[operator]
+    for step in path:
+        engine.transition(entity, good_id, step, "boss")
+    done = func(engine, good_id, "boss")  # type: ignore[operator]
+    assert done["state"] == to_state
