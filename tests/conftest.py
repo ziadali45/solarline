@@ -582,6 +582,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "customs_entry": ("CUS-2027-01", "854143", "12400.00", "620000.00", "2027-05-19"),
     "freight_invoice": ("FastFreight", "FR-1001", "8400.00", "8000.00", "1000"),
     "route_survey": ("site1", "RTE-01", "26000", "30000", "2"),
+    "data_logger": ("site1", "LOG-001", "32", "24", "2027-05-10"),
+    "alarm_threshold": ("site1", "inverter_temp_c", "65", "80", "3"),
+    "telemetry_gap": ("site1", "2027-05-11", "95", "95", "comms"),
+    "scada_point": ("site1", "SCADA.PV.POWER", "analog", "60", "50"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -797,6 +801,10 @@ _SEED_IDS = {
     "customs_entry": "r8logistics2",
     "freight_invoice": "r8logistics3",
     "route_survey": "r8logistics4",
+    "data_logger": "r8telemetryops1",
+    "alarm_threshold": "r8telemetryops2",
+    "telemetry_gap": "r8telemetryops3",
+    "scada_point": "r8telemetryops4",
 }
 
 

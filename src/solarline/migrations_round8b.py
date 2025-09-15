@@ -269,4 +269,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        59,
+        (
+            entity_table(
+                "data_logger",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "serial TEXT NOT NULL,\n        "
+                "channel_count INTEGER NOT NULL,\n        "
+                "channels_used INTEGER NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "alarm_threshold",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "metric TEXT NOT NULL,\n        "
+                "warn_value INTEGER NOT NULL,\n        "
+                "alarm_value INTEGER NOT NULL,\n        "
+                "hysteresis INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "telemetry_gap",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "gap_start TEXT NOT NULL,\n        "
+                "gap_minutes INTEGER NOT NULL,\n        "
+                "backfilled_minutes INTEGER NOT NULL,\n        "
+                "cause TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "scada_point",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "point_ref TEXT NOT NULL,\n        "
+                "kind TEXT NOT NULL,\n        "
+                "scan_seconds INTEGER NOT NULL,\n        "
+                "deadband_bp INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
