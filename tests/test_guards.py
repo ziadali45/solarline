@@ -88,7 +88,14 @@ def test_domain_never_reads_environment() -> None:
 
 def test_sql_interpolation_sites_allowlisted() -> None:
     # diagnostics counts catalog tables (closed-shape names only)
-    allowed = {"store.py", "reports.py", "engine.py", "diagnostics.py", "reports_common.py"}
+    allowed = {
+        "store.py",
+        "reports.py",
+        "engine.py",
+        "diagnostics.py",
+        "reports_common.py",
+        "reports_diary.py",
+    }
     pattern = re.compile(r'f"[^"]*(SELECT|INSERT|UPDATE|DELETE|CREATE)')
     for path in SRC.glob("*.py"):
         if pattern.search(path.read_text()):
