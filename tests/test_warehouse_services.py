@@ -1,9 +1,10 @@
 """Warehouse and stores workflow gates assert outcomes."""
 
-from solarline import services_warehouse
+import pytest
+
+from solarline import errors, services_warehouse
 from solarline.engine import Engine
 from tests.conftest import (
-    assert_gate,
     make_cycle_count,
     make_goods_issue,
     make_pallet_record,
@@ -12,64 +13,42 @@ from tests.conftest import (
 
 
 def test_mark_location_full_gate(seeded_engine: Engine) -> None:
-    assert_gate(
-        seeded_engine,
-        make_warehouse_location,
-        services_warehouse.mark_location_full,
-        "warehouse_location",
-        "r8warehouse1bad",
-        "r8warehouse1",
-        "location_not_full",
-        "full",
-        path=(),
-        bad={"used_pallets": "9"},
-        good={"code": "A-01-01-2"},
-    )
+    make_warehouse_location(seeded_engine, "r8warehouse1bad", used_pallets="9")
+    with pytest.raises(errors.RefusalError) as caught:
+        services_warehouse.mark_location_full(seeded_engine, "r8warehouse1bad", "boss")
+    assert caught.value.code == "location_not_full"
+    make_warehouse_location(seeded_engine, "r8warehouse1", code="A-01-01-2")
+    done = services_warehouse.mark_location_full(seeded_engine, "r8warehouse1", "boss")
+    assert done["state"] == "full"
 
 
 def test_reconcile_cycle_count_gate(seeded_engine: Engine) -> None:
-    assert_gate(
-        seeded_engine,
-        make_cycle_count,
-        services_warehouse.reconcile_cycle_count,
-        "cycle_count",
-        "r8warehouse2bad",
-        "r8warehouse2",
-        "cycle_count_variance",
-        "reconciled",
-        path=("counted",),
-        bad={"counted_units": "131"},
-        good={"location_code": "A-01-01-2"},
-    )
+    make_cycle_count(seeded_engine, "r8warehouse2bad", counted_units="131")
+    seeded_engine.transition("cycle_count", "r8warehouse2bad", "counted", "boss")
+    with pytest.raises(errors.RefusalError) as caught:
+        services_warehouse.reconcile_cycle_count(seeded_engine, "r8warehouse2bad", "boss")
+    assert caught.value.code == "cycle_count_variance"
+    make_cycle_count(seeded_engine, "r8warehouse2", location_code="A-01-01-2")
+    seeded_engine.transition("cycle_count", "r8warehouse2", "counted", "boss")
+    done = services_warehouse.reconcile_cycle_count(seeded_engine, "r8warehouse2", "boss")
+    assert done["state"] == "reconciled"
 
 
 def test_pick_pallet_gate(seeded_engine: Engine) -> None:
-    assert_gate(
-        seeded_engine,
-        make_pallet_record,
-        services_warehouse.pick_pallet,
-        "pallet_record",
-        "r8warehouse3bad",
-        "r8warehouse3",
-        "pallet_overweight",
-        "picked",
-        path=(),
-        bad={"weight_kg": "1400"},
-        good={"pallet_ref": "PAL-001-2"},
-    )
+    make_pallet_record(seeded_engine, "r8warehouse3bad", weight_kg="1400")
+    with pytest.raises(errors.RefusalError) as caught:
+        services_warehouse.pick_pallet(seeded_engine, "r8warehouse3bad", "boss")
+    assert caught.value.code == "pallet_overweight"
+    make_pallet_record(seeded_engine, "r8warehouse3", pallet_ref="PAL-001-2")
+    done = services_warehouse.pick_pallet(seeded_engine, "r8warehouse3", "boss")
+    assert done["state"] == "picked"
 
 
 def test_issue_goods_gate(seeded_engine: Engine) -> None:
-    assert_gate(
-        seeded_engine,
-        make_goods_issue,
-        services_warehouse.issue_goods,
-        "goods_issue",
-        "r8warehouse4bad",
-        "r8warehouse4",
-        "goods_over_stock",
-        "issued",
-        path=(),
-        bad={"quantity": "90"},
-        good={"part_ref": "MC4-SET-2"},
-    )
+    make_goods_issue(seeded_engine, "r8warehouse4bad", quantity="90")
+    with pytest.raises(errors.RefusalError) as caught:
+        services_warehouse.issue_goods(seeded_engine, "r8warehouse4bad", "boss")
+    assert caught.value.code == "goods_over_stock"
+    make_goods_issue(seeded_engine, "r8warehouse4", part_ref="MC4-SET-2")
+    done = services_warehouse.issue_goods(seeded_engine, "r8warehouse4", "boss")
+    assert done["state"] == "issued"
