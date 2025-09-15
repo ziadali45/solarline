@@ -16,12 +16,17 @@ from solarline import (
     services_logistics,
     services_roofing,
     services_storm,
+    services_telemetryops,
     services_trading,
     services_treasury,
     services_warehouse,
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "activate-data-logger": (services_telemetryops.activate_data_logger, ("record_id",)),
+    "activate-alarm-threshold": (services_telemetryops.activate_alarm_threshold, ("record_id",)),
+    "accept-telemetry-gap": (services_telemetryops.accept_telemetry_gap, ("record_id",)),
+    "activate-scada-point": (services_telemetryops.activate_scada_point, ("record_id",)),
     "book-shipment": (services_logistics.book_shipment, ("record_id",)),
     "clear-customs-entry": (services_logistics.clear_customs_entry, ("record_id",)),
     "approve-freight-invoice": (services_logistics.approve_freight_invoice, ("record_id",)),
@@ -83,6 +88,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "activate-data-logger": ("activate data logger", ("record_id",), (), {}, ()),
+    "activate-alarm-threshold": ("activate alarm threshold", ("record_id",), (), {}, ()),
+    "accept-telemetry-gap": ("accept telemetry gap", ("record_id",), (), {}, ()),
+    "activate-scada-point": ("activate scada point", ("record_id",), (), {}, ()),
     "book-shipment": ("book shipment", ("record_id",), (), {}, ()),
     "clear-customs-entry": ("clear customs entry", ("record_id",), (), {}, ()),
     "approve-freight-invoice": ("approve freight invoice", ("record_id",), (), {}, ()),
