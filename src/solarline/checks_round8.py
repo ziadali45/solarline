@@ -398,4 +398,32 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "AS actual FROM route_survey WHERE state = 'approved' AND "
         "max_vehicle_kg > bridge_limit_kg",
     ),
+    (
+        "active_logger_channels_over",
+        "Active loggers stay inside channel capacity",
+        "SELECT id AS record_id, channel_count AS expected, channels_used AS "
+        "actual FROM data_logger WHERE state = 'active' AND channels_used > "
+        "channel_count",
+    ),
+    (
+        "active_threshold_unordered",
+        "Active thresholds warn before alarm",
+        "SELECT id AS record_id, alarm_value AS expected, warn_value AS "
+        "actual FROM alarm_threshold WHERE state = 'active' AND warn_value >= "
+        "alarm_value",
+    ),
+    (
+        "accepted_gap_not_backfilled",
+        "Accepted gaps were fully backfilled",
+        "SELECT id AS record_id, gap_minutes AS expected, backfilled_minutes "
+        "AS actual FROM telemetry_gap WHERE state = 'accepted' AND "
+        "backfilled_minutes < gap_minutes",
+    ),
+    (
+        "active_scada_point_invalid",
+        "Active SCADA points scan sensibly",
+        "SELECT id AS record_id, 1 AS expected, scan_seconds AS actual FROM "
+        "scada_point WHERE state = 'active' AND (scan_seconds <= 0 OR "
+        "deadband_bp > 1000)",
+    ),
 )
