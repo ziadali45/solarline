@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops.
 
 ## Service commands
 
@@ -18,9 +18,11 @@ Workflow commands beyond entity actions:
 - `accept-frequency-response`
 - `accept-quote`
 - `accept-renewal`
+- `accept-telemetry-gap`
 - `accept-voltage-dip`
 - `acknowledge-claim`
 - `action-obsolescence-notice`
+- `activate-alarm-threshold`
 - `activate-ancillary-contract`
 - `activate-bank-mandate`
 - `activate-bond`
@@ -28,11 +30,13 @@ Workflow commands beyond entity actions:
 - `activate-charging-tariff`
 - `activate-community`
 - `activate-credit-facility`
+- `activate-data-logger`
 - `activate-export-limit`
 - `activate-lease`
 - `activate-plan`
 - `activate-policy`
 - `activate-ppa`
+- `activate-scada-point`
 - `admit-member`
 - `agree-rent-review`
 - `allocate-period`
@@ -244,6 +248,20 @@ States: planned, built, in_use, reinstated.
 | inspected_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## alarm_threshold
+
+States: draft, active, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| metric | text | yes |
+| warn_value | int | yes |
+| alarm_value | int | yes |
+| hysteresis | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## allocation_period
 
@@ -873,6 +891,20 @@ States: planned, counted, reconciled.
 | counter | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## data_logger
+
+States: installed, active, faulted, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| serial | text | yes |
+| channel_count | int | yes |
+| channels_used | int | yes |
+| installed_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## dc_isolator_inspection
 
@@ -2446,6 +2478,20 @@ States: committed, measured, met, missed, withdrawn.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## scada_point
+
+States: configured, active, disabled.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| point_ref | text | yes |
+| kind | enum:analog/digital/counter | yes |
+| scan_seconds | int | yes |
+| deadband_bp | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## service_contract
 
 States: draft, active, suspended, expired, terminated, cancelled.
@@ -2785,6 +2831,20 @@ States: open, doing, done, cancelled.
 | priority | enum:low/normal/high/urgent | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## telemetry_gap
+
+States: detected, backfilled, accepted.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| gap_start | date | yes |
+| gap_minutes | int | yes |
+| backfilled_minutes | int | yes |
+| cause | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## telemetry_import
 

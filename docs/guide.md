@@ -991,3 +991,20 @@ solarline --db $DB --actor boss report logistics --as-of 2027-12-31
 ```
 
 Shipments, customs, freight invoices and route surveys get modules to site without surprises.
+
+## 64. Telemetry operations
+
+```bash
+solarline --db $DB --actor boss data_logger create r8telemetryops1 --site-id site1 --serial LOG-001 --channel-count 32 --channels-used 24 --installed-on 2027-05-10
+solarline --db $DB --actor boss activate-data-logger r8telemetryops1
+solarline --db $DB --actor boss alarm_threshold create r8telemetryops2 --site-id site1 --metric inverter_temp_c --warn-value 65 --alarm-value 80 --hysteresis 3
+solarline --db $DB --actor boss activate-alarm-threshold r8telemetryops2
+solarline --db $DB --actor boss telemetry_gap create r8telemetryops3 --site-id site1 --gap-start 2027-05-11 --gap-minutes 95 --backfilled-minutes 95 --cause comms
+solarline --db $DB --actor boss telemetry_gap transition r8telemetryops3 --to backfilled
+solarline --db $DB --actor boss accept-telemetry-gap r8telemetryops3
+solarline --db $DB --actor boss scada_point create r8telemetryops4 --site-id site1 --point-ref SCADA.PV.POWER --kind analog --scan-seconds 60 --deadband-bp 50
+solarline --db $DB --actor boss activate-scada-point r8telemetryops4
+solarline --db $DB --actor boss report telemetryops --as-of 2027-12-31
+```
+
+Loggers, alarm thresholds, data gaps and SCADA points keep monitoring honest about what it saw.
