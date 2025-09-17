@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Telemetry operations (data logger, alarm threshold, telemetry gap, scada point) with gated workflows, telemetryops book and checks.
+
 - Logistics and freight (shipment plan, customs entry, freight invoice, route survey) with gated workflows, logistics book and checks.
 
 - Treasury (bank mandate, payment run, fx hedge, credit facility) with gated workflows, treasury book and checks.
