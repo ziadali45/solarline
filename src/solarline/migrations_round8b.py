@@ -306,4 +306,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        60,
+        (
+            entity_table(
+                "stakeholder_consultation",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "opened_on TEXT NOT NULL,\n        "
+                "closes_on TEXT NOT NULL,\n        "
+                "responses INTEGER NOT NULL,\n        "
+                "support_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "community_benefit_fund",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "annual_cents INTEGER NOT NULL,\n        "
+                "disbursed_cents INTEGER NOT NULL,\n        "
+                "year INTEGER NOT NULL,\n        "
+                "administrator TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "planning_objection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "objector TEXT NOT NULL,\n        "
+                "received_on TEXT NOT NULL,\n        "
+                "grounds TEXT NOT NULL,\n        "
+                "response_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "neighbour_notification",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "sent_on TEXT NOT NULL,\n        "
+                "households INTEGER NOT NULL,\n        "
+                "radius_m INTEGER NOT NULL,\n        "
+                "method TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
