@@ -21,6 +21,7 @@ from solarline import (
     catalog_design,
     catalog_dispatch,
     catalog_drone,
+    catalog_engagement,
     catalog_environment,
     catalog_eol,
     catalog_equipment,
@@ -126,6 +127,7 @@ AREAS = (
     catalog_treasury,
     catalog_logistics,
     catalog_telemetryops,
+    catalog_engagement,
 )
 
 

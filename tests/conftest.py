@@ -586,6 +586,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "alarm_threshold": ("site1", "inverter_temp_c", "65", "80", "3"),
     "telemetry_gap": ("site1", "2027-05-11", "95", "95", "comms"),
     "scada_point": ("site1", "SCADA.PV.POWER", "analog", "60", "50"),
+    "stakeholder_consultation": ("site1", "2027-05-01", "2027-06-12", "84", "7200"),
+    "community_benefit_fund": ("site1", "25000.00", "9000.00", "2027", "Parish Trust"),
+    "planning_objection": ("site1", "Resident A", "2027-05-15", "visual", "2027-06-14"),
+    "neighbour_notification": ("site1", "2027-05-16", "240", "500", "letter"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -805,6 +809,10 @@ _SEED_IDS = {
     "alarm_threshold": "r8telemetryops2",
     "telemetry_gap": "r8telemetryops3",
     "scada_point": "r8telemetryops4",
+    "stakeholder_consultation": "r8engagement1",
+    "community_benefit_fund": "r8engagement2",
+    "planning_objection": "r8engagement3",
+    "neighbour_notification": "r8engagement4",
 }
 
 

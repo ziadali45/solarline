@@ -9,6 +9,7 @@ from solarline import (
     services_carbon,
     services_care,
     services_design,
+    services_engagement,
     services_fire,
     services_fleetops,
     services_gridcode,
@@ -23,6 +24,13 @@ from solarline import (
 )
 
 ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    "close-consultation": (services_engagement.close_consultation, ("record_id",)),
+    "disburse-benefit-fund": (services_engagement.disburse_benefit_fund, ("record_id",)),
+    "respond-to-objection": (services_engagement.respond_to_objection, ("record_id",)),
+    "send-neighbour-notification": (
+        services_engagement.send_neighbour_notification,
+        ("record_id",),
+    ),
     "activate-data-logger": (services_telemetryops.activate_data_logger, ("record_id",)),
     "activate-alarm-threshold": (services_telemetryops.activate_alarm_threshold, ("record_id",)),
     "accept-telemetry-gap": (services_telemetryops.accept_telemetry_gap, ("record_id",)),
@@ -88,6 +96,10 @@ ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 ROUND8_PARSER_SPECS: dict[
     str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
 ] = {
+    "close-consultation": ("close consultation", ("record_id",), (), {}, ()),
+    "disburse-benefit-fund": ("disburse benefit fund", ("record_id",), (), {}, ()),
+    "respond-to-objection": ("respond to objection", ("record_id",), (), {}, ()),
+    "send-neighbour-notification": ("send neighbour notification", ("record_id",), (), {}, ()),
     "activate-data-logger": ("activate data logger", ("record_id",), (), {}, ()),
     "activate-alarm-threshold": ("activate alarm threshold", ("record_id",), (), {}, ()),
     "accept-telemetry-gap": ("accept telemetry gap", ("record_id",), (), {}, ()),
