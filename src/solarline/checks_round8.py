@@ -426,4 +426,32 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "scada_point WHERE state = 'active' AND (scan_seconds <= 0 OR "
         "deadband_bp > 1000)",
     ),
+    (
+        "closed_consultation_terms_invalid",
+        "Closed consultations ran a valid window",
+        "SELECT id AS record_id, opened_on AS expected, closes_on AS actual "
+        "FROM stakeholder_consultation WHERE state IN ('closed','reported') "
+        "AND closes_on <= opened_on",
+    ),
+    (
+        "disbursing_benefit_over_fund",
+        "Benefit funds disburse inside the annual amount",
+        "SELECT id AS record_id, annual_cents AS expected, disbursed_cents AS "
+        "actual FROM community_benefit_fund WHERE state = 'disbursing' AND "
+        "disbursed_cents > annual_cents",
+    ),
+    (
+        "responded_objection_dates_unordered",
+        "Responded objections were due after receipt",
+        "SELECT id AS record_id, received_on AS expected, response_due_on AS "
+        "actual FROM planning_objection WHERE state = 'responded' AND "
+        "response_due_on < received_on",
+    ),
+    (
+        "sent_notification_empty",
+        "Sent notifications reached households",
+        "SELECT id AS record_id, 1 AS expected, households AS actual FROM "
+        "neighbour_notification WHERE state IN ('sent','acknowledged') AND "
+        "(households <= 0 OR radius_m <= 0)",
+    ),
 )

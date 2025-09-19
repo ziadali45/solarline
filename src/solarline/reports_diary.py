@@ -110,6 +110,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("contract_dispute", "customer_id", "due_on", "state IN ('open', 'negotiating', 'settled')"),
     ("bank_mandate", "bank", "review_due_on", "state IN ('draft', 'active')"),
     ("shipment_plan", "carrier", "ship_on", "state IN ('planned', 'booked', 'shipped')"),
+    ("stakeholder_consultation", "site_id", "closes_on", "state IN ('planned', 'open', 'closed')"),
 ]
 
 
