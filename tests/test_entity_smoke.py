@@ -262,6 +262,22 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("alarm_threshold", "smoke-alarm_threshold", seed_payload("alarm_threshold")),
     ("telemetry_gap", "smoke-telemetry_gap", seed_payload("telemetry_gap")),
     ("scada_point", "smoke-scada_point", seed_payload("scada_point")),
+    (
+        "stakeholder_consultation",
+        "smoke-stakeholder_consultation",
+        seed_payload("stakeholder_consultation"),
+    ),
+    (
+        "community_benefit_fund",
+        "smoke-community_benefit_fund",
+        seed_payload("community_benefit_fund"),
+    ),
+    ("planning_objection", "smoke-planning_objection", seed_payload("planning_objection")),
+    (
+        "neighbour_notification",
+        "smoke-neighbour_notification",
+        seed_payload("neighbour_notification"),
+    ),
 ]
 
 
