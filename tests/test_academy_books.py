@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_academy
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,22 +21,14 @@ from tests.conftest import (
 def _seed_academy(engine: Engine) -> None:
     make_competency_assessment(engine, "r8academy1")
     engine.transition("competency_assessment", "r8academy1", "assessed", "boss")
-    from solarline import services_academy
-
     services_academy.pass_competency(engine, "r8academy1", "boss")
     make_apprenticeship_record(engine, "r8academy2")
     engine.transition("apprenticeship_record", "r8academy2", "in_progress", "boss")
-    from solarline import services_academy
-
     services_academy.complete_apprenticeship(engine, "r8academy2", "boss")
     make_certification_renewal(engine, "r8academy3")
-    from solarline import services_academy
-
     services_academy.renew_certification(engine, "r8academy3", "boss")
     make_safety_drill(engine, "r8academy4")
     engine.transition("safety_drill", "r8academy4", "performed", "boss")
-    from solarline import services_academy
-
     services_academy.close_safety_drill(engine, "r8academy4", "boss")
 
 
@@ -65,22 +56,16 @@ def test_academy_checks_clean_then_drift(seeded_engine: Engine, store: Store) ->
 
 
 def test_academy_duplicate_refused(seeded_engine: Engine) -> None:
-    make_competency_assessment(seeded_engine, "r8academy1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_competency_assessment(seeded_engine, "r8academy1dup")
-    assert caught.value.code == "duplicate_competency_assessment"
-    make_apprenticeship_record(seeded_engine, "r8academy2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_apprenticeship_record(seeded_engine, "r8academy2dup")
-    assert caught.value.code == "duplicate_apprenticeship_record"
-    make_certification_renewal(seeded_engine, "r8academy3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_certification_renewal(seeded_engine, "r8academy3dup")
-    assert caught.value.code == "duplicate_certification_renewal"
-    make_safety_drill(seeded_engine, "r8academy4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_safety_drill(seeded_engine, "r8academy4dup")
-    assert caught.value.code == "duplicate_safety_drill"
+    assert_duplicate(
+        seeded_engine, make_competency_assessment, "r8academy1", "competency_assessment"
+    )
+    assert_duplicate(
+        seeded_engine, make_apprenticeship_record, "r8academy2", "apprenticeship_record"
+    )
+    assert_duplicate(
+        seeded_engine, make_certification_renewal, "r8academy3", "certification_renewal"
+    )
+    assert_duplicate(seeded_engine, make_safety_drill, "r8academy4", "safety_drill")
 
 
 def test_academy_cli_report(run_cli: RunCli) -> None:

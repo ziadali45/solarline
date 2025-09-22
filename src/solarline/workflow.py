@@ -89,4 +89,5 @@ def gate(
         )
 
     run.__doc__ = f"Move a {entity.replace('_', ' ')} to {to_state} when its terms hold."
+    run.gate = True  # type: ignore[attr-defined]
     return run
