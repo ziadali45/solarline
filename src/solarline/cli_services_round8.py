@@ -1,163 +1,27 @@
-"""Round 8 service command declarations, merged by cli_services."""
+"""Round 8 service command declarations, merged by cli_services.
+
+Commands are derived from the gate functions each services module
+declares: the command name is the function name hyphenated, every
+gate takes one record id, and the parser label is the name spaced.
+"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from solarline import (
-    services_academy,
-    services_carbon,
-    services_care,
-    services_design,
-    services_engagement,
-    services_fire,
-    services_fleetops,
-    services_gridcode,
-    services_legal,
-    services_logistics,
-    services_roofing,
-    services_storm,
-    services_telemetryops,
-    services_trading,
-    services_treasury,
-    services_warehouse,
-)
+_MODULES = [v for k, v in globals().items() if k.startswith("services_")]
 
-ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
-    "close-consultation": (services_engagement.close_consultation, ("record_id",)),
-    "disburse-benefit-fund": (services_engagement.disburse_benefit_fund, ("record_id",)),
-    "respond-to-objection": (services_engagement.respond_to_objection, ("record_id",)),
-    "send-neighbour-notification": (
-        services_engagement.send_neighbour_notification,
-        ("record_id",),
-    ),
-    "activate-data-logger": (services_telemetryops.activate_data_logger, ("record_id",)),
-    "activate-alarm-threshold": (services_telemetryops.activate_alarm_threshold, ("record_id",)),
-    "accept-telemetry-gap": (services_telemetryops.accept_telemetry_gap, ("record_id",)),
-    "activate-scada-point": (services_telemetryops.activate_scada_point, ("record_id",)),
-    "book-shipment": (services_logistics.book_shipment, ("record_id",)),
-    "clear-customs-entry": (services_logistics.clear_customs_entry, ("record_id",)),
-    "approve-freight-invoice": (services_logistics.approve_freight_invoice, ("record_id",)),
-    "approve-route-survey": (services_logistics.approve_route_survey, ("record_id",)),
-    "activate-bank-mandate": (services_treasury.activate_bank_mandate, ("record_id",)),
-    "approve-payment-run": (services_treasury.approve_payment_run, ("record_id",)),
-    "settle-fx-hedge": (services_treasury.settle_fx_hedge, ("record_id",)),
-    "activate-credit-facility": (services_treasury.activate_credit_facility, ("record_id",)),
-    "settle-dispute": (services_legal.settle_dispute, ("record_id",)),
-    "sign-settlement": (services_legal.sign_settlement, ("record_id",)),
-    "protect-limitation": (services_legal.protect_limitation, ("record_id",)),
-    "serve-legal-notice": (services_legal.serve_legal_notice, ("record_id",)),
-    "pass-competency": (services_academy.pass_competency, ("record_id",)),
-    "complete-apprenticeship": (services_academy.complete_apprenticeship, ("record_id",)),
-    "renew-certification": (services_academy.renew_certification, ("record_id",)),
-    "close-safety-drill": (services_academy.close_safety_drill, ("record_id",)),
-    "issue-snow-assessment": (services_storm.issue_snow_assessment, ("record_id",)),
-    "pass-wind-uplift": (services_storm.pass_wind_uplift, ("record_id",)),
-    "verify-hail-resistance": (services_storm.verify_hail_resistance, ("record_id",)),
-    "clear-storm-damage": (services_storm.clear_storm_damage, ("record_id",)),
-    "approve-design-review": (services_design.approve_design_review, ("record_id",)),
-    "issue-cable-schedule": (services_design.issue_cable_schedule, ("record_id",)),
-    "issue-coordination-study": (services_design.issue_coordination_study, ("record_id",)),
-    "approve-earthing-design": (services_design.approve_earthing_design, ("record_id",)),
-    "mark-location-full": (services_warehouse.mark_location_full, ("record_id",)),
-    "reconcile-cycle-count": (services_warehouse.reconcile_cycle_count, ("record_id",)),
-    "pick-pallet": (services_warehouse.pick_pallet, ("record_id",)),
-    "issue-goods": (services_warehouse.issue_goods, ("record_id",)),
-    "pass-vehicle-inspection": (services_fleetops.pass_vehicle_inspection, ("record_id",)),
-    "post-fuel-log": (services_fleetops.post_fuel_log, ("record_id",)),
-    "complete-licence-check": (services_fleetops.complete_licence_check, ("record_id",)),
-    "close-vehicle-service": (services_fleetops.close_vehicle_service, ("record_id",)),
-    "resolve-complaint": (services_care.resolve_complaint, ("record_id",)),
-    "report-satisfaction": (services_care.report_satisfaction, ("record_id",)),
-    "close-escalation": (services_care.close_escalation, ("record_id",)),
-    "issue-service-credit": (services_care.issue_service_credit, ("record_id",)),
-    "verify-carbon-inventory": (services_carbon.verify_carbon_inventory, ("record_id",)),
-    "accept-embodied-carbon": (services_carbon.accept_embodied_carbon, ("record_id",)),
-    "retire-offset": (services_carbon.retire_offset, ("record_id",)),
-    "issue-avoided-statement": (services_carbon.issue_avoided_statement, ("record_id",)),
-    "activate-ppa": (services_trading.activate_ppa, ("record_id",)),
-    "settle-imbalance": (services_trading.settle_imbalance, ("record_id",)),
-    "issue-guarantee-of-origin": (services_trading.issue_guarantee_of_origin, ("record_id",)),
-    "submit-capacity-bid": (services_trading.submit_capacity_bid, ("record_id",)),
-    "issue-fire-assessment": (services_fire.issue_fire_assessment, ("record_id",)),
-    "pass-dc-isolator": (services_fire.pass_dc_isolator, ("record_id",)),
-    "approve-runaway-plan": (services_fire.approve_runaway_plan, ("record_id",)),
-    "close-fire-break": (services_fire.close_fire_break, ("record_id",)),
-    "issue-roof-survey": (services_roofing.issue_roof_survey, ("record_id",)),
-    "approve-roof-load": (services_roofing.approve_roof_load, ("record_id",)),
-    "seal-penetrations": (services_roofing.seal_penetrations, ("record_id",)),
-    "close-membrane-inspection": (services_roofing.close_membrane_inspection, ("record_id",)),
-    "accept-frequency-response": (services_gridcode.accept_frequency_response, ("record_id",)),
-    "accept-voltage-dip": (services_gridcode.accept_voltage_dip, ("record_id",)),
-    "report-power-quality": (services_gridcode.report_power_quality, ("record_id",)),
-    "issue-harmonic-assessment": (services_gridcode.issue_harmonic_assessment, ("record_id",)),
+_GATES = {
+    name.replace("_", "-"): func
+    for module in _MODULES
+    for name, func in vars(module).items()
+    if callable(func) and getattr(func, "gate", False) is True
 }
 
-ROUND8_PARSER_SPECS: dict[
-    str, tuple[str, tuple[str, ...], tuple[str, ...], dict[str, int], tuple[str, ...]]
-] = {
-    "close-consultation": ("close consultation", ("record_id",), (), {}, ()),
-    "disburse-benefit-fund": ("disburse benefit fund", ("record_id",), (), {}, ()),
-    "respond-to-objection": ("respond to objection", ("record_id",), (), {}, ()),
-    "send-neighbour-notification": ("send neighbour notification", ("record_id",), (), {}, ()),
-    "activate-data-logger": ("activate data logger", ("record_id",), (), {}, ()),
-    "activate-alarm-threshold": ("activate alarm threshold", ("record_id",), (), {}, ()),
-    "accept-telemetry-gap": ("accept telemetry gap", ("record_id",), (), {}, ()),
-    "activate-scada-point": ("activate scada point", ("record_id",), (), {}, ()),
-    "book-shipment": ("book shipment", ("record_id",), (), {}, ()),
-    "clear-customs-entry": ("clear customs entry", ("record_id",), (), {}, ()),
-    "approve-freight-invoice": ("approve freight invoice", ("record_id",), (), {}, ()),
-    "approve-route-survey": ("approve route survey", ("record_id",), (), {}, ()),
-    "activate-bank-mandate": ("activate bank mandate", ("record_id",), (), {}, ()),
-    "approve-payment-run": ("approve payment run", ("record_id",), (), {}, ()),
-    "settle-fx-hedge": ("settle fx hedge", ("record_id",), (), {}, ()),
-    "activate-credit-facility": ("activate credit facility", ("record_id",), (), {}, ()),
-    "settle-dispute": ("settle dispute", ("record_id",), (), {}, ()),
-    "sign-settlement": ("sign settlement", ("record_id",), (), {}, ()),
-    "protect-limitation": ("protect limitation", ("record_id",), (), {}, ()),
-    "serve-legal-notice": ("serve legal notice", ("record_id",), (), {}, ()),
-    "pass-competency": ("pass competency", ("record_id",), (), {}, ()),
-    "complete-apprenticeship": ("complete apprenticeship", ("record_id",), (), {}, ()),
-    "renew-certification": ("renew certification", ("record_id",), (), {}, ()),
-    "close-safety-drill": ("close safety drill", ("record_id",), (), {}, ()),
-    "issue-snow-assessment": ("issue snow assessment", ("record_id",), (), {}, ()),
-    "pass-wind-uplift": ("pass wind uplift", ("record_id",), (), {}, ()),
-    "verify-hail-resistance": ("verify hail resistance", ("record_id",), (), {}, ()),
-    "clear-storm-damage": ("clear storm damage", ("record_id",), (), {}, ()),
-    "approve-design-review": ("approve design review", ("record_id",), (), {}, ()),
-    "issue-cable-schedule": ("issue cable schedule", ("record_id",), (), {}, ()),
-    "issue-coordination-study": ("issue coordination study", ("record_id",), (), {}, ()),
-    "approve-earthing-design": ("approve earthing design", ("record_id",), (), {}, ()),
-    "mark-location-full": ("mark location full", ("record_id",), (), {}, ()),
-    "reconcile-cycle-count": ("reconcile cycle count", ("record_id",), (), {}, ()),
-    "pick-pallet": ("pick pallet", ("record_id",), (), {}, ()),
-    "issue-goods": ("issue goods", ("record_id",), (), {}, ()),
-    "pass-vehicle-inspection": ("pass vehicle inspection", ("record_id",), (), {}, ()),
-    "post-fuel-log": ("post fuel log", ("record_id",), (), {}, ()),
-    "complete-licence-check": ("complete licence check", ("record_id",), (), {}, ()),
-    "close-vehicle-service": ("close vehicle service", ("record_id",), (), {}, ()),
-    "resolve-complaint": ("resolve complaint", ("record_id",), (), {}, ()),
-    "report-satisfaction": ("report satisfaction", ("record_id",), (), {}, ()),
-    "close-escalation": ("close escalation", ("record_id",), (), {}, ()),
-    "issue-service-credit": ("issue service credit", ("record_id",), (), {}, ()),
-    "verify-carbon-inventory": ("verify carbon inventory", ("record_id",), (), {}, ()),
-    "accept-embodied-carbon": ("accept embodied carbon", ("record_id",), (), {}, ()),
-    "retire-offset": ("retire offset", ("record_id",), (), {}, ()),
-    "issue-avoided-statement": ("issue avoided statement", ("record_id",), (), {}, ()),
-    "activate-ppa": ("activate ppa", ("record_id",), (), {}, ()),
-    "settle-imbalance": ("settle imbalance", ("record_id",), (), {}, ()),
-    "issue-guarantee-of-origin": ("issue guarantee of origin", ("record_id",), (), {}, ()),
-    "submit-capacity-bid": ("submit capacity bid", ("record_id",), (), {}, ()),
-    "issue-fire-assessment": ("issue fire assessment", ("record_id",), (), {}, ()),
-    "pass-dc-isolator": ("pass dc isolator", ("record_id",), (), {}, ()),
-    "approve-runaway-plan": ("approve runaway plan", ("record_id",), (), {}, ()),
-    "close-fire-break": ("close fire break", ("record_id",), (), {}, ()),
-    "issue-roof-survey": ("issue roof survey", ("record_id",), (), {}, ()),
-    "approve-roof-load": ("approve roof load", ("record_id",), (), {}, ()),
-    "seal-penetrations": ("seal penetrations", ("record_id",), (), {}, ()),
-    "close-membrane-inspection": ("close membrane inspection", ("record_id",), (), {}, ()),
-    "accept-frequency-response": ("accept frequency response", ("record_id",), (), {}, ()),
-    "accept-voltage-dip": ("accept voltage dip", ("record_id",), (), {}, ()),
-    "report-power-quality": ("report power quality", ("record_id",), (), {}, ()),
-    "issue-harmonic-assessment": ("issue harmonic assessment", ("record_id",), (), {}, ()),
+ROUND8_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    command: (func, ("record_id",)) for command, func in _GATES.items()
+}
+
+ROUND8_PARSER_SPECS: dict[str, tuple[Any, ...]] = {
+    command: (command.replace("-", " "), ("record_id",), (), {}, ()) for command in _GATES
 }

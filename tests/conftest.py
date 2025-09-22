@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from solarline import schema
+from solarline import errors, schema
 from solarline.catalog import build_catalog
 from solarline.cli import main
 from solarline.engine import Engine
@@ -947,3 +947,11 @@ def seed_live_charging(engine: Engine) -> None:
     services_charging.activate_charging_tariff(engine, "ctariff1", "boss")
     _seed_maker("charge_point")(engine)
     services_charging.activate_charge_point(engine, "cp1", "boss")
+
+
+def assert_duplicate(engine: Engine, maker: object, record_id: str, entity: str) -> None:
+    """Creating the same identifying record twice is refused by code."""
+    maker(engine, record_id)  # type: ignore[operator]
+    with pytest.raises(errors.RefusalError) as caught:
+        maker(engine, f"{record_id}dup")  # type: ignore[operator]
+    assert caught.value.code == f"duplicate_{entity}"

@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_care
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,22 +21,14 @@ from tests.conftest import (
 def _seed_care(engine: Engine) -> None:
     make_complaint_case(engine, "r8care1")
     engine.transition("complaint_case", "r8care1", "investigating", "boss")
-    from solarline import services_care
-
     services_care.resolve_complaint(engine, "r8care1", "boss")
     make_satisfaction_survey(engine, "r8care2")
     engine.transition("satisfaction_survey", "r8care2", "answered", "boss")
-    from solarline import services_care
-
     services_care.report_satisfaction(engine, "r8care2", "boss")
     make_escalation_record(engine, "r8care3")
     engine.transition("escalation_record", "r8care3", "in_progress", "boss")
-    from solarline import services_care
-
     services_care.close_escalation(engine, "r8care3", "boss")
     make_service_credit_note(engine, "r8care4")
-    from solarline import services_care
-
     services_care.issue_service_credit(engine, "r8care4", "boss")
 
 
@@ -65,22 +56,10 @@ def test_care_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> No
 
 
 def test_care_duplicate_refused(seeded_engine: Engine) -> None:
-    make_complaint_case(seeded_engine, "r8care1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_complaint_case(seeded_engine, "r8care1dup")
-    assert caught.value.code == "duplicate_complaint_case"
-    make_satisfaction_survey(seeded_engine, "r8care2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_satisfaction_survey(seeded_engine, "r8care2dup")
-    assert caught.value.code == "duplicate_satisfaction_survey"
-    make_escalation_record(seeded_engine, "r8care3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_escalation_record(seeded_engine, "r8care3dup")
-    assert caught.value.code == "duplicate_escalation_record"
-    make_service_credit_note(seeded_engine, "r8care4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_service_credit_note(seeded_engine, "r8care4dup")
-    assert caught.value.code == "duplicate_service_credit_note"
+    assert_duplicate(seeded_engine, make_complaint_case, "r8care1", "complaint_case")
+    assert_duplicate(seeded_engine, make_satisfaction_survey, "r8care2", "satisfaction_survey")
+    assert_duplicate(seeded_engine, make_escalation_record, "r8care3", "escalation_record")
+    assert_duplicate(seeded_engine, make_service_credit_note, "r8care4", "service_credit_note")
 
 
 def test_care_cli_report(run_cli: RunCli) -> None:
