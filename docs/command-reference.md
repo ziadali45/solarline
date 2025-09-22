@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement.
 
 ## Service commands
 
@@ -69,6 +69,7 @@ Workflow commands beyond entity actions:
 - `clear-customs-entry`
 - `clear-storm-damage`
 - `close-audit-finding`
+- `close-consultation`
 - `close-escalation`
 - `close-fire-break`
 - `close-incident`
@@ -93,6 +94,7 @@ Workflow commands beyond entity actions:
 - `comply-curtailment`
 - `convert-lead`
 - `deliver-thermography`
+- `disburse-benefit-fund`
 - `escalate-overdue-activities`
 - `execute-dispatch`
 - `expire`
@@ -173,6 +175,7 @@ Workflow commands beyond entity actions:
 - `report-water-quality`
 - `resolve-complaint`
 - `resolve-defect`
+- `respond-to-objection`
 - `restore-charge-point`
 - `retire-offset`
 - `return-tool`
@@ -182,6 +185,7 @@ Workflow commands beyond entity actions:
 - `schedule-visits`
 - `seal-penetrations`
 - `send-imagery`
+- `send-neighbour-notification`
 - `serve-break`
 - `serve-legal-notice`
 - `settle-assessment`
@@ -707,6 +711,20 @@ States: recorded, passed, failed, retest.
 | tested_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## community_benefit_fund
+
+States: established, disbursing, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| annual_cents | cents | yes |
+| disbursed_cents | cents | yes |
+| year | int | yes |
+| administrator | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## community_member
 
@@ -1857,6 +1875,20 @@ States: raised, acknowledged, cleared, escalated.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## neighbour_notification
+
+States: draft, sent, acknowledged.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sent_on | date | yes |
+| households | int | yes |
+| radius_m | int | yes |
+| method | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## noise_assessment
 
 States: commissioned, reported.
@@ -2052,6 +2084,20 @@ States: draft, submitted, approved, rejected, expired, cancelled.
 | fee_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## planning_objection
+
+States: received, responded, withdrawn, upheld.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| objector | text | yes |
+| received_on | date | yes |
+| grounds | enum:visual/noise/traffic/ecology/other | yes |
+| response_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## policy_endorsement
 
@@ -2652,6 +2698,20 @@ States: active, suspended, left.
 | email | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `staff.manage`, update seat `staff.manage`, transition seat `staff.manage`.
+
+## stakeholder_consultation
+
+States: planned, open, closed, reported.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| opened_on | date | yes |
+| closes_on | date | yes |
+| responses | int | yes |
+| support_bp | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## stock_movement
 
