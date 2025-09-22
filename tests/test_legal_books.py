@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_legal
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,20 +21,12 @@ from tests.conftest import (
 def _seed_legal(engine: Engine) -> None:
     make_contract_dispute(engine, "r8legal1")
     engine.transition("contract_dispute", "r8legal1", "negotiating", "boss")
-    from solarline import services_legal
-
     services_legal.settle_dispute(engine, "r8legal1", "boss")
     make_settlement_agreement(engine, "r8legal2")
-    from solarline import services_legal
-
     services_legal.sign_settlement(engine, "r8legal2", "boss")
     make_limitation_deadline(engine, "r8legal3")
-    from solarline import services_legal
-
     services_legal.protect_limitation(engine, "r8legal3", "boss")
     make_legal_notice(engine, "r8legal4")
-    from solarline import services_legal
-
     services_legal.serve_legal_notice(engine, "r8legal4", "boss")
 
 
@@ -63,22 +54,10 @@ def test_legal_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> N
 
 
 def test_legal_duplicate_refused(seeded_engine: Engine) -> None:
-    make_contract_dispute(seeded_engine, "r8legal1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_contract_dispute(seeded_engine, "r8legal1dup")
-    assert caught.value.code == "duplicate_contract_dispute"
-    make_settlement_agreement(seeded_engine, "r8legal2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_settlement_agreement(seeded_engine, "r8legal2dup")
-    assert caught.value.code == "duplicate_settlement_agreement"
-    make_limitation_deadline(seeded_engine, "r8legal3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_limitation_deadline(seeded_engine, "r8legal3dup")
-    assert caught.value.code == "duplicate_limitation_deadline"
-    make_legal_notice(seeded_engine, "r8legal4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_legal_notice(seeded_engine, "r8legal4dup")
-    assert caught.value.code == "duplicate_legal_notice"
+    assert_duplicate(seeded_engine, make_contract_dispute, "r8legal1", "contract_dispute")
+    assert_duplicate(seeded_engine, make_settlement_agreement, "r8legal2", "settlement_agreement")
+    assert_duplicate(seeded_engine, make_limitation_deadline, "r8legal3", "limitation_deadline")
+    assert_duplicate(seeded_engine, make_legal_notice, "r8legal4", "legal_notice")
 
 
 def test_legal_cli_report(run_cli: RunCli) -> None:

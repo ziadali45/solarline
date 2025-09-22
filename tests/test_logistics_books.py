@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_logistics
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -21,22 +20,14 @@ from tests.conftest import (
 
 def _seed_logistics(engine: Engine) -> None:
     make_shipment_plan(engine, "r8logistics1")
-    from solarline import services_logistics
-
     services_logistics.book_shipment(engine, "r8logistics1", "boss")
     make_customs_entry(engine, "r8logistics2")
-    from solarline import services_logistics
-
     services_logistics.clear_customs_entry(engine, "r8logistics2", "boss")
     make_freight_invoice(engine, "r8logistics3")
     engine.transition("freight_invoice", "r8logistics3", "checked", "boss")
-    from solarline import services_logistics
-
     services_logistics.approve_freight_invoice(engine, "r8logistics3", "boss")
     make_route_survey(engine, "r8logistics4")
     engine.transition("route_survey", "r8logistics4", "surveyed", "boss")
-    from solarline import services_logistics
-
     services_logistics.approve_route_survey(engine, "r8logistics4", "boss")
 
 
@@ -64,22 +55,10 @@ def test_logistics_checks_clean_then_drift(seeded_engine: Engine, store: Store) 
 
 
 def test_logistics_duplicate_refused(seeded_engine: Engine) -> None:
-    make_shipment_plan(seeded_engine, "r8logistics1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_shipment_plan(seeded_engine, "r8logistics1dup")
-    assert caught.value.code == "duplicate_shipment_plan"
-    make_customs_entry(seeded_engine, "r8logistics2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_customs_entry(seeded_engine, "r8logistics2dup")
-    assert caught.value.code == "duplicate_customs_entry"
-    make_freight_invoice(seeded_engine, "r8logistics3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_freight_invoice(seeded_engine, "r8logistics3dup")
-    assert caught.value.code == "duplicate_freight_invoice"
-    make_route_survey(seeded_engine, "r8logistics4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_route_survey(seeded_engine, "r8logistics4dup")
-    assert caught.value.code == "duplicate_route_survey"
+    assert_duplicate(seeded_engine, make_shipment_plan, "r8logistics1", "shipment_plan")
+    assert_duplicate(seeded_engine, make_customs_entry, "r8logistics2", "customs_entry")
+    assert_duplicate(seeded_engine, make_freight_invoice, "r8logistics3", "freight_invoice")
+    assert_duplicate(seeded_engine, make_route_survey, "r8logistics4", "route_survey")
 
 
 def test_logistics_cli_report(run_cli: RunCli) -> None:
