@@ -1008,3 +1008,20 @@ solarline --db $DB --actor boss report telemetryops --as-of 2027-12-31
 ```
 
 Loggers, alarm thresholds, data gaps and SCADA points keep monitoring honest about what it saw.
+
+## 65. Community engagement
+
+```bash
+solarline --db $DB --actor boss stakeholder_consultation create r8engagement1 --site-id site1 --opened-on 2027-05-01 --closes-on 2027-06-12 --responses 84 --support-bp 7200
+solarline --db $DB --actor boss stakeholder_consultation transition r8engagement1 --to open
+solarline --db $DB --actor boss close-consultation r8engagement1
+solarline --db $DB --actor boss community_benefit_fund create r8engagement2 --site-id site1 --annual-cents 25000.00 --disbursed-cents 9000.00 --year 2027 --administrator "Parish Trust"
+solarline --db $DB --actor boss disburse-benefit-fund r8engagement2
+solarline --db $DB --actor boss planning_objection create r8engagement3 --site-id site1 --objector "Resident A" --received-on 2027-05-15 --grounds visual --response-due-on 2027-06-14
+solarline --db $DB --actor boss respond-to-objection r8engagement3
+solarline --db $DB --actor boss neighbour_notification create r8engagement4 --site-id site1 --sent-on 2027-05-16 --households 240 --radius-m 500 --method letter
+solarline --db $DB --actor boss send-neighbour-notification r8engagement4
+solarline --db $DB --actor boss report engagement --as-of 2027-12-31
+```
+
+Consultation, benefit funds, objections and neighbour notice keep planning consent durable.

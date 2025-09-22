@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Community engagement (stakeholder consultation, community benefit fund, planning objection, neighbour notification) with gated workflows, engagement book and checks.
+
 - Telemetry operations (data logger, alarm threshold, telemetry gap, scada point) with gated workflows, telemetryops book and checks.
 
 - Logistics and freight (shipment plan, customs entry, freight invoice, route survey) with gated workflows, logistics book and checks.
