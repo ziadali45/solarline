@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_carbon
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -21,21 +20,13 @@ from tests.conftest import (
 
 def _seed_carbon(engine: Engine) -> None:
     make_carbon_inventory(engine, "r8carbon1")
-    from solarline import services_carbon
-
     services_carbon.verify_carbon_inventory(engine, "r8carbon1", "boss")
     make_embodied_carbon_record(engine, "r8carbon2")
     engine.transition("embodied_carbon_record", "r8carbon2", "checked", "boss")
-    from solarline import services_carbon
-
     services_carbon.accept_embodied_carbon(engine, "r8carbon2", "boss")
     make_offset_retirement(engine, "r8carbon3")
-    from solarline import services_carbon
-
     services_carbon.retire_offset(engine, "r8carbon3", "boss")
     make_avoided_emissions_statement(engine, "r8carbon4")
-    from solarline import services_carbon
-
     services_carbon.issue_avoided_statement(engine, "r8carbon4", "boss")
 
 
@@ -66,22 +57,14 @@ def test_carbon_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> 
 
 
 def test_carbon_duplicate_refused(seeded_engine: Engine) -> None:
-    make_carbon_inventory(seeded_engine, "r8carbon1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_carbon_inventory(seeded_engine, "r8carbon1dup")
-    assert caught.value.code == "duplicate_carbon_inventory"
-    make_embodied_carbon_record(seeded_engine, "r8carbon2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_embodied_carbon_record(seeded_engine, "r8carbon2dup")
-    assert caught.value.code == "duplicate_embodied_carbon_record"
-    make_offset_retirement(seeded_engine, "r8carbon3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_offset_retirement(seeded_engine, "r8carbon3dup")
-    assert caught.value.code == "duplicate_offset_retirement"
-    make_avoided_emissions_statement(seeded_engine, "r8carbon4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_avoided_emissions_statement(seeded_engine, "r8carbon4dup")
-    assert caught.value.code == "duplicate_avoided_emissions_statement"
+    assert_duplicate(seeded_engine, make_carbon_inventory, "r8carbon1", "carbon_inventory")
+    assert_duplicate(
+        seeded_engine, make_embodied_carbon_record, "r8carbon2", "embodied_carbon_record"
+    )
+    assert_duplicate(seeded_engine, make_offset_retirement, "r8carbon3", "offset_retirement")
+    assert_duplicate(
+        seeded_engine, make_avoided_emissions_statement, "r8carbon4", "avoided_emissions_statement"
+    )
 
 
 def test_carbon_cli_report(run_cli: RunCli) -> None:

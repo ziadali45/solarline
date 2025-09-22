@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_design
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,21 +21,13 @@ from tests.conftest import (
 def _seed_design(engine: Engine) -> None:
     make_electrical_design_review(engine, "r8design1")
     engine.transition("electrical_design_review", "r8design1", "in_review", "boss")
-    from solarline import services_design
-
     services_design.approve_design_review(engine, "r8design1", "boss")
     make_cable_schedule(engine, "r8design2")
     engine.transition("cable_schedule", "r8design2", "checked", "boss")
-    from solarline import services_design
-
     services_design.issue_cable_schedule(engine, "r8design2", "boss")
     make_protection_coordination_study(engine, "r8design3")
-    from solarline import services_design
-
     services_design.issue_coordination_study(engine, "r8design3", "boss")
     make_earthing_design(engine, "r8design4")
-    from solarline import services_design
-
     services_design.approve_earthing_design(engine, "r8design4", "boss")
 
 
@@ -64,22 +55,17 @@ def test_design_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> 
 
 
 def test_design_duplicate_refused(seeded_engine: Engine) -> None:
-    make_electrical_design_review(seeded_engine, "r8design1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_electrical_design_review(seeded_engine, "r8design1dup")
-    assert caught.value.code == "duplicate_electrical_design_review"
-    make_cable_schedule(seeded_engine, "r8design2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_cable_schedule(seeded_engine, "r8design2dup")
-    assert caught.value.code == "duplicate_cable_schedule"
-    make_protection_coordination_study(seeded_engine, "r8design3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_protection_coordination_study(seeded_engine, "r8design3dup")
-    assert caught.value.code == "duplicate_protection_coordination_study"
-    make_earthing_design(seeded_engine, "r8design4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_earthing_design(seeded_engine, "r8design4dup")
-    assert caught.value.code == "duplicate_earthing_design"
+    assert_duplicate(
+        seeded_engine, make_electrical_design_review, "r8design1", "electrical_design_review"
+    )
+    assert_duplicate(seeded_engine, make_cable_schedule, "r8design2", "cable_schedule")
+    assert_duplicate(
+        seeded_engine,
+        make_protection_coordination_study,
+        "r8design3",
+        "protection_coordination_study",
+    )
+    assert_duplicate(seeded_engine, make_earthing_design, "r8design4", "earthing_design")
 
 
 def test_design_cli_report(run_cli: RunCli) -> None:
