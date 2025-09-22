@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_gridcode
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,22 +21,14 @@ from tests.conftest import (
 def _seed_gridcode(engine: Engine) -> None:
     make_frequency_response_test(engine, "r8gridcode1")
     engine.transition("frequency_response_test", "r8gridcode1", "performed", "boss")
-    from solarline import services_gridcode
-
     services_gridcode.accept_frequency_response(engine, "r8gridcode1", "boss")
     make_voltage_dip_test(engine, "r8gridcode2")
     engine.transition("voltage_dip_test", "r8gridcode2", "performed", "boss")
-    from solarline import services_gridcode
-
     services_gridcode.accept_voltage_dip(engine, "r8gridcode2", "boss")
     make_power_quality_measurement(engine, "r8gridcode3")
     engine.transition("power_quality_measurement", "r8gridcode3", "analysed", "boss")
-    from solarline import services_gridcode
-
     services_gridcode.report_power_quality(engine, "r8gridcode3", "boss")
     make_harmonic_assessment(engine, "r8gridcode4")
-    from solarline import services_gridcode
-
     services_gridcode.issue_harmonic_assessment(engine, "r8gridcode4", "boss")
 
 
@@ -65,22 +56,14 @@ def test_gridcode_checks_clean_then_drift(seeded_engine: Engine, store: Store) -
 
 
 def test_gridcode_duplicate_refused(seeded_engine: Engine) -> None:
-    make_frequency_response_test(seeded_engine, "r8gridcode1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_frequency_response_test(seeded_engine, "r8gridcode1dup")
-    assert caught.value.code == "duplicate_frequency_response_test"
-    make_voltage_dip_test(seeded_engine, "r8gridcode2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_voltage_dip_test(seeded_engine, "r8gridcode2dup")
-    assert caught.value.code == "duplicate_voltage_dip_test"
-    make_power_quality_measurement(seeded_engine, "r8gridcode3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_power_quality_measurement(seeded_engine, "r8gridcode3dup")
-    assert caught.value.code == "duplicate_power_quality_measurement"
-    make_harmonic_assessment(seeded_engine, "r8gridcode4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_harmonic_assessment(seeded_engine, "r8gridcode4dup")
-    assert caught.value.code == "duplicate_harmonic_assessment"
+    assert_duplicate(
+        seeded_engine, make_frequency_response_test, "r8gridcode1", "frequency_response_test"
+    )
+    assert_duplicate(seeded_engine, make_voltage_dip_test, "r8gridcode2", "voltage_dip_test")
+    assert_duplicate(
+        seeded_engine, make_power_quality_measurement, "r8gridcode3", "power_quality_measurement"
+    )
+    assert_duplicate(seeded_engine, make_harmonic_assessment, "r8gridcode4", "harmonic_assessment")
 
 
 def test_gridcode_cli_report(run_cli: RunCli) -> None:

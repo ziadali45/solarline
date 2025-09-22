@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_engagement
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,20 +21,12 @@ from tests.conftest import (
 def _seed_engagement(engine: Engine) -> None:
     make_stakeholder_consultation(engine, "r8engagement1")
     engine.transition("stakeholder_consultation", "r8engagement1", "open", "boss")
-    from solarline import services_engagement
-
     services_engagement.close_consultation(engine, "r8engagement1", "boss")
     make_community_benefit_fund(engine, "r8engagement2")
-    from solarline import services_engagement
-
     services_engagement.disburse_benefit_fund(engine, "r8engagement2", "boss")
     make_planning_objection(engine, "r8engagement3")
-    from solarline import services_engagement
-
     services_engagement.respond_to_objection(engine, "r8engagement3", "boss")
     make_neighbour_notification(engine, "r8engagement4")
-    from solarline import services_engagement
-
     services_engagement.send_neighbour_notification(engine, "r8engagement4", "boss")
 
 
@@ -65,22 +56,16 @@ def test_engagement_checks_clean_then_drift(seeded_engine: Engine, store: Store)
 
 
 def test_engagement_duplicate_refused(seeded_engine: Engine) -> None:
-    make_stakeholder_consultation(seeded_engine, "r8engagement1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_stakeholder_consultation(seeded_engine, "r8engagement1dup")
-    assert caught.value.code == "duplicate_stakeholder_consultation"
-    make_community_benefit_fund(seeded_engine, "r8engagement2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_community_benefit_fund(seeded_engine, "r8engagement2dup")
-    assert caught.value.code == "duplicate_community_benefit_fund"
-    make_planning_objection(seeded_engine, "r8engagement3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_planning_objection(seeded_engine, "r8engagement3dup")
-    assert caught.value.code == "duplicate_planning_objection"
-    make_neighbour_notification(seeded_engine, "r8engagement4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_neighbour_notification(seeded_engine, "r8engagement4dup")
-    assert caught.value.code == "duplicate_neighbour_notification"
+    assert_duplicate(
+        seeded_engine, make_stakeholder_consultation, "r8engagement1", "stakeholder_consultation"
+    )
+    assert_duplicate(
+        seeded_engine, make_community_benefit_fund, "r8engagement2", "community_benefit_fund"
+    )
+    assert_duplicate(seeded_engine, make_planning_objection, "r8engagement3", "planning_objection")
+    assert_duplicate(
+        seeded_engine, make_neighbour_notification, "r8engagement4", "neighbour_notification"
+    )
 
 
 def test_engagement_cli_report(run_cli: RunCli) -> None:

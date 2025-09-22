@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_roofing
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,23 +21,15 @@ from tests.conftest import (
 def _seed_roofing(engine: Engine) -> None:
     make_roof_condition_survey(engine, "r8roofing1")
     engine.transition("roof_condition_survey", "r8roofing1", "surveyed", "boss")
-    from solarline import services_roofing
-
     services_roofing.issue_roof_survey(engine, "r8roofing1", "boss")
     make_roof_load_assessment(engine, "r8roofing2")
     engine.transition("roof_load_assessment", "r8roofing2", "checked", "boss")
-    from solarline import services_roofing
-
     services_roofing.approve_roof_load(engine, "r8roofing2", "boss")
     make_penetration_detail(engine, "r8roofing3")
     engine.transition("penetration_detail", "r8roofing3", "installed", "boss")
-    from solarline import services_roofing
-
     services_roofing.seal_penetrations(engine, "r8roofing3", "boss")
     make_membrane_inspection(engine, "r8roofing4")
     engine.transition("membrane_inspection", "r8roofing4", "inspected", "boss")
-    from solarline import services_roofing
-
     services_roofing.close_membrane_inspection(engine, "r8roofing4", "boss")
 
 
@@ -68,22 +59,12 @@ def test_roofing_checks_clean_then_drift(seeded_engine: Engine, store: Store) ->
 
 
 def test_roofing_duplicate_refused(seeded_engine: Engine) -> None:
-    make_roof_condition_survey(seeded_engine, "r8roofing1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_roof_condition_survey(seeded_engine, "r8roofing1dup")
-    assert caught.value.code == "duplicate_roof_condition_survey"
-    make_roof_load_assessment(seeded_engine, "r8roofing2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_roof_load_assessment(seeded_engine, "r8roofing2dup")
-    assert caught.value.code == "duplicate_roof_load_assessment"
-    make_penetration_detail(seeded_engine, "r8roofing3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_penetration_detail(seeded_engine, "r8roofing3dup")
-    assert caught.value.code == "duplicate_penetration_detail"
-    make_membrane_inspection(seeded_engine, "r8roofing4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_membrane_inspection(seeded_engine, "r8roofing4dup")
-    assert caught.value.code == "duplicate_membrane_inspection"
+    assert_duplicate(
+        seeded_engine, make_roof_condition_survey, "r8roofing1", "roof_condition_survey"
+    )
+    assert_duplicate(seeded_engine, make_roof_load_assessment, "r8roofing2", "roof_load_assessment")
+    assert_duplicate(seeded_engine, make_penetration_detail, "r8roofing3", "penetration_detail")
+    assert_duplicate(seeded_engine, make_membrane_inspection, "r8roofing4", "membrane_inspection")
 
 
 def test_roofing_cli_report(run_cli: RunCli) -> None:
