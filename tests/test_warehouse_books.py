@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_warehouse
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -21,21 +20,13 @@ from tests.conftest import (
 
 def _seed_warehouse(engine: Engine) -> None:
     make_warehouse_location(engine, "r8warehouse1")
-    from solarline import services_warehouse
-
     services_warehouse.mark_location_full(engine, "r8warehouse1", "boss")
     make_cycle_count(engine, "r8warehouse2")
     engine.transition("cycle_count", "r8warehouse2", "counted", "boss")
-    from solarline import services_warehouse
-
     services_warehouse.reconcile_cycle_count(engine, "r8warehouse2", "boss")
     make_pallet_record(engine, "r8warehouse3")
-    from solarline import services_warehouse
-
     services_warehouse.pick_pallet(engine, "r8warehouse3", "boss")
     make_goods_issue(engine, "r8warehouse4")
-    from solarline import services_warehouse
-
     services_warehouse.issue_goods(engine, "r8warehouse4", "boss")
 
 
@@ -63,22 +54,10 @@ def test_warehouse_checks_clean_then_drift(seeded_engine: Engine, store: Store) 
 
 
 def test_warehouse_duplicate_refused(seeded_engine: Engine) -> None:
-    make_warehouse_location(seeded_engine, "r8warehouse1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_warehouse_location(seeded_engine, "r8warehouse1dup")
-    assert caught.value.code == "duplicate_warehouse_location"
-    make_cycle_count(seeded_engine, "r8warehouse2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_cycle_count(seeded_engine, "r8warehouse2dup")
-    assert caught.value.code == "duplicate_cycle_count"
-    make_pallet_record(seeded_engine, "r8warehouse3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_pallet_record(seeded_engine, "r8warehouse3dup")
-    assert caught.value.code == "duplicate_pallet_record"
-    make_goods_issue(seeded_engine, "r8warehouse4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_goods_issue(seeded_engine, "r8warehouse4dup")
-    assert caught.value.code == "duplicate_goods_issue"
+    assert_duplicate(seeded_engine, make_warehouse_location, "r8warehouse1", "warehouse_location")
+    assert_duplicate(seeded_engine, make_cycle_count, "r8warehouse2", "cycle_count")
+    assert_duplicate(seeded_engine, make_pallet_record, "r8warehouse3", "pallet_record")
+    assert_duplicate(seeded_engine, make_goods_issue, "r8warehouse4", "goods_issue")
 
 
 def test_warehouse_cli_report(run_cli: RunCli) -> None:

@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_telemetryops
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -21,21 +20,13 @@ from tests.conftest import (
 
 def _seed_telemetryops(engine: Engine) -> None:
     make_data_logger(engine, "r8telemetryops1")
-    from solarline import services_telemetryops
-
     services_telemetryops.activate_data_logger(engine, "r8telemetryops1", "boss")
     make_alarm_threshold(engine, "r8telemetryops2")
-    from solarline import services_telemetryops
-
     services_telemetryops.activate_alarm_threshold(engine, "r8telemetryops2", "boss")
     make_telemetry_gap(engine, "r8telemetryops3")
     engine.transition("telemetry_gap", "r8telemetryops3", "backfilled", "boss")
-    from solarline import services_telemetryops
-
     services_telemetryops.accept_telemetry_gap(engine, "r8telemetryops3", "boss")
     make_scada_point(engine, "r8telemetryops4")
-    from solarline import services_telemetryops
-
     services_telemetryops.activate_scada_point(engine, "r8telemetryops4", "boss")
 
 
@@ -63,22 +54,10 @@ def test_telemetryops_checks_clean_then_drift(seeded_engine: Engine, store: Stor
 
 
 def test_telemetryops_duplicate_refused(seeded_engine: Engine) -> None:
-    make_data_logger(seeded_engine, "r8telemetryops1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_data_logger(seeded_engine, "r8telemetryops1dup")
-    assert caught.value.code == "duplicate_data_logger"
-    make_alarm_threshold(seeded_engine, "r8telemetryops2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_alarm_threshold(seeded_engine, "r8telemetryops2dup")
-    assert caught.value.code == "duplicate_alarm_threshold"
-    make_telemetry_gap(seeded_engine, "r8telemetryops3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_telemetry_gap(seeded_engine, "r8telemetryops3dup")
-    assert caught.value.code == "duplicate_telemetry_gap"
-    make_scada_point(seeded_engine, "r8telemetryops4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_scada_point(seeded_engine, "r8telemetryops4dup")
-    assert caught.value.code == "duplicate_scada_point"
+    assert_duplicate(seeded_engine, make_data_logger, "r8telemetryops1", "data_logger")
+    assert_duplicate(seeded_engine, make_alarm_threshold, "r8telemetryops2", "alarm_threshold")
+    assert_duplicate(seeded_engine, make_telemetry_gap, "r8telemetryops3", "telemetry_gap")
+    assert_duplicate(seeded_engine, make_scada_point, "r8telemetryops4", "scada_point")
 
 
 def test_telemetryops_cli_report(run_cli: RunCli) -> None:

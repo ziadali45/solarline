@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_treasury
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -21,20 +20,12 @@ from tests.conftest import (
 
 def _seed_treasury(engine: Engine) -> None:
     make_bank_mandate(engine, "r8treasury1")
-    from solarline import services_treasury
-
     services_treasury.activate_bank_mandate(engine, "r8treasury1", "boss")
     make_payment_run(engine, "r8treasury2")
-    from solarline import services_treasury
-
     services_treasury.approve_payment_run(engine, "r8treasury2", "boss")
     make_fx_hedge(engine, "r8treasury3")
-    from solarline import services_treasury
-
     services_treasury.settle_fx_hedge(engine, "r8treasury3", "boss")
     make_credit_facility(engine, "r8treasury4")
-    from solarline import services_treasury
-
     services_treasury.activate_credit_facility(engine, "r8treasury4", "boss")
 
 
@@ -62,22 +53,10 @@ def test_treasury_checks_clean_then_drift(seeded_engine: Engine, store: Store) -
 
 
 def test_treasury_duplicate_refused(seeded_engine: Engine) -> None:
-    make_bank_mandate(seeded_engine, "r8treasury1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_bank_mandate(seeded_engine, "r8treasury1dup")
-    assert caught.value.code == "duplicate_bank_mandate"
-    make_payment_run(seeded_engine, "r8treasury2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_payment_run(seeded_engine, "r8treasury2dup")
-    assert caught.value.code == "duplicate_payment_run"
-    make_fx_hedge(seeded_engine, "r8treasury3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_fx_hedge(seeded_engine, "r8treasury3dup")
-    assert caught.value.code == "duplicate_fx_hedge"
-    make_credit_facility(seeded_engine, "r8treasury4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_credit_facility(seeded_engine, "r8treasury4dup")
-    assert caught.value.code == "duplicate_credit_facility"
+    assert_duplicate(seeded_engine, make_bank_mandate, "r8treasury1", "bank_mandate")
+    assert_duplicate(seeded_engine, make_payment_run, "r8treasury2", "payment_run")
+    assert_duplicate(seeded_engine, make_fx_hedge, "r8treasury3", "fx_hedge")
+    assert_duplicate(seeded_engine, make_credit_facility, "r8treasury4", "credit_facility")
 
 
 def test_treasury_cli_report(run_cli: RunCli) -> None:

@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_storm
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -21,22 +20,14 @@ from tests.conftest import (
 
 def _seed_storm(engine: Engine) -> None:
     make_snow_load_assessment(engine, "r8storm1")
-    from solarline import services_storm
-
     services_storm.issue_snow_assessment(engine, "r8storm1", "boss")
     make_wind_uplift_test(engine, "r8storm2")
     engine.transition("wind_uplift_test", "r8storm2", "performed", "boss")
-    from solarline import services_storm
-
     services_storm.pass_wind_uplift(engine, "r8storm2", "boss")
     make_hail_resistance_record(engine, "r8storm3")
-    from solarline import services_storm
-
     services_storm.verify_hail_resistance(engine, "r8storm3", "boss")
     make_storm_damage_inspection(engine, "r8storm4")
     engine.transition("storm_damage_inspection", "r8storm4", "inspected", "boss")
-    from solarline import services_storm
-
     services_storm.clear_storm_damage(engine, "r8storm4", "boss")
 
 
@@ -64,22 +55,14 @@ def test_storm_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> N
 
 
 def test_storm_duplicate_refused(seeded_engine: Engine) -> None:
-    make_snow_load_assessment(seeded_engine, "r8storm1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_snow_load_assessment(seeded_engine, "r8storm1dup")
-    assert caught.value.code == "duplicate_snow_load_assessment"
-    make_wind_uplift_test(seeded_engine, "r8storm2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_wind_uplift_test(seeded_engine, "r8storm2dup")
-    assert caught.value.code == "duplicate_wind_uplift_test"
-    make_hail_resistance_record(seeded_engine, "r8storm3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_hail_resistance_record(seeded_engine, "r8storm3dup")
-    assert caught.value.code == "duplicate_hail_resistance_record"
-    make_storm_damage_inspection(seeded_engine, "r8storm4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_storm_damage_inspection(seeded_engine, "r8storm4dup")
-    assert caught.value.code == "duplicate_storm_damage_inspection"
+    assert_duplicate(seeded_engine, make_snow_load_assessment, "r8storm1", "snow_load_assessment")
+    assert_duplicate(seeded_engine, make_wind_uplift_test, "r8storm2", "wind_uplift_test")
+    assert_duplicate(
+        seeded_engine, make_hail_resistance_record, "r8storm3", "hail_resistance_record"
+    )
+    assert_duplicate(
+        seeded_engine, make_storm_damage_inspection, "r8storm4", "storm_damage_inspection"
+    )
 
 
 def test_storm_cli_report(run_cli: RunCli) -> None:
