@@ -2,13 +2,12 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports
+from solarline import checks, reports, services_trading
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
@@ -22,21 +21,13 @@ from tests.conftest import (
 def _seed_trading(engine: Engine) -> None:
     make_power_purchase_agreement(engine, "r8trading1")
     engine.transition("power_purchase_agreement", "r8trading1", "signed", "boss")
-    from solarline import services_trading
-
     services_trading.activate_ppa(engine, "r8trading1", "boss")
     make_imbalance_settlement(engine, "r8trading2")
     engine.transition("imbalance_settlement", "r8trading2", "calculated", "boss")
-    from solarline import services_trading
-
     services_trading.settle_imbalance(engine, "r8trading2", "boss")
     make_guarantee_of_origin(engine, "r8trading3")
-    from solarline import services_trading
-
     services_trading.issue_guarantee_of_origin(engine, "r8trading3", "boss")
     make_capacity_bid(engine, "r8trading4")
-    from solarline import services_trading
-
     services_trading.submit_capacity_bid(engine, "r8trading4", "boss")
 
 
@@ -66,22 +57,12 @@ def test_trading_checks_clean_then_drift(seeded_engine: Engine, store: Store) ->
 
 
 def test_trading_duplicate_refused(seeded_engine: Engine) -> None:
-    make_power_purchase_agreement(seeded_engine, "r8trading1")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_power_purchase_agreement(seeded_engine, "r8trading1dup")
-    assert caught.value.code == "duplicate_power_purchase_agreement"
-    make_imbalance_settlement(seeded_engine, "r8trading2")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_imbalance_settlement(seeded_engine, "r8trading2dup")
-    assert caught.value.code == "duplicate_imbalance_settlement"
-    make_guarantee_of_origin(seeded_engine, "r8trading3")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_guarantee_of_origin(seeded_engine, "r8trading3dup")
-    assert caught.value.code == "duplicate_guarantee_of_origin"
-    make_capacity_bid(seeded_engine, "r8trading4")
-    with pytest.raises(errors.RefusalError) as caught:
-        make_capacity_bid(seeded_engine, "r8trading4dup")
-    assert caught.value.code == "duplicate_capacity_bid"
+    assert_duplicate(
+        seeded_engine, make_power_purchase_agreement, "r8trading1", "power_purchase_agreement"
+    )
+    assert_duplicate(seeded_engine, make_imbalance_settlement, "r8trading2", "imbalance_settlement")
+    assert_duplicate(seeded_engine, make_guarantee_of_origin, "r8trading3", "guarantee_of_origin")
+    assert_duplicate(seeded_engine, make_capacity_bid, "r8trading4", "capacity_bid")
 
 
 def test_trading_cli_report(run_cli: RunCli) -> None:
