@@ -36,6 +36,7 @@ from solarline import (
     catalog_logistics,
     catalog_maintenance,
     catalog_metering,
+    catalog_mounting,
     catalog_obsolescence,
     catalog_ops,
     catalog_people,
@@ -128,6 +129,7 @@ AREAS = (
     catalog_logistics,
     catalog_telemetryops,
     catalog_engagement,
+    catalog_mounting,
 )
 
 

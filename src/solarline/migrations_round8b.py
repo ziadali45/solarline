@@ -343,4 +343,42 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        61,
+        (
+            entity_table(
+                "mounting_rail",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "rail_ref TEXT NOT NULL,\n        "
+                "length_mm INTEGER NOT NULL,\n        "
+                "span_mm INTEGER NOT NULL,\n        "
+                "max_span_mm INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "clamp_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "clamp_ref TEXT NOT NULL,\n        "
+                "torque_nm_x10 INTEGER NOT NULL,\n        "
+                "required_torque_nm_x10 INTEGER NOT NULL,\n        "
+                "clamp_count INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "ballast_block",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "block_ref TEXT NOT NULL,\n        "
+                "mass_kg INTEGER NOT NULL,\n        "
+                "required_mass_kg INTEGER NOT NULL,\n        "
+                "block_count INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "tracker_drive",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "drive_ref TEXT NOT NULL,\n        "
+                "rows_driven INTEGER NOT NULL,\n        "
+                "rated_rows INTEGER NOT NULL,\n        "
+                "backlash_deg_x10 INTEGER NOT NULL,\n        "
+                "limit_deg_x10 INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
