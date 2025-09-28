@@ -590,6 +590,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "community_benefit_fund": ("site1", "25000.00", "9000.00", "2027", "Parish Trust"),
     "planning_objection": ("site1", "Resident A", "2027-05-15", "visual", "2027-06-14"),
     "neighbour_notification": ("site1", "2027-05-16", "240", "500", "letter"),
+    "mounting_rail": ("site1", "RAIL-01", "4200", "1400", "1600"),
+    "clamp_record": ("site1", "CLP-01", "140", "130", "96"),
+    "ballast_block": ("site1", "BAL-01", "180", "160", "64"),
+    "tracker_drive": ("site1", "TRK-01", "12", "16", "4", "10"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -813,6 +817,10 @@ _SEED_IDS = {
     "community_benefit_fund": "r8engagement2",
     "planning_objection": "r8engagement3",
     "neighbour_notification": "r8engagement4",
+    "mounting_rail": "r8mounting1",
+    "clamp_record": "r8mounting2",
+    "ballast_block": "r8mounting3",
+    "tracker_drive": "r8mounting4",
 }
 
 
