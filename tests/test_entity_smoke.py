@@ -278,6 +278,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-neighbour_notification",
         seed_payload("neighbour_notification"),
     ),
+    ("mounting_rail", "smoke-mounting_rail", seed_payload("mounting_rail")),
+    ("clamp_record", "smoke-clamp_record", seed_payload("clamp_record")),
+    ("ballast_block", "smoke-ballast_block", seed_payload("ballast_block")),
+    ("tracker_drive", "smoke-tracker_drive", seed_payload("tracker_drive")),
 ]
 
 
