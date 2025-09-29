@@ -454,4 +454,32 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "neighbour_notification WHERE state IN ('sent','acknowledged') AND "
         "(households <= 0 OR radius_m <= 0)",
     ),
+    (
+        "inspected_rail_span_over",
+        "Inspected rails stay inside span limit",
+        "SELECT id AS record_id, max_span_mm AS expected, span_mm AS actual "
+        "FROM mounting_rail WHERE state = 'inspected' AND span_mm > "
+        "max_span_mm",
+    ),
+    (
+        "verified_clamp_torque_low",
+        "Verified clamps met torque",
+        "SELECT id AS record_id, required_torque_nm_x10 AS expected, "
+        "torque_nm_x10 AS actual FROM clamp_record WHERE state = 'verified' "
+        "AND torque_nm_x10 < required_torque_nm_x10",
+    ),
+    (
+        "accepted_ballast_light",
+        "Accepted ballast met required mass",
+        "SELECT id AS record_id, required_mass_kg AS expected, mass_kg AS "
+        "actual FROM ballast_block WHERE state = 'accepted' AND mass_kg < "
+        "required_mass_kg",
+    ),
+    (
+        "active_tracker_overloaded",
+        "Active tracker drives stay inside rating",
+        "SELECT id AS record_id, rated_rows AS expected, rows_driven AS "
+        "actual FROM tracker_drive WHERE state = 'active' AND (rows_driven > "
+        "rated_rows OR backlash_deg_x10 > limit_deg_x10)",
+    ),
 )
