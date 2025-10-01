@@ -8,35 +8,25 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting.
 
 ## Service commands
 
 Workflow commands beyond entity actions:
 
-- `accept-embodied-carbon`
-- `accept-frequency-response`
 - `accept-quote`
 - `accept-renewal`
-- `accept-telemetry-gap`
-- `accept-voltage-dip`
 - `acknowledge-claim`
 - `action-obsolescence-notice`
-- `activate-alarm-threshold`
 - `activate-ancillary-contract`
-- `activate-bank-mandate`
 - `activate-bond`
 - `activate-charge-point`
 - `activate-charging-tariff`
 - `activate-community`
-- `activate-credit-facility`
-- `activate-data-logger`
 - `activate-export-limit`
 - `activate-lease`
 - `activate-plan`
 - `activate-policy`
-- `activate-ppa`
-- `activate-scada-point`
 - `admit-member`
 - `agree-rent-review`
 - `allocate-period`
@@ -44,49 +34,31 @@ Workflow commands beyond entity actions:
 - `apply-rent-review`
 - `apply-sla-credit`
 - `approve-decommissioning`
-- `approve-design-review`
 - `approve-drainage-plan`
-- `approve-earthing-design`
 - `approve-expense`
-- `approve-freight-invoice`
 - `approve-last-time-buy`
-- `approve-payment-run`
 - `approve-release`
 - `approve-rma`
-- `approve-roof-load`
-- `approve-route-survey`
-- `approve-runaway-plan`
 - `approve-subcontractor`
 - `approve-timesheet`
 - `approve-vendor-risk`
 - `assess-performance`
 - `bill-session`
 - `book-delivery`
-- `book-shipment`
 - `build-quote`
 - `check-string`
 - `checkout-tool`
-- `clear-customs-entry`
-- `clear-storm-damage`
 - `close-audit-finding`
-- `close-consultation`
-- `close-escalation`
-- `close-fire-break`
 - `close-incident`
-- `close-membrane-inspection`
-- `close-safety-drill`
-- `close-vehicle-service`
 - `commission-inverter-upgrade`
 - `commit-saving`
 - `complete-access-review`
 - `complete-activity`
-- `complete-apprenticeship`
 - `complete-audit-programme`
 - `complete-biodiversity`
 - `complete-campaign`
 - `complete-cleaning`
 - `complete-decommissioning`
-- `complete-licence-check`
 - `complete-replacement-programme`
 - `complete-retirement`
 - `complete-session`
@@ -94,7 +66,6 @@ Workflow commands beyond entity actions:
 - `comply-curtailment`
 - `convert-lead`
 - `deliver-thermography`
-- `disburse-benefit-fund`
 - `escalate-overdue-activities`
 - `execute-dispatch`
 - `expire`
@@ -113,25 +84,14 @@ Workflow commands beyond entity actions:
 - `inspect-lightning-protection`
 - `inspect-silt-control`
 - `issue-arc-flash-study`
-- `issue-avoided-statement`
-- `issue-cable-schedule`
-- `issue-coordination-study`
-- `issue-fire-assessment`
 - `issue-flood-assessment`
-- `issue-goods`
-- `issue-guarantee-of-origin`
 - `issue-habitat-survey`
-- `issue-harmonic-assessment`
 - `issue-repowering-assessment`
-- `issue-roof-survey`
 - `issue-run`
-- `issue-service-credit`
-- `issue-snow-assessment`
 - `issue-spare-forecast`
 - `issue-structural`
 - `issue-valuation`
 - `make-supersession-effective`
-- `mark-location-full`
 - `measure-commitment`
 - `move-abnormal-load`
 - `nurture-stale-leads`
@@ -139,24 +99,16 @@ Workflow commands beyond entity actions:
 - `open-vegetation-action`
 - `overdue-invoices`
 - `overdue-member-bills`
-- `pass-competency`
-- `pass-dc-isolator`
-- `pass-vehicle-inspection`
-- `pass-wind-uplift`
 - `pay-claim`
 - `pay-member-bill`
 - `pay-timesheet`
-- `pick-pallet`
-- `post-fuel-log`
 - `process-recycling-batch`
 - `propose-rent-review`
-- `protect-limitation`
 - `publish-release`
 - `qualify-lead`
 - `raise-fault`
 - `receive-goods`
 - `receive-waste-note`
-- `reconcile-cycle-count`
 - `record-campaign-spend`
 - `record-laydown-use`
 - `record-modules-replaced`
@@ -164,47 +116,31 @@ Workflow commands beyond entity actions:
 - `reimburse-expense`
 - `release-bond`
 - `renew-calibration`
-- `renew-certification`
 - `replace-component`
 - `replace-surge-device`
 - `report-glare`
 - `report-lab-test`
 - `report-noise`
-- `report-power-quality`
-- `report-satisfaction`
 - `report-water-quality`
-- `resolve-complaint`
 - `resolve-defect`
-- `respond-to-objection`
 - `restore-charge-point`
-- `retire-offset`
 - `return-tool`
 - `return-vehicle`
 - `reverse-payment`
 - `review-obligation`
 - `schedule-visits`
-- `seal-penetrations`
 - `send-imagery`
-- `send-neighbour-notification`
 - `serve-break`
-- `serve-legal-notice`
 - `settle-assessment`
 - `settle-balancing-action`
-- `settle-dispute`
-- `settle-fx-hedge`
-- `settle-imbalance`
 - `settle-material-recovery`
 - `settle-period`
 - `ship-rma`
-- `sign-settlement`
 - `start-campaign`
-- `submit-capacity-bid`
 - `submit-flexibility-offer`
 - `submit-timesheet`
-- `verify-carbon-inventory`
 - `verify-corrective-action`
 - `verify-earthing-test`
-- `verify-hail-resistance`
 - `verify-yield-uplift`
 - `win-opportunity`
 - `withdraw-release`
@@ -456,6 +392,20 @@ States: instructed, delivered, settled, failed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## ballast_block
+
+States: placed, checked, accepted.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| block_ref | text | yes |
+| mass_kg | int | yes |
+| required_mass_kg | int | yes |
+| block_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## bank_mandate
 
 States: draft, active, revoked.
@@ -677,6 +627,20 @@ States: approved, paid, reversed.
 | paid_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## clamp_record
+
+States: fitted, torqued, verified.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| clamp_ref | text | yes |
+| torque_nm_x10 | int | yes |
+| required_torque_nm_x10 | int | yes |
+| clamp_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## cleaning_visit
 
@@ -1875,6 +1839,20 @@ States: raised, acknowledged, cleared, escalated.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## mounting_rail
+
+States: specified, installed, inspected.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rail_ref | text | yes |
+| length_mm | int | yes |
+| span_mm | int | yes |
+| max_span_mm | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## neighbour_notification
 
 States: draft, sent, acknowledged.
@@ -2993,6 +2971,21 @@ States: planned, held, cancelled.
 | signoff_complete | bool | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tracker_drive
+
+States: installed, commissioned, active, faulted.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drive_ref | text | yes |
+| rows_driven | int | yes |
+| rated_rows | int | yes |
+| backlash_deg_x10 | int | yes |
+| limit_deg_x10 | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## traffic_management_plan
 
