@@ -9,7 +9,45 @@ from __future__ import annotations
 
 from typing import Any
 
-_MODULES = [v for k, v in globals().items() if k.startswith("services_")]
+from solarline import (
+    services_academy,
+    services_carbon,
+    services_care,
+    services_design,
+    services_engagement,
+    services_fire,
+    services_fleetops,
+    services_gridcode,
+    services_legal,
+    services_logistics,
+    services_mounting,
+    services_roofing,
+    services_storm,
+    services_telemetryops,
+    services_trading,
+    services_treasury,
+    services_warehouse,
+)
+
+_MODULES = [
+    services_academy,
+    services_carbon,
+    services_care,
+    services_design,
+    services_engagement,
+    services_fire,
+    services_fleetops,
+    services_gridcode,
+    services_legal,
+    services_logistics,
+    services_mounting,
+    services_roofing,
+    services_storm,
+    services_telemetryops,
+    services_trading,
+    services_treasury,
+    services_warehouse,
+]
 
 _GATES = {
     name.replace("_", "-"): func

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mounting hardware (mounting rail, clamp record, ballast block, tracker drive) with gated workflows, mounting book and checks.
+
 - Community engagement (stakeholder consultation, community benefit fund, planning objection, neighbour notification) with gated workflows, engagement book and checks.
 
 - Telemetry operations (data logger, alarm threshold, telemetry gap, scada point) with gated workflows, telemetryops book and checks.

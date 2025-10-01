@@ -1025,3 +1025,23 @@ solarline --db $DB --actor boss report engagement --as-of 2027-12-31
 ```
 
 Consultation, benefit funds, objections and neighbour notice keep planning consent durable.
+
+## 66. Mounting hardware
+
+```bash
+solarline --db $DB --actor boss mounting_rail create r8mounting1 --site-id site1 --rail-ref RAIL-01 --length-mm 4200 --span-mm 1400 --max-span-mm 1600
+solarline --db $DB --actor boss mounting_rail transition r8mounting1 --to installed
+solarline --db $DB --actor boss inspect-mounting-rail r8mounting1
+solarline --db $DB --actor boss clamp_record create r8mounting2 --site-id site1 --clamp-ref CLP-01 --torque-nm-x10 140 --required-torque-nm-x10 130 --clamp-count 96
+solarline --db $DB --actor boss clamp_record transition r8mounting2 --to torqued
+solarline --db $DB --actor boss verify-clamp-torque r8mounting2
+solarline --db $DB --actor boss ballast_block create r8mounting3 --site-id site1 --block-ref BAL-01 --mass-kg 180 --required-mass-kg 160 --block-count 64
+solarline --db $DB --actor boss ballast_block transition r8mounting3 --to checked
+solarline --db $DB --actor boss accept-ballast r8mounting3
+solarline --db $DB --actor boss tracker_drive create r8mounting4 --site-id site1 --drive-ref TRK-01 --rows-driven 12 --rated-rows 16 --backlash-deg-x10 4 --limit-deg-x10 10
+solarline --db $DB --actor boss tracker_drive transition r8mounting4 --to commissioned
+solarline --db $DB --actor boss activate-tracker-drive r8mounting4
+solarline --db $DB --actor boss report mounting --as-of 2027-12-31
+```
+
+Rails, clamps, ballast and tracker drives hold modules at design tilt through design wind.
