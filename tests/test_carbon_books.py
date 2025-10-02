@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_carbon
+from solarline import reports, services_carbon
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_avoided_emissions_statement,
     make_carbon_inventory,
     make_embodied_carbon_record,
@@ -41,19 +43,20 @@ def test_carbon_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_carbon_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_carbon(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "verified_carbon_inventory_empty" not in failing
-    assert "accepted_embodied_carbon_mismatch" not in failing
-    assert "retired_offset_no_tonnes" not in failing
-    assert "issued_avoided_emissions_mismatch" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "verified_carbon_inventory_empty",
+            "accepted_embodied_carbon_mismatch",
+            "retired_offset_no_tonnes",
+            "issued_avoided_emissions_mismatch",
+        ),
+    )
     store.execute(
         "UPDATE carbon_inventory SET scope1_kg = 0, scope2_kg = 0, scope3_kg = 0 "
         "WHERE id = 'r8carbon1'"
     )
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "verified_carbon_inventory_empty" in failing
+    assert "verified_carbon_inventory_empty" in failing_checks(store)
 
 
 def test_carbon_duplicate_refused(seeded_engine: Engine) -> None:

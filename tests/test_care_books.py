@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_care
+from solarline import reports, services_care
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_complaint_case,
     make_escalation_record,
     make_satisfaction_survey,
@@ -43,16 +45,17 @@ def test_care_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_care_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_care(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "resolved_complaint_dates_unordered" not in failing
-    assert "reported_satisfaction_implausible" not in failing
-    assert "closed_escalation_level_invalid" not in failing
-    assert "issued_credit_over_invoice" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "resolved_complaint_dates_unordered",
+            "reported_satisfaction_implausible",
+            "closed_escalation_level_invalid",
+            "issued_credit_over_invoice",
+        ),
+    )
     store.execute("UPDATE complaint_case SET due_on = 2027-01-01 WHERE id = 'r8care1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "resolved_complaint_dates_unordered" in failing
+    assert "resolved_complaint_dates_unordered" in failing_checks(store)
 
 
 def test_care_duplicate_refused(seeded_engine: Engine) -> None:
