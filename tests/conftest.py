@@ -963,3 +963,16 @@ def assert_duplicate(engine: Engine, maker: object, record_id: str, entity: str)
     with pytest.raises(errors.RefusalError) as caught:
         maker(engine, f"{record_id}dup")  # type: ignore[operator]
     assert caught.value.code == f"duplicate_{entity}"
+
+
+def failing_checks(store: Store) -> set[str]:
+    """Names of reconciliation checks currently failing."""
+    from solarline import checks
+
+    result = checks.run_checks(store, "2027-12-31")
+    return {c["check"] for c in result["checks"] if c["status"] == "fail"}
+
+
+def assert_checks_clean(store: Store, names: tuple[str, ...]) -> None:
+    """None of the named checks fail on the seeded records."""
+    assert not set(names) & failing_checks(store)
