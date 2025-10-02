@@ -7,47 +7,30 @@ gate takes one record id, and the parser label is the name spaced.
 
 from __future__ import annotations
 
+import importlib
 from typing import Any
 
-from solarline import (
-    services_academy,
-    services_carbon,
-    services_care,
-    services_design,
-    services_engagement,
-    services_fire,
-    services_fleetops,
-    services_gridcode,
-    services_legal,
-    services_logistics,
-    services_mounting,
-    services_roofing,
-    services_storm,
-    services_telemetryops,
-    services_trading,
-    services_treasury,
-    services_warehouse,
+_NAMES = (
+    "services_academy",
+    "services_carbon",
+    "services_care",
+    "services_design",
+    "services_engagement",
+    "services_fire",
+    "services_fleetops",
+    "services_gridcode",
+    "services_legal",
+    "services_logistics",
+    "services_mounting",
+    "services_roofing",
+    "services_storm",
+    "services_telemetryops",
+    "services_trading",
+    "services_treasury",
+    "services_warehouse",
 )
 
-_MODULES = [
-    services_academy,
-    services_carbon,
-    services_care,
-    services_design,
-    services_engagement,
-    services_fire,
-    services_fleetops,
-    services_gridcode,
-    services_legal,
-    services_logistics,
-    services_mounting,
-    services_roofing,
-    services_storm,
-    services_telemetryops,
-    services_trading,
-    services_treasury,
-    services_warehouse,
-]
+_MODULES = [importlib.import_module(f"solarline.{name}") for name in _NAMES]
 
 _GATES = {
     name.replace("_", "-"): func

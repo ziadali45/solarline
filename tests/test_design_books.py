@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_design
+from solarline import reports, services_design
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_cable_schedule,
     make_earthing_design,
     make_electrical_design_review,
@@ -42,16 +44,17 @@ def test_design_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_design_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_design(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "approved_design_comments_open" not in failing
-    assert "issued_cable_drop_over_limit" not in failing
-    assert "issued_coordination_inadequate" not in failing
-    assert "approved_earthing_over_target" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "approved_design_comments_open",
+            "issued_cable_drop_over_limit",
+            "issued_coordination_inadequate",
+            "approved_earthing_over_target",
+        ),
+    )
     store.execute("UPDATE electrical_design_review SET open_comments = 2 WHERE id = 'r8design1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "approved_design_comments_open" in failing
+    assert "approved_design_comments_open" in failing_checks(store)
 
 
 def test_design_duplicate_refused(seeded_engine: Engine) -> None:

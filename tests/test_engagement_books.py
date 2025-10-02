@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_engagement
+from solarline import reports, services_engagement
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_community_benefit_fund,
     make_neighbour_notification,
     make_planning_objection,
@@ -41,18 +43,19 @@ def test_engagement_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_engagement_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_engagement(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "closed_consultation_terms_invalid" not in failing
-    assert "disbursing_benefit_over_fund" not in failing
-    assert "responded_objection_dates_unordered" not in failing
-    assert "sent_notification_empty" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "closed_consultation_terms_invalid",
+            "disbursing_benefit_over_fund",
+            "responded_objection_dates_unordered",
+            "sent_notification_empty",
+        ),
+    )
     store.execute(
         "UPDATE stakeholder_consultation SET closes_on = 2027-01-01 WHERE id = 'r8engagement1'"
     )
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "closed_consultation_terms_invalid" in failing
+    assert "closed_consultation_terms_invalid" in failing_checks(store)
 
 
 def test_engagement_duplicate_refused(seeded_engine: Engine) -> None:
