@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_warehouse
+from solarline import reports, services_warehouse
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_cycle_count,
     make_goods_issue,
     make_pallet_record,
@@ -41,16 +43,17 @@ def test_warehouse_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_warehouse_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_warehouse(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "full_location_below_capacity" not in failing
-    assert "reconciled_cycle_count_variance" not in failing
-    assert "picked_pallet_overweight" not in failing
-    assert "issued_goods_over_stock" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "full_location_below_capacity",
+            "reconciled_cycle_count_variance",
+            "picked_pallet_overweight",
+            "issued_goods_over_stock",
+        ),
+    )
     store.execute("UPDATE warehouse_location SET used_pallets = 9 WHERE id = 'r8warehouse1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "full_location_below_capacity" in failing
+    assert "full_location_below_capacity" in failing_checks(store)
 
 
 def test_warehouse_duplicate_refused(seeded_engine: Engine) -> None:

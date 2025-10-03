@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_treasury
+from solarline import reports, services_treasury
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_bank_mandate,
     make_credit_facility,
     make_fx_hedge,
@@ -40,16 +42,17 @@ def test_treasury_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_treasury_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_treasury(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "active_mandate_signatures_invalid" not in failing
-    assert "approved_payment_run_over_limit" not in failing
-    assert "settled_hedge_terms_invalid" not in failing
-    assert "active_facility_overdrawn" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "active_mandate_signatures_invalid",
+            "approved_payment_run_over_limit",
+            "settled_hedge_terms_invalid",
+            "active_facility_overdrawn",
+        ),
+    )
     store.execute("UPDATE bank_mandate SET required_signatures = 9 WHERE id = 'r8treasury1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "active_mandate_signatures_invalid" in failing
+    assert "active_mandate_signatures_invalid" in failing_checks(store)
 
 
 def test_treasury_duplicate_refused(seeded_engine: Engine) -> None:

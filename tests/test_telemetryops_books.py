@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_telemetryops
+from solarline import reports, services_telemetryops
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_alarm_threshold,
     make_data_logger,
     make_scada_point,
@@ -41,16 +43,17 @@ def test_telemetryops_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_telemetryops_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_telemetryops(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "active_logger_channels_over" not in failing
-    assert "active_threshold_unordered" not in failing
-    assert "accepted_gap_not_backfilled" not in failing
-    assert "active_scada_point_invalid" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "active_logger_channels_over",
+            "active_threshold_unordered",
+            "accepted_gap_not_backfilled",
+            "active_scada_point_invalid",
+        ),
+    )
     store.execute("UPDATE data_logger SET channels_used = 40 WHERE id = 'r8telemetryops1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "active_logger_channels_over" in failing
+    assert "active_logger_channels_over" in failing_checks(store)
 
 
 def test_telemetryops_duplicate_refused(seeded_engine: Engine) -> None:
