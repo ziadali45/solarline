@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_trading
+from solarline import reports, services_trading
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_capacity_bid,
     make_guarantee_of_origin,
     make_imbalance_settlement,
@@ -42,18 +44,19 @@ def test_trading_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_trading_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_trading(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "active_ppa_unordered_dates" not in failing
-    assert "settled_imbalance_implausible" not in failing
-    assert "issued_guarantee_unordered_dates" not in failing
-    assert "submitted_capacity_bid_over_available" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "active_ppa_unordered_dates",
+            "settled_imbalance_implausible",
+            "issued_guarantee_unordered_dates",
+            "submitted_capacity_bid_over_available",
+        ),
+    )
     store.execute(
         "UPDATE power_purchase_agreement SET ends_on = 2027-01-01 WHERE id = 'r8trading1'"
     )
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "active_ppa_unordered_dates" in failing
+    assert "active_ppa_unordered_dates" in failing_checks(store)
 
 
 def test_trading_duplicate_refused(seeded_engine: Engine) -> None:
