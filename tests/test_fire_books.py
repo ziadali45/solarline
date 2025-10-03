@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_fire
+from solarline import reports, services_fire
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_dc_isolator_inspection,
     make_fire_break_inspection,
     make_fire_risk_assessment,
@@ -42,18 +44,19 @@ def test_fire_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_fire_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_fire(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "issued_fire_high_open_actions" not in failing
-    assert "passed_isolator_over_limit" not in failing
-    assert "approved_runaway_separation_short" not in failing
-    assert "closed_fire_break_blocked" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "issued_fire_high_open_actions",
+            "passed_isolator_over_limit",
+            "approved_runaway_separation_short",
+            "closed_fire_break_blocked",
+        ),
+    )
     store.execute(
         "UPDATE fire_risk_assessment SET risk = 'high', open_actions = 3 WHERE id = 'r8fire1'"
     )
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "issued_fire_high_open_actions" in failing
+    assert "issued_fire_high_open_actions" in failing_checks(store)
 
 
 def test_fire_duplicate_refused(seeded_engine: Engine) -> None:

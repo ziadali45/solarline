@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_mounting
+from solarline import reports, services_mounting
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_ballast_block,
     make_clamp_record,
     make_mounting_rail,
@@ -44,16 +46,17 @@ def test_mounting_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_mounting_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_mounting(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "inspected_rail_span_over" not in failing
-    assert "verified_clamp_torque_low" not in failing
-    assert "accepted_ballast_light" not in failing
-    assert "active_tracker_overloaded" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "inspected_rail_span_over",
+            "verified_clamp_torque_low",
+            "accepted_ballast_light",
+            "active_tracker_overloaded",
+        ),
+    )
     store.execute("UPDATE mounting_rail SET span_mm = 2000 WHERE id = 'r8mounting1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "inspected_rail_span_over" in failing
+    assert "inspected_rail_span_over" in failing_checks(store)
 
 
 def test_mounting_duplicate_refused(seeded_engine: Engine) -> None:
