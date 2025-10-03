@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_gridcode
+from solarline import reports, services_gridcode
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_frequency_response_test,
     make_harmonic_assessment,
     make_power_quality_measurement,
@@ -43,16 +45,17 @@ def test_gridcode_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_gridcode_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_gridcode(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "accepted_frequency_response_slow" not in failing
-    assert "accepted_voltage_dip_tripped" not in failing
-    assert "reported_power_quality_pass_outside_bands" not in failing
-    assert "issued_harmonics_over_limit_unmitigated" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "accepted_frequency_response_slow",
+            "accepted_voltage_dip_tripped",
+            "reported_power_quality_pass_outside_bands",
+            "issued_harmonics_over_limit_unmitigated",
+        ),
+    )
     store.execute("UPDATE frequency_response_test SET response_ms = 400 WHERE id = 'r8gridcode1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "accepted_frequency_response_slow" in failing
+    assert "accepted_frequency_response_slow" in failing_checks(store)
 
 
 def test_gridcode_duplicate_refused(seeded_engine: Engine) -> None:

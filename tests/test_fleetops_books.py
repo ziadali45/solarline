@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_fleetops
+from solarline import reports, services_fleetops
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_driver_licence_check,
     make_fuel_log,
     make_vehicle_inspection,
@@ -43,16 +45,17 @@ def test_fleetops_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_fleetops_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_fleetops(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "passed_vehicle_defects_open" not in failing
-    assert "posted_fuel_log_empty" not in failing
-    assert "checked_licence_invalid" not in failing
-    assert "closed_vehicle_service_dates_unordered" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "passed_vehicle_defects_open",
+            "posted_fuel_log_empty",
+            "checked_licence_invalid",
+            "closed_vehicle_service_dates_unordered",
+        ),
+    )
     store.execute("UPDATE vehicle_inspection SET defect_count = 2 WHERE id = 'r8fleetops1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "passed_vehicle_defects_open" in failing
+    assert "passed_vehicle_defects_open" in failing_checks(store)
 
 
 def test_fleetops_duplicate_refused(seeded_engine: Engine) -> None:

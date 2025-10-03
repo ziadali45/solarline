@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_roofing
+from solarline import reports, services_roofing
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_membrane_inspection,
     make_penetration_detail,
     make_roof_condition_survey,
@@ -44,18 +46,19 @@ def test_roofing_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_roofing_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_roofing(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "issued_roof_sound_short_life" not in failing
-    assert "approved_roof_over_capacity" not in failing
-    assert "sealed_penetrations_incomplete" not in failing
-    assert "closed_membrane_seam_failures" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "issued_roof_sound_short_life",
+            "approved_roof_over_capacity",
+            "sealed_penetrations_incomplete",
+            "closed_membrane_seam_failures",
+        ),
+    )
     store.execute(
         "UPDATE roof_condition_survey SET remaining_life_years = 8 WHERE id = 'r8roofing1'"
     )
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "issued_roof_sound_short_life" in failing
+    assert "issued_roof_sound_short_life" in failing_checks(store)
 
 
 def test_roofing_duplicate_refused(seeded_engine: Engine) -> None:

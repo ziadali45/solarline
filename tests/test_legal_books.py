@@ -2,15 +2,17 @@
 
 import json
 
-from solarline import checks, reports, services_legal
+from solarline import reports, services_legal
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_checks_clean,
     assert_duplicate,
     bootstrap_cli,
     cli_seed_record,
     cli_site,
+    failing_checks,
     make_contract_dispute,
     make_legal_notice,
     make_limitation_deadline,
@@ -41,16 +43,17 @@ def test_legal_book_values(seeded_engine: Engine, store: Store) -> None:
 
 def test_legal_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
     _seed_legal(seeded_engine)
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "settled_dispute_no_amount" not in failing
-    assert "signed_settlement_over_claim" not in failing
-    assert "protected_limitation_unordered" not in failing
-    assert "served_notice_terms_invalid" not in failing
+    assert_checks_clean(
+        store,
+        (
+            "settled_dispute_no_amount",
+            "signed_settlement_over_claim",
+            "protected_limitation_unordered",
+            "served_notice_terms_invalid",
+        ),
+    )
     store.execute("UPDATE contract_dispute SET amount_cents = 0 WHERE id = 'r8legal1'")
-    result = checks.run_checks(store, "2027-12-31")
-    failing = {c["check"] for c in result["checks"] if c["status"] == "fail"}
-    assert "settled_dispute_no_amount" in failing
+    assert "settled_dispute_no_amount" in failing_checks(store)
 
 
 def test_legal_duplicate_refused(seeded_engine: Engine) -> None:
