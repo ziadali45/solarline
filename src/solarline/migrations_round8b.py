@@ -381,4 +381,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        62,
+        (
+            entity_table(
+                "derating_event",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "event_on TEXT NOT NULL,\n        "
+                "ambient_c INTEGER NOT NULL,\n        "
+                "derated_bp INTEGER NOT NULL,\n        "
+                "lost_kwh INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fan_replacement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inverter_ref TEXT NOT NULL,\n        "
+                "replaced_on TEXT NOT NULL,\n        "
+                "run_hours INTEGER NOT NULL,\n        "
+                "rated_hours INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "capacitor_bank",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "bank_ref TEXT NOT NULL,\n        "
+                "capacitance_uf INTEGER NOT NULL,\n        "
+                "minimum_uf INTEGER NOT NULL,\n        "
+                "tested_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "firmware_config",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inverter_ref TEXT NOT NULL,\n        "
+                "parameter TEXT NOT NULL,\n        "
+                "value_w INTEGER NOT NULL,\n        "
+                "rated_w INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
