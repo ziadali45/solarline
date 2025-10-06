@@ -482,4 +482,29 @@ CHECKS_ROUND8: tuple[Check, ...] = checks_from(
         "actual FROM tracker_drive WHERE state = 'active' AND (rows_driven > "
         "rated_rows OR backlash_deg_x10 > limit_deg_x10)",
     ),
+    (
+        "closed_derating_implausible",
+        "Closed derating events state plausible shares",
+        "SELECT id AS record_id, 10000 AS expected, derated_bp AS actual FROM "
+        "derating_event WHERE state = 'closed' AND derated_bp > 10000",
+    ),
+    (
+        "verified_fan_hours_invalid",
+        "Verified fan replacements state run hours",
+        "SELECT id AS record_id, 1 AS expected, run_hours AS actual FROM "
+        "fan_replacement WHERE state = 'verified' AND run_hours <= 0",
+    ),
+    (
+        "accepted_capacitance_low",
+        "Accepted capacitor banks met minimum",
+        "SELECT id AS record_id, minimum_uf AS expected, capacitance_uf AS "
+        "actual FROM capacitor_bank WHERE state = 'accepted' AND "
+        "capacitance_uf < minimum_uf",
+    ),
+    (
+        "verified_config_over_rating",
+        "Verified firmware config stays inside rating",
+        "SELECT id AS record_id, rated_w AS expected, value_w AS actual FROM "
+        "firmware_config WHERE state = 'verified' AND value_w > rated_w",
+    ),
 )
