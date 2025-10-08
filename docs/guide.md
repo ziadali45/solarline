@@ -1045,3 +1045,23 @@ solarline --db $DB --actor boss report mounting --as-of 2027-12-31
 ```
 
 Rails, clamps, ballast and tracker drives hold modules at design tilt through design wind.
+
+## 67. Inverter operations
+
+```bash
+solarline --db $DB --actor boss derating_event create r8inverterops1 --site-id site1 --event-on 2027-07-15 --ambient-c 41 --derated-bp 8200 --lost-kwh 340
+solarline --db $DB --actor boss derating_event transition r8inverterops1 --to reviewed
+solarline --db $DB --actor boss close-derating-event r8inverterops1
+solarline --db $DB --actor boss fan_replacement create r8inverterops2 --site-id site1 --inverter-ref INV-01 --replaced-on 2027-05-20 --run-hours 28400 --rated-hours 30000
+solarline --db $DB --actor boss fan_replacement transition r8inverterops2 --to replaced
+solarline --db $DB --actor boss verify-fan-replacement r8inverterops2
+solarline --db $DB --actor boss capacitor_bank create r8inverterops3 --site-id site1 --bank-ref CAP-01 --capacitance-uf 4700 --minimum-uf 4000 --tested-on 2027-05-21
+solarline --db $DB --actor boss capacitor_bank transition r8inverterops3 --to tested
+solarline --db $DB --actor boss accept-capacitor-bank r8inverterops3
+solarline --db $DB --actor boss firmware_config create r8inverterops4 --site-id site1 --inverter-ref INV-01 --parameter export_limit_w --value-w 8000 --rated-w 10000
+solarline --db $DB --actor boss firmware_config transition r8inverterops4 --to applied
+solarline --db $DB --actor boss verify-firmware-config r8inverterops4
+solarline --db $DB --actor boss report inverterops --as-of 2027-12-31
+```
+
+Derating, fans, capacitor banks and firmware configuration keep inverters converting at rating.
