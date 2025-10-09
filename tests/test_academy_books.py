@@ -1,17 +1,13 @@
 """Training academy book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_academy
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_apprenticeship_record,
     make_certification_renewal,
@@ -72,16 +68,14 @@ def test_academy_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_academy_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "competency_assessment", "r8academy1")
-    cli_seed_record(run_cli, "apprenticeship_record", "r8academy2")
-    cli_seed_record(run_cli, "certification_renewal", "r8academy3")
-    cli_seed_record(run_cli, "safety_drill", "r8academy4")
-    code, out, err = run_cli("--json", "report", "academy", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "competencies_passed" in book
-    assert "apprenticeships_completed" in book
-    assert "certifications_renewed" in book
-    assert "drills_closed" in book
+    assert_book_cli(
+        run_cli,
+        "academy",
+        ("competency_assessment", "apprenticeship_record", "certification_renewal", "safety_drill"),
+        (
+            "competencies_passed",
+            "apprenticeships_completed",
+            "certifications_renewed",
+            "drills_closed",
+        ),
+    )
