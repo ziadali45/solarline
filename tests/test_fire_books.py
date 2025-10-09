@@ -1,17 +1,13 @@
 """Fire safety book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_fire
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_dc_isolator_inspection,
     make_fire_break_inspection,
@@ -69,16 +65,19 @@ def test_fire_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_fire_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "fire_risk_assessment", "r8fire1")
-    cli_seed_record(run_cli, "dc_isolator_inspection", "r8fire2")
-    cli_seed_record(run_cli, "thermal_runaway_plan", "r8fire3")
-    cli_seed_record(run_cli, "fire_break_inspection", "r8fire4")
-    code, out, err = run_cli("--json", "report", "fire", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "fire_assessments_issued" in book
-    assert "isolators_inspected" in book
-    assert "runaway_plans_approved" in book
-    assert "fire_breaks_closed" in book
+    assert_book_cli(
+        run_cli,
+        "fire",
+        (
+            "fire_risk_assessment",
+            "dc_isolator_inspection",
+            "thermal_runaway_plan",
+            "fire_break_inspection",
+        ),
+        (
+            "fire_assessments_issued",
+            "isolators_inspected",
+            "runaway_plans_approved",
+            "fire_breaks_closed",
+        ),
+    )
