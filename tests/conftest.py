@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -984,3 +985,29 @@ def failing_checks(store: Store) -> set[str]:
 def assert_checks_clean(store: Store, names: tuple[str, ...]) -> None:
     """None of the named checks fail on the seeded records."""
     assert not set(names) & failing_checks(store)
+
+
+@contextmanager
+def assert_refusal(code: str) -> Iterator[None]:
+    """The enclosed call is refused with exactly this stable code."""
+    with pytest.raises(errors.RefusalError) as caught:
+        yield
+    assert caught.value.code == code
+
+
+def assert_book_cli(
+    run_cli: RunCli,
+    key: str,
+    entities: tuple[str, ...],
+    book_keys: tuple[str, ...],
+) -> None:
+    """The report command answers with every stated book figure."""
+    bootstrap_cli(run_cli)
+    cli_site(run_cli)
+    for index, entity in enumerate(entities, start=1):
+        cli_seed_record(run_cli, entity, f"r8{key}{index}")
+    code, out, err = run_cli("--json", "report", key, "--as-of", "2027-12-31")
+    assert code == 0, err
+    book = json.loads(out)
+    for book_key in book_keys:
+        assert book_key in book

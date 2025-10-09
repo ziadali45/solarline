@@ -1,17 +1,13 @@
 """Carbon accounting book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_carbon
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_avoided_emissions_statement,
     make_carbon_inventory,
@@ -71,16 +67,14 @@ def test_carbon_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_carbon_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "carbon_inventory", "r8carbon1")
-    cli_seed_record(run_cli, "embodied_carbon_record", "r8carbon2")
-    cli_seed_record(run_cli, "offset_retirement", "r8carbon3")
-    cli_seed_record(run_cli, "avoided_emissions_statement", "r8carbon4")
-    code, out, err = run_cli("--json", "report", "carbon", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "carbon_total_kg" in book
-    assert "embodied_carbon_kg" in book
-    assert "offset_tonnes_retired" in book
-    assert "avoided_emissions_kg" in book
+    assert_book_cli(
+        run_cli,
+        "carbon",
+        (
+            "carbon_inventory",
+            "embodied_carbon_record",
+            "offset_retirement",
+            "avoided_emissions_statement",
+        ),
+        ("carbon_total_kg", "embodied_carbon_kg", "offset_tonnes_retired", "avoided_emissions_kg"),
+    )
