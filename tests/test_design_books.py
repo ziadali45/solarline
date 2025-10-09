@@ -1,17 +1,13 @@
 """Electrical design review book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_design
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_cable_schedule,
     make_earthing_design,
@@ -72,16 +68,19 @@ def test_design_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_design_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "electrical_design_review", "r8design1")
-    cli_seed_record(run_cli, "cable_schedule", "r8design2")
-    cli_seed_record(run_cli, "protection_coordination_study", "r8design3")
-    cli_seed_record(run_cli, "earthing_design", "r8design4")
-    code, out, err = run_cli("--json", "report", "design", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "designs_approved" in book
-    assert "cable_schedules_issued" in book
-    assert "coordination_studies_issued" in book
-    assert "earthing_designs_approved" in book
+    assert_book_cli(
+        run_cli,
+        "design",
+        (
+            "electrical_design_review",
+            "cable_schedule",
+            "protection_coordination_study",
+            "earthing_design",
+        ),
+        (
+            "designs_approved",
+            "cable_schedules_issued",
+            "coordination_studies_issued",
+            "earthing_designs_approved",
+        ),
+    )

@@ -1,17 +1,13 @@
 """Community engagement book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_engagement
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_community_benefit_fund,
     make_neighbour_notification,
@@ -72,16 +68,19 @@ def test_engagement_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_engagement_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "stakeholder_consultation", "r8engagement1")
-    cli_seed_record(run_cli, "community_benefit_fund", "r8engagement2")
-    cli_seed_record(run_cli, "planning_objection", "r8engagement3")
-    cli_seed_record(run_cli, "neighbour_notification", "r8engagement4")
-    code, out, err = run_cli("--json", "report", "engagement", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "consultation_responses" in book
-    assert "benefit_disbursed_cents" in book
-    assert "objections_open" in book
-    assert "households_notified" in book
+    assert_book_cli(
+        run_cli,
+        "engagement",
+        (
+            "stakeholder_consultation",
+            "community_benefit_fund",
+            "planning_objection",
+            "neighbour_notification",
+        ),
+        (
+            "consultation_responses",
+            "benefit_disbursed_cents",
+            "objections_open",
+            "households_notified",
+        ),
+    )

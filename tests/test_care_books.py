@@ -1,17 +1,13 @@
 """Customer care book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_care
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_complaint_case,
     make_escalation_record,
@@ -66,16 +62,9 @@ def test_care_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_care_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "complaint_case", "r8care1")
-    cli_seed_record(run_cli, "satisfaction_survey", "r8care2")
-    cli_seed_record(run_cli, "escalation_record", "r8care3")
-    cli_seed_record(run_cli, "service_credit_note", "r8care4")
-    code, out, err = run_cli("--json", "report", "care", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "complaints_open" in book
-    assert "satisfaction_score_total" in book
-    assert "escalations_open" in book
-    assert "service_credit_cents" in book
+    assert_book_cli(
+        run_cli,
+        "care",
+        ("complaint_case", "satisfaction_survey", "escalation_record", "service_credit_note"),
+        ("complaints_open", "satisfaction_score_total", "escalations_open", "service_credit_cents"),
+    )
