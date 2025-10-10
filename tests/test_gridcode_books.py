@@ -1,17 +1,13 @@
 """Grid code compliance book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_gridcode
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_frequency_response_test,
     make_harmonic_assessment,
@@ -70,16 +66,19 @@ def test_gridcode_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_gridcode_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "frequency_response_test", "r8gridcode1")
-    cli_seed_record(run_cli, "voltage_dip_test", "r8gridcode2")
-    cli_seed_record(run_cli, "power_quality_measurement", "r8gridcode3")
-    cli_seed_record(run_cli, "harmonic_assessment", "r8gridcode4")
-    code, out, err = run_cli("--json", "report", "gridcode", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "frequency_tests_accepted" in book
-    assert "voltage_dips_accepted" in book
-    assert "power_quality_pass_bp" in book
-    assert "harmonic_assessments_issued" in book
+    assert_book_cli(
+        run_cli,
+        "gridcode",
+        (
+            "frequency_response_test",
+            "voltage_dip_test",
+            "power_quality_measurement",
+            "harmonic_assessment",
+        ),
+        (
+            "frequency_tests_accepted",
+            "voltage_dips_accepted",
+            "power_quality_pass_bp",
+            "harmonic_assessments_issued",
+        ),
+    )

@@ -1,17 +1,13 @@
 """Inverter operations book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_inverterops
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_capacitor_bank,
     make_derating_event,
@@ -67,16 +63,14 @@ def test_inverterops_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_inverterops_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "derating_event", "r8inverterops1")
-    cli_seed_record(run_cli, "fan_replacement", "r8inverterops2")
-    cli_seed_record(run_cli, "capacitor_bank", "r8inverterops3")
-    cli_seed_record(run_cli, "firmware_config", "r8inverterops4")
-    code, out, err = run_cli("--json", "report", "inverterops", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "derating_lost_kwh" in book
-    assert "fans_replaced" in book
-    assert "capacitor_banks_accepted" in book
-    assert "firmware_configs_verified" in book
+    assert_book_cli(
+        run_cli,
+        "inverterops",
+        ("derating_event", "fan_replacement", "capacitor_bank", "firmware_config"),
+        (
+            "derating_lost_kwh",
+            "fans_replaced",
+            "capacitor_banks_accepted",
+            "firmware_configs_verified",
+        ),
+    )
