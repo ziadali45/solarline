@@ -1,17 +1,13 @@
 """Fleet operations book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_fleetops
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_driver_licence_check,
     make_fuel_log,
@@ -70,16 +66,9 @@ def test_fleetops_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_fleetops_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "vehicle_inspection", "r8fleetops1")
-    cli_seed_record(run_cli, "fuel_log", "r8fleetops2")
-    cli_seed_record(run_cli, "driver_licence_check", "r8fleetops3")
-    cli_seed_record(run_cli, "vehicle_service_record", "r8fleetops4")
-    code, out, err = run_cli("--json", "report", "fleetops", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "vehicles_passed" in book
-    assert "fuel_cost_cents" in book
-    assert "licences_checked" in book
-    assert "vehicle_service_cost_cents" in book
+    assert_book_cli(
+        run_cli,
+        "fleetops",
+        ("vehicle_inspection", "fuel_log", "driver_licence_check", "vehicle_service_record"),
+        ("vehicles_passed", "fuel_cost_cents", "licences_checked", "vehicle_service_cost_cents"),
+    )
