@@ -1,17 +1,13 @@
 """Mounting hardware book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_mounting
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_ballast_block,
     make_clamp_record,
@@ -67,16 +63,9 @@ def test_mounting_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_mounting_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "mounting_rail", "r8mounting1")
-    cli_seed_record(run_cli, "clamp_record", "r8mounting2")
-    cli_seed_record(run_cli, "ballast_block", "r8mounting3")
-    cli_seed_record(run_cli, "tracker_drive", "r8mounting4")
-    code, out, err = run_cli("--json", "report", "mounting", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "rails_inspected" in book
-    assert "clamps_verified" in book
-    assert "ballast_blocks_accepted" in book
-    assert "tracker_drives_active" in book
+    assert_book_cli(
+        run_cli,
+        "mounting",
+        ("mounting_rail", "clamp_record", "ballast_block", "tracker_drive"),
+        ("rails_inspected", "clamps_verified", "ballast_blocks_accepted", "tracker_drives_active"),
+    )
