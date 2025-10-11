@@ -1,17 +1,13 @@
 """Logistics and freight book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_logistics
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_customs_entry,
     make_freight_invoice,
@@ -65,16 +61,9 @@ def test_logistics_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_logistics_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "shipment_plan", "r8logistics1")
-    cli_seed_record(run_cli, "customs_entry", "r8logistics2")
-    cli_seed_record(run_cli, "freight_invoice", "r8logistics3")
-    cli_seed_record(run_cli, "route_survey", "r8logistics4")
-    code, out, err = run_cli("--json", "report", "logistics", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "pallets_planned" in book
-    assert "customs_duty_cents" in book
-    assert "freight_approved_cents" in book
-    assert "routes_approved" in book
+    assert_book_cli(
+        run_cli,
+        "logistics",
+        ("shipment_plan", "customs_entry", "freight_invoice", "route_survey"),
+        ("pallets_planned", "customs_duty_cents", "freight_approved_cents", "routes_approved"),
+    )
