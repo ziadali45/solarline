@@ -1,17 +1,13 @@
 """Roofing and mounting substrate book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_roofing
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_membrane_inspection,
     make_penetration_detail,
@@ -71,16 +67,19 @@ def test_roofing_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_roofing_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "roof_condition_survey", "r8roofing1")
-    cli_seed_record(run_cli, "roof_load_assessment", "r8roofing2")
-    cli_seed_record(run_cli, "penetration_detail", "r8roofing3")
-    cli_seed_record(run_cli, "membrane_inspection", "r8roofing4")
-    code, out, err = run_cli("--json", "report", "roofing", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "roof_surveys_issued" in book
-    assert "roof_load_headroom_kg_m2" in book
-    assert "penetrations_sealed" in book
-    assert "membrane_inspections_closed" in book
+    assert_book_cli(
+        run_cli,
+        "roofing",
+        (
+            "roof_condition_survey",
+            "roof_load_assessment",
+            "penetration_detail",
+            "membrane_inspection",
+        ),
+        (
+            "roof_surveys_issued",
+            "roof_load_headroom_kg_m2",
+            "penetrations_sealed",
+            "membrane_inspections_closed",
+        ),
+    )

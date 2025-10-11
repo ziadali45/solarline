@@ -1,17 +1,13 @@
 """Legal matters book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_legal
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_contract_dispute,
     make_legal_notice,
@@ -64,16 +60,9 @@ def test_legal_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_legal_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "contract_dispute", "r8legal1")
-    cli_seed_record(run_cli, "settlement_agreement", "r8legal2")
-    cli_seed_record(run_cli, "limitation_deadline", "r8legal3")
-    cli_seed_record(run_cli, "legal_notice", "r8legal4")
-    code, out, err = run_cli("--json", "report", "legal", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "disputes_open_cents" in book
-    assert "settlement_cents_signed" in book
-    assert "limitations_tracked" in book
-    assert "notices_served" in book
+    assert_book_cli(
+        run_cli,
+        "legal",
+        ("contract_dispute", "settlement_agreement", "limitation_deadline", "legal_notice"),
+        ("disputes_open_cents", "settlement_cents_signed", "limitations_tracked", "notices_served"),
+    )
