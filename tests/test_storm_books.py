@@ -1,17 +1,13 @@
 """Weather resilience book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_storm
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_hail_resistance_record,
     make_snow_load_assessment,
@@ -69,16 +65,19 @@ def test_storm_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_storm_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "snow_load_assessment", "r8storm1")
-    cli_seed_record(run_cli, "wind_uplift_test", "r8storm2")
-    cli_seed_record(run_cli, "hail_resistance_record", "r8storm3")
-    cli_seed_record(run_cli, "storm_damage_inspection", "r8storm4")
-    code, out, err = run_cli("--json", "report", "storm", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "snow_assessments_issued" in book
-    assert "wind_tests_passed" in book
-    assert "hail_records_verified" in book
-    assert "storm_inspections_cleared" in book
+    assert_book_cli(
+        run_cli,
+        "storm",
+        (
+            "snow_load_assessment",
+            "wind_uplift_test",
+            "hail_resistance_record",
+            "storm_damage_inspection",
+        ),
+        (
+            "snow_assessments_issued",
+            "wind_tests_passed",
+            "hail_records_verified",
+            "storm_inspections_cleared",
+        ),
+    )

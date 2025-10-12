@@ -1,17 +1,13 @@
 """Telemetry operations book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_telemetryops
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_alarm_threshold,
     make_data_logger,
@@ -64,16 +60,9 @@ def test_telemetryops_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_telemetryops_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "data_logger", "r8telemetryops1")
-    cli_seed_record(run_cli, "alarm_threshold", "r8telemetryops2")
-    cli_seed_record(run_cli, "telemetry_gap", "r8telemetryops3")
-    cli_seed_record(run_cli, "scada_point", "r8telemetryops4")
-    code, out, err = run_cli("--json", "report", "telemetryops", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "loggers_active" in book
-    assert "thresholds_active" in book
-    assert "gap_minutes_accepted" in book
-    assert "scada_points_active" in book
+    assert_book_cli(
+        run_cli,
+        "telemetryops",
+        ("data_logger", "alarm_threshold", "telemetry_gap", "scada_point"),
+        ("loggers_active", "thresholds_active", "gap_minutes_accepted", "scada_points_active"),
+    )
