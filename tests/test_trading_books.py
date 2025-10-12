@@ -1,17 +1,13 @@
 """Energy trading book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_trading
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_capacity_bid,
     make_guarantee_of_origin,
@@ -69,16 +65,9 @@ def test_trading_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_trading_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "power_purchase_agreement", "r8trading1")
-    cli_seed_record(run_cli, "imbalance_settlement", "r8trading2")
-    cli_seed_record(run_cli, "guarantee_of_origin", "r8trading3")
-    cli_seed_record(run_cli, "capacity_bid", "r8trading4")
-    code, out, err = run_cli("--json", "report", "trading", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "ppa_annual_mwh" in book
-    assert "imbalance_charge_cents" in book
-    assert "guarantee_mwh_issued" in book
-    assert "capacity_bid_kw" in book
+    assert_book_cli(
+        run_cli,
+        "trading",
+        ("power_purchase_agreement", "imbalance_settlement", "guarantee_of_origin", "capacity_bid"),
+        ("ppa_annual_mwh", "imbalance_charge_cents", "guarantee_mwh_issued", "capacity_bid_kw"),
+    )
