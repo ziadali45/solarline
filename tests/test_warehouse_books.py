@@ -1,17 +1,13 @@
 """Warehouse and stores book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_warehouse
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_cycle_count,
     make_goods_issue,
@@ -64,16 +60,14 @@ def test_warehouse_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_warehouse_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "warehouse_location", "r8warehouse1")
-    cli_seed_record(run_cli, "cycle_count", "r8warehouse2")
-    cli_seed_record(run_cli, "pallet_record", "r8warehouse3")
-    cli_seed_record(run_cli, "goods_issue", "r8warehouse4")
-    code, out, err = run_cli("--json", "report", "warehouse", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "warehouse_pallets_used" in book
-    assert "cycle_counts_reconciled" in book
-    assert "pallets_stored" in book
-    assert "goods_issued_units" in book
+    assert_book_cli(
+        run_cli,
+        "warehouse",
+        ("warehouse_location", "cycle_count", "pallet_record", "goods_issue"),
+        (
+            "warehouse_pallets_used",
+            "cycle_counts_reconciled",
+            "pallets_stored",
+            "goods_issued_units",
+        ),
+    )

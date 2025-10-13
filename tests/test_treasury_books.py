@@ -1,17 +1,13 @@
 """Treasury book, checks and CLI assert outcomes."""
 
-import json
-
 from solarline import reports, services_treasury
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
     RunCli,
+    assert_book_cli,
     assert_checks_clean,
     assert_duplicate,
-    bootstrap_cli,
-    cli_seed_record,
-    cli_site,
     failing_checks,
     make_bank_mandate,
     make_credit_facility,
@@ -63,16 +59,9 @@ def test_treasury_duplicate_refused(seeded_engine: Engine) -> None:
 
 
 def test_treasury_cli_report(run_cli: RunCli) -> None:
-    bootstrap_cli(run_cli)
-    cli_site(run_cli)
-    cli_seed_record(run_cli, "bank_mandate", "r8treasury1")
-    cli_seed_record(run_cli, "payment_run", "r8treasury2")
-    cli_seed_record(run_cli, "fx_hedge", "r8treasury3")
-    cli_seed_record(run_cli, "credit_facility", "r8treasury4")
-    code, out, err = run_cli("--json", "report", "treasury", "--as-of", "2027-12-31")
-    assert code == 0, err
-    book = json.loads(out)
-    assert "mandates_active" in book
-    assert "payment_run_cents" in book
-    assert "hedge_notional_cents" in book
-    assert "facility_headroom_cents" in book
+    assert_book_cli(
+        run_cli,
+        "treasury",
+        ("bank_mandate", "payment_run", "fx_hedge", "credit_facility"),
+        ("mandates_active", "payment_run_cents", "hedge_notional_cents", "facility_headroom_cents"),
+    )
