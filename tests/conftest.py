@@ -599,6 +599,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "fan_replacement": ("site1", "INV-01", "2027-05-20", "28400", "30000"),
     "capacitor_bank": ("site1", "CAP-01", "4700", "4000", "2027-05-21"),
     "firmware_config": ("site1", "INV-01", "export_limit_w", "8000", "10000"),
+    "hedgerow_planting": ("site1", "420", "2100", "8800", "2027-03-15"),
+    "pond_creation": ("site1", "380", "1200", "1", "2027-04-10"),
+    "bat_box": ("site1", "BAT-01", "45", "30", "2027-05-01"),
+    "wildflower_strip": ("site1", "2400", "18", "12", "2027-04-20"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -830,6 +834,10 @@ _SEED_IDS = {
     "fan_replacement": "r8inverterops2",
     "capacitor_bank": "r8inverterops3",
     "firmware_config": "r8inverterops4",
+    "hedgerow_planting": "r8ecology1",
+    "pond_creation": "r8ecology2",
+    "bat_box": "r8ecology3",
+    "wildflower_strip": "r8ecology4",
 }
 
 
