@@ -418,4 +418,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        63,
+        (
+            entity_table(
+                "hedgerow_planting",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "length_m INTEGER NOT NULL,\n        "
+                "plants INTEGER NOT NULL,\n        "
+                "survival_bp INTEGER NOT NULL,\n        "
+                "planted_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "pond_creation",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "area_m2 INTEGER NOT NULL,\n        "
+                "depth_mm INTEGER NOT NULL,\n        "
+                "liner_mm INTEGER NOT NULL,\n        "
+                "dug_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "bat_box",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "box_ref TEXT NOT NULL,\n        "
+                "height_m_x10 INTEGER NOT NULL,\n        "
+                "minimum_height_m_x10 INTEGER NOT NULL,\n        "
+                "installed_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "wildflower_strip",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "area_m2 INTEGER NOT NULL,\n        "
+                "species_count INTEGER NOT NULL,\n        "
+                "minimum_species INTEGER NOT NULL,\n        "
+                "sown_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
