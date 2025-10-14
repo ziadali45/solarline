@@ -286,6 +286,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("fan_replacement", "smoke-fan_replacement", seed_payload("fan_replacement")),
     ("capacitor_bank", "smoke-capacitor_bank", seed_payload("capacitor_bank")),
     ("firmware_config", "smoke-firmware_config", seed_payload("firmware_config")),
+    ("hedgerow_planting", "smoke-hedgerow_planting", seed_payload("hedgerow_planting")),
+    ("pond_creation", "smoke-pond_creation", seed_payload("pond_creation")),
+    ("bat_box", "smoke-bat_box", seed_payload("bat_box")),
+    ("wildflower_strip", "smoke-wildflower_strip", seed_payload("wildflower_strip")),
 ]
 
 
