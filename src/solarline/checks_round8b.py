@@ -255,4 +255,31 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "SELECT id AS record_id, rated_w AS expected, value_w AS actual FROM "
         "firmware_config WHERE state = 'verified' AND value_w > rated_w",
     ),
+    (
+        "established_hedgerow_survival_low",
+        "Established hedgerows survived adequately",
+        "SELECT id AS record_id, 7000 AS expected, survival_bp AS actual FROM "
+        "hedgerow_planting WHERE state = 'established' AND survival_bp < 7000",
+    ),
+    (
+        "filled_pond_too_shallow",
+        "Filled ponds meet habitat depth",
+        "SELECT id AS record_id, 600 AS expected, depth_mm AS actual FROM "
+        "pond_creation WHERE state IN ('filled','monitored') AND depth_mm < "
+        "600",
+    ),
+    (
+        "inspected_bat_box_low",
+        "Inspected bat boxes meet height",
+        "SELECT id AS record_id, minimum_height_m_x10 AS expected, "
+        "height_m_x10 AS actual FROM bat_box WHERE state IN "
+        "('inspected','occupied') AND height_m_x10 < minimum_height_m_x10",
+    ),
+    (
+        "flowering_wildflower_species_low",
+        "Flowering strips met species minimum",
+        "SELECT id AS record_id, minimum_species AS expected, species_count "
+        "AS actual FROM wildflower_strip WHERE state = 'flowering' AND "
+        "species_count < minimum_species",
+    ),
 )
