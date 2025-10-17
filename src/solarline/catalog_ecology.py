@@ -10,12 +10,8 @@ from solarline import declarations
 HEDGEROW_PLANTING = declarations.chain(
     "ops",
     name="hedgerow_planting",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.integer("length_m", minimum=0),
-        declarations.integer("plants", minimum=0),
-        declarations.integer("survival_bp", minimum=0),
-        declarations.day("planted_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "int:length_m", "int:plants", "int:survival_bp", "day:planted_on"
     ),
     states=("planned", "planted", "established", "failed"),
     readonly_fields=("site_id", "length_m"),
@@ -26,12 +22,8 @@ HEDGEROW_PLANTING = declarations.chain(
 POND_CREATION = declarations.chain(
     "engineering",
     name="pond_creation",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.integer("area_m2", minimum=0),
-        declarations.integer("depth_mm", minimum=0),
-        declarations.integer("liner_mm", minimum=0),
-        declarations.day("dug_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "int:area_m2", "int:depth_mm", "int:liner_mm", "day:dug_on"
     ),
     states=("designed", "dug", "filled", "monitored"),
     readonly_fields=("site_id", "area_m2"),
@@ -42,12 +34,12 @@ POND_CREATION = declarations.chain(
 BAT_BOX = declarations.chain(
     "ops",
     name="bat_box",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("box_ref"),
-        declarations.integer("height_m_x10", minimum=0),
-        declarations.integer("minimum_height_m_x10", minimum=0),
-        declarations.day("installed_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:box_ref",
+        "int:height_m_x10",
+        "int:minimum_height_m_x10",
+        "day:installed_on",
     ),
     states=("installed", "inspected", "occupied", "removed"),
     readonly_fields=("site_id", "box_ref"),
@@ -58,12 +50,8 @@ BAT_BOX = declarations.chain(
 WILDFLOWER_STRIP = declarations.chain(
     "ops",
     name="wildflower_strip",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.integer("area_m2", minimum=0),
-        declarations.integer("species_count", minimum=0),
-        declarations.integer("minimum_species", minimum=0),
-        declarations.day("sown_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "int:area_m2", "int:species_count", "int:minimum_species", "day:sown_on"
     ),
     states=("sown", "germinated", "flowering", "failed"),
     readonly_fields=("site_id", "area_m2"),

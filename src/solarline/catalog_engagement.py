@@ -10,12 +10,8 @@ from solarline import declarations
 STAKEHOLDER_CONSULTATION = declarations.chain(
     "commercial",
     name="stakeholder_consultation",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("opened_on"),
-        declarations.day("closes_on"),
-        declarations.integer("responses", minimum=0),
-        declarations.integer("support_bp", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "day:opened_on", "day:closes_on", "int:responses", "int:support_bp"
     ),
     states=("planned", "open", "closed", "reported"),
     readonly_fields=("site_id", "opened_on"),
@@ -26,12 +22,12 @@ STAKEHOLDER_CONSULTATION = declarations.chain(
 COMMUNITY_BENEFIT_FUND = declarations.chain(
     "commercial",
     name="community_benefit_fund",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.cents("annual_cents", minimum=0),
-        declarations.cents("disbursed_cents", minimum=0),
-        declarations.integer("year", minimum=0),
-        declarations.text("administrator"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "cents:annual_cents",
+        "cents:disbursed_cents",
+        "int:year",
+        "text:administrator",
     ),
     states=("established", "disbursing", "closed"),
     readonly_fields=("site_id", "annual_cents"),
@@ -42,12 +38,12 @@ COMMUNITY_BENEFIT_FUND = declarations.chain(
 PLANNING_OBJECTION = declarations.chain(
     "commercial",
     name="planning_objection",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("objector"),
-        declarations.day("received_on"),
-        declarations.enum("grounds", ("visual", "noise", "traffic", "ecology", "other")),
-        declarations.day("response_due_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:objector",
+        "day:received_on",
+        "enum:grounds:visual|noise|traffic|ecology|other",
+        "day:response_due_on",
     ),
     states=("received", "responded", "withdrawn", "upheld"),
     readonly_fields=("site_id", "objector"),
@@ -58,12 +54,8 @@ PLANNING_OBJECTION = declarations.chain(
 NEIGHBOUR_NOTIFICATION = declarations.chain(
     "commercial",
     name="neighbour_notification",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("sent_on"),
-        declarations.integer("households", minimum=0),
-        declarations.integer("radius_m", minimum=0),
-        declarations.text("method"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "day:sent_on", "int:households", "int:radius_m", "text:method"
     ),
     states=("draft", "sent", "acknowledged"),
     readonly_fields=("site_id", "sent_on"),

@@ -10,12 +10,12 @@ from solarline import declarations
 FIRE_RISK_ASSESSMENT = declarations.chain(
     "engineering",
     name="fire_risk_assessment",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("assessed_on"),
-        declarations.enum("risk", ("low", "medium", "high")),
-        declarations.integer("open_actions", minimum=0),
-        declarations.day("review_due_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:assessed_on",
+        "enum:risk:low|medium|high",
+        "int:open_actions",
+        "day:review_due_on",
     ),
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "assessed_on"),
@@ -26,13 +26,13 @@ FIRE_RISK_ASSESSMENT = declarations.chain(
 DC_ISOLATOR_INSPECTION = declarations.chain(
     "ops",
     name="dc_isolator_inspection",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("isolator_ref"),
-        declarations.day("inspected_on"),
-        declarations.integer("contact_resistance_milliohm", minimum=0),
-        declarations.integer("limit_milliohm", minimum=0),
-        declarations.day("next_due_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:isolator_ref",
+        "day:inspected_on",
+        "int:contact_resistance_milliohm",
+        "int:limit_milliohm",
+        "day:next_due_on",
     ),
     states=("scheduled", "inspected", "passed", "failed"),
     readonly_fields=("site_id", "isolator_ref"),
@@ -43,12 +43,12 @@ DC_ISOLATOR_INSPECTION = declarations.chain(
 THERMAL_RUNAWAY_PLAN = declarations.chain(
     "engineering",
     name="thermal_runaway_plan",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.integer("battery_kwh", minimum=0),
-        declarations.integer("separation_m", minimum=0),
-        declarations.integer("required_separation_m", minimum=0),
-        declarations.text("suppression"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "int:battery_kwh",
+        "int:separation_m",
+        "int:required_separation_m",
+        "text:suppression",
     ),
     states=("draft", "approved", "superseded"),
     readonly_fields=("site_id", "battery_kwh"),
@@ -59,13 +59,13 @@ THERMAL_RUNAWAY_PLAN = declarations.chain(
 FIRE_BREAK_INSPECTION = declarations.chain(
     "ops",
     name="fire_break_inspection",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("inspected_on"),
-        declarations.integer("width_m", minimum=0),
-        declarations.integer("required_width_m", minimum=0),
-        declarations.integer("obstruction_count", minimum=0),
-        declarations.day("next_due_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:inspected_on",
+        "int:width_m",
+        "int:required_width_m",
+        "int:obstruction_count",
+        "day:next_due_on",
     ),
     states=("scheduled", "inspected", "closed"),
     readonly_fields=("site_id", "inspected_on"),
