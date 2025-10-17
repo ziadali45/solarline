@@ -10,12 +10,8 @@ from solarline import declarations
 ELECTRICAL_DESIGN_REVIEW = declarations.chain(
     "engineering",
     name="electrical_design_review",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("drawing_ref"),
-        declarations.integer("revision", minimum=0),
-        declarations.integer("open_comments", minimum=0),
-        declarations.text("reviewer"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:drawing_ref", "int:revision", "int:open_comments", "text:reviewer"
     ),
     states=("draft", "in_review", "approved", "superseded"),
     readonly_fields=("site_id", "drawing_ref"),
@@ -26,13 +22,13 @@ ELECTRICAL_DESIGN_REVIEW = declarations.chain(
 CABLE_SCHEDULE = declarations.chain(
     "engineering",
     name="cable_schedule",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("circuit_ref"),
-        declarations.integer("length_m", minimum=0),
-        declarations.integer("size_mm2_x10", minimum=0),
-        declarations.integer("voltage_drop_bp", minimum=0),
-        declarations.integer("limit_bp", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:circuit_ref",
+        "int:length_m",
+        "int:size_mm2_x10",
+        "int:voltage_drop_bp",
+        "int:limit_bp",
     ),
     states=("draft", "checked", "issued"),
     readonly_fields=("site_id", "circuit_ref"),
@@ -43,12 +39,12 @@ CABLE_SCHEDULE = declarations.chain(
 PROTECTION_COORDINATION_STUDY = declarations.chain(
     "engineering",
     name="protection_coordination_study",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("studied_on"),
-        declarations.integer("fault_current_a", minimum=0),
-        declarations.integer("breaker_rating_a", minimum=0),
-        declarations.integer("grading_margin_ms", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:studied_on",
+        "int:fault_current_a",
+        "int:breaker_rating_a",
+        "int:grading_margin_ms",
     ),
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "studied_on"),
@@ -59,12 +55,12 @@ PROTECTION_COORDINATION_STUDY = declarations.chain(
 EARTHING_DESIGN = declarations.chain(
     "engineering",
     name="earthing_design",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.integer("electrode_count", minimum=0),
-        declarations.integer("target_milliohm", minimum=0),
-        declarations.integer("calculated_milliohm", minimum=0),
-        declarations.text("soil_ref"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "int:electrode_count",
+        "int:target_milliohm",
+        "int:calculated_milliohm",
+        "text:soil_ref",
     ),
     states=("draft", "approved", "built"),
     readonly_fields=("site_id", "electrode_count"),
