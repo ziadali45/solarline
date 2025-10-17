@@ -1065,3 +1065,22 @@ solarline --db $DB --actor boss report inverterops --as-of 2027-12-31
 ```
 
 Derating, fans, capacitor banks and firmware configuration keep inverters converting at rating.
+
+## 68. Ecology enhancements
+
+```bash
+solarline --db $DB --actor boss hedgerow_planting create r8ecology1 --site-id site1 --length-m 420 --plants 2100 --survival-bp 8800 --planted-on 2027-03-15
+solarline --db $DB --actor boss hedgerow_planting transition r8ecology1 --to planted
+solarline --db $DB --actor boss establish-hedgerow r8ecology1
+solarline --db $DB --actor boss pond_creation create r8ecology2 --site-id site1 --area-m2 380 --depth-mm 1200 --liner-mm 1 --dug-on 2027-04-10
+solarline --db $DB --actor boss pond_creation transition r8ecology2 --to dug
+solarline --db $DB --actor boss fill-pond r8ecology2
+solarline --db $DB --actor boss bat_box create r8ecology3 --site-id site1 --box-ref BAT-01 --height-m-x10 45 --minimum-height-m-x10 30 --installed-on 2027-05-01
+solarline --db $DB --actor boss inspect-bat-box r8ecology3
+solarline --db $DB --actor boss wildflower_strip create r8ecology4 --site-id site1 --area-m2 2400 --species-count 18 --minimum-species 12 --sown-on 2027-04-20
+solarline --db $DB --actor boss wildflower_strip transition r8ecology4 --to germinated
+solarline --db $DB --actor boss confirm-wildflower r8ecology4
+solarline --db $DB --actor boss report ecology --as-of 2027-12-31
+```
+
+Hedgerows, ponds, bat boxes and wildflower strips deliver the biodiversity the consent promised.
