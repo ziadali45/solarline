@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ecology enhancements (hedgerow planting, pond creation, bat box, wildflower strip) with gated workflows, ecology book and checks.
+
 - Inverter operations (derating event, fan replacement, capacitor bank, firmware config) with gated workflows, inverterops book and checks.
 
 - Mounting hardware (mounting rail, clamp record, ballast block, tracker drive) with gated workflows, mounting book and checks.
