@@ -10,12 +10,12 @@ from solarline import declarations
 VEHICLE_INSPECTION = declarations.chain(
     "ops",
     name="vehicle_inspection",
-    fields=(
-        declarations.text("registration"),
-        declarations.day("inspected_on"),
-        declarations.integer("odometer_km", minimum=0),
-        declarations.integer("defect_count", minimum=0),
-        declarations.day("next_due_on"),
+    fields=declarations.field_spec(
+        "text:registration",
+        "day:inspected_on",
+        "int:odometer_km",
+        "int:defect_count",
+        "day:next_due_on",
     ),
     states=("scheduled", "inspected", "passed", "failed"),
     readonly_fields=("registration", "inspected_on"),
@@ -26,12 +26,12 @@ VEHICLE_INSPECTION = declarations.chain(
 FUEL_LOG = declarations.chain(
     "ops",
     name="fuel_log",
-    fields=(
-        declarations.text("registration"),
-        declarations.day("filled_on"),
-        declarations.integer("litres_x10", minimum=0),
-        declarations.cents("cost_cents", minimum=0),
-        declarations.integer("odometer_km", minimum=0),
+    fields=declarations.field_spec(
+        "text:registration",
+        "day:filled_on",
+        "int:litres_x10",
+        "cents:cost_cents",
+        "int:odometer_km",
     ),
     states=("recorded", "checked", "posted"),
     readonly_fields=("registration", "filled_on"),
@@ -42,12 +42,8 @@ FUEL_LOG = declarations.chain(
 DRIVER_LICENCE_CHECK = declarations.chain(
     "ops",
     name="driver_licence_check",
-    fields=(
-        declarations.ref("staff_id", "staff"),
-        declarations.text("licence_ref"),
-        declarations.day("checked_on"),
-        declarations.day("expires_on"),
-        declarations.integer("points", minimum=0),
+    fields=declarations.field_spec(
+        "ref:staff_id:staff", "text:licence_ref", "day:checked_on", "day:expires_on", "int:points"
     ),
     states=("due", "checked", "expired"),
     readonly_fields=("staff_id", "licence_ref"),
@@ -58,12 +54,12 @@ DRIVER_LICENCE_CHECK = declarations.chain(
 VEHICLE_SERVICE_RECORD = declarations.chain(
     "ops",
     name="vehicle_service_record",
-    fields=(
-        declarations.text("registration"),
-        declarations.day("serviced_on"),
-        declarations.integer("odometer_km", minimum=0),
-        declarations.cents("cost_cents", minimum=0),
-        declarations.day("next_due_on"),
+    fields=declarations.field_spec(
+        "text:registration",
+        "day:serviced_on",
+        "int:odometer_km",
+        "cents:cost_cents",
+        "day:next_due_on",
     ),
     states=("booked", "serviced", "closed"),
     readonly_fields=("registration", "serviced_on"),

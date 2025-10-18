@@ -10,12 +10,8 @@ from solarline import declarations
 MOUNTING_RAIL = declarations.chain(
     "engineering",
     name="mounting_rail",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("rail_ref"),
-        declarations.integer("length_mm", minimum=0),
-        declarations.integer("span_mm", minimum=0),
-        declarations.integer("max_span_mm", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:rail_ref", "int:length_mm", "int:span_mm", "int:max_span_mm"
     ),
     states=("specified", "installed", "inspected"),
     readonly_fields=("site_id", "rail_ref"),
@@ -26,12 +22,12 @@ MOUNTING_RAIL = declarations.chain(
 CLAMP_RECORD = declarations.chain(
     "engineering",
     name="clamp_record",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("clamp_ref"),
-        declarations.integer("torque_nm_x10", minimum=0),
-        declarations.integer("required_torque_nm_x10", minimum=0),
-        declarations.integer("clamp_count", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:clamp_ref",
+        "int:torque_nm_x10",
+        "int:required_torque_nm_x10",
+        "int:clamp_count",
     ),
     states=("fitted", "torqued", "verified"),
     readonly_fields=("site_id", "clamp_ref"),
@@ -42,12 +38,12 @@ CLAMP_RECORD = declarations.chain(
 BALLAST_BLOCK = declarations.chain(
     "engineering",
     name="ballast_block",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("block_ref"),
-        declarations.integer("mass_kg", minimum=0),
-        declarations.integer("required_mass_kg", minimum=0),
-        declarations.integer("block_count", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:block_ref",
+        "int:mass_kg",
+        "int:required_mass_kg",
+        "int:block_count",
     ),
     states=("placed", "checked", "accepted"),
     readonly_fields=("site_id", "block_ref"),
@@ -58,13 +54,13 @@ BALLAST_BLOCK = declarations.chain(
 TRACKER_DRIVE = declarations.chain(
     "engineering",
     name="tracker_drive",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("drive_ref"),
-        declarations.integer("rows_driven", minimum=0),
-        declarations.integer("rated_rows", minimum=0),
-        declarations.integer("backlash_deg_x10", minimum=0),
-        declarations.integer("limit_deg_x10", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:drive_ref",
+        "int:rows_driven",
+        "int:rated_rows",
+        "int:backlash_deg_x10",
+        "int:limit_deg_x10",
     ),
     states=("installed", "commissioned", "active", "faulted"),
     readonly_fields=("site_id", "drive_ref"),

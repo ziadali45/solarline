@@ -10,13 +10,13 @@ from solarline import declarations
 FREQUENCY_RESPONSE_TEST = declarations.chain(
     "engineering",
     name="frequency_response_test",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("tested_on"),
-        declarations.integer("response_ms", minimum=0),
-        declarations.integer("limit_ms", minimum=0),
-        declarations.integer("delivered_kw", minimum=0),
-        declarations.integer("contracted_kw", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:tested_on",
+        "int:response_ms",
+        "int:limit_ms",
+        "int:delivered_kw",
+        "int:contracted_kw",
     ),
     states=("planned", "performed", "accepted", "rejected"),
     readonly_fields=("site_id", "tested_on"),
@@ -27,13 +27,13 @@ FREQUENCY_RESPONSE_TEST = declarations.chain(
 VOLTAGE_DIP_TEST = declarations.chain(
     "engineering",
     name="voltage_dip_test",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("tested_on"),
-        declarations.bp("retained_voltage_bp"),
-        declarations.integer("dip_duration_ms", minimum=0),
-        declarations.integer("required_duration_ms", minimum=0),
-        declarations.enum("outcome", ("stayed_connected", "tripped")),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:tested_on",
+        "bp:retained_voltage_bp",
+        "int:dip_duration_ms",
+        "int:required_duration_ms",
+        "enum:outcome:stayed_connected|tripped",
     ),
     states=("planned", "performed", "accepted", "rejected"),
     readonly_fields=("site_id", "tested_on"),
@@ -44,13 +44,13 @@ VOLTAGE_DIP_TEST = declarations.chain(
 POWER_QUALITY_MEASUREMENT = declarations.chain(
     "engineering",
     name="power_quality_measurement",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("measured_on"),
-        declarations.bp("voltage_deviation_bp"),
-        declarations.integer("flicker_x100", minimum=0),
-        declarations.integer("unbalance_bp", minimum=0),
-        declarations.enum("verdict", ("pass", "marginal", "fail")),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:measured_on",
+        "bp:voltage_deviation_bp",
+        "int:flicker_x100",
+        "int:unbalance_bp",
+        "enum:verdict:pass|marginal|fail",
     ),
     states=("taken", "analysed", "reported"),
     readonly_fields=("site_id", "measured_on"),
@@ -61,13 +61,13 @@ POWER_QUALITY_MEASUREMENT = declarations.chain(
 HARMONIC_ASSESSMENT = declarations.chain(
     "engineering",
     name="harmonic_assessment",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("assessed_on"),
-        declarations.bp("thd_bp"),
-        declarations.bp("limit_bp"),
-        declarations.integer("dominant_order", minimum=0),
-        declarations.text("mitigation"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:assessed_on",
+        "bp:thd_bp",
+        "bp:limit_bp",
+        "int:dominant_order",
+        "text:mitigation",
     ),
     states=("draft", "issued", "superseded"),
     readonly_fields=("site_id", "assessed_on"),

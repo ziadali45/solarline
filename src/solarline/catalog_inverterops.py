@@ -10,12 +10,8 @@ from solarline import declarations
 DERATING_EVENT = declarations.chain(
     "engineering",
     name="derating_event",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("event_on"),
-        declarations.integer("ambient_c", minimum=0),
-        declarations.integer("derated_bp", minimum=0),
-        declarations.integer("lost_kwh", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "day:event_on", "int:ambient_c", "int:derated_bp", "int:lost_kwh"
     ),
     states=("recorded", "reviewed", "closed"),
     readonly_fields=("site_id", "event_on"),
@@ -26,12 +22,12 @@ DERATING_EVENT = declarations.chain(
 FAN_REPLACEMENT = declarations.chain(
     "ops",
     name="fan_replacement",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("inverter_ref"),
-        declarations.day("replaced_on"),
-        declarations.integer("run_hours", minimum=0),
-        declarations.integer("rated_hours", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:inverter_ref",
+        "day:replaced_on",
+        "int:run_hours",
+        "int:rated_hours",
     ),
     states=("planned", "replaced", "verified"),
     readonly_fields=("site_id", "inverter_ref"),
@@ -42,12 +38,8 @@ FAN_REPLACEMENT = declarations.chain(
 CAPACITOR_BANK = declarations.chain(
     "engineering",
     name="capacitor_bank",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("bank_ref"),
-        declarations.integer("capacitance_uf", minimum=0),
-        declarations.integer("minimum_uf", minimum=0),
-        declarations.day("tested_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:bank_ref", "int:capacitance_uf", "int:minimum_uf", "day:tested_on"
     ),
     states=("installed", "tested", "accepted", "replaced"),
     readonly_fields=("site_id", "bank_ref"),
@@ -58,12 +50,8 @@ CAPACITOR_BANK = declarations.chain(
 FIRMWARE_CONFIG = declarations.chain(
     "engineering",
     name="firmware_config",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("inverter_ref"),
-        declarations.text("parameter"),
-        declarations.integer("value_w", minimum=0),
-        declarations.integer("rated_w", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:inverter_ref", "text:parameter", "int:value_w", "int:rated_w"
     ),
     states=("draft", "applied", "verified", "reverted"),
     readonly_fields=("site_id", "inverter_ref"),
