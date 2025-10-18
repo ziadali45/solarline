@@ -10,13 +10,13 @@ from solarline import declarations
 ROOF_CONDITION_SURVEY = declarations.chain(
     "engineering",
     name="roof_condition_survey",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("surveyed_on"),
-        declarations.enum("covering", ("membrane", "metal", "tile", "slate")),
-        declarations.integer("remaining_life_years", minimum=0),
-        declarations.integer("defect_count", minimum=0),
-        declarations.enum("verdict", ("sound", "repairable", "unsound")),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:surveyed_on",
+        "enum:covering:membrane|metal|tile|slate",
+        "int:remaining_life_years",
+        "int:defect_count",
+        "enum:verdict:sound|repairable|unsound",
     ),
     states=("commissioned", "surveyed", "issued"),
     readonly_fields=("site_id", "surveyed_on"),
@@ -27,12 +27,12 @@ ROOF_CONDITION_SURVEY = declarations.chain(
 ROOF_LOAD_ASSESSMENT = declarations.chain(
     "engineering",
     name="roof_load_assessment",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.integer("dead_load_kg_m2", minimum=0),
-        declarations.integer("snow_load_kg_m2", minimum=0),
-        declarations.integer("capacity_kg_m2", minimum=0),
-        declarations.text("engineer"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "int:dead_load_kg_m2",
+        "int:snow_load_kg_m2",
+        "int:capacity_kg_m2",
+        "text:engineer",
     ),
     states=("draft", "checked", "approved", "superseded"),
     readonly_fields=("site_id", "dead_load_kg_m2"),
@@ -43,12 +43,12 @@ ROOF_LOAD_ASSESSMENT = declarations.chain(
 PENETRATION_DETAIL = declarations.chain(
     "engineering",
     name="penetration_detail",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("detail_ref"),
-        declarations.integer("penetration_count", minimum=0),
-        declarations.integer("sealed_count", minimum=0),
-        declarations.enum("seal_kind", ("flashing", "boot", "clamp")),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:detail_ref",
+        "int:penetration_count",
+        "int:sealed_count",
+        "enum:seal_kind:flashing|boot|clamp",
     ),
     states=("designed", "installed", "sealed", "inspected"),
     readonly_fields=("site_id", "detail_ref"),
@@ -59,12 +59,12 @@ PENETRATION_DETAIL = declarations.chain(
 MEMBRANE_INSPECTION = declarations.chain(
     "ops",
     name="membrane_inspection",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("inspected_on"),
-        declarations.integer("blister_count", minimum=0),
-        declarations.integer("seam_failures", minimum=0),
-        declarations.day("next_due_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:inspected_on",
+        "int:blister_count",
+        "int:seam_failures",
+        "day:next_due_on",
     ),
     states=("scheduled", "inspected", "closed"),
     readonly_fields=("site_id", "inspected_on"),
