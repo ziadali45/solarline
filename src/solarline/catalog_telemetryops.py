@@ -10,12 +10,12 @@ from solarline import declarations
 DATA_LOGGER = declarations.chain(
     "engineering",
     name="data_logger",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("serial"),
-        declarations.integer("channel_count", minimum=0),
-        declarations.integer("channels_used", minimum=0),
-        declarations.day("installed_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:serial",
+        "int:channel_count",
+        "int:channels_used",
+        "day:installed_on",
     ),
     states=("installed", "active", "faulted", "retired"),
     readonly_fields=("site_id", "serial"),
@@ -26,12 +26,8 @@ DATA_LOGGER = declarations.chain(
 ALARM_THRESHOLD = declarations.chain(
     "engineering",
     name="alarm_threshold",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("metric"),
-        declarations.integer("warn_value", minimum=0),
-        declarations.integer("alarm_value", minimum=0),
-        declarations.integer("hysteresis", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:metric", "int:warn_value", "int:alarm_value", "int:hysteresis"
     ),
     states=("draft", "active", "superseded"),
     readonly_fields=("site_id", "metric"),
@@ -42,12 +38,12 @@ ALARM_THRESHOLD = declarations.chain(
 TELEMETRY_GAP = declarations.chain(
     "engineering",
     name="telemetry_gap",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("gap_start"),
-        declarations.integer("gap_minutes", minimum=0),
-        declarations.integer("backfilled_minutes", minimum=0),
-        declarations.text("cause"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:gap_start",
+        "int:gap_minutes",
+        "int:backfilled_minutes",
+        "text:cause",
     ),
     states=("detected", "backfilled", "accepted"),
     readonly_fields=("site_id", "gap_start"),
@@ -58,12 +54,12 @@ TELEMETRY_GAP = declarations.chain(
 SCADA_POINT = declarations.chain(
     "engineering",
     name="scada_point",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("point_ref"),
-        declarations.enum("kind", ("analog", "digital", "counter")),
-        declarations.integer("scan_seconds", minimum=0),
-        declarations.integer("deadband_bp", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:point_ref",
+        "enum:kind:analog|digital|counter",
+        "int:scan_seconds",
+        "int:deadband_bp",
     ),
     states=("configured", "active", "disabled"),
     readonly_fields=("site_id", "point_ref"),

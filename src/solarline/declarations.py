@@ -95,6 +95,37 @@ def boolean(name: str, required: bool = True) -> Field:
     return _field(name, "bool", required=required)
 
 
+def field_spec(*specs: str) -> tuple[Field, ...]:
+    """Fields from compact specs: ``kind:name`` plus ref/enum detail.
+
+    Kinds are ref (``ref:site_id:site``), int, cents, bp, day,
+    bool, text and enum (``enum:verdict:pass|fail``). Integer and
+    cents fields are non-negative, matching the explicit form.
+    """
+    fields = []
+    for spec in specs:
+        kind, name, *detail = spec.split(":")
+        if kind == "ref":
+            fields.append(ref(name, detail[0]))
+        elif kind == "enum":
+            fields.append(enum(name, tuple(detail[0].split("|"))))
+        elif kind == "int":
+            fields.append(integer(name, minimum=0))
+        elif kind == "cents":
+            fields.append(cents(name, minimum=0))
+        elif kind == "bp":
+            fields.append(bp(name))
+        elif kind == "day":
+            fields.append(day(name))
+        elif kind == "bool":
+            fields.append(boolean(name))
+        elif kind == "text":
+            fields.append(text(name))
+        else:
+            raise ValueError(f"unknown field kind {kind!r} in {spec!r}")
+    return tuple(fields)
+
+
 @dataclass(frozen=True)
 class Entity:
     """A record type with lifecycle states and seat permissions."""

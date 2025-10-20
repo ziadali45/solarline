@@ -10,13 +10,13 @@ from solarline import declarations
 POWER_PURCHASE_AGREEMENT = declarations.chain(
     "commercial",
     name="power_purchase_agreement",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("offtaker"),
-        declarations.integer("price_cents_per_mwh", minimum=0),
-        declarations.integer("annual_mwh", minimum=0),
-        declarations.day("starts_on"),
-        declarations.day("ends_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:offtaker",
+        "int:price_cents_per_mwh",
+        "int:annual_mwh",
+        "day:starts_on",
+        "day:ends_on",
     ),
     states=("negotiating", "signed", "active", "expired"),
     readonly_fields=("site_id", "offtaker"),
@@ -27,12 +27,12 @@ POWER_PURCHASE_AGREEMENT = declarations.chain(
 IMBALANCE_SETTLEMENT = declarations.chain(
     "finance",
     name="imbalance_settlement",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.day("period_start"),
-        declarations.integer("contracted_mwh", minimum=0),
-        declarations.integer("delivered_mwh", minimum=0),
-        declarations.cents("charge_cents", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "day:period_start",
+        "int:contracted_mwh",
+        "int:delivered_mwh",
+        "cents:charge_cents",
     ),
     states=("open", "calculated", "settled", "disputed"),
     readonly_fields=("site_id", "period_start"),
@@ -43,12 +43,8 @@ IMBALANCE_SETTLEMENT = declarations.chain(
 GUARANTEE_OF_ORIGIN = declarations.chain(
     "commercial",
     name="guarantee_of_origin",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("registry_ref"),
-        declarations.integer("mwh", minimum=0),
-        declarations.day("issued_on"),
-        declarations.day("expires_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:registry_ref", "int:mwh", "day:issued_on", "day:expires_on"
     ),
     states=("applied", "issued", "cancelled", "expired"),
     readonly_fields=("site_id", "registry_ref"),
@@ -59,12 +55,12 @@ GUARANTEE_OF_ORIGIN = declarations.chain(
 CAPACITY_BID = declarations.chain(
     "commercial",
     name="capacity_bid",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("auction_ref"),
-        declarations.integer("bid_kw", minimum=0),
-        declarations.integer("available_kw", minimum=0),
-        declarations.integer("price_cents_per_kw", minimum=0),
+    fields=declarations.field_spec(
+        "ref:site_id:site",
+        "text:auction_ref",
+        "int:bid_kw",
+        "int:available_kw",
+        "int:price_cents_per_kw",
     ),
     states=("draft", "submitted", "accepted", "rejected"),
     readonly_fields=("site_id", "auction_ref"),

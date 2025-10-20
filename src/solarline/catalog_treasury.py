@@ -10,12 +10,12 @@ from solarline import declarations
 BANK_MANDATE = declarations.chain(
     "finance",
     name="bank_mandate",
-    fields=(
-        declarations.text("bank"),
-        declarations.text("account_ref"),
-        declarations.integer("signatory_count", minimum=0),
-        declarations.integer("required_signatures", minimum=0),
-        declarations.day("review_due_on"),
+    fields=declarations.field_spec(
+        "text:bank",
+        "text:account_ref",
+        "int:signatory_count",
+        "int:required_signatures",
+        "day:review_due_on",
     ),
     states=("draft", "active", "revoked"),
     readonly_fields=("bank", "account_ref"),
@@ -26,12 +26,12 @@ BANK_MANDATE = declarations.chain(
 PAYMENT_RUN = declarations.chain(
     "finance",
     name="payment_run",
-    fields=(
-        declarations.day("run_on"),
-        declarations.integer("payment_count", minimum=0),
-        declarations.cents("total_cents", minimum=0),
-        declarations.cents("limit_cents", minimum=0),
-        declarations.text("approved_by"),
+    fields=declarations.field_spec(
+        "day:run_on",
+        "int:payment_count",
+        "cents:total_cents",
+        "cents:limit_cents",
+        "text:approved_by",
     ),
     states=("prepared", "approved", "executed", "rejected"),
     readonly_fields=("run_on", "payment_count"),
@@ -42,12 +42,12 @@ PAYMENT_RUN = declarations.chain(
 FX_HEDGE = declarations.chain(
     "finance",
     name="fx_hedge",
-    fields=(
-        declarations.text("currency_pair"),
-        declarations.integer("notional_cents", minimum=0),
-        declarations.integer("hedged_bp", minimum=0),
-        declarations.day("matures_on"),
-        declarations.integer("rate_x10000", minimum=0),
+    fields=declarations.field_spec(
+        "text:currency_pair",
+        "int:notional_cents",
+        "int:hedged_bp",
+        "day:matures_on",
+        "int:rate_x10000",
     ),
     states=("open", "settled", "cancelled"),
     readonly_fields=("currency_pair", "notional_cents"),
@@ -58,12 +58,8 @@ FX_HEDGE = declarations.chain(
 CREDIT_FACILITY = declarations.chain(
     "finance",
     name="credit_facility",
-    fields=(
-        declarations.text("lender"),
-        declarations.cents("limit_cents", minimum=0),
-        declarations.cents("drawn_cents", minimum=0),
-        declarations.day("expires_on"),
-        declarations.integer("margin_bp", minimum=0),
+    fields=declarations.field_spec(
+        "text:lender", "cents:limit_cents", "cents:drawn_cents", "day:expires_on", "int:margin_bp"
     ),
     states=("negotiating", "active", "expired", "repaid"),
     readonly_fields=("lender", "limit_cents"),
