@@ -10,11 +10,8 @@ from solarline import declarations
 WAREHOUSE_LOCATION = declarations.chain(
     "ops",
     name="warehouse_location",
-    fields=(
-        declarations.text("code"),
-        declarations.text("zone"),
-        declarations.integer("capacity_pallets", minimum=0),
-        declarations.integer("used_pallets", minimum=0),
+    fields=declarations.field_spec(
+        "text:code", "text:zone", "int:capacity_pallets", "int:used_pallets"
     ),
     states=("active", "full", "closed"),
     readonly_fields=("code", "zone"),
@@ -25,12 +22,12 @@ WAREHOUSE_LOCATION = declarations.chain(
 CYCLE_COUNT = declarations.chain(
     "ops",
     name="cycle_count",
-    fields=(
-        declarations.text("location_code"),
-        declarations.day("counted_on"),
-        declarations.integer("expected_units", minimum=0),
-        declarations.integer("counted_units", minimum=0),
-        declarations.text("counter"),
+    fields=declarations.field_spec(
+        "text:location_code",
+        "day:counted_on",
+        "int:expected_units",
+        "int:counted_units",
+        "text:counter",
     ),
     states=("planned", "counted", "reconciled"),
     readonly_fields=("location_code", "counted_on"),
@@ -41,12 +38,8 @@ CYCLE_COUNT = declarations.chain(
 PALLET_RECORD = declarations.chain(
     "ops",
     name="pallet_record",
-    fields=(
-        declarations.text("pallet_ref"),
-        declarations.text("location_code"),
-        declarations.integer("weight_kg", minimum=0),
-        declarations.integer("rated_kg", minimum=0),
-        declarations.text("contents"),
+    fields=declarations.field_spec(
+        "text:pallet_ref", "text:location_code", "int:weight_kg", "int:rated_kg", "text:contents"
     ),
     states=("stored", "picked", "shipped", "returned"),
     readonly_fields=("pallet_ref", "location_code"),
@@ -57,12 +50,8 @@ PALLET_RECORD = declarations.chain(
 GOODS_ISSUE = declarations.chain(
     "ops",
     name="goods_issue",
-    fields=(
-        declarations.ref("site_id", "site"),
-        declarations.text("part_ref"),
-        declarations.integer("quantity", minimum=0),
-        declarations.integer("stock_before", minimum=0),
-        declarations.day("issued_on"),
+    fields=declarations.field_spec(
+        "ref:site_id:site", "text:part_ref", "int:quantity", "int:stock_before", "day:issued_on"
     ),
     states=("requested", "issued", "returned"),
     readonly_fields=("site_id", "part_ref"),
