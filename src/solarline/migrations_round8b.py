@@ -1,8 +1,7 @@
 """Literal migration DDL, round-eight era continued.
 
 Shipped DDL is never edited; a correction is a new
-migration appended after these.
-"""
+migration appended after these."""
 
 from __future__ import annotations
 
