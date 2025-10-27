@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_flexibility
+from solarline import checks, reports, services_flexibility
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_flexibility(engine: Engine) -> None:
@@ -48,14 +46,12 @@ def test_flexibility_checks_catch_drift(seeded_engine: Engine, store: Store) -> 
 
 def test_flexibility_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_curtailment_instruction(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_curtailment_instruction"):
         makers.make_curtailment_instruction(seeded_engine, "cur2")
-    assert caught.value.code == "duplicate_curtailment_instruction"
     makers.make_export_limit(seeded_engine)
     services_flexibility.activate_export_limit(seeded_engine, "exp1", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_export_limit"):
         makers.make_export_limit(seeded_engine, "exp2")
-    assert caught.value.code == "duplicate_export_limit"
 
 
 def test_flexibility_cli_round_trip(run_cli: RunCli) -> None:

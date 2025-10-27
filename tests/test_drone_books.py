@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_drone
+from solarline import checks, reports, services_drone
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_drone(engine: Engine) -> None:
@@ -48,13 +46,11 @@ def test_drone_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_drone_flight(seeded_engine)
     makers.make_thermography_survey(seeded_engine)
     makers.make_defect_finding(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_defect_finding"):
         makers.make_defect_finding(seeded_engine, "defect2")
-    assert caught.value.code == "duplicate_defect_finding"
     makers.make_imagery_delivery(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_imagery_delivery"):
         makers.make_imagery_delivery(seeded_engine, "img2")
-    assert caught.value.code == "duplicate_imagery_delivery"
 
 
 def test_drone_cli_round_trip(run_cli: RunCli) -> None:
