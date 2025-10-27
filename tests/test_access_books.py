@@ -1,11 +1,10 @@
 """Access book, checks and invariants assert outcomes."""
 
-import pytest
-
-from solarline import checks, errors, reports, services_access
+from solarline import checks, reports, services_access
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
+from tests.conftest import assert_refusal
 
 
 def _seed_access(engine: Engine) -> None:
@@ -45,11 +44,9 @@ def test_access_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
 
 def test_access_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_access_track(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_access_track"):
         makers.make_access_track(seeded_engine, "track2")
-    assert caught.value.code == "duplicate_access_track"
     makers.make_traffic_management_plan(seeded_engine)
     seeded_engine.transition("traffic_management_plan", "tmp1", "approved", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_traffic_plan"):
         makers.make_traffic_management_plan(seeded_engine, "tmp2")
-    assert caught.value.code == "duplicate_traffic_plan"

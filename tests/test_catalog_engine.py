@@ -6,7 +6,7 @@ from solarline import declarations as d
 from solarline import errors
 from solarline.catalog import build_catalog
 from solarline.engine import Catalog, Engine
-from tests.conftest import create
+from tests.conftest import assert_refusal, create
 
 
 def test_catalog_registers_77_entities() -> None:
@@ -83,6 +83,5 @@ def test_illegal_transition_refused(seeded_engine: Engine) -> None:
 
 
 def test_readonly_field_update_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("readonly_field"):
         seeded_engine.update("site", "site1", {"customer_id": "globex"}, "boss")
-    assert caught.value.code == "readonly_field"
