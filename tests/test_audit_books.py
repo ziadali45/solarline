@@ -1,11 +1,10 @@
 """Audit book, checks and invariants assert outcomes."""
 
-import pytest
-
-from solarline import checks, errors, reports, services_audit
+from solarline import checks, reports, services_audit
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
+from tests.conftest import assert_refusal
 
 
 def _seed_audit(engine: Engine) -> None:
@@ -35,13 +34,11 @@ def test_audit_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
 
 def test_audit_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_audit_programme(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_audit_programme"):
         makers.make_audit_programme(seeded_engine, "aud2")
-    assert caught.value.code == "duplicate_audit_programme"
     makers.make_compliance_obligation(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_obligation"):
         makers.make_compliance_obligation(seeded_engine, "obl2")
-    assert caught.value.code == "duplicate_obligation"
 
 
 def test_audit_review_clears_due_obligation(seeded_engine: Engine, store: Store) -> None:
