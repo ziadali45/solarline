@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_environment
+from solarline import checks, reports, services_environment
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_environment(engine: Engine) -> None:
@@ -45,13 +43,11 @@ def test_environment_checks_catch_drift(seeded_engine: Engine, store: Store) -> 
 
 def test_environment_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_habitat_survey(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_habitat_survey"):
         makers.make_habitat_survey(seeded_engine, "hab2")
-    assert caught.value.code == "duplicate_habitat_survey"
     makers.make_biodiversity_action(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_biodiversity_action"):
         makers.make_biodiversity_action(seeded_engine, "bio2")
-    assert caught.value.code == "duplicate_biodiversity_action"
 
 
 def test_environment_cli_round_trip(run_cli: RunCli) -> None:
