@@ -5,6 +5,7 @@ import pytest
 from solarline import errors
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     create,
     make_contract_renewal,
     make_crew,
@@ -29,16 +30,14 @@ def test_safety_permit_needs_risk_assessment(seeded_engine: Engine) -> None:
     make_safety_permit(
         seeded_engine, "sp1", kind="electrical_isolation", risk_assessment_done="false"
     )
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("risk_assessment_missing"):
         seeded_engine.transition("safety_permit", "sp1", "active", "boss")
-    assert caught.value.code == "risk_assessment_missing"
 
 
 def test_stock_cannot_go_negative(seeded_engine: Engine) -> None:
     make_spare_part(seeded_engine, "mc4")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("stock_negative"):
         make_stock_movement(seeded_engine, "sm1", kind="issue", quantity_delta="-1")
-    assert caught.value.code == "stock_negative"
 
 
 def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
@@ -52,9 +51,8 @@ def test_crew_double_booking_refused(seeded_engine: Engine) -> None:
         "role": "install",
     }
     seeded_engine.create("assignment", "as1", payload, "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("crew_double_booked"):
         seeded_engine.create("assignment", "as2", payload, "boss")
-    assert caught.value.code == "crew_double_booked"
 
 
 def test_milestone_shares_capped(seeded_engine: Engine) -> None:
@@ -67,26 +65,23 @@ def test_milestone_shares_capped(seeded_engine: Engine) -> None:
         "trigger": "signing",
     }
     seeded_engine.create("milestone", "ms1", {**base, "share_bp": "7000"}, "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("milestone_shares_exceed"):
         seeded_engine.create("milestone", "ms2", {**base, "share_bp": "4000"}, "boss")
-    assert caught.value.code == "milestone_shares_exceed"
 
 
 def test_invoice_paid_needs_cleared_cover(seeded_engine: Engine) -> None:
     make_invoice(seeded_engine, "inv1", tax_bp="0", total_cents="100.00")
     seeded_engine.transition("invoice", "inv1", "issued", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("invoice_unpaid"):
         seeded_engine.transition("invoice", "inv1", "paid", "boss")
-    assert caught.value.code == "invoice_unpaid"
 
 
 def test_handover_needs_passed_tests(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
     for target in ("scheduled", "installing", "commissioning"):
         seeded_engine.transition("project", "pr1", target, "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("commissioning_incomplete"):
         seeded_engine.transition("project", "pr1", "handover", "boss")
-    assert caught.value.code == "commissioning_incomplete"
 
 
 def test_contract_dates_must_be_ordered(seeded_engine: Engine) -> None:
