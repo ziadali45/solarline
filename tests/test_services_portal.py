@@ -1,11 +1,9 @@
 """Portal export generation, access expiry and the portal book."""
 
-import pytest
-
-from solarline import errors, reports, services_portal
+from solarline import reports, services_portal
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, make_meter_reading, seed_active_portal
+from tests.conftest import assert_refusal, create, make_meter_reading, seed_active_portal
 
 
 def _active(engine: Engine) -> None:
@@ -35,16 +33,14 @@ def test_generate_export_counts_and_checksums(seeded_engine: Engine) -> None:
 
 
 def test_export_without_access_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("no_active_portal_access"):
         _export(seeded_engine)
-    assert caught.value.code == "no_active_portal_access"
 
 
 def test_inverted_period_refused(seeded_engine: Engine) -> None:
     _active(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("period_inverted"):
         _export(seeded_engine, start="2027-03-31", end="2027-03-01")
-    assert caught.value.code == "period_inverted"
 
 
 def test_expire_access_and_book(seeded_engine: Engine, store: Store) -> None:

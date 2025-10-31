@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_repowering
+from solarline import checks, reports, services_repowering
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_repowering(engine: Engine) -> None:
@@ -49,13 +47,11 @@ def test_repowering_checks_catch_drift(seeded_engine: Engine, store: Store) -> N
 
 def test_repowering_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_module_replacement_programme(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_replacement_programme"):
         makers.make_module_replacement_programme(seeded_engine, "mrp2")
-    assert caught.value.code == "duplicate_replacement_programme"
     makers.make_yield_uplift_record(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_yield_uplift"):
         makers.make_yield_uplift_record(seeded_engine, "uplift2")
-    assert caught.value.code == "duplicate_yield_uplift"
 
 
 def test_repowering_cli_round_trip(run_cli: RunCli) -> None:
