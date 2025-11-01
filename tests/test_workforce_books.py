@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_workforce
+from solarline import checks, reports, services_workforce
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, seed_cli
 
 
 def _seed_workforce(engine: Engine) -> None:
@@ -53,13 +51,11 @@ def test_workforce_checks_catch_drift(seeded_engine: Engine, store: Store) -> No
 
 def test_workforce_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_vehicle(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_vehicle"):
         makers.make_vehicle(seeded_engine, "van2")
-    assert caught.value.code == "duplicate_vehicle"
     makers.make_timesheet(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_timesheet"):
         makers.make_timesheet(seeded_engine, "ts2")
-    assert caught.value.code == "duplicate_timesheet"
 
 
 def test_workforce_cli_round_trip(run_cli: RunCli) -> None:
