@@ -1,10 +1,7 @@
 """Cross-record invariants also bind updates, with rollback."""
 
-import pytest
-
-from solarline import errors
 from solarline.engine import Engine
-from tests.conftest import make_quote
+from tests.conftest import assert_refusal, make_quote
 
 
 def test_update_quote_line_quantity_without_total_refuses(seeded_engine: Engine) -> None:
@@ -22,9 +19,8 @@ def test_update_quote_line_quantity_without_total_refuses(seeded_engine: Engine)
         },
         "boss",
     )
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("quote_line_total_mismatch"):
         seeded_engine.update("quote_line", "ql1", {"quantity": "3"}, "boss")
-    assert caught.value.code == "quote_line_total_mismatch"
     assert seeded_engine.show("quote_line", "ql1", "boss")["quantity"] == 2
 
 
