@@ -4,7 +4,13 @@ import pytest
 
 from solarline import errors, services_crm
 from solarline.engine import Engine
-from tests.conftest import make_campaign, make_lead, make_opportunity, make_sales_activity
+from tests.conftest import (
+    assert_refusal,
+    make_campaign,
+    make_lead,
+    make_opportunity,
+    make_sales_activity,
+)
 
 
 def test_qualify_missing_lead(seeded_engine: Engine) -> None:
@@ -15,18 +21,16 @@ def test_qualify_missing_lead(seeded_engine: Engine) -> None:
 def test_qualify_disqualified_lead_refused(seeded_engine: Engine) -> None:
     make_lead(seeded_engine)
     seeded_engine.transition("lead", "lead1", "disqualified", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("lead_not_qualifiable"):
         services_crm.qualify_lead(seeded_engine, "lead1", 5000, "boss")
-    assert caught.value.code == "lead_not_qualifiable"
 
 
 def test_complete_activity_blank_outcome_refused(seeded_engine: Engine) -> None:
     make_lead(seeded_engine)
     make_opportunity(seeded_engine)
     make_sales_activity(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("bad_value"):
         services_crm.complete_activity(seeded_engine, "act1", "2027-01-20", "  ", "boss")
-    assert caught.value.code == "bad_value"
 
 
 def test_win_opportunity_closed_customer_refused(seeded_engine: Engine) -> None:
@@ -35,9 +39,8 @@ def test_win_opportunity_closed_customer_refused(seeded_engine: Engine) -> None:
     seeded_engine.transition("opportunity", "opp1", "proposal", "boss")
     seeded_engine.transition("opportunity", "opp1", "negotiation", "boss")
     seeded_engine.transition("customer", "acme", "closed", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("customer_closed"):
         services_crm.win_opportunity(seeded_engine, "opp1", "boss")
-    assert caught.value.code == "customer_closed"
 
 
 def test_record_spend_missing_campaign(seeded_engine: Engine) -> None:

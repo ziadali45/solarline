@@ -6,7 +6,13 @@ from solarline import errors, reports, services
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import make_inverter, make_meter_reading, make_panel, make_string_layout
+from tests.conftest import (
+    assert_refusal,
+    make_inverter,
+    make_meter_reading,
+    make_panel,
+    make_string_layout,
+)
 
 
 def test_defaults_preserve_shipped_figures() -> None:
@@ -63,7 +69,6 @@ def test_string_check_uses_injected_ratio_limit(seeded_engine: Engine) -> None:
         seeded_engine.catalog,
         DomainConfig(dc_ac_ratio_limit_bp=1),
     )
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("dc_ac_ratio_excessive") as caught:
         services.check_string_layout(strict, "sl1", "boss")
-    assert caught.value.code == "dc_ac_ratio_excessive"
     assert caught.value.exit_code == 1
