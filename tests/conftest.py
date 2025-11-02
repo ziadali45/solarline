@@ -996,10 +996,10 @@ def assert_checks_clean(store: Store, names: tuple[str, ...]) -> None:
 
 
 @contextmanager
-def assert_refusal(code: str) -> Iterator[None]:
+def assert_refusal(code: str) -> Iterator[object]:
     """The enclosed call is refused with exactly this stable code."""
     with pytest.raises(errors.RefusalError) as caught:
-        yield
+        yield caught
     assert caught.value.code == code
 
 

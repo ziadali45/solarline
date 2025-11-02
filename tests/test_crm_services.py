@@ -6,6 +6,7 @@ from solarline import errors, services_crm
 from solarline.engine import Engine
 from tests.conftest import (
     RunCli,
+    assert_refusal,
     bootstrap_cli,
     make_campaign,
     make_lead,
@@ -22,9 +23,8 @@ def test_qualify_lead_by_score(seeded_engine: Engine) -> None:
 
 def test_qualify_lead_below_threshold_refused(seeded_engine: Engine) -> None:
     make_lead(seeded_engine, score_bp="3000")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("lead_score_too_low"):
         services_crm.qualify_lead(seeded_engine, "lead1", 6000, "boss")
-    assert caught.value.code == "lead_score_too_low"
     assert seeded_engine.show("lead", "lead1", "boss")["state"] == "new"
 
 
@@ -37,9 +37,8 @@ def test_convert_lead_creates_opportunity_and_freezes_lead(seeded_engine: Engine
     assert opportunity["state"] == "open"
     assert opportunity["value_cents"] == 2_400_000
     assert seeded_engine.show("lead", "lead1", "boss")["state"] == "converted"
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("terminal_state"):
         seeded_engine.update("lead", "lead1", {"score_bp": "9000"}, "boss")
-    assert caught.value.code == "terminal_state"
 
 
 def test_convert_lead_creates_prospect_customer(seeded_engine: Engine) -> None:
@@ -70,11 +69,10 @@ def test_convert_lead_creates_prospect_customer(seeded_engine: Engine) -> None:
 
 def test_convert_unqualified_lead_refused(seeded_engine: Engine) -> None:
     make_lead(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("lead_not_qualified"):
         services_crm.convert_lead(
             seeded_engine, "lead1", "acme", "opp1", 100, 5000, "2027-03-01", "boss"
         )
-    assert caught.value.code == "lead_not_qualified"
 
 
 def test_complete_activity_records_outcome(seeded_engine: Engine) -> None:
@@ -94,9 +92,8 @@ def test_win_opportunity_activates_customer(seeded_engine: Engine) -> None:
     seeded_engine.transition("customer", "acme", "closed", "boss")
     make_lead(seeded_engine)
     make_opportunity(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("opportunity_not_negotiating"):
         services_crm.win_opportunity(seeded_engine, "opp1", "boss")
-    assert caught.value.code == "opportunity_not_negotiating"
 
 
 def test_win_negotiating_opportunity(seeded_engine: Engine) -> None:
@@ -113,17 +110,15 @@ def test_campaign_spend_within_and_over_budget(seeded_engine: Engine) -> None:
     seeded_engine.transition("campaign", "camp1", "running", "boss")
     row = services_crm.record_campaign_spend(seeded_engine, "camp1", 100_000, "boss")
     assert row["spent_cents"] == 220_000
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("campaign_budget_exceeded"):
         services_crm.record_campaign_spend(seeded_engine, "camp1", 400_000, "boss")
-    assert caught.value.code == "campaign_budget_exceeded"
     assert seeded_engine.show("campaign", "camp1", "boss")["spent_cents"] == 220_000
 
 
 def test_campaign_spend_requires_running(seeded_engine: Engine) -> None:
     make_campaign(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("campaign_not_running"):
         services_crm.record_campaign_spend(seeded_engine, "camp1", 100, "boss")
-    assert caught.value.code == "campaign_not_running"
 
 
 def test_crm_cli_commands(run_cli: RunCli) -> None:
