@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_cyber
+from solarline import checks, reports, services_cyber
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, seed_cli
 
 
 def _seed_cyber(engine: Engine) -> None:
@@ -57,9 +55,8 @@ def test_cyber_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
 
 def test_cyber_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_firmware_release(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_firmware_version"):
         makers.make_firmware_release(seeded_engine, "fw2")
-    assert caught.value.code == "duplicate_firmware_version"
 
 
 def test_cyber_cli_round_trip(run_cli: RunCli) -> None:
