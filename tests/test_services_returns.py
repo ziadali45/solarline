@@ -1,10 +1,14 @@
 """Returns workflow: assessment gates approval, shipment, settlement."""
 
-import pytest
-
-from solarline import errors, services_returns
+from solarline import services_returns
 from solarline.engine import Engine
-from tests.conftest import RunCli, cli_staff, make_claim_assessment, seed_warranty_rma
+from tests.conftest import (
+    RunCli,
+    assert_refusal,
+    cli_staff,
+    make_claim_assessment,
+    seed_warranty_rma,
+)
 
 
 def _seed_rma(engine: Engine) -> None:
@@ -39,9 +43,8 @@ def test_refused_assessment_cannot_approve(seeded_engine: Engine) -> None:
     _seed_rma(seeded_engine)
     make_claim_assessment(seeded_engine, decision="refused", assessed_value_cents="0.00")
     seeded_engine.transition("claim_assessment", "ca1", "issued", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("claim_refused"):
         services_returns.approve_rma(seeded_engine, "rma1", "ca1", "boss")
-    assert caught.value.code == "claim_refused"
     settled = services_returns.settle_assessment(seeded_engine, "ca1", "boss")
     assert settled["state"] == "settled"
     assert seeded_engine.show("rma", "rma1", "boss")["state"] == "closed"
@@ -50,16 +53,14 @@ def test_refused_assessment_cannot_approve(seeded_engine: Engine) -> None:
 def test_draft_assessment_refused(seeded_engine: Engine) -> None:
     _seed_rma(seeded_engine)
     make_claim_assessment(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("assessment_not_issued"):
         services_returns.approve_rma(seeded_engine, "rma1", "ca1", "boss")
-    assert caught.value.code == "assessment_not_issued"
 
 
 def test_ship_requires_approval(seeded_engine: Engine) -> None:
     _seed_rma(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("rma_not_approved"):
         _ship(seeded_engine)
-    assert caught.value.code == "rma_not_approved"
 
 
 def test_settle_before_replacement_refused(seeded_engine: Engine) -> None:
@@ -67,9 +68,8 @@ def test_settle_before_replacement_refused(seeded_engine: Engine) -> None:
     make_claim_assessment(seeded_engine)
     seeded_engine.transition("claim_assessment", "ca1", "issued", "boss")
     services_returns.approve_rma(seeded_engine, "rma1", "ca1", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("replacement_not_landed"):
         services_returns.settle_assessment(seeded_engine, "ca1", "boss")
-    assert caught.value.code == "replacement_not_landed"
 
 
 def test_returns_cli_commands(run_cli: RunCli) -> None:

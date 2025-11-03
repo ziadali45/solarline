@@ -4,12 +4,12 @@ import pytest
 
 from solarline import errors, services, services_design
 from solarline.engine import Engine
-from tests.conftest import make_maintenance_plan, make_project, make_quote
+from tests.conftest import assert_refusal, make_maintenance_plan, make_project, make_quote
 
 
 def test_accept_quote_requires_sent(seeded_engine: Engine) -> None:
     make_quote(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("quote_not_sent"):
         services.accept_quote_to_project(
             seeded_engine,
             "q1",
@@ -19,7 +19,6 @@ def test_accept_quote_requires_sent(seeded_engine: Engine) -> None:
             "2027-02-12",
             "boss",
         )
-    assert caught.value.code == "quote_not_sent"
     assert seeded_engine.list("project", "boss") == []
 
 
@@ -38,14 +37,13 @@ def test_accept_missing_quote(seeded_engine: Engine) -> None:
 
 def test_milestone_shares_must_sum_whole(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("milestone_shares_exceed"):
         services.generate_milestones(
             seeded_engine,
             "pr1",
             [("Deposit", 5000, "2027-02-01", "signing")],
             "boss",
         )
-    assert caught.value.code == "milestone_shares_exceed"
     assert seeded_engine.list("milestone", "boss") == []
 
 

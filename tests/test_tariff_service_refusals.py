@@ -5,6 +5,7 @@ import pytest
 from solarline import errors, services_tariff
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     make_optimisation_run,
     make_savings_commitment,
     make_tariff_period,
@@ -21,17 +22,15 @@ def test_activate_inverted_plan_refused(seeded_engine: Engine) -> None:
     make_tariff_plan(seeded_engine, valid_from="2027-12-31", valid_until="2027-01-01")
     make_tariff_period(seeded_engine)
     seeded_engine.transition("tariff_period", "per1", "active", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("plan_period_inverted"):
         services_tariff.activate_plan(seeded_engine, "plan1", "boss")
-    assert caught.value.code == "plan_period_inverted"
 
 
 def test_issue_inverted_run_refused(seeded_engine: Engine) -> None:
     make_tariff_plan(seeded_engine)
     make_optimisation_run(seeded_engine, period_start="2027-02-28", period_end="2027-02-01")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("run_period_inverted"):
         services_tariff.issue_run(seeded_engine, "opt1", "boss")
-    assert caught.value.code == "run_period_inverted"
 
 
 def test_commit_against_draft_run_refused(seeded_engine: Engine) -> None:
@@ -49,6 +48,5 @@ def test_measure_judged_commitment_refused(seeded_engine: Engine) -> None:
     services_tariff.issue_run(seeded_engine, "opt1", "boss")
     make_savings_commitment(seeded_engine)
     services_tariff.measure_commitment(seeded_engine, "save1", 2600, "2027-04-01", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("commitment_not_open"):
         services_tariff.measure_commitment(seeded_engine, "save1", 2700, "2027-04-02", "boss")
-    assert caught.value.code == "commitment_not_open"
