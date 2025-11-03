@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_quality
+from solarline import checks, reports, services_quality
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, seed_cli
 
 
 def _seed_quality(engine: Engine) -> None:
@@ -50,13 +48,11 @@ def test_quality_checks_catch_drift(seeded_engine: Engine, store: Store) -> None
 
 def test_quality_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_tool_asset(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_tool_serial"):
         makers.make_tool_asset(seeded_engine, "tool2")
-    assert caught.value.code == "duplicate_tool_serial"
     makers.make_lab_test(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_lab_sample"):
         makers.make_lab_test(seeded_engine, "lab2")
-    assert caught.value.code == "duplicate_lab_sample"
 
 
 def test_quality_cli_round_trip(run_cli: RunCli) -> None:
