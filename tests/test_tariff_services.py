@@ -1,10 +1,13 @@
 """Tariff workflows: activation, issue, commitment and measurement."""
 
-import pytest
-
-from solarline import errors, services_tariff
+from solarline import services_tariff
 from solarline.engine import Engine
-from tests.conftest import make_optimisation_run, make_tariff_period, make_tariff_plan
+from tests.conftest import (
+    assert_refusal,
+    make_optimisation_run,
+    make_tariff_period,
+    make_tariff_plan,
+)
 
 
 def _active_plan(engine: Engine) -> None:
@@ -31,9 +34,8 @@ def test_activate_plan_supersedes_previous(seeded_engine: Engine) -> None:
 
 def test_activate_plan_without_periods_refused(seeded_engine: Engine) -> None:
     make_tariff_plan(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("plan_without_periods"):
         services_tariff.activate_plan(seeded_engine, "plan1", "boss")
-    assert caught.value.code == "plan_without_periods"
 
 
 def test_issue_run_beats_baseline(seeded_engine: Engine) -> None:
@@ -46,9 +48,8 @@ def test_issue_run_beats_baseline(seeded_engine: Engine) -> None:
 def test_issue_run_without_saving_refused(seeded_engine: Engine) -> None:
     _active_plan(seeded_engine)
     make_optimisation_run(seeded_engine, optimised_cost_cents="19000")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("run_no_saving"):
         services_tariff.issue_run(seeded_engine, "opt1", "boss")
-    assert caught.value.code == "run_no_saving"
 
 
 def test_commit_and_measure_met(seeded_engine: Engine) -> None:
@@ -77,18 +78,16 @@ def test_commitment_exceeds_model_refused(seeded_engine: Engine) -> None:
     _active_plan(seeded_engine)
     make_optimisation_run(seeded_engine)
     services_tariff.issue_run(seeded_engine, "opt1", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("commitment_exceeds_model"):
         services_tariff.commit_saving(
             seeded_engine, "opt1", "save1", 999_999, 8000, "2027-03-01", "boss"
         )
-    assert caught.value.code == "commitment_exceeds_model"
 
 
 def test_commitment_requires_issued_run(seeded_engine: Engine) -> None:
     _active_plan(seeded_engine)
     make_optimisation_run(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("run_not_issued"):
         services_tariff.commit_saving(
             seeded_engine, "opt1", "save1", 1000, 8000, "2027-03-01", "boss"
         )
-    assert caught.value.code == "run_not_issued"
