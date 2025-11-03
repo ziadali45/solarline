@@ -1,10 +1,9 @@
 """Protection workflows: measured verdicts and PPE bands."""
 
-import pytest
-
-from solarline import errors, services_protection
+from solarline import services_protection
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     make_arc_flash_study,
     make_earthing_test,
     make_lightning_protection,
@@ -28,9 +27,8 @@ def test_ppe_category_bands() -> None:
 def test_verify_earthing_and_issue_arc_flash(seeded_engine: Engine) -> None:
     make_earthing_test(seeded_engine, resistance_milliohm="1200")
     seeded_engine.transition("earthing_test", "earth1", "recorded", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("earthing_verdict_mismatch"):
         services_protection.verify_earthing_test(seeded_engine, "earth1", "boss")
-    assert caught.value.code == "earthing_verdict_mismatch"
     make_earthing_test(seeded_engine, "earth2", tested_on="2027-06-11")
     seeded_engine.transition("earthing_test", "earth2", "recorded", "boss")
     assert services_protection.verify_earthing_test(seeded_engine, "earth2", "boss")["state"] == (
