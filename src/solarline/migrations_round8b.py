@@ -454,4 +454,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        64,
+        (
+            entity_table(
+                "direct_debit_mandate",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "mandate_ref TEXT NOT NULL,\n        "
+                "signed_on TEXT NOT NULL,\n        "
+                "max_amount_cents INTEGER NOT NULL,\n        "
+                "typical_cents INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "late_payment_charge",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "overdue_cents INTEGER NOT NULL,\n        "
+                "days_late INTEGER NOT NULL,\n        "
+                "rate_bp INTEGER NOT NULL,\n        "
+                "charge_cents INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "refund_record",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "paid_cents INTEGER NOT NULL,\n        "
+                "refunded_on TEXT NOT NULL,\n        "
+                "reason TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "write_off",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "age_days INTEGER NOT NULL,\n        "
+                "minimum_age_days INTEGER NOT NULL,\n        "
+                "approved_by TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

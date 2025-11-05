@@ -603,6 +603,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "pond_creation": ("site1", "380", "1200", "1", "2027-04-10"),
     "bat_box": ("site1", "BAT-01", "45", "30", "2027-05-01"),
     "wildflower_strip": ("site1", "2400", "18", "12", "2027-04-20"),
+    "direct_debit_mandate": ("acme", "DD-001", "2027-05-01", "500000", "1200.00"),
+    "late_payment_charge": ("acme", "2400.00", "32", "800", "16.85"),
+    "refund_record": ("acme", "350.00", "1200.00", "2027-05-22", "overpayment"),
+    "write_off": ("acme", "780.00", "410", "365", "boss"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -838,6 +842,10 @@ _SEED_IDS = {
     "pond_creation": "r8ecology2",
     "bat_box": "r8ecology3",
     "wildflower_strip": "r8ecology4",
+    "direct_debit_mandate": "r8billingops1",
+    "late_payment_charge": "r8billingops2",
+    "refund_record": "r8billingops3",
+    "write_off": "r8billingops4",
 }
 
 
