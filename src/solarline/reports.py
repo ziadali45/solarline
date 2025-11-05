@@ -15,6 +15,7 @@ from solarline.reports_academy import academy_book
 from solarline.reports_access import access_book
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
 from solarline.reports_audit import audit_book
+from solarline.reports_billingops import billingops_book
 from solarline.reports_carbon import carbon_book
 from solarline.reports_care import care_book
 from solarline.reports_charging import charging_book, roaming_book
@@ -354,6 +355,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("mounting", mounting_book),
     ("inverterops", inverterops_book),
     ("ecology", ecology_book),
+    ("billingops", billingops_book),
 )
 
 
