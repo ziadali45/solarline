@@ -282,4 +282,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "AS actual FROM wildflower_strip WHERE state = 'flowering' AND "
         "species_count < minimum_species",
     ),
+    (
+        "active_mandate_typical_over_max",
+        "Active mandates cover typical collections",
+        "SELECT id AS record_id, max_amount_cents AS expected, typical_cents "
+        "AS actual FROM direct_debit_mandate WHERE state = 'active' AND "
+        "typical_cents > max_amount_cents",
+    ),
+    (
+        "applied_late_charge_invalid",
+        "Applied late charges follow real lateness",
+        "SELECT id AS record_id, 1 AS expected, days_late AS actual FROM "
+        "late_payment_charge WHERE state = 'applied' AND (days_late <= 0 OR "
+        "charge_cents > overdue_cents)",
+    ),
+    (
+        "approved_refund_over_paid",
+        "Approved refunds stay inside payments",
+        "SELECT id AS record_id, paid_cents AS expected, amount_cents AS "
+        "actual FROM refund_record WHERE state IN ('approved','paid') AND "
+        "amount_cents > paid_cents",
+    ),
+    (
+        "approved_write_off_too_young",
+        "Approved write-offs waited minimum age",
+        "SELECT id AS record_id, minimum_age_days AS expected, age_days AS "
+        "actual FROM write_off WHERE state IN ('approved','posted') AND "
+        "age_days < minimum_age_days",
+    ),
 )
