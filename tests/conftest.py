@@ -607,6 +607,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "late_payment_charge": ("acme", "2400.00", "32", "800", "16.85"),
     "refund_record": ("acme", "350.00", "1200.00", "2027-05-22", "overpayment"),
     "write_off": ("acme", "780.00", "410", "365", "boss"),
+    "access_track_inspection": ("site1", "2027-06-10", "40", "75", "pass"),
+    "drainage_ditch_clearance": ("site1", "2027-06-11", "850", "800", "2400.00"),
+    "fence_inspection": ("site1", "2027-06-12", "0", "120", "intact"),
+    "grazing_agreement": ("site1", "Hill Farm", "240", "300", "2028-06-30"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -846,6 +850,10 @@ _SEED_IDS = {
     "late_payment_charge": "r8billingops2",
     "refund_record": "r8billingops3",
     "write_off": "r8billingops4",
+    "access_track_inspection": "r8landops1",
+    "drainage_ditch_clearance": "r8landops2",
+    "fence_inspection": "r8landops3",
+    "grazing_agreement": "r8landops4",
 }
 
 
