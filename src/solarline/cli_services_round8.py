@@ -11,6 +11,7 @@ import importlib
 from typing import Any
 
 _NAMES = (
+    "services_landops",
     "services_billingops",
     "services_ecology",
     "services_inverterops",
