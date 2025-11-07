@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops.
 
 ## Service commands
 
@@ -33,6 +33,7 @@ Workflow commands beyond entity actions:
 - `activate-community`
 - `activate-credit-facility`
 - `activate-data-logger`
+- `activate-direct-debit`
 - `activate-export-limit`
 - `activate-lease`
 - `activate-plan`
@@ -44,6 +45,7 @@ Workflow commands beyond entity actions:
 - `agree-rent-review`
 - `allocate-period`
 - `apply-endorsement`
+- `apply-late-charge`
 - `apply-rent-review`
 - `apply-sla-credit`
 - `approve-decommissioning`
@@ -54,6 +56,7 @@ Workflow commands beyond entity actions:
 - `approve-freight-invoice`
 - `approve-last-time-buy`
 - `approve-payment-run`
+- `approve-refund`
 - `approve-release`
 - `approve-rma`
 - `approve-roof-load`
@@ -62,6 +65,7 @@ Workflow commands beyond entity actions:
 - `approve-subcontractor`
 - `approve-timesheet`
 - `approve-vendor-risk`
+- `approve-write-off`
 - `assess-performance`
 - `bill-session`
 - `book-delivery`
@@ -1064,6 +1068,20 @@ States: recorded, reviewed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## direct_debit_mandate
+
+States: pending, active, cancelled.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| mandate_ref | text | yes |
+| signed_on | date | yes |
+| max_amount_cents | int | yes |
+| typical_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## dispatch_event
 
 States: planned, executed, curtailed, failed, cancelled.
@@ -1793,6 +1811,20 @@ States: proposed, approved, ordered, received.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## late_payment_charge
+
+States: calculated, applied, waived.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| overdue_cents | cents | yes |
+| days_late | int | yes |
+| rate_bp | int | yes |
+| charge_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## laydown_area
 
 States: planned, available, full, released.
@@ -2468,6 +2500,20 @@ States: prepared, in_transit, processed, rejected.
 | sent_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## refund_record
+
+States: requested, approved, paid, rejected.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| amount_cents | cents | yes |
+| paid_cents | cents | yes |
+| refunded_on | date | yes |
+| reason | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## reinstatement_bond
 
@@ -3376,6 +3422,20 @@ States: planned, performed, passed, failed.
 | clamp_failures | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## write_off
+
+States: proposed, approved, posted.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| amount_cents | cents | yes |
+| age_days | int | yes |
+| minimum_age_days | int | yes |
+| approved_by | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## yield_estimate
 

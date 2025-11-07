@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Billing operations (direct debit mandate, late payment charge, refund record, write off) with gated workflows, billingops book and checks.
+
 - Ecology enhancements (hedgerow planting, pond creation, bat box, wildflower strip) with gated workflows, ecology book and checks.
 
 - Inverter operations (derating event, fan replacement, capacitor bank, firmware config) with gated workflows, inverterops book and checks.
