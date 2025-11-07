@@ -1084,3 +1084,19 @@ solarline --db $DB --actor boss report ecology --as-of 2027-12-31
 ```
 
 Hedgerows, ponds, bat boxes and wildflower strips deliver the biodiversity the consent promised.
+
+## 69. Billing operations
+
+```bash
+solarline --db $DB --actor boss direct_debit_mandate create r8billingops1 --customer-id acme --mandate-ref DD-001 --signed-on 2027-05-01 --max-amount-cents 500000 --typical-cents 1200.00
+solarline --db $DB --actor boss activate-direct-debit r8billingops1
+solarline --db $DB --actor boss late_payment_charge create r8billingops2 --customer-id acme --overdue-cents 2400.00 --days-late 32 --rate-bp 800 --charge-cents 16.85
+solarline --db $DB --actor boss apply-late-charge r8billingops2
+solarline --db $DB --actor boss refund_record create r8billingops3 --customer-id acme --amount-cents 350.00 --paid-cents 1200.00 --refunded-on 2027-05-22 --reason overpayment
+solarline --db $DB --actor boss approve-refund r8billingops3
+solarline --db $DB --actor boss write_off create r8billingops4 --customer-id acme --amount-cents 780.00 --age-days 410 --minimum-age-days 365 --approved-by boss
+solarline --db $DB --actor boss approve-write-off r8billingops4
+solarline --db $DB --actor boss report billingops --as-of 2027-12-31
+```
+
+Direct debits, late charges, refunds and write-offs keep receivables collectable and auditable.
