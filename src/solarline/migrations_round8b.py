@@ -491,4 +491,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        65,
+        (
+            entity_table(
+                "access_track_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "rut_depth_mm INTEGER NOT NULL,\n        "
+                "limit_mm INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "drainage_ditch_clearance",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "cleared_on TEXT NOT NULL,\n        "
+                "length_m INTEGER NOT NULL,\n        "
+                "planned_m INTEGER NOT NULL,\n        "
+                "cost_cents INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fence_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "breaches INTEGER NOT NULL,\n        "
+                "posts_checked INTEGER NOT NULL,\n        "
+                "condition TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "grazing_agreement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "grazer TEXT NOT NULL,\n        "
+                "sheep_count INTEGER NOT NULL,\n        "
+                "max_sheep INTEGER NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
