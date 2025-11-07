@@ -310,4 +310,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "actual FROM write_off WHERE state IN ('approved','posted') AND "
         "age_days < minimum_age_days",
     ),
+    (
+        "closed_track_pass_over_limit",
+        "Closed track passes sit inside rut limit",
+        "SELECT id AS record_id, limit_mm AS expected, rut_depth_mm AS actual "
+        "FROM access_track_inspection WHERE state = 'closed' AND verdict = "
+        "'pass' AND rut_depth_mm > limit_mm",
+    ),
+    (
+        "verified_ditch_short",
+        "Verified ditch clearances met planned length",
+        "SELECT id AS record_id, planned_m AS expected, length_m AS actual "
+        "FROM drainage_ditch_clearance WHERE state = 'verified' AND length_m "
+        "< planned_m",
+    ),
+    (
+        "closed_fence_intact_breached",
+        "Closed intact fences record no breaches",
+        "SELECT id AS record_id, 0 AS expected, breaches AS actual FROM "
+        "fence_inspection WHERE state = 'closed' AND condition = 'intact' AND "
+        "breaches > 0",
+    ),
+    (
+        "active_grazing_over_max",
+        "Active grazing stays inside stocking maximum",
+        "SELECT id AS record_id, max_sheep AS expected, sheep_count AS actual "
+        "FROM grazing_agreement WHERE state = 'active' AND sheep_count > "
+        "max_sheep",
+    ),
 )
