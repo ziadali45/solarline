@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops.
 
 ## Service commands
 
@@ -35,6 +35,7 @@ Workflow commands beyond entity actions:
 - `activate-data-logger`
 - `activate-direct-debit`
 - `activate-export-limit`
+- `activate-grazing`
 - `activate-lease`
 - `activate-plan`
 - `activate-policy`
@@ -79,10 +80,12 @@ Workflow commands beyond entity actions:
 - `close-consultation`
 - `close-derating-event`
 - `close-escalation`
+- `close-fence-inspection`
 - `close-fire-break`
 - `close-incident`
 - `close-membrane-inspection`
 - `close-safety-drill`
+- `close-track-inspection`
 - `close-vehicle-service`
 - `commission-inverter-upgrade`
 - `commit-saving`
@@ -217,6 +220,7 @@ Workflow commands beyond entity actions:
 - `verify-carbon-inventory`
 - `verify-clamp-torque`
 - `verify-corrective-action`
+- `verify-ditch-clearance`
 - `verify-earthing-test`
 - `verify-fan-replacement`
 - `verify-firmware-config`
@@ -266,6 +270,20 @@ States: planned, built, in_use, reinstated.
 | load_rating_kg | int | yes |
 | surface | enum:stone/concrete/grass_reinforced/tarmac | yes |
 | inspected_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## access_track_inspection
+
+States: scheduled, inspected, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| inspected_on | date | yes |
+| rut_depth_mm | int | yes |
+| limit_mm | int | yes |
+| verdict | enum:pass/repair/close | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -1132,6 +1150,20 @@ States: filed, superseded, archived.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## drainage_ditch_clearance
+
+States: planned, cleared, verified.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cleared_on | date | yes |
+| length_m | int | yes |
+| planned_m | int | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## drainage_plan
 
 States: draft, approved, built, superseded.
@@ -1334,6 +1366,20 @@ States: open, triaged, in_progress, resolved, closed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## fence_inspection
+
+States: scheduled, inspected, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| inspected_on | date | yes |
+| breaches | int | yes |
+| posts_checked | int | yes |
+| condition | enum:intact/breached/repaired | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## fire_break_inspection
 
 States: scheduled, inspected, closed.
@@ -1519,6 +1565,20 @@ States: recorded, verified, disputed, cancelled.
 | delivery_reference | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## grazing_agreement
+
+States: draft, active, ended.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| grazer | text | yes |
+| sheep_count | int | yes |
+| max_sheep | int | yes |
+| expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## grid_connection
 
