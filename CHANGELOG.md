@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Land operations (access track inspection, drainage ditch clearance, fence inspection, grazing agreement) with gated workflows, landops book and checks.
+
 - Billing operations (direct debit mandate, late payment charge, refund record, write off) with gated workflows, billingops book and checks.
 
 - Ecology enhancements (hedgerow planting, pond creation, bat box, wildflower strip) with gated workflows, ecology book and checks.
