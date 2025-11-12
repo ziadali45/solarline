@@ -1100,3 +1100,22 @@ solarline --db $DB --actor boss report billingops --as-of 2027-12-31
 ```
 
 Direct debits, late charges, refunds and write-offs keep receivables collectable and auditable.
+
+## 70. Land operations
+
+```bash
+solarline --db $DB --actor boss access_track_inspection create r8landops1 --site-id site1 --inspected-on 2027-06-10 --rut-depth-mm 40 --limit-mm 75 --verdict pass
+solarline --db $DB --actor boss access_track_inspection transition r8landops1 --to inspected
+solarline --db $DB --actor boss close-track-inspection r8landops1
+solarline --db $DB --actor boss drainage_ditch_clearance create r8landops2 --site-id site1 --cleared-on 2027-06-11 --length-m 850 --planned-m 800 --cost-cents 2400.00
+solarline --db $DB --actor boss drainage_ditch_clearance transition r8landops2 --to cleared
+solarline --db $DB --actor boss verify-ditch-clearance r8landops2
+solarline --db $DB --actor boss fence_inspection create r8landops3 --site-id site1 --inspected-on 2027-06-12 --breaches 0 --posts-checked 120 --condition intact
+solarline --db $DB --actor boss fence_inspection transition r8landops3 --to inspected
+solarline --db $DB --actor boss close-fence-inspection r8landops3
+solarline --db $DB --actor boss grazing_agreement create r8landops4 --site-id site1 --grazer "Hill Farm" --sheep-count 240 --max-sheep 300 --expires-on 2028-06-30
+solarline --db $DB --actor boss activate-grazing r8landops4
+solarline --db $DB --actor boss report landops --as-of 2027-12-31
+```
+
+Access tracks, drainage ditches, fencing and grazing keep the leased land workable and the landlord relationship intact.
