@@ -1,18 +1,16 @@
 """Audit actor rules, history filters, typed error exit codes."""
 
-import pytest
-
 from solarline import audit, errors
 from solarline.engine import Engine
 from solarline.store import Store
+from tests.conftest import assert_input_error
 
 
 def test_require_actor() -> None:
     assert audit.require_actor(" boss ") == "boss"
     for bad in (None, "", "   "):
-        with pytest.raises(errors.InputError) as caught:
+        with assert_input_error("missing_actor"):
             audit.require_actor(bad)
-        assert caught.value.code == "missing_actor"
 
 
 def test_history_filters(seeded_engine: Engine, store: Store) -> None:

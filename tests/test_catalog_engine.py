@@ -6,7 +6,7 @@ from solarline import declarations as d
 from solarline import errors
 from solarline.catalog import build_catalog
 from solarline.engine import Catalog, Engine
-from tests.conftest import assert_refusal, create
+from tests.conftest import assert_input_error, assert_refusal, create
 
 
 def test_catalog_registers_77_entities() -> None:
@@ -25,9 +25,8 @@ def test_duplicate_registration_refused() -> None:
 
 
 def test_unknown_entity_typed() -> None:
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("unknown_entity"):
         build_catalog().get("nope")
-    assert caught.value.code == "unknown_entity"
 
 
 def test_duplicate_id_conflict(seeded_engine: Engine) -> None:
