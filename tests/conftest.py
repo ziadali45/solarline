@@ -1035,3 +1035,12 @@ def assert_book_cli(
     book = json.loads(out)
     for book_key in book_keys:
         assert book_key in book
+
+
+@contextmanager
+def assert_input_error(code: str | None = None) -> Iterator[object]:
+    """The enclosed call is refused as unusable input, by code if stated."""
+    with pytest.raises(errors.InputError) as caught:
+        yield caught
+    if code is not None:
+        assert caught.value.code == code
