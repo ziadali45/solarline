@@ -9,7 +9,7 @@ import pytest
 from solarline import backup, errors, observability
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create
+from tests.conftest import assert_input_error, create
 
 
 def test_backup_create_and_restore_round_trip(
@@ -38,16 +38,16 @@ def test_backup_create_and_restore_round_trip(
 
 
 def test_backup_refuses_live_database(store: Store) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backup.create_backup(store, str(store.path), "boss")
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backup.restore_backup(store, str(store.path), "boss")
 
 
 def test_restore_missing_and_corrupt(
     seeded_engine: Engine, store: Store, tmp_path: pathlib.Path
 ) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backup.restore_backup(store, str(tmp_path / "no.db"), "boss")
     corrupt = tmp_path / "corrupt.db"
     corrupt.write_bytes(b"not a database at all")
