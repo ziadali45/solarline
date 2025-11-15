@@ -7,6 +7,7 @@ from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.engine import Engine
 from solarline.store import Store
 from tests.conftest import (
+    assert_input_error,
     assert_refusal,
     make_inverter,
     make_meter_reading,
@@ -37,11 +38,11 @@ def test_from_mapping_refuses_malformed_value() -> None:
 
 
 def test_config_refuses_out_of_band_values() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         DomainConfig(export_price_cents_per_kwh=-1)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         DomainConfig(dc_ac_ratio_limit_bp=0)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         DomainConfig(cold_voc_reference_degree_c=100)
 
 

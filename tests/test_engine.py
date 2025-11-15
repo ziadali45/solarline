@@ -5,7 +5,14 @@ import pytest
 from solarline import audit, errors
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import create, make_admin, make_panel, make_staff_member, make_task
+from tests.conftest import (
+    assert_input_error,
+    create,
+    make_admin,
+    make_panel,
+    make_staff_member,
+    make_task,
+)
 
 
 def test_list_pagination_exhaustive(seeded_engine: Engine) -> None:
@@ -34,26 +41,24 @@ def test_list_state_filter_and_bounds(seeded_engine: Engine) -> None:
     make_task(seeded_engine, "t2", title="Two", priority="low")
     seeded_engine.transition("task", "t2", "done", "boss")
     assert [r["id"] for r in seeded_engine.list("task", "boss", state="open")] == ["t1"]
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         seeded_engine.list("task", "boss", state="bogus")
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         seeded_engine.list("task", "boss", offset=-1)
 
 
 def test_update_unknown_and_readonly(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("unknown_field"):
         seeded_engine.update("customer", "acme", {"bogus": "x"}, "boss")
-    assert caught.value.code == "unknown_field"
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         seeded_engine.update("customer", "acme", {}, "boss")
     row = seeded_engine.update("customer", "acme", {"phone": "555-0100"}, "boss")
     assert row["phone"] == "555-0100"
 
 
 def test_create_missing_required(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("missing_field"):
         seeded_engine.create("customer", "x1", {"name": "X"}, "boss")
-    assert caught.value.code == "missing_field"
 
 
 def test_audit_records_every_mutation(seeded_engine: Engine, store: Store) -> None:
@@ -92,7 +97,7 @@ def test_seat_enforcement_by_discipline(engine: Engine) -> None:
 
 
 def test_transition_unknown_state(engine: Engine) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         engine.transition("customer", "acme", "bogus", "boss")
     with pytest.raises(errors.RefusalError):
         engine.transition("customer", "acme", "on_hold", "boss")
