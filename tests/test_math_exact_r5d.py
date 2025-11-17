@@ -1,11 +1,9 @@
 """Exact worked examples for soiling, vegetation and cleaning."""
 
-import pytest
-
 from solarline import cleaning_math as cleaning
-from solarline import errors
 from solarline import soiling_math as soiling
 from solarline import vegetation_math as vegetation
+from tests.conftest import assert_input_error
 
 
 def test_soiling_worked_example() -> None:
@@ -37,7 +35,7 @@ def test_vegetation_worked_example() -> None:
     assert vegetation.biomass_yield_kg(10_000, 500) == 5000
     # Regrowth from 100 mm to 400 mm at 5 mm a day.
     assert vegetation.regrowth_days(100, 400, 5) == 60
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         vegetation.regrowth_days(400, 400, 5)
 
 
@@ -48,12 +46,12 @@ def test_cleaning_worked_example() -> None:
     # A gain half again the cleaning cost.
     assert cleaning.cleaning_roi_bp(15_000, 10_000) == 5000
     assert cleaning.cleaning_roi_bp(0, 0) is None
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         cleaning.cleaning_roi_bp(15_000, 0)
     # Two and a half cubic metres across a thousand panels.
     assert cleaning.water_per_panel_ml(2_500_000, 1000) == 2500
     assert cleaning.water_per_panel_ml(0, 0) is None
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         cleaning.water_per_panel_ml(2_500_000, 0)
     # Ten basis points a day reaches the 300 bp ceiling in a month.
     assert cleaning.optimal_interval_days(10, 300) == 30

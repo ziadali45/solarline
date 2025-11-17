@@ -1,8 +1,5 @@
 """Exact-value, boundary and refusal tests for lightning arithmetic."""
 
-import pytest
-
-from solarline import errors
 from solarline.lightning_math import (
     expected_strikes_micro_per_year,
     lightning_risk_index_bp,
@@ -11,6 +8,7 @@ from solarline.lightning_math import (
     surge_arrester_energy_rating_joules,
     surge_arrester_uc_mv,
 )
+from tests.conftest import assert_input_error
 
 
 def test_collection_area_for_array_block() -> None:
@@ -34,12 +32,11 @@ def test_collection_area_grows_with_height() -> None:
 
 
 def test_collection_area_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         strike_collection_area_m2(0, 50_000, 10_000)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("negative_height_mm"):
         strike_collection_area_m2(100_000, 50_000, -1)
-    assert caught.value.code == "negative_height_mm"
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         strike_collection_area_m2(100_000, 50_000, 200_001)
 
 
@@ -56,13 +53,12 @@ def test_expected_strikes_location_factor_discounts() -> None:
 
 
 def test_expected_strikes_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         expected_strikes_micro_per_year(200, 16_828, 10_001)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         expected_strikes_micro_per_year(200, 0, 10_000)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("negative_ground_flash_density_hundredths"):
         expected_strikes_micro_per_year(-200, 16_828, 10_000)
-    assert caught.value.code == "negative_ground_flash_density_hundredths"
 
 
 def test_risk_index_above_tolerance_not_capped() -> None:
@@ -78,11 +74,10 @@ def test_risk_index_at_and_below_tolerance() -> None:
 
 
 def test_risk_index_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         lightning_risk_index_bp(33_656, 0)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("negative_expected_micro_per_year"):
         lightning_risk_index_bp(-1, 10_000)
-    assert caught.value.code == "negative_expected_micro_per_year"
 
 
 def test_arrester_uc_adds_design_margin() -> None:
@@ -94,11 +89,10 @@ def test_arrester_uc_adds_design_margin() -> None:
 
 def test_arrester_uc_rounds_up_and_refuses() -> None:
     assert surge_arrester_uc_mv(1, 1) == 2
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         surge_arrester_uc_mv(1_500_000, 5_001)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("non_positive_system_voltage_mv"):
         surge_arrester_uc_mv(-1_500_000, 2_500)
-    assert caught.value.code == "non_positive_system_voltage_mv"
 
 
 def test_arrester_energy_rectangular_model() -> None:
@@ -110,9 +104,9 @@ def test_arrester_energy_rectangular_model() -> None:
 
 def test_arrester_energy_rounds_up_and_refuses() -> None:
     assert surge_arrester_energy_rating_joules(1, 1, 1) == 1
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         surge_arrester_energy_rating_joules(20_000, 1_500_000, 1_001)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         surge_arrester_energy_rating_joules(-20_000, 1_500_000, 20)
 
 
@@ -129,10 +123,9 @@ def test_separation_distance_scales_with_length() -> None:
 
 
 def test_separation_distance_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         separation_distance_mm(10_000, 800, 5_000, 0)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         separation_distance_mm(10_000, 10_001, 5_000, 10_000)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("non_positive_conductor_length_mm"):
         separation_distance_mm(-10_000, 800, 5_000, 10_000)
-    assert caught.value.code == "non_positive_conductor_length_mm"
