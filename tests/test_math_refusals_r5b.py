@@ -4,9 +4,9 @@ import pytest
 
 from solarline import capacity_market_math as capacity
 from solarline import energy_arbitrage_math as arbitrage
-from solarline import errors
 from solarline import peer_to_peer_trading_math as peer
 from solarline import wind_uplift_math as wind
+from tests.conftest import assert_input_error
 
 
 @pytest.mark.parametrize(
@@ -27,7 +27,7 @@ from solarline import wind_uplift_math as wind
     ],
 )
 def test_structural_and_market_refusals(call: object) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         call()  # type: ignore[operator]
 
 
