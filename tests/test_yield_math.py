@@ -1,8 +1,5 @@
 """Yield arithmetic exactness and refusals."""
 
-import pytest
-
-from solarline import errors
 from solarline.yield_math import (
     annual_yield_wh,
     apply_loss_bp,
@@ -14,6 +11,7 @@ from solarline.yield_math import (
     panels_needed,
     performance_ratio_bp,
 )
+from tests.conftest import assert_input_error
 
 
 def test_annual_yield_applies_both_losses() -> None:
@@ -28,7 +26,7 @@ def test_loss_truncates_never_rounds_up() -> None:
 
 def test_performance_ratio_exact() -> None:
     assert performance_ratio_bp(11610, 12000) == 9675
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         performance_ratio_bp(100, 0)
 
 
@@ -57,5 +55,5 @@ def test_negative_inputs_refused() -> None:
         lambda: degraded_yield_wh(100, 50, 0),
         lambda: panels_needed(100, 0),
     ):
-        with pytest.raises(errors.InputError):
+        with assert_input_error():
             call()
