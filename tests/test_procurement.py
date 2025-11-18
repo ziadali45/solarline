@@ -6,6 +6,7 @@ from solarline import errors
 from solarline.engine import Engine
 from tests.conftest import (
     RunCli,
+    assert_input_error,
     bootstrap_cli,
     create,
     make_goods_receipt,
@@ -47,7 +48,7 @@ def test_purchase_order_receipt_flow(seeded_engine: Engine) -> None:
 
 
 def test_procurement_refusals(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         create(
             seeded_engine,
             "supplier",
@@ -60,7 +61,7 @@ def test_procurement_refusals(seeded_engine: Engine) -> None:
             credit_limit_cents="0",
         )
     make_supplier(seeded_engine)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         create(
             seeded_engine,
             "purchase_order",
