@@ -2,11 +2,10 @@
 
 import pathlib
 
-import pytest
-
-from solarline import errors, schema
+from solarline import schema
 from solarline.migrations import MIGRATIONS
 from solarline.store import Store
+from tests.conftest import assert_input_error
 
 
 def test_versions_contiguous_from_one() -> None:
@@ -16,7 +15,7 @@ def test_versions_contiguous_from_one() -> None:
 
 
 def test_check_contiguous_refuses_gap() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         schema.check_contiguous([(1, []), (3, [])])
     schema.check_contiguous([(1, []), (2, [])])
 

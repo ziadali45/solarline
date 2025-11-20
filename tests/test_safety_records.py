@@ -1,10 +1,8 @@
 """Safety records flow and refusals."""
 
-import pytest
-
-from solarline import errors
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_input_error,
     make_incident_report,
     make_ppe_item,
     make_toolbox_talk,
@@ -41,9 +39,9 @@ def test_toolbox_talk_held(seeded_engine: Engine) -> None:
 
 
 def test_safety_refusals(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         make_incident_report(seeded_engine, "irx", kind="explosion", summary="Bad kind")
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         make_ppe_item(
             seeded_engine,
             "ppex",
