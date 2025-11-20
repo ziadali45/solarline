@@ -338,4 +338,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "FROM grazing_agreement WHERE state = 'active' AND sheep_count > "
         "max_sheep",
     ),
+    (
+        "acknowledged_outage_short_notice",
+        "Acknowledged outages met minimum notice",
+        "SELECT id AS record_id, minimum_notice_days AS expected, notice_days "
+        "AS actual FROM outage_notice WHERE state IN "
+        "('acknowledged','completed') AND notice_days < minimum_notice_days",
+    ),
+    (
+        "approved_switching_unchecked",
+        "Approved switching orders checked every step",
+        "SELECT id AS record_id, steps AS expected, checked_steps AS actual "
+        "FROM switching_order WHERE state IN ('approved','executed') AND "
+        "checked_steps < steps",
+    ),
+    (
+        "applied_protection_over_rating",
+        "Applied protection settings sit inside rating",
+        "SELECT id AS record_id, rating_a AS expected, pickup_a AS actual "
+        "FROM protection_setting WHERE state = 'applied' AND pickup_a > "
+        "rating_a",
+    ),
+    (
+        "registered_metering_over_capacity",
+        "Registered metering export sits inside capacity",
+        "SELECT id AS record_id, capacity_kw AS expected, export_kw AS actual "
+        "FROM metering_point WHERE state = 'registered' AND export_kw > "
+        "capacity_kw",
+    ),
 )
