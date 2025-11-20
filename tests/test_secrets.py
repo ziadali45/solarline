@@ -4,7 +4,8 @@ from typing import Any
 
 import pytest
 
-from solarline import errors, secrets
+from solarline import secrets
+from tests.conftest import assert_input_error
 
 
 class FakeVault:
@@ -50,13 +51,11 @@ def test_vault_custom_path(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_vault_missing_key_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("SOLARLINE_SENTRY_DSN", raising=False)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("vault_secret_missing"):
         secrets.sentry_dsn(FakeVault({}))
-    assert caught.value.code == "vault_secret_missing"
 
 
 def test_vault_unreachable_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("SOLARLINE_SENTRY_DSN", raising=False)
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("vault_unreachable"):
         secrets.sentry_dsn(FakeVault(fail=True))
-    assert caught.value.code == "vault_unreachable"
