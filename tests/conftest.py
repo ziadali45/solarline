@@ -611,6 +611,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "drainage_ditch_clearance": ("site1", "2027-06-11", "850", "800", "2400.00"),
     "fence_inspection": ("site1", "2027-06-12", "0", "120", "intact"),
     "grazing_agreement": ("site1", "Hill Farm", "240", "300", "2028-06-30"),
+    "outage_notice": ("site1", "2027-06-15", "6", "21", "14"),
+    "switching_order": ("site1", "CKT-7", "2027-06-16", "12", "12"),
+    "protection_setting": ("site1", "RLY-3", "420", "500", "2027-06-17"),
+    "metering_point": ("site1", "MPAN-991", "4800", "4200", "2027-06-18"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -854,6 +858,10 @@ _SEED_IDS = {
     "drainage_ditch_clearance": "r8landops2",
     "fence_inspection": "r8landops3",
     "grazing_agreement": "r8landops4",
+    "outage_notice": "r8gridops1",
+    "switching_order": "r8gridops2",
+    "protection_setting": "r8gridops3",
+    "metering_point": "r8gridops4",
 }
 
 
