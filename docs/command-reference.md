@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops.
 
 ## Service commands
 
@@ -23,6 +23,7 @@ Workflow commands beyond entity actions:
 - `accept-telemetry-gap`
 - `accept-voltage-dip`
 - `acknowledge-claim`
+- `acknowledge-outage`
 - `action-obsolescence-notice`
 - `activate-alarm-threshold`
 - `activate-ancillary-contract`
@@ -47,6 +48,7 @@ Workflow commands beyond entity actions:
 - `allocate-period`
 - `apply-endorsement`
 - `apply-late-charge`
+- `apply-protection-setting`
 - `apply-rent-review`
 - `apply-sla-credit`
 - `approve-decommissioning`
@@ -64,6 +66,7 @@ Workflow commands beyond entity actions:
 - `approve-route-survey`
 - `approve-runaway-plan`
 - `approve-subcontractor`
+- `approve-switching-order`
 - `approve-timesheet`
 - `approve-vendor-risk`
 - `approve-write-off`
@@ -177,6 +180,7 @@ Workflow commands beyond entity actions:
 - `record-laydown-use`
 - `record-modules-replaced`
 - `register-easement`
+- `register-metering-point`
 - `reimburse-expense`
 - `release-bond`
 - `renew-calibration`
@@ -2047,6 +2051,20 @@ States: recorded, verified, disputed, superseded.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## metering_point
+
+States: pending, registered, retired.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| mpan_ref | text | yes |
+| capacity_kw | int | yes |
+| export_kw | int | yes |
+| registered_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## milestone
 
 States: pending, reached, invoiced, paid, cancelled.
@@ -2194,6 +2212,20 @@ States: draft, issued, accepted, rejected, superseded.
 | shifted_wh | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## outage_notice
+
+States: received, acknowledged, completed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| starts_on | date | yes |
+| duration_hours | int | yes |
+| notice_days | int | yes |
+| minimum_notice_days | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## pallet_record
 
@@ -2463,6 +2495,20 @@ States: draft, issued, superseded.
 | fault_current_a | int | yes |
 | breaker_rating_a | int | yes |
 | grading_margin_ms | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## protection_setting
+
+States: proposed, applied, superseded.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| relay_ref | text | yes |
+| pickup_a | int | yes |
+| rating_a | int | yes |
+| set_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3103,6 +3149,20 @@ States: draft, complete, approved, superseded, cancelled.
 | shading_loss_bp | bp | yes |
 | structure | enum:sound/reinforce/unsuitable | yes |
 | notes | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## switching_order
+
+States: draft, approved, executed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| circuit_ref | text | yes |
+| scheduled_on | date | yes |
+| steps | int | yes |
+| checked_steps | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
