@@ -528,4 +528,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        66,
+        (
+            entity_table(
+                "outage_notice",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "duration_hours INTEGER NOT NULL,\n        "
+                "notice_days INTEGER NOT NULL,\n        "
+                "minimum_notice_days INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "switching_order",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "circuit_ref TEXT NOT NULL,\n        "
+                "scheduled_on TEXT NOT NULL,\n        "
+                "steps INTEGER NOT NULL,\n        "
+                "checked_steps INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "protection_setting",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "relay_ref TEXT NOT NULL,\n        "
+                "pickup_a INTEGER NOT NULL,\n        "
+                "rating_a INTEGER NOT NULL,\n        "
+                "set_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "metering_point",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "mpan_ref TEXT NOT NULL,\n        "
+                "capacity_kw INTEGER NOT NULL,\n        "
+                "export_kw INTEGER NOT NULL,\n        "
+                "registered_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
