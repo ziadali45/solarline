@@ -1119,3 +1119,19 @@ solarline --db $DB --actor boss report landops --as-of 2027-12-31
 ```
 
 Access tracks, drainage ditches, fencing and grazing keep the leased land workable and the landlord relationship intact.
+
+## 71. Grid operations
+
+```bash
+solarline --db $DB --actor boss outage_notice create r8gridops1 --site-id site1 --starts-on 2027-06-15 --duration-hours 6 --notice-days 21 --minimum-notice-days 14
+solarline --db $DB --actor boss acknowledge-outage r8gridops1
+solarline --db $DB --actor boss switching_order create r8gridops2 --site-id site1 --circuit-ref CKT-7 --scheduled-on 2027-06-16 --steps 12 --checked-steps 12
+solarline --db $DB --actor boss approve-switching-order r8gridops2
+solarline --db $DB --actor boss protection_setting create r8gridops3 --site-id site1 --relay-ref RLY-3 --pickup-a 420 --rating-a 500 --set-on 2027-06-17
+solarline --db $DB --actor boss apply-protection-setting r8gridops3
+solarline --db $DB --actor boss metering_point create r8gridops4 --site-id site1 --mpan-ref MPAN-991 --capacity-kw 4800 --export-kw 4200 --registered-on 2027-06-18
+solarline --db $DB --actor boss register-metering-point r8gridops4
+solarline --db $DB --actor boss report gridops --as-of 2027-12-31
+```
+
+Outage notices, switching orders, protection settings and metering points keep the network operator relationship exact.
