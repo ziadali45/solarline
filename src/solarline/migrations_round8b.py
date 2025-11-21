@@ -565,4 +565,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        67,
+        (
+            entity_table(
+                "soiling_measurement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "measured_on TEXT NOT NULL,\n        "
+                "loss_bp INTEGER NOT NULL,\n        "
+                "clean_threshold_bp INTEGER NOT NULL,\n        "
+                "action TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "hotspot_scan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "scanned_on TEXT NOT NULL,\n        "
+                "hotspots INTEGER NOT NULL,\n        "
+                "modules_scanned INTEGER NOT NULL,\n        "
+                "replaced INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "connector_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "checked INTEGER NOT NULL,\n        "
+                "failed INTEGER NOT NULL,\n        "
+                "remade INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "string_balance_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "spread_bp INTEGER NOT NULL,\n        "
+                "limit_bp INTEGER NOT NULL,\n        "
+                "strings INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

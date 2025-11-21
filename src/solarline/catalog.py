@@ -44,6 +44,7 @@ from solarline import (
     catalog_mounting,
     catalog_obsolescence,
     catalog_ops,
+    catalog_panelops,
     catalog_people,
     catalog_permits,
     catalog_portal,
@@ -140,6 +141,7 @@ AREAS = (
     catalog_billingops,
     catalog_landops,
     catalog_gridops,
+    catalog_panelops,
 )
 
 
