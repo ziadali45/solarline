@@ -366,4 +366,30 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "FROM metering_point WHERE state = 'registered' AND export_kw > "
         "capacity_kw",
     ),
+    (
+        "closed_soiling_monitor_over",
+        "Closed soiling monitors sit below threshold",
+        "SELECT id AS record_id, clean_threshold_bp AS expected, loss_bp AS "
+        "actual FROM soiling_measurement WHERE state = 'closed' AND action = "
+        "'monitor' AND loss_bp > clean_threshold_bp",
+    ),
+    (
+        "closed_hotspot_unreplaced",
+        "Closed hot-spot scans replaced every find",
+        "SELECT id AS record_id, hotspots AS expected, replaced AS actual "
+        "FROM hotspot_scan WHERE state = 'closed' AND replaced < hotspots",
+    ),
+    (
+        "closed_connector_unremade",
+        "Closed connector inspections remade failures",
+        "SELECT id AS record_id, failed AS expected, remade AS actual FROM "
+        "connector_inspection WHERE state = 'closed' AND remade < failed",
+    ),
+    (
+        "accepted_string_spread_over",
+        "Accepted string balance sits inside spread limit",
+        "SELECT id AS record_id, limit_bp AS expected, spread_bp AS actual "
+        "FROM string_balance_test WHERE state = 'accepted' AND spread_bp > "
+        "limit_bp",
+    ),
 )
