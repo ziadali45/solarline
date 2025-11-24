@@ -310,6 +310,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("switching_order", "smoke-switching_order", seed_payload("switching_order")),
     ("protection_setting", "smoke-protection_setting", seed_payload("protection_setting")),
     ("metering_point", "smoke-metering_point", seed_payload("metering_point")),
+    ("soiling_measurement", "smoke-soiling_measurement", seed_payload("soiling_measurement")),
+    ("hotspot_scan", "smoke-hotspot_scan", seed_payload("hotspot_scan")),
+    ("connector_inspection", "smoke-connector_inspection", seed_payload("connector_inspection")),
+    ("string_balance_test", "smoke-string_balance_test", seed_payload("string_balance_test")),
 ]
 
 
