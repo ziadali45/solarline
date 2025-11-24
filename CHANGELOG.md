@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Module operations (soiling measurement, hotspot scan, connector inspection, string balance test) with gated workflows, panelops book and checks.
+
 - Grid operations (outage notice, switching order, protection setting, metering point) with gated workflows, gridops book and checks.
 
 - Land operations (access track inspection, drainage ditch clearance, fence inspection, grazing agreement) with gated workflows, landops book and checks.

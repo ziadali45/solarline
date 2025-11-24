@@ -1135,3 +1135,23 @@ solarline --db $DB --actor boss report gridops --as-of 2027-12-31
 ```
 
 Outage notices, switching orders, protection settings and metering points keep the network operator relationship exact.
+
+## 72. Module operations
+
+```bash
+solarline --db $DB --actor boss soiling_measurement create r8panelops1 --site-id site1 --measured-on 2027-06-20 --loss-bp 180 --clean-threshold-bp 300 --action monitor
+solarline --db $DB --actor boss soiling_measurement transition r8panelops1 --to assessed
+solarline --db $DB --actor boss close-soiling-measurement r8panelops1
+solarline --db $DB --actor boss hotspot_scan create r8panelops2 --site-id site1 --scanned-on 2027-06-21 --hotspots 2 --modules-scanned 1400 --replaced 2
+solarline --db $DB --actor boss hotspot_scan transition r8panelops2 --to scanned
+solarline --db $DB --actor boss close-hotspot-scan r8panelops2
+solarline --db $DB --actor boss connector_inspection create r8panelops3 --site-id site1 --inspected-on 2027-06-22 --checked 640 --failed 3 --remade 3
+solarline --db $DB --actor boss connector_inspection transition r8panelops3 --to inspected
+solarline --db $DB --actor boss close-connector-inspection r8panelops3
+solarline --db $DB --actor boss string_balance_test create r8panelops4 --site-id site1 --tested-on 2027-06-23 --spread-bp 240 --limit-bp 400 --strings 96
+solarline --db $DB --actor boss string_balance_test transition r8panelops4 --to tested
+solarline --db $DB --actor boss accept-string-balance r8panelops4
+solarline --db $DB --actor boss report panelops --as-of 2027-12-31
+```
+
+Soiling losses, hot-spot scans, connector checks and string balancing keep module yield honest.
