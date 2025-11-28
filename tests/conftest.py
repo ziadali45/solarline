@@ -619,6 +619,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "hotspot_scan": ("site1", "2027-06-21", "2", "1400", "2"),
     "connector_inspection": ("site1", "2027-06-22", "640", "3", "3"),
     "string_balance_test": ("site1", "2027-06-23", "240", "400", "96"),
+    "permit_audit": ("site1", "2027-06-25", "18", "1", "1"),
+    "lifting_plan": ("site1", "TX-40", "4200", "6000", "2027-06-26"),
+    "confined_space_entry": ("site1", "CS-2", "2027-06-27", "2090", "1950"),
+    "incident_action": ("site1", "IA-11", "2027-07-15", "2027-07-10", "done"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -870,6 +874,10 @@ _SEED_IDS = {
     "hotspot_scan": "r8panelops2",
     "connector_inspection": "r8panelops3",
     "string_balance_test": "r8panelops4",
+    "permit_audit": "r8safetyops1",
+    "lifting_plan": "r8safetyops2",
+    "confined_space_entry": "r8safetyops3",
+    "incident_action": "r8safetyops4",
 }
 
 
