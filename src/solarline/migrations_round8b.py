@@ -602,4 +602,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        68,
+        (
+            entity_table(
+                "permit_audit",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "audited_on TEXT NOT NULL,\n        "
+                "permits_checked INTEGER NOT NULL,\n        "
+                "findings INTEGER NOT NULL,\n        "
+                "findings_closed INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "lifting_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "load_ref TEXT NOT NULL,\n        "
+                "load_kg INTEGER NOT NULL,\n        "
+                "crane_capacity_kg INTEGER NOT NULL,\n        "
+                "lift_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "confined_space_entry",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "space_ref TEXT NOT NULL,\n        "
+                "entered_on TEXT NOT NULL,\n        "
+                "oxygen_bp INTEGER NOT NULL,\n        "
+                "minimum_oxygen_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "incident_action",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "action_ref TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        "
+                "closed_on TEXT NOT NULL,\n        "
+                "status TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]

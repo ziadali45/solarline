@@ -29,5 +29,5 @@ def test_round7_tables_have_foreign_keys(store: Store) -> None:
 
 def test_latest_migration_version() -> None:
     version, statements = migrations.MIGRATIONS[-1]
-    assert version == 67
+    assert version == 68
     assert any("CREATE TABLE" in s for s in statements)

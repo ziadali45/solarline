@@ -57,6 +57,7 @@ from solarline import (
     catalog_returns,
     catalog_roofing,
     catalog_safety,
+    catalog_safetyops,
     catalog_stock,
     catalog_storm,
     catalog_survey,
@@ -142,6 +143,7 @@ AREAS = (
     catalog_landops,
     catalog_gridops,
     catalog_panelops,
+    catalog_safetyops,
 )
 
 
