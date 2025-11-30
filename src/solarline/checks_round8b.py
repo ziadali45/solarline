@@ -392,4 +392,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "FROM string_balance_test WHERE state = 'accepted' AND spread_bp > "
         "limit_bp",
     ),
+    (
+        "closed_permit_audit_open",
+        "Closed permit audits closed every finding",
+        "SELECT id AS record_id, findings AS expected, findings_closed AS "
+        "actual FROM permit_audit WHERE state = 'closed' AND findings_closed "
+        "< findings",
+    ),
+    (
+        "approved_lift_over_capacity",
+        "Approved lifts sit inside crane capacity",
+        "SELECT id AS record_id, crane_capacity_kg AS expected, load_kg AS "
+        "actual FROM lifting_plan WHERE state IN ('approved','completed') AND "
+        "load_kg > crane_capacity_kg",
+    ),
+    (
+        "entered_confined_oxygen_low",
+        "Confined entries met oxygen minimum",
+        "SELECT id AS record_id, minimum_oxygen_bp AS expected, oxygen_bp AS "
+        "actual FROM confined_space_entry WHERE state IN ('entered','exited') "
+        "AND oxygen_bp < minimum_oxygen_bp",
+    ),
+    (
+        "verified_incident_action_late",
+        "Verified incident actions closed by due date",
+        "SELECT id AS record_id, due_on AS expected, closed_on AS actual FROM "
+        "incident_action WHERE state IN ('verified','closed') AND status = "
+        "'done' AND closed_on > due_on",
+    ),
 )

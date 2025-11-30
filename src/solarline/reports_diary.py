@@ -112,6 +112,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("shipment_plan", "carrier", "ship_on", "state IN ('planned', 'booked', 'shipped')"),
     ("stakeholder_consultation", "site_id", "closes_on", "state IN ('planned', 'open', 'closed')"),
     ("grazing_agreement", "grazer", "expires_on", "state IN ('draft', 'active')"),
+    ("incident_action", "action_ref", "due_on", "state IN ('open', 'verified')"),
 ]
 
 
