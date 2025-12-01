@@ -314,6 +314,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("hotspot_scan", "smoke-hotspot_scan", seed_payload("hotspot_scan")),
     ("connector_inspection", "smoke-connector_inspection", seed_payload("connector_inspection")),
     ("string_balance_test", "smoke-string_balance_test", seed_payload("string_balance_test")),
+    ("permit_audit", "smoke-permit_audit", seed_payload("permit_audit")),
+    ("lifting_plan", "smoke-lifting_plan", seed_payload("lifting_plan")),
+    ("confined_space_entry", "smoke-confined_space_entry", seed_payload("confined_space_entry")),
+    ("incident_action", "smoke-incident_action", seed_payload("incident_action")),
 ]
 
 
