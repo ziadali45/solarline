@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Safety operations (permit audit, lifting plan, confined space entry, incident action) with gated workflows, safetyops book and checks.
+
 - Module operations (soiling measurement, hotspot scan, connector inspection, string balance test) with gated workflows, panelops book and checks.
 
 - Grid operations (outage notice, switching order, protection setting, metering point) with gated workflows, gridops book and checks.
