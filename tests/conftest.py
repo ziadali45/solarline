@@ -623,6 +623,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "lifting_plan": ("site1", "TX-40", "4200", "6000", "2027-06-26"),
     "confined_space_entry": ("site1", "CS-2", "2027-06-27", "2090", "1950"),
     "incident_action": ("site1", "IA-11", "2027-07-15", "2027-07-10", "done"),
+    "tender_bid": ("acme", "TND-5", "840000.00", "780000.00", "2027-06-28"),
+    "framework_agreement": ("acme", "FW-9", "5000000.00", "3200000.00", "2029-06-30"),
+    "rebate_claim": ("acme", "42000.00", "51000.00", "2027-06-29", "volume_rebate"),
+    "price_review": ("acme", "450", "600", "2027-07-01", "index_linked"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -878,6 +882,10 @@ _SEED_IDS = {
     "lifting_plan": "r8safetyops2",
     "confined_space_entry": "r8safetyops3",
     "incident_action": "r8safetyops4",
+    "tender_bid": "r8commercialops1",
+    "framework_agreement": "r8commercialops2",
+    "rebate_claim": "r8commercialops3",
+    "price_review": "r8commercialops4",
 }
 
 
