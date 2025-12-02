@@ -19,6 +19,7 @@ from solarline.reports_billingops import billingops_book
 from solarline.reports_carbon import carbon_book
 from solarline.reports_care import care_book
 from solarline.reports_charging import charging_book, roaming_book
+from solarline.reports_commercialops import commercialops_book
 from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
 from solarline.reports_cyber import firmware_book, security_book
@@ -364,6 +365,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("gridops", gridops_book),
     ("panelops", panelops_book),
     ("safetyops", safetyops_book),
+    ("commercialops", commercialops_book),
 )
 
 

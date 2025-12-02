@@ -420,4 +420,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "incident_action WHERE state IN ('verified','closed') AND status = "
         "'done' AND closed_on > due_on",
     ),
+    (
+        "submitted_bid_below_floor",
+        "Submitted bids sit at or above floor",
+        "SELECT id AS record_id, floor_cents AS expected, bid_cents AS actual "
+        "FROM tender_bid WHERE state IN ('submitted','decided') AND bid_cents "
+        "< floor_cents",
+    ),
+    (
+        "active_framework_over_ceiling",
+        "Active frameworks sit inside ceiling",
+        "SELECT id AS record_id, ceiling_cents AS expected, committed_cents "
+        "AS actual FROM framework_agreement WHERE state = 'active' AND "
+        "committed_cents > ceiling_cents",
+    ),
+    (
+        "submitted_rebate_over",
+        "Submitted rebates sit inside eligibility",
+        "SELECT id AS record_id, eligible_cents AS expected, claimed_cents AS "
+        "actual FROM rebate_claim WHERE state IN ('submitted','paid') AND "
+        "claimed_cents > eligible_cents",
+    ),
+    (
+        "agreed_price_over_cap",
+        "Agreed price reviews sit inside cap",
+        "SELECT id AS record_id, cap_bp AS expected, increase_bp AS actual "
+        "FROM price_review WHERE state IN ('agreed','applied') AND "
+        "increase_bp > cap_bp",
+    ),
 )
