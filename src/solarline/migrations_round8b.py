@@ -639,4 +639,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        69,
+        (
+            entity_table(
+                "tender_bid",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "tender_ref TEXT NOT NULL,\n        "
+                "bid_cents INTEGER NOT NULL,\n        "
+                "floor_cents INTEGER NOT NULL,\n        "
+                "submitted_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "framework_agreement",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "framework_ref TEXT NOT NULL,\n        "
+                "ceiling_cents INTEGER NOT NULL,\n        "
+                "committed_cents INTEGER NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "rebate_claim",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "claimed_cents INTEGER NOT NULL,\n        "
+                "eligible_cents INTEGER NOT NULL,\n        "
+                "claimed_on TEXT NOT NULL,\n        "
+                "scheme TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "price_review",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "increase_bp INTEGER NOT NULL,\n        "
+                "cap_bp INTEGER NOT NULL,\n        "
+                "effective_on TEXT NOT NULL,\n        "
+                "basis TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
