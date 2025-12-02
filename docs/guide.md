@@ -1155,3 +1155,20 @@ solarline --db $DB --actor boss report panelops --as-of 2027-12-31
 ```
 
 Soiling losses, hot-spot scans, connector checks and string balancing keep module yield honest.
+
+## 73. Safety operations
+
+```bash
+solarline --db $DB --actor boss permit_audit create r8safetyops1 --site-id site1 --audited-on 2027-06-25 --permits-checked 18 --findings 1 --findings-closed 1
+solarline --db $DB --actor boss permit_audit transition r8safetyops1 --to audited
+solarline --db $DB --actor boss close-permit-audit r8safetyops1
+solarline --db $DB --actor boss lifting_plan create r8safetyops2 --site-id site1 --load-ref TX-40 --load-kg 4200 --crane-capacity-kg 6000 --lift-on 2027-06-26
+solarline --db $DB --actor boss approve-lifting-plan r8safetyops2
+solarline --db $DB --actor boss confined_space_entry create r8safetyops3 --site-id site1 --space-ref CS-2 --entered-on 2027-06-27 --oxygen-bp 2090 --minimum-oxygen-bp 1950
+solarline --db $DB --actor boss enter-confined-space r8safetyops3
+solarline --db $DB --actor boss incident_action create r8safetyops4 --site-id site1 --action-ref IA-11 --due-on 2027-07-15 --closed-on 2027-07-10 --status done
+solarline --db $DB --actor boss verify-incident-action r8safetyops4
+solarline --db $DB --actor boss report safetyops --as-of 2027-12-31
+```
+
+Permit audits, lifting plans, confined-space entries and incident actions keep high-risk work controlled.
