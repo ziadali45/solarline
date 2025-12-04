@@ -1172,3 +1172,19 @@ solarline --db $DB --actor boss report safetyops --as-of 2027-12-31
 ```
 
 Permit audits, lifting plans, confined-space entries and incident actions keep high-risk work controlled.
+
+## 74. Commercial operations
+
+```bash
+solarline --db $DB --actor boss tender_bid create r8commercialops1 --customer-id acme --tender-ref TND-5 --bid-cents 840000.00 --floor-cents 780000.00 --submitted-on 2027-06-28
+solarline --db $DB --actor boss submit-tender-bid r8commercialops1
+solarline --db $DB --actor boss framework_agreement create r8commercialops2 --customer-id acme --framework-ref FW-9 --ceiling-cents 5000000.00 --committed-cents 3200000.00 --expires-on 2029-06-30
+solarline --db $DB --actor boss activate-framework r8commercialops2
+solarline --db $DB --actor boss rebate_claim create r8commercialops3 --customer-id acme --claimed-cents 42000.00 --eligible-cents 51000.00 --claimed-on 2027-06-29 --scheme volume_rebate
+solarline --db $DB --actor boss submit-rebate-claim r8commercialops3
+solarline --db $DB --actor boss price_review create r8commercialops4 --customer-id acme --increase-bp 450 --cap-bp 600 --effective-on 2027-07-01 --basis index_linked
+solarline --db $DB --actor boss agree-price-review r8commercialops4
+solarline --db $DB --actor boss report commercialops --as-of 2027-12-31
+```
+
+Tender bids, framework agreements, rebate claims and price reviews keep the commercial book disciplined.
