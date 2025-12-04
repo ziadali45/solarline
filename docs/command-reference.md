@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops.
 
 ## Service commands
 
@@ -37,6 +37,7 @@ Workflow commands beyond entity actions:
 - `activate-data-logger`
 - `activate-direct-debit`
 - `activate-export-limit`
+- `activate-framework`
 - `activate-grazing`
 - `activate-lease`
 - `activate-plan`
@@ -45,6 +46,7 @@ Workflow commands beyond entity actions:
 - `activate-scada-point`
 - `activate-tracker-drive`
 - `admit-member`
+- `agree-price-review`
 - `agree-rent-review`
 - `allocate-period`
 - `apply-endorsement`
@@ -227,6 +229,8 @@ Workflow commands beyond entity actions:
 - `start-campaign`
 - `submit-capacity-bid`
 - `submit-flexibility-offer`
+- `submit-rebate-claim`
+- `submit-tender-bid`
 - `submit-timesheet`
 - `verify-carbon-inventory`
 - `verify-clamp-torque`
@@ -1506,6 +1510,20 @@ States: commissioned, in_progress, issued.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## framework_agreement
+
+States: draft, active, expired.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| framework_ref | text | yes |
+| ceiling_cents | cents | yes |
+| committed_cents | cents | yes |
+| expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## freight_invoice
 
 States: received, checked, approved, disputed.
@@ -2559,6 +2577,20 @@ States: issued, in_inspection, condemned, returned, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## price_review
+
+States: proposed, agreed, applied.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| increase_bp | bp | yes |
+| cap_bp | bp | yes |
+| effective_on | date | yes |
+| basis | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## project
 
 States: planned, scheduled, installing, commissioning, handover, complete, cancelled.
@@ -2683,6 +2715,20 @@ States: included, optional, excluded, cancelled.
 | line_total_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## rebate_claim
+
+States: draft, submitted, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| claimed_cents | cents | yes |
+| eligible_cents | cents | yes |
+| claimed_on | date | yes |
+| scheme | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## recycling_batch
 
@@ -3359,6 +3405,20 @@ States: received, validated, applied, rejected.
 | checksum | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tender_bid
+
+States: draft, submitted, decided.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| tender_ref | text | yes |
+| bid_cents | cents | yes |
+| floor_cents | cents | yes |
+| submitted_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## thermal_runaway_plan
 

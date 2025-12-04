@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Commercial operations (tender bid, framework agreement, rebate claim, price review) with gated workflows, commercialops book and checks.
+
 - Safety operations (permit audit, lifting plan, confined space entry, incident action) with gated workflows, safetyops book and checks.
 
 - Module operations (soiling measurement, hotspot scan, connector inspection, string balance test) with gated workflows, panelops book and checks.
