@@ -448,4 +448,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "FROM price_review WHERE state IN ('agreed','applied') AND "
         "increase_bp > cap_bp",
     ),
+    (
+        "reviewed_battery_cycles_over",
+        "Reviewed cycle records sit inside warranty",
+        "SELECT id AS record_id, warranty_cycles AS expected, cycles AS "
+        "actual FROM battery_cycle_record WHERE state IN "
+        "('reviewed','closed') AND cycles > warranty_cycles",
+    ),
+    (
+        "closed_thermal_pass_over",
+        "Closed thermal passes sit inside limit",
+        "SELECT id AS record_id, limit_c AS expected, max_temp_c AS actual "
+        "FROM battery_thermal_check WHERE state = 'closed' AND verdict = "
+        "'pass' AND max_temp_c > limit_c",
+    ),
+    (
+        "accepted_health_below",
+        "Accepted health tests met minimum",
+        "SELECT id AS record_id, minimum_bp AS expected, health_bp AS actual "
+        "FROM state_of_health_test WHERE state = 'accepted' AND health_bp < "
+        "minimum_bp",
+    ),
+    (
+        "approved_augmentation_short",
+        "Approved augmentation met requirement",
+        "SELECT id AS record_id, required_kwh AS expected, added_kwh AS "
+        "actual FROM battery_augmentation WHERE state IN "
+        "('approved','installed') AND added_kwh < required_kwh",
+    ),
 )
