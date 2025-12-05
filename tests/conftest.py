@@ -627,6 +627,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "framework_agreement": ("acme", "FW-9", "5000000.00", "3200000.00", "2029-06-30"),
     "rebate_claim": ("acme", "42000.00", "51000.00", "2027-06-29", "volume_rebate"),
     "price_review": ("acme", "450", "600", "2027-07-01", "index_linked"),
+    "battery_cycle_record": ("site1", "2027-07-01", "1240", "6000", "8000"),
+    "battery_thermal_check": ("site1", "2027-07-02", "38", "45", "pass"),
+    "state_of_health_test": ("site1", "2027-07-03", "9200", "8000", "1840"),
+    "battery_augmentation": ("site1", "400", "350", "180000.00", "2027-09-30"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -886,6 +890,10 @@ _SEED_IDS = {
     "framework_agreement": "r8commercialops2",
     "rebate_claim": "r8commercialops3",
     "price_review": "r8commercialops4",
+    "battery_cycle_record": "r8batteryops1",
+    "battery_thermal_check": "r8batteryops2",
+    "state_of_health_test": "r8batteryops3",
+    "battery_augmentation": "r8batteryops4",
 }
 
 

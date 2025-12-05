@@ -676,4 +676,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        70,
+        (
+            entity_table(
+                "battery_cycle_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "recorded_on TEXT NOT NULL,\n        "
+                "cycles INTEGER NOT NULL,\n        "
+                "warranty_cycles INTEGER NOT NULL,\n        "
+                "depth_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "battery_thermal_check",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "checked_on TEXT NOT NULL,\n        "
+                "max_temp_c INTEGER NOT NULL,\n        "
+                "limit_c INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "state_of_health_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "health_bp INTEGER NOT NULL,\n        "
+                "minimum_bp INTEGER NOT NULL,\n        "
+                "capacity_kwh INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "battery_augmentation",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "added_kwh INTEGER NOT NULL,\n        "
+                "required_kwh INTEGER NOT NULL,\n        "
+                "cost_cents INTEGER NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
