@@ -1188,3 +1188,21 @@ solarline --db $DB --actor boss report commercialops --as-of 2027-12-31
 ```
 
 Tender bids, framework agreements, rebate claims and price reviews keep the commercial book disciplined.
+
+## 75. Battery operations
+
+```bash
+solarline --db $DB --actor boss battery_cycle_record create r8batteryops1 --site-id site1 --recorded-on 2027-07-01 --cycles 1240 --warranty-cycles 6000 --depth-bp 8000
+solarline --db $DB --actor boss review-battery-cycles r8batteryops1
+solarline --db $DB --actor boss battery_thermal_check create r8batteryops2 --site-id site1 --checked-on 2027-07-02 --max-temp-c 38 --limit-c 45 --verdict pass
+solarline --db $DB --actor boss battery_thermal_check transition r8batteryops2 --to checked
+solarline --db $DB --actor boss close-thermal-check r8batteryops2
+solarline --db $DB --actor boss state_of_health_test create r8batteryops3 --site-id site1 --tested-on 2027-07-03 --health-bp 9200 --minimum-bp 8000 --capacity-kwh 1840
+solarline --db $DB --actor boss state_of_health_test transition r8batteryops3 --to tested
+solarline --db $DB --actor boss accept-health-test r8batteryops3
+solarline --db $DB --actor boss battery_augmentation create r8batteryops4 --site-id site1 --added-kwh 400 --required-kwh 350 --cost-cents 180000.00 --due-on 2027-09-30
+solarline --db $DB --actor boss approve-augmentation r8batteryops4
+solarline --db $DB --actor boss report batteryops --as-of 2027-12-31
+```
+
+Cycle counts, thermal checks, state-of-health tests and augmentation keep storage capacity contracted and safe.
