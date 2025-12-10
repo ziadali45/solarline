@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Battery operations (battery cycle record, battery thermal check, state of health test, battery augmentation) with gated workflows, batteryops book and checks.
+
 - Commercial operations (tender bid, framework agreement, rebate claim, price review) with gated workflows, commercialops book and checks.
 
 - Safety operations (permit audit, lifting plan, confined space entry, incident action) with gated workflows, safetyops book and checks.

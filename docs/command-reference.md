@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops.
 
 ## Service commands
 
@@ -18,6 +18,7 @@ Workflow commands beyond entity actions:
 - `accept-capacitor-bank`
 - `accept-embodied-carbon`
 - `accept-frequency-response`
+- `accept-health-test`
 - `accept-quote`
 - `accept-renewal`
 - `accept-string-balance`
@@ -54,6 +55,7 @@ Workflow commands beyond entity actions:
 - `apply-protection-setting`
 - `apply-rent-review`
 - `apply-sla-credit`
+- `approve-augmentation`
 - `approve-decommissioning`
 - `approve-design-review`
 - `approve-drainage-plan`
@@ -96,6 +98,7 @@ Workflow commands beyond entity actions:
 - `close-permit-audit`
 - `close-safety-drill`
 - `close-soiling-measurement`
+- `close-thermal-check`
 - `close-track-inspection`
 - `close-vehicle-service`
 - `commission-inverter-upgrade`
@@ -210,6 +213,7 @@ Workflow commands beyond entity actions:
 - `return-tool`
 - `return-vehicle`
 - `reverse-payment`
+- `review-battery-cycles`
 - `review-obligation`
 - `schedule-visits`
 - `seal-penetrations`
@@ -548,6 +552,34 @@ States: installed, inspected, occupied, removed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## battery_augmentation
+
+States: proposed, approved, installed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| added_kwh | int | yes |
+| required_kwh | int | yes |
+| cost_cents | cents | yes |
+| due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## battery_cycle_record
+
+States: recorded, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| recorded_on | date | yes |
+| cycles | int | yes |
+| warranty_cycles | int | yes |
+| depth_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## battery_model
 
 States: listed, preferred, discontinued, cancelled.
@@ -563,6 +595,20 @@ States: listed, preferred, discontinued, cancelled.
 | chemistry | enum:lfp/nmc/lead_acid/sodium | yes |
 | unit_price_cents | cents | yes |
 | warranty_years | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## battery_thermal_check
+
+States: scheduled, checked, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| checked_on | date | yes |
+| max_temp_c | int | yes |
+| limit_c | int | yes |
+| verdict | enum:pass/watch/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3168,6 +3214,20 @@ States: planned, open, closed, reported.
 | support_bp | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## state_of_health_test
+
+States: planned, tested, accepted.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| tested_on | date | yes |
+| health_bp | bp | yes |
+| minimum_bp | bp | yes |
+| capacity_kwh | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## stock_movement
 
