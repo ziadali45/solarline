@@ -29,6 +29,7 @@ from solarline import (
     catalog_environment,
     catalog_eol,
     catalog_equipment,
+    catalog_evops,
     catalog_fieldops,
     catalog_fire,
     catalog_fleetops,
@@ -148,6 +149,7 @@ AREAS = (
     catalog_safetyops,
     catalog_commercialops,
     catalog_batteryops,
+    catalog_evops,
 )
 
 

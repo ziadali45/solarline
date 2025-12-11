@@ -713,4 +713,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        71,
+        (
+            entity_table(
+                "charger_uptime_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "recorded_on TEXT NOT NULL,\n        "
+                "uptime_bp INTEGER NOT NULL,\n        "
+                "target_bp INTEGER NOT NULL,\n        "
+                "faults INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "session_dispute",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "charged_cents INTEGER NOT NULL,\n        "
+                "correct_cents INTEGER NOT NULL,\n        "
+                "raised_on TEXT NOT NULL,\n        "
+                "reason TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "roaming_settlement",
+                "partner TEXT NOT NULL,\n        "
+                "gross_cents INTEGER NOT NULL,\n        "
+                "fee_bp INTEGER NOT NULL,\n        "
+                "net_cents INTEGER NOT NULL,\n        "
+                "period_end_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "load_management_event",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "event_on TEXT NOT NULL,\n        "
+                "capped_kw INTEGER NOT NULL,\n        "
+                "limit_kw INTEGER NOT NULL,\n        "
+                "sessions INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
