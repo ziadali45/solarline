@@ -476,4 +476,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "actual FROM battery_augmentation WHERE state IN "
         "('approved','installed') AND added_kwh < required_kwh",
     ),
+    (
+        "reviewed_uptime_below",
+        "Reviewed uptime met target",
+        "SELECT id AS record_id, target_bp AS expected, uptime_bp AS actual "
+        "FROM charger_uptime_record WHERE state IN ('reviewed','closed') AND "
+        "uptime_bp < target_bp",
+    ),
+    (
+        "resolved_dispute_over",
+        "Resolved disputes corrected downwards",
+        "SELECT id AS record_id, charged_cents AS expected, correct_cents AS "
+        "actual FROM session_dispute WHERE state IN ('resolved','closed') AND "
+        "correct_cents > charged_cents",
+    ),
+    (
+        "agreed_roaming_net_over",
+        "Agreed roaming net sits inside gross",
+        "SELECT id AS record_id, gross_cents AS expected, net_cents AS actual "
+        "FROM roaming_settlement WHERE state IN ('agreed','paid') AND "
+        "net_cents > gross_cents",
+    ),
+    (
+        "active_load_cap_over",
+        "Active load caps sit inside limit",
+        "SELECT id AS record_id, limit_kw AS expected, capped_kw AS actual "
+        "FROM load_management_event WHERE state IN ('active','completed') AND "
+        "capped_kw > limit_kw",
+    ),
 )
