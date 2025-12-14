@@ -33,6 +33,7 @@ from solarline.reports_ecology import ecology_book
 from solarline.reports_engagement import engagement_book
 from solarline.reports_environment import environment_book
 from solarline.reports_eol import eol_book
+from solarline.reports_evops import evops_book
 from solarline.reports_fieldops import fieldops_book
 from solarline.reports_fire import fire_book
 from solarline.reports_fleetops import fleetops_book
@@ -368,6 +369,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("safetyops", safetyops_book),
     ("commercialops", commercialops_book),
     ("batteryops", batteryops_book),
+    ("evops", evops_book),
 )
 
 
