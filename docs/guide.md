@@ -1206,3 +1206,19 @@ solarline --db $DB --actor boss report batteryops --as-of 2027-12-31
 ```
 
 Cycle counts, thermal checks, state-of-health tests and augmentation keep storage capacity contracted and safe.
+
+## 76. Charging operations
+
+```bash
+solarline --db $DB --actor boss charger_uptime_record create r8evops1 --site-id site1 --recorded-on 2027-07-05 --uptime-bp 9850 --target-bp 9700 --faults 2
+solarline --db $DB --actor boss review-charger-uptime r8evops1
+solarline --db $DB --actor boss session_dispute create r8evops2 --customer-id acme --charged-cents 42.50 --correct-cents 38.00 --raised-on 2027-07-06 --reason overstay_fee
+solarline --db $DB --actor boss resolve-session-dispute r8evops2
+solarline --db $DB --actor boss roaming_settlement create r8evops3 --partner ChargeNet --gross-cents 12400.00 --fee-bp 1200 --net-cents 10912.00 --period-end-on 2027-06-30
+solarline --db $DB --actor boss agree-roaming-settlement r8evops3
+solarline --db $DB --actor boss load_management_event create r8evops4 --site-id site1 --event-on 2027-07-07 --capped-kw 300 --limit-kw 350 --sessions 48
+solarline --db $DB --actor boss activate-load-management r8evops4
+solarline --db $DB --actor boss report evops --as-of 2027-12-31
+```
+
+Charger uptime, session disputes, roaming settlements and load management keep charging revenue collectable.

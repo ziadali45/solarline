@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Charging operations (charger uptime record, session dispute, roaming settlement, load management event) with gated workflows, evops book and checks.
+
 - Battery operations (battery cycle record, battery thermal check, state of health test, battery augmentation) with gated workflows, batteryops book and checks.
 
 - Commercial operations (tender bid, framework agreement, rebate claim, price review) with gated workflows, commercialops book and checks.
