@@ -635,6 +635,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "session_dispute": ("acme", "42.50", "38.00", "2027-07-06", "overstay_fee"),
     "roaming_settlement": ("ChargeNet", "12400.00", "1200", "10912.00", "2027-06-30"),
     "load_management_event": ("site1", "2027-07-07", "300", "350", "48"),
+    "wash_water_record": ("site1", "2027-07-10", "4200", "5000", "1400"),
+    "borehole_abstraction": ("site1", "2027-07-11", "86", "100", "BH-1"),
+    "runoff_sample": ("site1", "2027-07-12", "42", "100", "pass"),
+    "water_tank_level": ("site1", "2027-07-13", "6400", "2500", "WT-2"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -902,6 +906,10 @@ _SEED_IDS = {
     "session_dispute": "r8evops2",
     "roaming_settlement": "r8evops3",
     "load_management_event": "r8evops4",
+    "wash_water_record": "r8waterops1",
+    "borehole_abstraction": "r8waterops2",
+    "runoff_sample": "r8waterops3",
+    "water_tank_level": "r8waterops4",
 }
 
 

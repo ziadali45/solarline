@@ -750,4 +750,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        72,
+        (
+            entity_table(
+                "wash_water_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "washed_on TEXT NOT NULL,\n        "
+                "litres INTEGER NOT NULL,\n        "
+                "permitted_litres INTEGER NOT NULL,\n        "
+                "modules INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "borehole_abstraction",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "recorded_on TEXT NOT NULL,\n        "
+                "cubic_metres INTEGER NOT NULL,\n        "
+                "limit_m3 INTEGER NOT NULL,\n        "
+                "meter_ref TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "runoff_sample",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "sampled_on TEXT NOT NULL,\n        "
+                "sediment_mg_l INTEGER NOT NULL,\n        "
+                "limit_mg_l INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "water_tank_level",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "measured_on TEXT NOT NULL,\n        "
+                "level_bp INTEGER NOT NULL,\n        "
+                "minimum_bp INTEGER NOT NULL,\n        "
+                "tank_ref TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
