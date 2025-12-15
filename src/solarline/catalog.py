@@ -71,6 +71,7 @@ from solarline import (
     catalog_warehouse,
     catalog_warranty,
     catalog_water,
+    catalog_waterops,
     catalog_workforce,
     engine,
     invariants,
@@ -150,6 +151,7 @@ AREAS = (
     catalog_commercialops,
     catalog_batteryops,
     catalog_evops,
+    catalog_waterops,
 )
 
 
