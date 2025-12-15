@@ -326,6 +326,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("battery_thermal_check", "smoke-battery_thermal_check", seed_payload("battery_thermal_check")),
     ("state_of_health_test", "smoke-state_of_health_test", seed_payload("state_of_health_test")),
     ("battery_augmentation", "smoke-battery_augmentation", seed_payload("battery_augmentation")),
+    ("charger_uptime_record", "smoke-charger_uptime_record", seed_payload("charger_uptime_record")),
+    ("session_dispute", "smoke-session_dispute", seed_payload("session_dispute")),
+    ("roaming_settlement", "smoke-roaming_settlement", seed_payload("roaming_settlement")),
+    ("load_management_event", "smoke-load_management_event", seed_payload("load_management_event")),
 ]
 
 
