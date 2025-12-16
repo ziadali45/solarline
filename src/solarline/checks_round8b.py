@@ -504,4 +504,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "FROM load_management_event WHERE state IN ('active','completed') AND "
         "capped_kw > limit_kw",
     ),
+    (
+        "verified_wash_over",
+        "Verified wash water sat inside permit",
+        "SELECT id AS record_id, permitted_litres AS expected, litres AS "
+        "actual FROM wash_water_record WHERE state IN ('verified','closed') "
+        "AND litres > permitted_litres",
+    ),
+    (
+        "reported_abstraction_over",
+        "Reported abstraction sat inside limit",
+        "SELECT id AS record_id, limit_m3 AS expected, cubic_metres AS actual "
+        "FROM borehole_abstraction WHERE state IN ('reported','closed') AND "
+        "cubic_metres > limit_m3",
+    ),
+    (
+        "reported_runoff_pass_over",
+        "Reported runoff passes sat inside limit",
+        "SELECT id AS record_id, limit_mg_l AS expected, sediment_mg_l AS "
+        "actual FROM runoff_sample WHERE state = 'reported' AND verdict = "
+        "'pass' AND sediment_mg_l > limit_mg_l",
+    ),
+    (
+        "reviewed_tank_low",
+        "Reviewed tank levels met minimum",
+        "SELECT id AS record_id, minimum_bp AS expected, level_bp AS actual "
+        "FROM water_tank_level WHERE state IN ('reviewed','closed') AND "
+        "level_bp < minimum_bp",
+    ),
 )
