@@ -532,4 +532,32 @@ CHECKS_ROUND8B: tuple[Check, ...] = checks_from(
         "FROM water_tank_level WHERE state IN ('reviewed','closed') AND "
         "level_bp < minimum_bp",
     ),
+    (
+        "agreed_under_insured",
+        "Agreed valuations are fully insured",
+        "SELECT id AS record_id, value_cents AS expected, insured_cents AS "
+        "actual FROM insurance_valuation WHERE state IN ('agreed','filed') "
+        "AND insured_cents < value_cents",
+    ),
+    (
+        "closed_spares_short",
+        "Closed spares audits counted every line",
+        "SELECT id AS record_id, lines_expected AS expected, lines_counted AS "
+        "actual FROM spares_audit WHERE state = 'closed' AND lines_counted < "
+        "lines_expected",
+    ),
+    (
+        "calibrated_tool_over",
+        "Calibrated tools sat inside error limit",
+        "SELECT id AS record_id, limit_bp AS expected, error_bp AS actual "
+        "FROM tool_calibration WHERE state IN ('calibrated','returned') AND "
+        "error_bp > limit_bp",
+    ),
+    (
+        "approved_replacement_early",
+        "Approved replacements passed threshold",
+        "SELECT id AS record_id, threshold_km AS expected, mileage_km AS "
+        "actual FROM vehicle_replacement WHERE state IN "
+        "('approved','ordered') AND mileage_km < threshold_km",
+    ),
 )
