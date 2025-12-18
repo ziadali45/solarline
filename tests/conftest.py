@@ -639,6 +639,10 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "borehole_abstraction": ("site1", "2027-07-11", "86", "100", "BH-1"),
     "runoff_sample": ("site1", "2027-07-12", "42", "100", "pass"),
     "water_tank_level": ("site1", "2027-07-13", "6400", "2500", "WT-2"),
+    "insurance_valuation": ("site1", "4200000.00", "4500000.00", "2027-07-15", "SurveyCo"),
+    "spares_audit": ("site1", "2027-07-16", "212", "212", "0"),
+    "tool_calibration": ("TQ-44", "2027-07-17", "2028-07-17", "120", "300"),
+    "vehicle_replacement": ("VAN-7", "186000", "180000", "38000.00", "2027-10-31"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -910,6 +914,10 @@ _SEED_IDS = {
     "borehole_abstraction": "r8waterops2",
     "runoff_sample": "r8waterops3",
     "water_tank_level": "r8waterops4",
+    "insurance_valuation": "r8assetops1",
+    "spares_audit": "r8assetops2",
+    "tool_calibration": "r8assetops3",
+    "vehicle_replacement": "r8assetops4",
 }
 
 

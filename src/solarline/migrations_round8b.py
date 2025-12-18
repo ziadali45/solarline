@@ -787,4 +787,41 @@ MIGRATIONS_ROUND8B: list[Migration] = [
             ),
         ),
     ),
+    (
+        73,
+        (
+            entity_table(
+                "insurance_valuation",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "value_cents INTEGER NOT NULL,\n        "
+                "insured_cents INTEGER NOT NULL,\n        "
+                "valued_on TEXT NOT NULL,\n        "
+                "valuer TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "spares_audit",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "audited_on TEXT NOT NULL,\n        "
+                "lines_counted INTEGER NOT NULL,\n        "
+                "lines_expected INTEGER NOT NULL,\n        "
+                "variances INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "tool_calibration",
+                "tool_ref TEXT NOT NULL,\n        "
+                "calibrated_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "error_bp INTEGER NOT NULL,\n        "
+                "limit_bp INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "vehicle_replacement",
+                "vehicle_ref TEXT NOT NULL,\n        "
+                "mileage_km INTEGER NOT NULL,\n        "
+                "threshold_km INTEGER NOT NULL,\n        "
+                "budget_cents INTEGER NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
 ]
