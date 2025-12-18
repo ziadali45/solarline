@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Water operations (wash water record, borehole abstraction, runoff sample, water tank level) with gated workflows, waterops book and checks.
+
 - Charging operations (charger uptime record, session dispute, roaming settlement, load management event) with gated workflows, evops book and checks.
 
 - Battery operations (battery cycle record, battery thermal check, state of health test, battery augmentation) with gated workflows, batteryops book and checks.

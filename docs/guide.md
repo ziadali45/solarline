@@ -1222,3 +1222,20 @@ solarline --db $DB --actor boss report evops --as-of 2027-12-31
 ```
 
 Charger uptime, session disputes, roaming settlements and load management keep charging revenue collectable.
+
+## 77. Water operations
+
+```bash
+solarline --db $DB --actor boss wash_water_record create r8waterops1 --site-id site1 --washed-on 2027-07-10 --litres 4200 --permitted-litres 5000 --modules 1400
+solarline --db $DB --actor boss verify-wash-water r8waterops1
+solarline --db $DB --actor boss borehole_abstraction create r8waterops2 --site-id site1 --recorded-on 2027-07-11 --cubic-metres 86 --limit-m3 100 --meter-ref BH-1
+solarline --db $DB --actor boss report-abstraction r8waterops2
+solarline --db $DB --actor boss runoff_sample create r8waterops3 --site-id site1 --sampled-on 2027-07-12 --sediment-mg-l 42 --limit-mg-l 100 --verdict pass
+solarline --db $DB --actor boss runoff_sample transition r8waterops3 --to analysed
+solarline --db $DB --actor boss report-runoff-sample r8waterops3
+solarline --db $DB --actor boss water_tank_level create r8waterops4 --site-id site1 --measured-on 2027-07-13 --level-bp 6400 --minimum-bp 2500 --tank-ref WT-2
+solarline --db $DB --actor boss review-tank-level r8waterops4
+solarline --db $DB --actor boss report waterops --as-of 2027-12-31
+```
+
+Panel washing water, borehole abstraction, runoff sampling and tank levels keep water use permitted.
