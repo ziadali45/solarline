@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops.
 
 ## Service commands
 
@@ -201,10 +201,12 @@ Workflow commands beyond entity actions:
 - `renew-certification`
 - `replace-component`
 - `replace-surge-device`
+- `report-abstraction`
 - `report-glare`
 - `report-lab-test`
 - `report-noise`
 - `report-power-quality`
+- `report-runoff-sample`
 - `report-satisfaction`
 - `report-water-quality`
 - `resolve-complaint`
@@ -219,6 +221,7 @@ Workflow commands beyond entity actions:
 - `review-battery-cycles`
 - `review-charger-uptime`
 - `review-obligation`
+- `review-tank-level`
 - `schedule-visits`
 - `seal-penetrations`
 - `send-imagery`
@@ -249,6 +252,7 @@ Workflow commands beyond entity actions:
 - `verify-firmware-config`
 - `verify-hail-resistance`
 - `verify-incident-action`
+- `verify-wash-water`
 - `verify-yield-uplift`
 - `win-opportunity`
 - `withdraw-release`
@@ -627,6 +631,20 @@ States: planned, in_progress, completed, overdue.
 | due_on | date | yes |
 | area_m2 | int | yes |
 | completed_on | date | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## borehole_abstraction
+
+States: recorded, reported, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| recorded_on | date | yes |
+| cubic_metres | int | yes |
+| limit_m3 | int | yes |
+| meter_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -2982,6 +3000,20 @@ States: commissioned, surveyed, approved.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## runoff_sample
+
+States: taken, analysed, reported.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sampled_on | date | yes |
+| sediment_mg_l | int | yes |
+| limit_mg_l | int | yes |
+| verdict | enum:pass/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## safety_drill
 
 States: planned, performed, closed.
@@ -3772,6 +3804,20 @@ States: active, claim_open, expired, void.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## wash_water_record
+
+States: recorded, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| washed_on | date | yes |
+| litres | int | yes |
+| permitted_litres | int | yes |
+| modules | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## waste_transfer_note
 
 States: issued, collected, received.
@@ -3800,6 +3846,20 @@ States: taken, analysed, reported.
 | verdict | enum:pass/marginal/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## water_tank_level
+
+States: measured, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| measured_on | date | yes |
+| level_bp | bp | yes |
+| minimum_bp | bp | yes |
+| tank_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## watercourse_consent
 
