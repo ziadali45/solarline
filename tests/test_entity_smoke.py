@@ -334,6 +334,10 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("borehole_abstraction", "smoke-borehole_abstraction", seed_payload("borehole_abstraction")),
     ("runoff_sample", "smoke-runoff_sample", seed_payload("runoff_sample")),
     ("water_tank_level", "smoke-water_tank_level", seed_payload("water_tank_level")),
+    ("insurance_valuation", "smoke-insurance_valuation", seed_payload("insurance_valuation")),
+    ("spares_audit", "smoke-spares_audit", seed_payload("spares_audit")),
+    ("tool_calibration", "smoke-tool_calibration", seed_payload("tool_calibration")),
+    ("vehicle_replacement", "smoke-vehicle_replacement", seed_payload("vehicle_replacement")),
 ]
 
 
