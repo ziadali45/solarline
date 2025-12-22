@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops.
 
 ## Service commands
 
@@ -48,6 +48,7 @@ Workflow commands beyond entity actions:
 - `activate-scada-point`
 - `activate-tracker-drive`
 - `admit-member`
+- `agree-insurance-valuation`
 - `agree-price-review`
 - `agree-rent-review`
 - `agree-roaming-settlement`
@@ -76,6 +77,7 @@ Workflow commands beyond entity actions:
 - `approve-subcontractor`
 - `approve-switching-order`
 - `approve-timesheet`
+- `approve-vehicle-replacement`
 - `approve-vendor-risk`
 - `approve-write-off`
 - `assess-performance`
@@ -100,6 +102,7 @@ Workflow commands beyond entity actions:
 - `close-permit-audit`
 - `close-safety-drill`
 - `close-soiling-measurement`
+- `close-spares-audit`
 - `close-thermal-check`
 - `close-track-inspection`
 - `close-vehicle-service`
@@ -117,6 +120,7 @@ Workflow commands beyond entity actions:
 - `complete-replacement-programme`
 - `complete-retirement`
 - `complete-session`
+- `complete-tool-calibration`
 - `complete-transfer`
 - `comply-curtailment`
 - `confirm-wildflower`
@@ -1942,6 +1946,20 @@ States: draft, active, lapsed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## insurance_valuation
+
+States: draft, agreed, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| value_cents | cents | yes |
+| insured_cents | cents | yes |
+| valued_on | date | yes |
+| valuer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## inverter_model
 
 States: listed, preferred, discontinued, cancelled.
@@ -3281,6 +3299,20 @@ States: stocked, discontinued.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## spares_audit
+
+States: scheduled, counted, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| audited_on | date | yes |
+| lines_counted | int | yes |
+| lines_expected | int | yes |
+| variances | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## staff
 
 States: active, suspended, left.
@@ -3629,6 +3661,20 @@ States: available, checked_out, in_calibration, retired.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## tool_calibration
+
+States: booked, calibrated, returned.
+
+| Field | Kind | Required |
+|---|---|---|
+| tool_ref | text | yes |
+| calibrated_on | date | yes |
+| expires_on | date | yes |
+| error_bp | bp | yes |
+| limit_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## toolbox_talk
 
 States: planned, held, cancelled.
@@ -3731,6 +3777,20 @@ States: scheduled, inspected, passed, failed.
 | next_due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## vehicle_replacement
+
+States: proposed, approved, ordered.
+
+| Field | Kind | Required |
+|---|---|---|
+| vehicle_ref | text | yes |
+| mileage_km | int | yes |
+| threshold_km | int | yes |
+| budget_cents | cents | yes |
+| due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## vehicle_service_record
 
