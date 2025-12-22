@@ -1239,3 +1239,20 @@ solarline --db $DB --actor boss report waterops --as-of 2027-12-31
 ```
 
 Panel washing water, borehole abstraction, runoff sampling and tank levels keep water use permitted.
+
+## 78. Asset operations
+
+```bash
+solarline --db $DB --actor boss insurance_valuation create r8assetops1 --site-id site1 --value-cents 4200000.00 --insured-cents 4500000.00 --valued-on 2027-07-15 --valuer SurveyCo
+solarline --db $DB --actor boss agree-insurance-valuation r8assetops1
+solarline --db $DB --actor boss spares_audit create r8assetops2 --site-id site1 --audited-on 2027-07-16 --lines-counted 212 --lines-expected 212 --variances 0
+solarline --db $DB --actor boss spares_audit transition r8assetops2 --to counted
+solarline --db $DB --actor boss close-spares-audit r8assetops2
+solarline --db $DB --actor boss tool_calibration create r8assetops3 --tool-ref TQ-44 --calibrated-on 2027-07-17 --expires-on 2028-07-17 --error-bp 120 --limit-bp 300
+solarline --db $DB --actor boss complete-tool-calibration r8assetops3
+solarline --db $DB --actor boss vehicle_replacement create r8assetops4 --vehicle-ref VAN-7 --mileage-km 186000 --threshold-km 180000 --budget-cents 38000.00 --due-on 2027-10-31
+solarline --db $DB --actor boss approve-vehicle-replacement r8assetops4
+solarline --db $DB --actor boss report assetops --as-of 2027-12-31
+```
+
+Insurance valuations, spares audits, tool calibrations and vehicle replacements keep the asset base proven.

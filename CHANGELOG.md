@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Asset operations (insurance valuation, spares audit, tool calibration, vehicle replacement) with gated workflows, assetops book and checks.
+
 - Water operations (wash water record, borehole abstraction, runoff sample, water tank level) with gated workflows, waterops book and checks.
 
 - Charging operations (charger uptime record, session dispute, roaming settlement, load management event) with gated workflows, evops book and checks.
