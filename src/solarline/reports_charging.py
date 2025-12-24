@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def charging_book(store: store.Store, as_of: str) -> Book:
     """Charge points by state with session energy and billed revenue."""
-    day = validation.parse_date("as_of", as_of)
     points = store.query(
         """
         SELECT cp.id, cp.site_id, cp.code, cp.state, cp.rated_w, cp.connector,
@@ -35,7 +34,7 @@ def charging_book(store: store.Store, as_of: str) -> Book:
         "WHERE state = 'open' ORDER BY started_on"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "charge_points": points,
         "point_count": point_count,
         "active_points": active,
@@ -48,7 +47,6 @@ def charging_book(store: store.Store, as_of: str) -> Book:
 
 def roaming_book(store: store.Store, as_of: str) -> Book:
     """Roaming partners with live tariffs and fee exposure."""
-    day = validation.parse_date("as_of", as_of)
     partners = store.query(
         """
         SELECT p.id, p.name, p.country_code, p.state, p.fee_bp,
@@ -63,7 +61,7 @@ def roaming_book(store: store.Store, as_of: str) -> Book:
     expired = store.query(
         "SELECT id, name, valid_until FROM charging_tariff "
         "WHERE state = 'active' AND valid_until < ? ORDER BY valid_until",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     totals = store.aggregate(
         "SELECT COUNT(*) AS partners, "
@@ -71,7 +69,7 @@ def roaming_book(store: store.Store, as_of: str) -> Book:
         "FROM roaming_partner"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "partners": partners,
         "partner_count": validation.int_or_zero(totals, "partners"),
         "active_partners": validation.int_or_zero(totals, "active"),
