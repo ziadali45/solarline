@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def access_book(store: store.Store, as_of: str) -> Book:
     """Track ratings, laydown use, booked movements, abnormal loads."""
-    day = validation.parse_date("as_of", as_of)
     tracks = store.query(
         """
         SELECT surface, COUNT(*) AS tracks,
@@ -32,7 +31,7 @@ def access_book(store: store.Store, as_of: str) -> Book:
         WHERE state != 'cancelled' AND booked_on >= ?
         GROUP BY booked_on ORDER BY booked_on
         """,
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     loads = store.aggregate(
         "SELECT COUNT(*) AS loads, "
@@ -46,7 +45,7 @@ def access_book(store: store.Store, as_of: str) -> Book:
         "FROM traffic_management_plan"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "tracks_by_surface": tracks,
         "laydown": laydown,
         "laydown_used_bp": validation.ratio_bp("used", used, "capacity", capacity),
