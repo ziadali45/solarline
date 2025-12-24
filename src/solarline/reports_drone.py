@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def drone_book(store: store.Store, as_of: str) -> Book:
     """Flight hours, delivered coverage and defects by severity."""
-    day = validation.parse_date("as_of", as_of)
     flights = store.aggregate(
         "SELECT COUNT(*) AS flights, "
         "SUM(CASE WHEN state = 'flown' THEN 1 ELSE 0 END) AS flown, "
@@ -40,7 +39,7 @@ def drone_book(store: store.Store, as_of: str) -> Book:
     modules = validation.int_or_zero(surveys, "modules_scanned")
     hot_spots = validation.int_or_zero(surveys, "hot_spots")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "flights": validation.int_or_zero(flights, "flights"),
         "flights_flown": validation.int_or_zero(flights, "flown"),
         "flights_aborted": validation.int_or_zero(flights, "aborted"),

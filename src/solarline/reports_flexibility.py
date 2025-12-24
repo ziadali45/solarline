@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def flexibility_book(store: store.Store, as_of: str) -> Book:
     """Compliance rate, accepted capacity and settlement totals."""
-    day = validation.parse_date("as_of", as_of)
     curtailment = store.aggregate(
         "SELECT COUNT(*) AS instructions, "
         "SUM(CASE WHEN state = 'complied' THEN 1 ELSE 0 END) AS complied, "
@@ -36,14 +35,14 @@ def flexibility_book(store: store.Store, as_of: str) -> Book:
     limits = store.query(
         "SELECT id, site_id, limit_w, effective_until FROM export_limit "
         "WHERE state = 'active' AND effective_until <= ? ORDER BY effective_until",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     ancillary = store.aggregate(
         "SELECT COALESCE(SUM(capacity_w), 0) AS capacity_w, "
         "COUNT(*) AS contracts FROM ancillary_contract WHERE state = 'active'"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "curtailment_complied": complied,
         "curtailment_breached": breached,
         "curtailment_compliance_bp": validation.ratio_bp(
