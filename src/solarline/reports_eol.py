@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def eol_book(store: store.Store, as_of: str) -> Book:
     """Plans by state, recycling mass balance and scrap proceeds."""
-    day = validation.parse_date("as_of", as_of)
     plans = store.query(
         """
         SELECT state, COUNT(*) AS plans,
@@ -30,7 +29,7 @@ def eol_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, site_id, restoration_due_on FROM decommissioning_plan "
         "WHERE state IN ('approved', 'in_progress') "
         "AND restoration_due_on < ? ORDER BY restoration_due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     totals = store.aggregate(
         "SELECT COALESCE(SUM(mass_in_kg), 0) AS mass_in, "
@@ -52,7 +51,7 @@ def eol_book(store: store.Store, as_of: str) -> Book:
         "FROM waste_transfer_note"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "plans": plans,
         "recycling": recycling,
         "overdue_restoration": overdue_restoration,
