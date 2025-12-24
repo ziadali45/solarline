@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def land_book(store: store.Store, as_of: str) -> Book:
     """Live leases with annual rent, break days and review pipeline."""
-    day = validation.parse_date("as_of", as_of)
     leases = store.query(
         """
         SELECT l.id, l.site_id, l.landlord, l.parcel_ref, l.state,
@@ -27,7 +26,7 @@ def land_book(store: store.Store, as_of: str) -> Book:
         "THEN annual_rent_cents ELSE 0 END), 0) AS live_rent_cents, "
         "SUM(CASE WHEN state = 'active' AND break_on IS NOT NULL AND break_on < ? "
         "THEN 1 ELSE 0 END) AS breaks_passed FROM land_lease",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     reviews = store.query(
         "SELECT id, lease_id, review_on, current_rent_cents, proposed_rent_cents, state "
@@ -35,7 +34,7 @@ def land_book(store: store.Store, as_of: str) -> Book:
         "ORDER BY review_on"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "leases": leases,
         "lease_count": validation.int_or_zero(totals, "leases"),
         "live_leases": validation.int_or_zero(totals, "live"),
@@ -47,7 +46,6 @@ def land_book(store: store.Store, as_of: str) -> Book:
 
 def easement_book(store: store.Store, as_of: str) -> Book:
     """Easements by kind with registered share and lapsing corridors."""
-    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT kind, COUNT(*) AS easements,
@@ -68,10 +66,10 @@ def easement_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, site_id, beneficiary, kind, expires_on FROM easement "
         "WHERE state IN ('granted', 'registered') AND expires_on IS NOT NULL "
         "AND expires_on < ? ORDER BY expires_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_kind": rows,
         "easement_count": total,
         "registered": registered,
@@ -82,7 +80,6 @@ def easement_book(store: store.Store, as_of: str) -> Book:
 
 def bond_book(store: store.Store, as_of: str) -> Book:
     """Reinstatement bonds with live cover against leased sites."""
-    day = validation.parse_date("as_of", as_of)
     bonds = store.query(
         "SELECT id, site_id, provider, state, amount_cents, expires_on "
         "FROM reinstatement_bond ORDER BY expires_on"
@@ -93,7 +90,7 @@ def bond_book(store: store.Store, as_of: str) -> Book:
         "AS active_cover_cents, "
         "SUM(CASE WHEN state = 'active' AND expires_on < ? THEN 1 ELSE 0 END) "
         "AS expired_but_active FROM reinstatement_bond",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     uncovered = store.query(
         """
@@ -107,7 +104,7 @@ def bond_book(store: store.Store, as_of: str) -> Book:
         """
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "bonds": bonds,
         "bond_count": validation.int_or_zero(totals, "bonds"),
         "active_cover_cents": validation.int_or_zero(totals, "active_cover_cents"),

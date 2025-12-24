@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def fieldops_book(store: store.Store, as_of: str) -> Book:
     """Cleaning visits by state with measured recovery, surveys due."""
-    day = validation.parse_date("as_of", as_of)
     cleaning = store.aggregate(
         "SELECT COUNT(*) AS visits, "
         "COALESCE(SUM(cost_cents), 0) AS cost_cents, "
@@ -24,7 +23,7 @@ def fieldops_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, site_id, scheduled_on, method FROM cleaning_visit "
         "WHERE state IN ('scheduled', 'in_progress') AND scheduled_on < ? "
         "ORDER BY scheduled_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     vegetation = store.query(
         "SELECT id, site_id, action, shading_loss_bp, next_survey_on "
@@ -34,10 +33,10 @@ def fieldops_book(store: store.Store, as_of: str) -> Book:
     due = store.aggregate(
         "SELECT COUNT(*) AS n FROM vegetation_survey "
         "WHERE state != 'cancelled' AND next_survey_on < ?",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "completed_visits": validation.int_or_zero(cleaning, "visits"),
         "cleaning_cost_cents": validation.int_or_zero(cleaning, "cost_cents"),
         "water_litres": validation.int_or_zero(cleaning, "water_litres"),
