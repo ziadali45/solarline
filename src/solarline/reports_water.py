@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def water_book(store: store.Store, as_of: str) -> Book:
     """Drainage cover per plan, consent currency and silt due."""
-    day = validation.parse_date("as_of", as_of)
     plans = store.query(
         "SELECT * FROM drainage_plan WHERE state IN ('approved', 'built') ORDER BY id"
     )
@@ -35,13 +34,13 @@ def water_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, site_id, watercourse, consent_ref, expires_on "
         "FROM watercourse_consent WHERE state = 'granted' AND expires_on <= ? "
         "ORDER BY expires_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     silt_due = store.query(
         "SELECT id, site_id, kind, location_ref, inspection_due_on "
         "FROM silt_control WHERE state IN ('installed', 'inspected') "
         "AND inspection_due_on < ? ORDER BY inspection_due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     flood = store.aggregate(
         "SELECT COUNT(*) AS issued, "
@@ -57,7 +56,7 @@ def water_book(store: store.Store, as_of: str) -> Book:
     reported = validation.int_or_zero(samples, "reported")
     passed = validation.int_or_zero(samples, "passed")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "drainage_cover": cover,
         "consents_expiring": consents,
         "silt_inspection_overdue": silt_due,
