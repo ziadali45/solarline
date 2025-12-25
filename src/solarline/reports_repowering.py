@@ -8,7 +8,6 @@ from solarline.reports_common import Book
 
 def repowering_book(store: store.Store, as_of: str) -> Book:
     """Issued assessments, replacement progress and verified uplift."""
-    day = validation.parse_date("as_of", as_of)
     assessments = store.aggregate(
         "SELECT COUNT(*) AS issued, "
         "COALESCE(SUM(proposed_capacity_w - current_capacity_w), 0) AS capacity_gain_w, "
@@ -45,7 +44,7 @@ def repowering_book(store: store.Store, as_of: str) -> Book:
         "FROM inverter_upgrade WHERE state = 'commissioned'"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "assessments_issued": validation.int_or_zero(assessments, "issued"),
         "capacity_gain_w": validation.int_or_zero(assessments, "capacity_gain_w"),
         "projected_gain_kwh": validation.int_or_zero(assessments, "projected_gain_kwh"),
