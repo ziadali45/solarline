@@ -59,8 +59,6 @@ def test_drone_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "drone_flight", "flight1")
     assert code == 0, err
     code, out, err = run_cli("--json", "fly-drone", "flight1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "flown"
+    assert code == 0 and json.loads(out)["state"] == "flown", err
     code, out, err = run_cli("--json", "report", "drone", "--as-of", "2027-07-20")
-    assert code == 0, err
-    assert json.loads(out)["flown_minutes"] == 95
+    assert code == 0 and json.loads(out)["flown_minutes"] == 95, err
