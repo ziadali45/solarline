@@ -64,11 +64,8 @@ def test_cyber_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "firmware_release", "fw1")
     assert code == 0, err
     code, out, err = run_cli("--json", "approve-release", "fw1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "approved"
+    assert code == 0 and json.loads(out)["state"] == "approved", err
     code, out, err = run_cli("--json", "publish-release", "fw1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "released"
+    assert code == 0 and json.loads(out)["state"] == "released", err
     code, out, err = run_cli("--json", "report", "firmware", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["by_device_kind"][0]["released"] == 1
+    assert code == 0 and json.loads(out)["by_device_kind"][0]["released"] == 1, err

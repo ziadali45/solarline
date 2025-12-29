@@ -144,8 +144,7 @@ def test_crm_cli_commands(run_cli: RunCli) -> None:
     )
     assert code == 0, err
     code, out, err = run_cli("qualify-lead", "lead1", "--minimum-score-bp", "6000")
-    assert code == 0, err
-    assert "state=qualified" in out
+    assert code == 0 and "state=qualified" in out, err
     code, out, err = run_cli(
         "convert-lead",
         "lead1",
@@ -158,5 +157,4 @@ def test_crm_cli_commands(run_cli: RunCli) -> None:
         "--expected-close-on",
         "2027-03-01",
     )
-    assert code == 0, err
-    assert "state=open" in out
+    assert code == 0 and "state=open" in out, err
