@@ -57,8 +57,6 @@ def test_eol_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "decommissioning_plan", "decom1")
     assert code == 0, err
     code, out, err = run_cli("--json", "approve-decommissioning", "decom1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "approved"
+    assert code == 0 and json.loads(out)["state"] == "approved", err
     code, out, err = run_cli("--json", "report", "eol", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["plans"][0]["panels"] == 4200
+    assert code == 0 and json.loads(out)["plans"][0]["panels"] == 4200, err
