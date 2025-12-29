@@ -56,8 +56,6 @@ def test_environment_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "biodiversity_action", "bio1")
     assert code == 0, err
     code, out, err = run_cli("--json", "flag-overdue-biodiversity", "--as-of", "2027-11-01")
-    assert code == 0, err
-    assert json.loads(out)["flagged"] == ["bio1"]
+    assert code == 0 and json.loads(out)["flagged"] == ["bio1"], err
     code, out, err = run_cli("--json", "report", "environment", "--as-of", "2027-11-01")
-    assert code == 0, err
-    assert [row["id"] for row in json.loads(out)["overdue_actions"]] == ["bio1"]
+    assert code == 0 and [row["id"] for row in json.loads(out)["overdue_actions"]] == ["bio1"], err
