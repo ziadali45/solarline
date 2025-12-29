@@ -56,8 +56,6 @@ def test_obsolescence_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "spare_forecast", "fc1")
     assert code == 0, err
     code, out, err = run_cli("--json", "issue-spare-forecast", "fc1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "issued"
+    assert code == 0 and json.loads(out)["state"] == "issued", err
     code, out, err = run_cli("--json", "report", "obsolescence", "--as-of", "2027-09-01")
-    assert code == 0, err
-    assert json.loads(out)["total_shortfall"] == 56
+    assert code == 0 and json.loads(out)["total_shortfall"] == 56, err

@@ -60,8 +60,6 @@ def test_flexibility_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "export_limit", "exp1")
     assert code == 0, err
     code, out, err = run_cli("--json", "activate-export-limit", "exp1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "active"
+    assert code == 0 and json.loads(out)["state"] == "active", err
     code, out, err = run_cli("--json", "report", "flexibility", "--as-of", "2027-12-01")
-    assert code == 0, err
-    assert json.loads(out)["export_limits_expiring"] == []
+    assert code == 0 and json.loads(out)["export_limits_expiring"] == [], err

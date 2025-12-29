@@ -99,11 +99,9 @@ def test_land_cli_round_trip(run_cli: RunCli) -> None:
     )
     assert code == 0, err
     code, out, err = run_cli("--json", "activate-lease", "lease1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "active"
+    assert code == 0 and json.loads(out)["state"] == "active", err
     code, out, err = run_cli("--json", "report", "land", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["live_rent_cents"] == 1_200_000
+    assert code == 0 and json.loads(out)["live_rent_cents"] == 1_200_000, err
     code, out, err = run_cli("serve-break", "lease1", "--served-on", "2042-06-01")
     assert code == 1
     assert "break_notice_late" in err

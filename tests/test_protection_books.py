@@ -57,8 +57,6 @@ def test_protection_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = run_cli("earthing_test", "transition", "earth1", "--to", "recorded")
     assert code == 0, err
     code, out, err = run_cli("--json", "verify-earthing-test", "earth1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "verified"
+    assert code == 0 and json.loads(out)["state"] == "verified", err
     code, out, err = run_cli("--json", "report", "protection", "--as-of", "2027-07-01")
-    assert code == 0, err
-    assert json.loads(out)["earthing_verified"] == 1
+    assert code == 0 and json.loads(out)["earthing_verified"] == 1, err
