@@ -62,8 +62,6 @@ def test_quality_cli_round_trip(run_cli: RunCli) -> None:
     code, out, err = run_cli(
         "--json", "checkout-tool", "tool1", "--location", "site1", "--as-of", "2027-06-01"
     )
-    assert code == 0, err
-    assert json.loads(out)["state"] == "checked_out"
+    assert code == 0 and json.loads(out)["state"] == "checked_out", err
     code, out, err = run_cli("--json", "report", "calibration", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["by_category"][0]["checked_out"] == 1
+    assert code == 0 and json.loads(out)["by_category"][0]["checked_out"] == 1, err

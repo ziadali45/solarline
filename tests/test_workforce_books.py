@@ -63,8 +63,6 @@ def test_workforce_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "subcontractor", "sub1")
     assert code == 0, err
     code, out, err = run_cli("--json", "approve-subcontractor", "sub1", "--as-of", "2027-03-01")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "approved"
+    assert code == 0 and json.loads(out)["state"] == "approved", err
     code, out, err = run_cli("--json", "report", "workforce", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["by_trade"][0]["approved"] == 1
+    assert code == 0 and json.loads(out)["by_trade"][0]["approved"] == 1, err

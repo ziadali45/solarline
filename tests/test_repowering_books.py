@@ -66,8 +66,6 @@ def test_repowering_cli_round_trip(run_cli: RunCli) -> None:
     code, out, err = run_cli(
         "--json", "record-modules-replaced", "mrp1", "--modules-replaced", "2100"
     )
-    assert code == 0, err
-    assert json.loads(out)["modules_replaced"] == 2100
+    assert code == 0 and json.loads(out)["modules_replaced"] == 2100, err
     code, out, err = run_cli("--json", "report", "repowering", "--as-of", "2028-04-01")
-    assert code == 0, err
-    assert json.loads(out)["programmes_in_progress"][0]["progress_bp"] == 5000
+    assert code == 0 and json.loads(out)["programmes_in_progress"][0]["progress_bp"] == 5000, err

@@ -11,11 +11,9 @@ def test_water_cli_drainage_flow(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "drainage_plan", "drain1")
     assert code == 0, err
     code, out, err = run_cli("--json", "approve-drainage-plan", "drain1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "approved"
+    assert code == 0 and json.loads(out)["state"] == "approved", err
     code, out, err = run_cli("--json", "report", "water", "--as-of", "2027-11-01")
-    assert code == 0, err
-    assert json.loads(out)["drainage_cover"][0]["required_m3"] == 894
+    assert code == 0 and json.loads(out)["drainage_cover"][0]["required_m3"] == 894, err
 
 
 def test_drainage_calculator_reachable(run_cli: RunCli) -> None:
@@ -30,5 +28,4 @@ def test_drainage_calculator_reachable(run_cli: RunCli) -> None:
         "85",
         "360",
     )
-    assert code == 0, err
-    assert json.loads(out)["result"] == 894
+    assert code == 0 and json.loads(out)["result"] == 894, err
