@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-26
+
 - Asset operations (insurance valuation, spares audit, tool calibration, vehicle replacement) with gated workflows, assetops book and checks.
 
 - Water operations (wash water record, borehole abstraction, runoff sample, water tank level) with gated workflows, waterops book and checks.
