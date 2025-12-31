@@ -79,3 +79,11 @@ def test_health_reports_schema(store: Store) -> None:
     assert result["status"] == "ok"
     assert result["schema_version"] == result["latest_schema_version"]
     assert result["version"]
+
+
+def test_restore_leaves_caller_store_usable(store: Store, tmp_path: pathlib.Path) -> None:
+    dest = tmp_path / "snap.db"
+    backup.create_backup(store, str(dest), "boss")
+    backup.restore_backup(store, str(dest), "boss")
+    row = store.query_one("SELECT 1 AS n")
+    assert row is not None and row["n"] == 1
