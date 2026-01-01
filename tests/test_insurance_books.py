@@ -83,8 +83,6 @@ def test_insurance_cli_round_trip(run_cli: RunCli) -> None:
     )
     assert code == 0, err
     code, out, err = run_cli("--json", "activate-policy", "pol1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "active"
+    assert code == 0 and json.loads(out)["state"] == "active", err
     code, out, err = run_cli("--json", "report", "insurance", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["active_policies"] == 1
+    assert code == 0 and json.loads(out)["active_policies"] == 1, err

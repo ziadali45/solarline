@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import services_obsolescence, store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def obsolescence_book(store: store.Store, as_of: str) -> Book:
     """Open notices, forecast shortfalls and committed buy spend."""
-    day = validation.parse_date("as_of", as_of)
     notices = store.query(
         """
         SELECT severity, COUNT(*) AS notices,
@@ -23,7 +19,7 @@ def obsolescence_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, part_ref, manufacturer, last_order_on, severity "
         "FROM obsolescence_notice WHERE state != 'actioned' "
         "AND last_order_on <= ? ORDER BY last_order_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     forecasts = store.query("SELECT * FROM spare_forecast WHERE state = 'issued' ORDER BY part_ref")
     shortfalls = [
@@ -53,7 +49,7 @@ def obsolescence_book(store: store.Store, as_of: str) -> Book:
         "FROM supersession"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "notices_by_severity": notices,
         "notices_past_last_order": urgent,
         "forecast_shortfalls": shortfalls,

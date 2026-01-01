@@ -1,6 +1,5 @@
 """Asset lifecycle arithmetic: remaining life, replacement, residual.
 
-Money is integer cents, shares are basis points (bp, 10_000 bp is
 100%), capacity is watts and ages and lives are whole days or years
 as named.  Remaining life and warranty cover stay signed: an asset
 past its design life or out of warranty reports negative days, the

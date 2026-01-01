@@ -2,14 +2,14 @@
 
 import pytest
 
-from solarline import errors
 from solarline.store import Store, check_identifier
+from tests.conftest import assert_input_error
 
 
 def test_identifier_allowlist() -> None:
     assert check_identifier("meter_reading") == "meter_reading"
     for bad in ("Meter", "a; DROP TABLE x", "a-b", "1abc", ""):
-        with pytest.raises(errors.InputError):
+        with assert_input_error():
             check_identifier(bad)
 
 

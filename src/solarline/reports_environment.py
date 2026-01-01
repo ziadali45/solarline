@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def environment_book(store: store.Store, as_of: str) -> Book:
     """Habitat by kind, biodiversity delivery and receptor verdicts."""
-    day = validation.parse_date("as_of", as_of)
     habitats = store.query(
         """
         SELECT habitat_kind, COUNT(*) AS surveys,
@@ -34,7 +30,7 @@ def environment_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, site_id, action_kind, due_on FROM biodiversity_action "
         "WHERE state IN ('planned', 'in_progress', 'overdue') AND due_on < ? "
         "ORDER BY due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     noise = store.aggregate(
         "SELECT COUNT(*) AS reported, "
@@ -55,7 +51,7 @@ def environment_book(store: store.Store, as_of: str) -> Book:
     action_count = validation.int_or_zero(totals, "actions")
     completed = validation.int_or_zero(totals, "completed")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "habitats": habitats,
         "biodiversity": actions,
         "overdue_actions": overdue,

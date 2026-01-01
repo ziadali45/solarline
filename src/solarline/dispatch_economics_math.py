@@ -1,8 +1,6 @@
 """Battery dispatch economics in exact integer units.
 
-Money is integer cents, prices are cents per kilowatt-hour or per
 kilowatt as each name states, energy is watt-hours (Wh), power is
-watts (W), shares are basis points (bp, 10_000 bp is 100%) and
 periods are whole days or years.  Margins stay signed -- a losing
 dispatch, a risen peak and an overpriced reserve all report
 negative, never a clamped zero.  A rate whose denominator is

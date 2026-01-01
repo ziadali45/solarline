@@ -10,11 +10,9 @@ def test_audit_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "compliance_obligation", "obl1")
     assert code == 0, err
     code, out, err = run_cli("--json", "review-obligation", "obl1", "--reviewed-on", "2027-12-01")
-    assert code == 0, err
-    assert json.loads(out)["review_on"] == "2028-11-30"
+    assert code == 0 and json.loads(out)["review_on"] == "2028-11-30", err
     code, out, err = run_cli("--json", "report", "audit", "--as-of", "2027-12-15")
-    assert code == 0, err
-    assert json.loads(out)["obligations_due"] == []
+    assert code == 0 and json.loads(out)["obligations_due"] == [], err
 
 
 def test_audit_cli_finding_flow(run_cli: RunCli) -> None:

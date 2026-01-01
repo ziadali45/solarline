@@ -5,6 +5,7 @@ import pytest
 from solarline import errors
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_input_error,
     create,
     make_contract_renewal,
     make_performance_guarantee,
@@ -40,7 +41,7 @@ def test_contract_lifecycle_and_readonly_site(seeded_engine: Engine) -> None:
 
 
 def test_contract_bad_tier_and_bp_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         create(
             seeded_engine,
             "service_contract",
@@ -56,7 +57,7 @@ def test_contract_bad_tier_and_bp_refused(seeded_engine: Engine) -> None:
             included_visits="0",
             auto_renew="false",
         )
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         create(
             seeded_engine,
             "service_contract",

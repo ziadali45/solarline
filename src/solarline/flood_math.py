@@ -3,7 +3,6 @@
 Levels, depths, elevations and widths are whole millimetres,
 distances are metres or kilometres as named, water volumes are
 litres, durations are minutes, hours or days as named, money is
-integer cents and shares are basis points (bp, 10_000 bp is 100%).
 Power elsewhere in Solarline is watts and watt-hours; flood figures
 need neither, so none is invented.  Every result is reproducible by
 hand from the stated model.  A ratio whose denominator is absent

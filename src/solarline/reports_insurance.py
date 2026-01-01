@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def insurance_book(store: store.Store, as_of: str) -> Book:
     """Policies by cover kind with live sums insured and premium."""
-    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT cover_kind, COUNT(*) AS policies,
@@ -27,7 +23,7 @@ def insurance_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, site_id, insurer, policy_number, cover_kind, ends_on "
         "FROM insurance_policy WHERE state = 'active' AND ends_on < ? "
         "ORDER BY ends_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     totals = store.aggregate(
         "SELECT COUNT(*) AS policies, "
@@ -35,7 +31,7 @@ def insurance_book(store: store.Store, as_of: str) -> Book:
         "FROM insurance_policy"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_cover_kind": rows,
         "policy_count": validation.int_or_zero(totals, "policies"),
         "active_policies": validation.int_or_zero(totals, "active"),
@@ -45,7 +41,6 @@ def insurance_book(store: store.Store, as_of: str) -> Book:
 
 def claims_book(store: store.Store, as_of: str) -> Book:
     """Open claims with reserves against payments already made."""
-    day = validation.parse_date("as_of", as_of)
     claims = store.query(
         """
         SELECT c.id, c.policy_id, c.state, c.incident_on, c.notified_on,
@@ -72,7 +67,7 @@ def claims_book(store: store.Store, as_of: str) -> Book:
         "FROM claim_notice"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "claims": claims,
         "claim_count": validation.int_or_zero(totals, "claims"),
         "open_claims": validation.int_or_zero(totals, "open_claims"),

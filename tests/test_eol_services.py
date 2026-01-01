@@ -1,10 +1,9 @@
 """End-of-life workflows: mass balance and restoration gates."""
 
-import pytest
-
-from solarline import errors, services_eol
+from solarline import services_eol
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     make_decommissioning_plan,
     make_material_recovery_record,
     make_recycling_batch,
@@ -14,10 +13,10 @@ from tests.conftest import (
 
 def test_recovery_bp_exact_and_capped() -> None:
     assert services_eol.recovery_bp(12000, 10800) == 9000
-    assert services_eol.recovery_bp(0, 0) is None
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("recovery_no_input"):
+        services_eol.recovery_bp(0, 0)
+    with assert_refusal("recovery_exceeds_input"):
         services_eol.recovery_bp(100, 101)
-    assert caught.value.code == "recovery_exceeds_input"
 
 
 def test_approve_and_complete_decommissioning(seeded_engine: Engine) -> None:
@@ -26,9 +25,8 @@ def test_approve_and_complete_decommissioning(seeded_engine: Engine) -> None:
         "approved"
     )
     seeded_engine.transition("decommissioning_plan", "decom1", "in_progress", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("restoration_late"):
         services_eol.complete_decommissioning(seeded_engine, "decom1", "2047-10-01", "boss")
-    assert caught.value.code == "restoration_late"
     done = services_eol.complete_decommissioning(seeded_engine, "decom1", "2047-08-15", "boss")
     assert done["state"] == "completed"
 
@@ -36,9 +34,8 @@ def test_approve_and_complete_decommissioning(seeded_engine: Engine) -> None:
 def test_process_recycling_batch_mass_balance(seeded_engine: Engine) -> None:
     make_recycling_batch(seeded_engine, mass_recovered_kg="13000")
     seeded_engine.transition("recycling_batch", "rec1", "in_transit", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("recovery_exceeds_input"):
         services_eol.process_recycling_batch(seeded_engine, "rec1", "boss")
-    assert caught.value.code == "recovery_exceeds_input"
     make_recycling_batch(seeded_engine, "rec2", material="cable")
     seeded_engine.transition("recycling_batch", "rec2", "in_transit", "boss")
     assert services_eol.process_recycling_batch(seeded_engine, "rec2", "boss")["state"] == (

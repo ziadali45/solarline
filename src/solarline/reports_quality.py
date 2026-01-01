@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def calibration_book(store: store.Store, as_of: str) -> Book:
     """Tools by category with calibration lapsed while available."""
-    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT category, COUNT(*) AS tools,
@@ -25,7 +21,7 @@ def calibration_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, name, serial, category, state, calibration_due_on "
         "FROM tool_asset WHERE state IN ('available', 'checked_out') "
         "AND calibration_due_on < ? ORDER BY calibration_due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     certificates = store.aggregate(
         "SELECT COUNT(*) AS certificates, "
@@ -34,7 +30,7 @@ def calibration_book(store: store.Store, as_of: str) -> Book:
         "FROM calibration_certificate"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_category": rows,
         "calibration_lapsed": lapsed,
         "certificates": validation.int_or_zero(certificates, "certificates"),
@@ -45,7 +41,6 @@ def calibration_book(store: store.Store, as_of: str) -> Book:
 
 def quality_book(store: store.Store, as_of: str) -> Book:
     """Lab verdicts and structural assessments by outcome."""
-    day = validation.parse_date("as_of", as_of)
     lab = store.query(
         """
         SELECT test_kind, COUNT(*) AS tests,
@@ -76,7 +71,7 @@ def quality_book(store: store.Store, as_of: str) -> Book:
     reported = validation.int_or_zero(totals, "reported")
     passed = validation.int_or_zero(totals, "passed")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "lab_by_kind": lab,
         "structures": structures,
         "pending_lab_tests": pending,

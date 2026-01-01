@@ -170,3 +170,47 @@ def import_telemetry_csv(
         "accepted": len(rows),
         "failures": failures,
     }
+
+
+approve_design_review = workflow.gate(
+    "engineering.manage",
+    "electrical_design_review",
+    "in_review",
+    "approved",
+    lambda row: int(row["open_comments"]) > 0,
+    "design_comments_open",
+    "design approved with open review comments",
+)
+
+issue_cable_schedule = workflow.gate(
+    "engineering.manage",
+    "cable_schedule",
+    "checked",
+    "issued",
+    lambda row: int(row["voltage_drop_bp"]) > int(row["limit_bp"]),
+    "voltage_drop_over_limit",
+    "voltage drop exceeds stated limit",
+)
+
+issue_coordination_study = workflow.gate(
+    "engineering.manage",
+    "protection_coordination_study",
+    "draft",
+    "issued",
+    lambda row: (
+        int(row["breaker_rating_a"]) < int(row["fault_current_a"])
+        or int(row["grading_margin_ms"]) < 100
+    ),
+    "coordination_inadequate",
+    "breaker under fault current or grading margin thin",
+)
+
+approve_earthing_design = workflow.gate(
+    "engineering.manage",
+    "earthing_design",
+    "draft",
+    "approved",
+    lambda row: int(row["calculated_milliohm"]) > int(row["target_milliohm"]),
+    "earthing_over_target",
+    "calculated resistance above target",
+)

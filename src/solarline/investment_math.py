@@ -1,6 +1,5 @@
 """Investment arithmetic for solar projects in exact integer cents.
 
-Money is integer cents, rates are integer basis points where 10000
 bp is the whole, and energy is whole kilowatt-hours. Discounting and
 escalation run as integer loops that floor once per year, so results
 are reproducible to the cent. A ratio whose denominator is absent

@@ -4,6 +4,7 @@ from solarline import reports
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
+from tests.conftest import assert_input_error
 
 
 def test_search_finds_seeded_records(seeded_engine: Engine, store: Store) -> None:
@@ -26,11 +27,8 @@ def test_search_unknown_text_empty(seeded_engine: Engine, store: Store) -> None:
 
 
 def test_search_blank_text_refused(seeded_engine: Engine, store: Store) -> None:
-    import pytest
 
-    from solarline import errors
-
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         reports.search(store, seeded_engine.catalog, "  ")
 
 

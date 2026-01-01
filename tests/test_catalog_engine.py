@@ -6,14 +6,14 @@ from solarline import declarations as d
 from solarline import errors
 from solarline.catalog import build_catalog
 from solarline.engine import Catalog, Engine
-from tests.conftest import create
+from tests.conftest import assert_input_error, assert_refusal, create
 
 
 def test_catalog_registers_77_entities() -> None:
     catalog = build_catalog()
     names = [entity.name for entity in catalog.entities()]
-    assert len(names) == 140
-    assert len(set(names)) == 140
+    assert len(names) == 256
+    assert len(set(names)) == 256
 
 
 def test_duplicate_registration_refused() -> None:
@@ -25,9 +25,8 @@ def test_duplicate_registration_refused() -> None:
 
 
 def test_unknown_entity_typed() -> None:
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("unknown_entity"):
         build_catalog().get("nope")
-    assert caught.value.code == "unknown_entity"
 
 
 def test_duplicate_id_conflict(seeded_engine: Engine) -> None:
@@ -83,6 +82,5 @@ def test_illegal_transition_refused(seeded_engine: Engine) -> None:
 
 
 def test_readonly_field_update_refused(seeded_engine: Engine) -> None:
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("readonly_field"):
         seeded_engine.update("site", "site1", {"customer_id": "globex"}, "boss")
-    assert caught.value.code == "readonly_field"

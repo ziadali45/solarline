@@ -1,6 +1,5 @@
 """Solar water heating sizing and savings, in exact integers.
 
-Money is integer cents, rates are basis points (bp, 10_000 bp is
 100%), energy is watt-hours, volumes are litres, collector area is
 square decimetres (dm2, 100 dm2 is 1 m2) and temperature lift is
 deci-degrees Celsius.  Division truncates toward zero except where a

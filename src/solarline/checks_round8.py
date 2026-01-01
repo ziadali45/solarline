@@ -1,0 +1,260 @@
+"""Round-eight reconciliation checks registry."""
+
+from __future__ import annotations
+
+from solarline.checkspec import Check, checks_from
+
+CHECKS_ROUND8: tuple[Check, ...] = checks_from(
+    (
+        "accepted_frequency_response_slow",
+        "Accepted frequency tests responded inside the limit",
+        "SELECT id AS record_id, limit_ms AS expected, response_ms AS actual "
+        "FROM frequency_response_test WHERE state = 'accepted' AND "
+        "(response_ms > limit_ms OR delivered_kw < contracted_kw)",
+    ),
+    (
+        "accepted_voltage_dip_tripped",
+        "Accepted voltage dip tests stayed connected",
+        "SELECT id AS record_id, 'stayed_connected' AS expected, outcome AS "
+        "actual FROM voltage_dip_test WHERE state = 'accepted' AND outcome != "
+        "'stayed_connected'",
+    ),
+    (
+        "reported_power_quality_pass_outside_bands",
+        "Reported power quality passes sit inside bands",
+        "SELECT id AS record_id, 500 AS expected, voltage_deviation_bp AS "
+        "actual FROM power_quality_measurement WHERE state = 'reported' AND "
+        "verdict = 'pass' AND (voltage_deviation_bp > 500 OR flicker_x100 > "
+        "100 OR unbalance_bp > 200)",
+    ),
+    (
+        "issued_harmonics_over_limit_unmitigated",
+        "Issued harmonic assessments over limit state mitigation",
+        "SELECT id AS record_id, limit_bp AS expected, thd_bp AS actual FROM "
+        "harmonic_assessment WHERE state = 'issued' AND thd_bp > limit_bp AND "
+        "mitigation = 'none'",
+    ),
+    (
+        "issued_roof_sound_short_life",
+        "Issued sound roofs state fifteen years of life",
+        "SELECT id AS record_id, 15 AS expected, remaining_life_years AS "
+        "actual FROM roof_condition_survey WHERE state = 'issued' AND verdict "
+        "= 'sound' AND remaining_life_years < 15",
+    ),
+    (
+        "approved_roof_over_capacity",
+        "Approved roof loads stay inside capacity",
+        "SELECT id AS record_id, capacity_kg_m2 AS expected, dead_load_kg_m2 "
+        "+ snow_load_kg_m2 AS actual FROM roof_load_assessment WHERE state = "
+        "'approved' AND dead_load_kg_m2 + snow_load_kg_m2 > capacity_kg_m2",
+    ),
+    (
+        "sealed_penetrations_incomplete",
+        "Sealed penetration details seal every hole",
+        "SELECT id AS record_id, penetration_count AS expected, sealed_count "
+        "AS actual FROM penetration_detail WHERE state IN "
+        "('sealed','inspected') AND sealed_count < penetration_count",
+    ),
+    (
+        "closed_membrane_seam_failures",
+        "Closed membrane inspections hold no seam failures",
+        "SELECT id AS record_id, 0 AS expected, seam_failures AS actual FROM "
+        "membrane_inspection WHERE state = 'closed' AND seam_failures > 0",
+    ),
+    (
+        "issued_fire_high_open_actions",
+        "Issued high fire risks hold no open actions",
+        "SELECT id AS record_id, 0 AS expected, open_actions AS actual FROM "
+        "fire_risk_assessment WHERE state = 'issued' AND risk = 'high' AND "
+        "open_actions > 0",
+    ),
+    (
+        "passed_isolator_over_limit",
+        "Passed isolators were inside resistance limit",
+        "SELECT id AS record_id, limit_milliohm AS expected, "
+        "contact_resistance_milliohm AS actual FROM dc_isolator_inspection "
+        "WHERE state = 'passed' AND contact_resistance_milliohm > "
+        "limit_milliohm",
+    ),
+    (
+        "approved_runaway_separation_short",
+        "Approved runaway plans meet separation",
+        "SELECT id AS record_id, required_separation_m AS expected, "
+        "separation_m AS actual FROM thermal_runaway_plan WHERE state = "
+        "'approved' AND separation_m < required_separation_m",
+    ),
+    (
+        "closed_fire_break_blocked",
+        "Closed fire breaks are wide and clear",
+        "SELECT id AS record_id, required_width_m AS expected, width_m AS "
+        "actual FROM fire_break_inspection WHERE state = 'closed' AND "
+        "(width_m < required_width_m OR obstruction_count > 0)",
+    ),
+    (
+        "active_ppa_unordered_dates",
+        "Active PPAs end after they start",
+        "SELECT id AS record_id, starts_on AS expected, ends_on AS actual "
+        "FROM power_purchase_agreement WHERE state = 'active' AND ends_on <= "
+        "starts_on",
+    ),
+    (
+        "settled_imbalance_implausible",
+        "Settled imbalances stay near contracted volume",
+        "SELECT id AS record_id, contracted_mwh * 2 AS expected, "
+        "delivered_mwh AS actual FROM imbalance_settlement WHERE state = "
+        "'settled' AND delivered_mwh > contracted_mwh * 2",
+    ),
+    (
+        "issued_guarantee_unordered_dates",
+        "Issued guarantees expire after issue",
+        "SELECT id AS record_id, issued_on AS expected, expires_on AS actual "
+        "FROM guarantee_of_origin WHERE state = 'issued' AND expires_on <= "
+        "issued_on",
+    ),
+    (
+        "submitted_capacity_bid_over_available",
+        "Submitted capacity bids stay inside availability",
+        "SELECT id AS record_id, available_kw AS expected, bid_kw AS actual "
+        "FROM capacity_bid WHERE state IN ('submitted','accepted') AND bid_kw "
+        "> available_kw",
+    ),
+    (
+        "verified_carbon_inventory_empty",
+        "Verified inventories state emissions",
+        "SELECT id AS record_id, 1 AS expected, scope1_kg + scope2_kg + "
+        "scope3_kg AS actual FROM carbon_inventory WHERE state IN "
+        "('verified','published') AND scope1_kg + scope2_kg + scope3_kg <= 0",
+    ),
+    (
+        "accepted_embodied_carbon_mismatch",
+        "Accepted embodied carbon multiplies out",
+        "SELECT id AS record_id, module_count * kg_per_module AS expected, "
+        "declared_total_kg AS actual FROM embodied_carbon_record WHERE state "
+        "= 'accepted' AND module_count * kg_per_module != declared_total_kg",
+    ),
+    (
+        "retired_offset_no_tonnes",
+        "Retired offsets state tonnes",
+        "SELECT id AS record_id, 1 AS expected, tonnes AS actual FROM "
+        "offset_retirement WHERE state = 'retired' AND tonnes <= 0",
+    ),
+    (
+        "issued_avoided_emissions_mismatch",
+        "Issued avoided statements multiply out",
+        "SELECT id AS record_id, generation_mwh * grid_factor_kg_per_mwh AS "
+        "expected, avoided_kg AS actual FROM avoided_emissions_statement "
+        "WHERE state = 'issued' AND generation_mwh * grid_factor_kg_per_mwh "
+        "!= avoided_kg",
+    ),
+    (
+        "resolved_complaint_dates_unordered",
+        "Resolved complaints were due after opening",
+        "SELECT id AS record_id, opened_on AS expected, due_on AS actual FROM "
+        "complaint_case WHERE state IN ('resolved','closed') AND due_on < "
+        "opened_on",
+    ),
+    (
+        "reported_satisfaction_implausible",
+        "Reported satisfaction stays plausible",
+        "SELECT id AS record_id, 10 AS expected, score AS actual FROM "
+        "satisfaction_survey WHERE state = 'reported' AND (score > 10 OR "
+        "responses > invited)",
+    ),
+    (
+        "closed_escalation_level_invalid",
+        "Closed escalations state a valid level",
+        "SELECT id AS record_id, 3 AS expected, level AS actual FROM "
+        "escalation_record WHERE state = 'closed' AND (level < 1 OR level > "
+        "3)",
+    ),
+    (
+        "issued_credit_over_invoice",
+        "Issued service credits stay inside invoice totals",
+        "SELECT id AS record_id, invoice_total_cents AS expected, "
+        "amount_cents AS actual FROM service_credit_note WHERE state IN "
+        "('issued','applied') AND amount_cents > invoice_total_cents",
+    ),
+    (
+        "passed_vehicle_defects_open",
+        "Passed vehicles hold no open defects",
+        "SELECT id AS record_id, 0 AS expected, defect_count AS actual FROM "
+        "vehicle_inspection WHERE state = 'passed' AND defect_count > 0",
+    ),
+    (
+        "posted_fuel_log_empty",
+        "Posted fuel logs state fuel and cost",
+        "SELECT id AS record_id, 1 AS expected, litres_x10 AS actual FROM "
+        "fuel_log WHERE state = 'posted' AND (litres_x10 <= 0 OR cost_cents "
+        "<= 0)",
+    ),
+    (
+        "checked_licence_invalid",
+        "Checked licences were valid at check",
+        "SELECT id AS record_id, checked_on AS expected, expires_on AS actual "
+        "FROM driver_licence_check WHERE state = 'checked' AND (expires_on <= "
+        "checked_on OR points >= 12)",
+    ),
+    (
+        "closed_vehicle_service_dates_unordered",
+        "Closed services schedule the next after this one",
+        "SELECT id AS record_id, serviced_on AS expected, next_due_on AS "
+        "actual FROM vehicle_service_record WHERE state = 'closed' AND "
+        "next_due_on <= serviced_on",
+    ),
+    (
+        "full_location_below_capacity",
+        "Full locations are at capacity",
+        "SELECT id AS record_id, capacity_pallets AS expected, used_pallets "
+        "AS actual FROM warehouse_location WHERE state = 'full' AND "
+        "used_pallets < capacity_pallets",
+    ),
+    (
+        "reconciled_cycle_count_variance",
+        "Reconciled cycle counts match expectation",
+        "SELECT id AS record_id, expected_units AS expected, counted_units AS "
+        "actual FROM cycle_count WHERE state = 'reconciled' AND counted_units "
+        "!= expected_units",
+    ),
+    (
+        "picked_pallet_overweight",
+        "Picked pallets stay inside rating",
+        "SELECT id AS record_id, rated_kg AS expected, weight_kg AS actual "
+        "FROM pallet_record WHERE state IN ('picked','shipped') AND weight_kg "
+        "> rated_kg",
+    ),
+    (
+        "issued_goods_over_stock",
+        "Issued goods stayed inside stock",
+        "SELECT id AS record_id, stock_before AS expected, quantity AS actual "
+        "FROM goods_issue WHERE state = 'issued' AND quantity > stock_before",
+    ),
+    (
+        "approved_design_comments_open",
+        "Approved designs hold no open comments",
+        "SELECT id AS record_id, 0 AS expected, open_comments AS actual FROM "
+        "electrical_design_review WHERE state = 'approved' AND open_comments "
+        "> 0",
+    ),
+    (
+        "issued_cable_drop_over_limit",
+        "Issued cable schedules stay inside drop limit",
+        "SELECT id AS record_id, limit_bp AS expected, voltage_drop_bp AS "
+        "actual FROM cable_schedule WHERE state = 'issued' AND "
+        "voltage_drop_bp > limit_bp",
+    ),
+    (
+        "issued_coordination_inadequate",
+        "Issued coordination studies are adequate",
+        "SELECT id AS record_id, fault_current_a AS expected, "
+        "breaker_rating_a AS actual FROM protection_coordination_study WHERE "
+        "state = 'issued' AND (breaker_rating_a < fault_current_a OR "
+        "grading_margin_ms < 100)",
+    ),
+    (
+        "approved_earthing_over_target",
+        "Approved earthing designs meet target",
+        "SELECT id AS record_id, target_milliohm AS expected, "
+        "calculated_milliohm AS actual FROM earthing_design WHERE state IN "
+        "('approved','built') AND calculated_milliohm > target_milliohm",
+    ),
+)

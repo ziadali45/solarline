@@ -5,6 +5,7 @@ import pytest
 from solarline import errors, services_assets
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     make_asset_component,
     make_asset_retirement,
     make_asset_transfer,
@@ -23,9 +24,8 @@ def test_transfer_asset_not_at_origin_refused(seeded_engine: Engine) -> None:
     seeded_engine.create("site", "site2", seed_payload("site", address="2 Solar Way"), "boss")
     make_asset_transfer(seeded_engine, from_site_id="site2", to_site_id="site1")
     seeded_engine.transition("asset_transfer", "xfer1", "in_transit", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("asset_not_at_origin"):
         services_assets.complete_transfer(seeded_engine, "xfer1", "boss")
-    assert caught.value.code == "asset_not_at_origin"
 
 
 def test_retire_removed_asset_refused(seeded_engine: Engine) -> None:
@@ -33,9 +33,8 @@ def test_retire_removed_asset_refused(seeded_engine: Engine) -> None:
     make_asset_retirement(seeded_engine)
     seeded_engine.transition("asset_retirement", "ret1", "approved", "boss")
     seeded_engine.transition("installed_asset", "asset1", "removed", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("asset_already_removed"):
         services_assets.complete_retirement(seeded_engine, "ret1", "boss")
-    assert caught.value.code == "asset_already_removed"
 
 
 def test_replace_healthy_component_refused(seeded_engine: Engine) -> None:

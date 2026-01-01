@@ -34,7 +34,7 @@ TARIFF_PLAN = declarations.seated(
     summary_fields=("customer_id", "supplier_name", "plan_code", "valid_until"),
 )
 
-TARIFF_PERIOD = declarations.seated(
+TARIFF_PERIOD = declarations.chain(
     "commercial",
     name="tariff_period",
     fields=(
@@ -45,11 +45,6 @@ TARIFF_PERIOD = declarations.seated(
         declarations.cents("import_price_cents_per_kwh", minimum=0),
     ),
     states=("draft", "active", "superseded"),
-    transitions={
-        "draft": ("active",),
-        "active": ("superseded",),
-        "superseded": (),
-    },
     readonly_fields=("plan_id", "window"),
     summary_fields=("plan_id", "window", "import_price_cents_per_kwh"),
 )

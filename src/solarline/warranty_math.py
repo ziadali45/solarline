@@ -1,6 +1,5 @@
 """Warranty arithmetic for solar PV equipment cover.
 
-Money is integer cents, ratios are integer basis points
 (10000 bp = 100%), energy is watt-hours (Wh) where named and
 durations are whole days.  Every model is stated in its docstring;
 caps appear only where the domain itself imposes one, and signed

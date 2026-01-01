@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-DECOMMISSIONING_PLAN = declarations.seated(
+DECOMMISSIONING_PLAN = declarations.chain(
     "engineering",
     name="decommissioning_plan",
     fields=(
@@ -22,12 +22,6 @@ DECOMMISSIONING_PLAN = declarations.seated(
         declarations.cents("estimated_cost_cents"),
     ),
     states=("draft", "approved", "in_progress", "completed"),
-    transitions={
-        "draft": ("approved",),
-        "approved": ("in_progress",),
-        "in_progress": ("completed",),
-        "completed": (),
-    },
     readonly_fields=("site_id", "planned_start_on"),
     summary_fields=("site_id", "restoration_due_on", "panel_count"),
 )
@@ -54,7 +48,7 @@ RECYCLING_BATCH = declarations.seated(
     summary_fields=("site_id", "material", "mass_in_kg", "processor"),
 )
 
-WASTE_TRANSFER_NOTE = declarations.seated(
+WASTE_TRANSFER_NOTE = declarations.chain(
     "ops",
     name="waste_transfer_note",
     fields=(
@@ -66,16 +60,11 @@ WASTE_TRANSFER_NOTE = declarations.seated(
         declarations.day("collected_on"),
     ),
     states=("issued", "collected", "received"),
-    transitions={
-        "issued": ("collected",),
-        "collected": ("received",),
-        "received": (),
-    },
     readonly_fields=("site_id", "note_ref"),
     summary_fields=("site_id", "note_ref", "carrier", "mass_kg"),
 )
 
-MATERIAL_RECOVERY_RECORD = declarations.seated(
+MATERIAL_RECOVERY_RECORD = declarations.chain(
     "finance",
     name="material_recovery_record",
     fields=(
@@ -87,11 +76,6 @@ MATERIAL_RECOVERY_RECORD = declarations.seated(
         declarations.text("buyer"),
     ),
     states=("recorded", "invoiced", "settled"),
-    transitions={
-        "recorded": ("invoiced",),
-        "invoiced": ("settled",),
-        "settled": (),
-    },
     readonly_fields=("site_id", "material", "sold_on"),
     summary_fields=("site_id", "material", "mass_kg", "proceeds_cents"),
 )

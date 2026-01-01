@@ -40,14 +40,18 @@ def function_names(module_name: str) -> list[str]:
     module = _modules().get(module_name)
     if module is None:
         raise errors.InputError("bad_value", f"unknown calculator module {module_name}")
-    return sorted(getattr(module, "__all__", []))
+    return sorted(
+        name
+        for name, function in inspect.getmembers(module, inspect.isfunction)
+        if function.__module__ == module.__name__ and not name.startswith("_")
+    )
 
 
 def _resolve(module_name: str, function_name: str) -> Calculator:
     module = _modules().get(module_name)
     if module is None:
         raise errors.InputError("bad_value", f"unknown calculator module {module_name}")
-    if function_name not in getattr(module, "__all__", []):
+    if function_name not in function_names(module_name):
         raise errors.InputError("bad_value", f"unknown calculator {module_name}.{function_name}")
     function: Calculator = getattr(module, function_name)
     return function

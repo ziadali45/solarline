@@ -2,9 +2,8 @@
 
 import json
 
-import pytest
-
-from solarline import calculators, cli, errors
+from solarline import calculators, cli
+from tests.conftest import assert_input_error
 
 
 def test_registry_covers_round_six_modules() -> None:
@@ -33,16 +32,16 @@ def test_run_keeps_unknown_share_as_none() -> None:
 
 
 def test_run_refuses_unknown_module_and_function() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         calculators.run("nope_math", "whatever", [])
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         calculators.run("perovskite_cell_math", "whatever", [])
 
 
 def test_run_refuses_wrong_arity_and_fractional_input() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         calculators.run("perovskite_cell_math", "perovskite_cell_units_required", ["1"])
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         calculators.run("perovskite_cell_math", "perovskite_cell_units_required", ["1.5", "450"])
 
 

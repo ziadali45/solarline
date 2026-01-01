@@ -30,7 +30,7 @@ AUDIT_PROGRAMME = declarations.seated(
     summary_fields=("standard", "year", "auditor", "planned_on"),
 )
 
-AUDIT_FINDING = declarations.seated(
+AUDIT_FINDING = declarations.chain(
     "engineering",
     name="audit_finding",
     fields=(
@@ -42,16 +42,11 @@ AUDIT_FINDING = declarations.seated(
         declarations.day("due_on"),
     ),
     states=("open", "action_agreed", "closed"),
-    transitions={
-        "open": ("action_agreed",),
-        "action_agreed": ("closed",),
-        "closed": (),
-    },
     readonly_fields=("programme_id", "severity", "raised_on"),
     summary_fields=("programme_id", "severity", "clause", "due_on"),
 )
 
-CORRECTIVE_ACTION = declarations.seated(
+CORRECTIVE_ACTION = declarations.chain(
     "ops",
     name="corrective_action",
     fields=(
@@ -62,12 +57,6 @@ CORRECTIVE_ACTION = declarations.seated(
         declarations.text("evidence_ref", required=False),
     ),
     states=("agreed", "in_progress", "done", "verified"),
-    transitions={
-        "agreed": ("in_progress",),
-        "in_progress": ("done",),
-        "done": ("verified",),
-        "verified": (),
-    },
     readonly_fields=("finding_id", "owner"),
     summary_fields=("finding_id", "owner", "due_on"),
 )

@@ -1,8 +1,5 @@
 """Exact-value, boundary and refusal tests for tracker arithmetic."""
 
-import pytest
-
-from solarline import errors
 from solarline.tracker_math import (
     backtracking_angle_millidegrees,
     motor_energy_wh,
@@ -11,6 +8,7 @@ from solarline.tracker_math import (
     usable_rotation_range_millidegrees,
     wind_stow_angle_millidegrees,
 )
+from tests.conftest import assert_input_error
 
 
 def test_usable_range_reserves_margin_at_both_ends() -> None:
@@ -24,15 +22,15 @@ def test_usable_range_boundaries() -> None:
 
 
 def test_usable_range_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         usable_rotation_range_millidegrees(60_000, 60_000)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         usable_rotation_range_millidegrees(60_000, 60_001)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         usable_rotation_range_millidegrees(0, 0)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         usable_rotation_range_millidegrees(90_001, 0)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         usable_rotation_range_millidegrees(60_000, -1)
 
 
@@ -54,13 +52,13 @@ def test_backtracking_boundaries() -> None:
 
 
 def test_backtracking_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backtracking_angle_millidegrees(90_001, 5_000)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backtracking_angle_millidegrees(-90_001, 5_000)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backtracking_angle_millidegrees(60_000, 10_001)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         backtracking_angle_millidegrees(60_000, -1)
 
 
@@ -72,13 +70,13 @@ def test_wind_stow_threshold_is_inclusive() -> None:
 
 
 def test_wind_stow_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         wind_stow_angle_millidegrees(-1, 15_000, 40_000, 5_000)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         wind_stow_angle_millidegrees(10_000, 0, 40_000, 5_000)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         wind_stow_angle_millidegrees(0, 15_000, 40_000, 90_001)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         wind_stow_angle_millidegrees(0, 15_000, -90_001, 5_000)
 
 
@@ -93,13 +91,13 @@ def test_motor_energy_zero_moves_is_zero() -> None:
 
 
 def test_motor_energy_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         motor_energy_wh(0, 96, 10, 365)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         motor_energy_wh(50, -1, 10, 365)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         motor_energy_wh(50, 96, 0, 365)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         motor_energy_wh(50, 96, 10, 0)
 
 
@@ -112,11 +110,11 @@ def test_tracker_gain_exact_and_floored() -> None:
 
 
 def test_tracker_gain_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         tracker_gain_wh(-1, 2_500)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         tracker_gain_wh(400_000, 5_001)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         tracker_gain_wh(400_000, -1)
 
 
@@ -127,9 +125,9 @@ def test_row_pitch_exact_and_rounded_up() -> None:
 
 
 def test_row_pitch_refusals() -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         row_pitch_mm(0, 5_000)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         row_pitch_mm(2_000, 0)
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         row_pitch_mm(2_000, 10_001)

@@ -1,10 +1,14 @@
 """String check, milestone invoicing and payment settlement services."""
 
-import pytest
-
-from solarline import errors, services
+from solarline import services
 from solarline.engine import Engine
-from tests.conftest import make_inverter, make_panel, make_project, make_string_layout
+from tests.conftest import (
+    assert_refusal,
+    make_inverter,
+    make_panel,
+    make_project,
+    make_string_layout,
+)
 
 
 def test_string_layout_checked_within_limits(seeded_engine: Engine) -> None:
@@ -21,9 +25,8 @@ def test_string_overvoltage_refused(seeded_engine: Engine) -> None:
     make_string_layout(
         seeded_engine, "sl1", panels_in_series="20", string_voc_mv="996000", array_w="11000"
     )
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("string_overvoltage"):
         services.check_string_layout(seeded_engine, "sl1", "boss")
-    assert caught.value.code == "string_overvoltage"
     assert seeded_engine.show("string_layout", "sl1", "boss")["state"] == "draft"
 
 

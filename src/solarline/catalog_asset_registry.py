@@ -78,7 +78,7 @@ ASSET_RETIREMENT = declarations.seated(
     summary_fields=("asset_id", "method", "retired_on", "residual_value_cents"),
 )
 
-ASSET_VALUATION = declarations.seated(
+ASSET_VALUATION = declarations.chain(
     "finance",
     name="asset_valuation",
     fields=(
@@ -90,11 +90,6 @@ ASSET_VALUATION = declarations.seated(
         declarations.enum("basis", ("cost", "market", "insurance", "impairment")),
     ),
     states=("draft", "issued", "superseded"),
-    transitions={
-        "draft": ("issued",),
-        "issued": ("superseded",),
-        "superseded": (),
-    },
     readonly_fields=("asset_id", "valued_on"),
     summary_fields=("asset_id", "valued_on", "book_value_cents", "market_value_cents"),
 )

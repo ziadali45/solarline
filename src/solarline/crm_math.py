@@ -1,6 +1,5 @@
 """CRM lead scoring, conversion and funnel arithmetic, in exact integers.
 
-Money is integer cents, scores and rates are basis points (bp,
 10_000 bp is 100%) and counts are whole leads or customers.  Division
 truncates toward zero, including signed results, so a loss or a
 shortfall is never rounded away from the party reporting it.  A rate
