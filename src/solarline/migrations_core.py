@@ -33,6 +33,32 @@ def entity_table(name: str, columns: str) -> str:
     )
 
 
+def entity_tables(*specs: str) -> tuple[str, ...]:
+    """Entity tables from compact column specs, DDL byte-identical.
+
+    Each spec is ``table field:kind ...`` where kind is ``t`` (text) or
+    ``i`` (integer) (both NOT NULL) or a reference written ``field>table``.
+    The composed statements match the literal ``entity_table`` form
+    exactly, so converting an era changes no shipped schema text.
+    """
+    tables = []
+    for spec in specs:
+        name, _, columns = spec.partition(" ")
+        rendered = []
+        for column in columns.split():
+            if ">" in column:
+                field, _, target = column.partition(">")
+                rendered.append(f"{field} TEXT NOT NULL REFERENCES {target}(id)")
+            elif column.endswith((":int", ":i")):
+                rendered.append(f"{column.rsplit(':', 1)[0]} INTEGER NOT NULL")
+            elif column.endswith((":text", ":t")):
+                rendered.append(f"{column.rsplit(':', 1)[0]} TEXT NOT NULL")
+            else:
+                raise ValueError(f"unknown column spec {column!r} in {spec!r}")
+        tables.append(entity_table(name, ",\n        ".join(rendered) + ",\n        "))
+    return tuple(tables)
+
+
 _AUDIT_DDL = (
     """
     CREATE TABLE audit_log (
