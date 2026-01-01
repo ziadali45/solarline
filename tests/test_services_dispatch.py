@@ -1,11 +1,9 @@
 """Dispatch execution guards and the dispatch book."""
 
-import pytest
-
-from solarline import errors, reports, services_dispatch
+from solarline import reports, services_dispatch
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import seed_active_dispatch
+from tests.conftest import assert_refusal, seed_active_dispatch
 
 
 def _active(engine: Engine) -> None:
@@ -40,22 +38,19 @@ def test_execute_dispatch_happy_path(seeded_engine: Engine, store: Store) -> Non
 
 def test_reserve_floor_breach_refused(seeded_engine: Engine) -> None:
     _active(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("reserve_floor_breach"):
         _execute(seeded_engine, ending=1000)
-    assert caught.value.code == "reserve_floor_breach"
 
 
 def test_cycle_budget_refused(seeded_engine: Engine) -> None:
     _active(seeded_engine)
     _execute(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("cycle_budget_exhausted"):
         _execute(seeded_engine, event_id="de2")
-    assert caught.value.code == "cycle_budget_exhausted"
 
 
 def test_suspended_schedule_refused(seeded_engine: Engine) -> None:
     _active(seeded_engine)
     services_dispatch.suspend_schedule(seeded_engine, "ds1", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("schedule_not_active"):
         _execute(seeded_engine)
-    assert caught.value.code == "schedule_not_active"

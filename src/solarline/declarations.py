@@ -95,6 +95,37 @@ def boolean(name: str, required: bool = True) -> Field:
     return _field(name, "bool", required=required)
 
 
+def field_spec(*specs: str) -> tuple[Field, ...]:
+    """Fields from compact specs: ``kind:name`` plus ref/enum detail.
+
+    Kinds are ref (``ref:site_id:site``), int, cents, bp, day,
+    bool, text and enum (``enum:verdict:pass|fail``). Integer and
+    cents fields are non-negative, matching the explicit form.
+    """
+    fields = []
+    for spec in specs:
+        kind, name, *detail = spec.split(":")
+        if kind == "ref":
+            fields.append(ref(name, detail[0]))
+        elif kind == "enum":
+            fields.append(enum(name, tuple(detail[0].split("|"))))
+        elif kind == "int":
+            fields.append(integer(name, minimum=0))
+        elif kind == "cents":
+            fields.append(cents(name, minimum=0))
+        elif kind == "bp":
+            fields.append(bp(name))
+        elif kind == "day":
+            fields.append(day(name))
+        elif kind == "bool":
+            fields.append(boolean(name))
+        elif kind == "text":
+            fields.append(text(name))
+        else:
+            raise ValueError(f"unknown field kind {kind!r} in {spec!r}")
+    return tuple(fields)
+
+
 @dataclass(frozen=True)
 class Entity:
     """A record type with lifecycle states and seat permissions."""
@@ -108,6 +139,7 @@ class Entity:
     manage_permission: str = "ops.manage"
     readonly_fields: tuple[str, ...] = ()
     summary_fields: tuple[str, ...] = ()
+    unique_fields: tuple[str, ...] = ()
 
     @property
     def table(self) -> str:
@@ -197,6 +229,7 @@ def seated(
     transitions: dict[str, tuple[str, ...]] | None = None,
     readonly_fields: tuple[str, ...] = (),
     summary_fields: tuple[str, ...] = (),
+    unique_fields: tuple[str, ...] = (),
 ) -> Entity:
     """Entity whose create/update/manage seats follow one discipline."""
     write, manage = SEATS[seat]
@@ -210,6 +243,7 @@ def seated(
         manage_permission=manage,
         readonly_fields=readonly_fields,
         summary_fields=summary_fields,
+        unique_fields=unique_fields,
     )
 
 
@@ -231,4 +265,32 @@ def seated_linear(
         manage_permission=manage,
         readonly_fields=readonly_fields,
         summary_fields=summary_fields,
+    )
+
+
+def chain(
+    seat: str,
+    name: str,
+    fields: tuple[Field, ...],
+    states: tuple[str, ...],
+    readonly_fields: tuple[str, ...] = (),
+    summary_fields: tuple[str, ...] = (),
+    unique_fields: tuple[str, ...] = (),
+) -> Entity:
+    """Seated entity whose lifecycle walks ``states`` in order.
+
+    Unlike ``linear`` no cancelled state is added: the declared
+    states are the whole lifecycle, each moving only to the next.
+    """
+    transitions = {current: (following,) for current, following in pairwise(states)}
+    transitions[states[-1]] = ()
+    return seated(
+        seat,
+        name=name,
+        fields=fields,
+        states=states,
+        transitions=transitions,
+        readonly_fields=readonly_fields,
+        summary_fields=summary_fields,
+        unique_fields=unique_fields,
     )

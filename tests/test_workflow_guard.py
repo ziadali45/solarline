@@ -4,7 +4,7 @@ import pytest
 
 from solarline import errors, workflow
 from solarline.engine import Engine
-from tests.conftest import make_staff_member
+from tests.conftest import assert_refusal, make_staff_member
 
 
 def test_guarded_yields_checked_actor(seeded_engine: Engine) -> None:
@@ -50,9 +50,8 @@ def test_require_state_refuses_by_code(seeded_engine: Engine) -> None:
     make_vehicle(seeded_engine)
     row = seeded_engine.show("vehicle", "van1", "boss")
     assert workflow.require_state(row, "vehicle", "active", "vehicle_not_active") is row
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("vehicle_not_retired"):
         workflow.require_state(row, "vehicle", "retired", "vehicle_not_retired")
-    assert caught.value.code == "vehicle_not_retired"
 
 
 def test_fetch_in_state_missing_record(seeded_engine: Engine) -> None:

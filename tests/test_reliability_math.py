@@ -1,8 +1,5 @@
 """Availability, MTBF, ageing buckets and SLA arithmetic."""
 
-import pytest
-
-from solarline import errors
 from solarline.reliability_math import (
     age_days,
     ageing_bucket,
@@ -12,11 +9,12 @@ from solarline.reliability_math import (
     sla_met_bp,
     warranty_days_remaining,
 )
+from tests.conftest import assert_input_error
 
 
 def test_availability_and_mtbf() -> None:
     assert availability_bp(8600, 8760) == 9817
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         availability_bp(9000, 8760)
     assert mtbf_hours(10000, 4) == 2500
     assert mtbf_hours(10000, 0) is None

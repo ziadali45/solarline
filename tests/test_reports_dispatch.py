@@ -2,10 +2,11 @@
 
 import pytest
 
-from solarline import errors, reports
+from solarline import reports
 from solarline.catalog import build_catalog
 from solarline.engine import Engine
 from solarline.store import Store
+from tests.conftest import assert_input_error
 
 
 @pytest.mark.parametrize("name", reports.REPORTS)
@@ -16,9 +17,8 @@ def test_every_report_runs(seeded_engine: Engine, store: Store, name: str) -> No
 
 
 def test_unknown_report_refused(store: Store) -> None:
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("unknown_report"):
         reports.run_report(store, build_catalog(), "nope", "2027-02-01")
-    assert caught.value.code == "unknown_report"
 
 
 def test_search_literal_wildcards(seeded_engine: Engine, store: Store) -> None:
@@ -28,5 +28,5 @@ def test_search_literal_wildcards(seeded_engine: Engine, store: Store) -> None:
     # LIKE wildcards in caller text match literally, not as patterns.
     assert reports.search(store, catalog, "%")["hits"] == []
     assert reports.search(store, catalog, "_cme")["hits"] == []
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         reports.search(store, catalog, "   ")

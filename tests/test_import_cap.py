@@ -4,8 +4,9 @@ import pathlib
 
 import pytest
 
-from solarline import errors, transfer
+from solarline import transfer
 from solarline.engine import Engine
+from tests.conftest import assert_refusal
 
 
 def test_import_too_large_refused(
@@ -14,6 +15,5 @@ def test_import_too_large_refused(
     source = tmp_path / "big.json"
     source.write_text('{"records": []}' + " " * 64)
     monkeypatch.setattr(transfer, "IMPORT_CAP_BYTES", 16)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("import_too_large"):
         transfer.read_import(seeded_engine, "customer", str(source), "boss")
-    assert caught.value.code == "import_too_large"

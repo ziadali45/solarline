@@ -5,7 +5,7 @@ import pytest
 from solarline import errors, transfer
 from solarline.engine import Engine
 from solarline.store import Store
-from tests.conftest import seed_payload
+from tests.conftest import assert_input_error, seed_payload
 
 
 def test_sequence_allocates_monotonically(store: Store) -> None:
@@ -26,9 +26,8 @@ def test_sequence_rolls_back_with_transaction(store: Store) -> None:
 
 
 def test_sequence_refuses_outside_transaction(store: Store) -> None:
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("bad_value") as caught:
         store.next_sequence("probe")
-    assert caught.value.code == "bad_value"
     assert caught.value.exit_code == 2
 
 

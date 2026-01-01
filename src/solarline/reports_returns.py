@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def rma_logistics_book(store: store.Store, as_of: str) -> Book:
     """Shipments by direction and state, freight spent, overdue in transit."""
-    day = validation.parse_date("as_of", as_of)
     by_lane = store.query(
         """
         SELECT direction, state, COUNT(*) AS shipments,
@@ -25,7 +21,7 @@ def rma_logistics_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, rma_id, carrier, tracking_reference, expected_on "
         "FROM rma_shipment WHERE state = 'in_transit' AND expected_on < ? "
         "ORDER BY expected_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     delivered = store.aggregate(
         "SELECT SUM(CASE WHEN state = 'delivered' THEN 1 ELSE 0 END) AS done, "
@@ -35,7 +31,7 @@ def rma_logistics_book(store: store.Store, as_of: str) -> Book:
     done = validation.int_or_zero(delivered, "done")
     finished = validation.int_or_zero(delivered, "finished")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_lane": by_lane,
         "overdue_in_transit": overdue,
         "delivery_rate_bp": validation.ratio_bp("delivered", done, "finished", finished),
@@ -44,7 +40,6 @@ def rma_logistics_book(store: store.Store, as_of: str) -> Book:
 
 def claim_decision_book(store: store.Store, as_of: str) -> Book:
     """Assessment decisions: cover rate, assessed value and deductibles."""
-    day = validation.parse_date("as_of", as_of)
     by_decision = store.query(
         """
         SELECT decision, COUNT(*) AS assessments,
@@ -54,14 +49,14 @@ def claim_decision_book(store: store.Store, as_of: str) -> Book:
         WHERE state IN ('issued', 'disputed', 'settled') AND assessed_on <= ?
         GROUP BY decision ORDER BY decision
         """,
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     totals = store.aggregate(
         "SELECT COUNT(*) AS decided, "
         "SUM(CASE WHEN decision IN ('covered', 'part_covered') THEN 1 ELSE 0 END) "
         "AS covered FROM claim_assessment "
         "WHERE state IN ('issued', 'disputed', 'settled') AND assessed_on <= ?",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     decided = validation.int_or_zero(totals, "decided")
     covered = validation.int_or_zero(totals, "covered")
@@ -70,7 +65,7 @@ def claim_decision_book(store: store.Store, as_of: str) -> Book:
         "FROM claim_assessment WHERE state = 'disputed' ORDER BY assessed_on"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_decision": by_decision,
         "cover_rate_bp": validation.ratio_bp("covered", covered, "decided", decided),
         "open_disputes": open_disputes,

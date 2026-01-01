@@ -1,6 +1,5 @@
 """Insurance arithmetic for solar assets in exact integer cents.
 
-Money is integer cents, rates are integer basis points where 10000
 bp is 100 percent, capacity is watts and durations are whole days
 or years as each model states. Shares whose denominator is absent
 return None, reserves and recoveries that can run negative keep

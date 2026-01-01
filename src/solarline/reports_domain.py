@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def contract_book(store: store.Store, as_of: str) -> Book:
     """Service contract exposure: fees, tiers, credits and renewals due."""
-    day = validation.parse_date("as_of", as_of)
     tiers = store.query(
         """
         SELECT tier, COUNT(*) AS contracts,
@@ -28,7 +24,7 @@ def contract_book(store: store.Store, as_of: str) -> Book:
     expiring = store.query(
         "SELECT id, site_id, tier, ends_on FROM service_contract "
         "WHERE state = 'active' AND ends_on <= ? ORDER BY ends_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     guarantees = store.query(
         "SELECT state, COUNT(*) AS guarantees, "
@@ -36,7 +32,7 @@ def contract_book(store: store.Store, as_of: str) -> Book:
         "FROM performance_guarantee WHERE state != 'cancelled' GROUP BY state"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "active_by_tier": tiers,
         "open_sla_credits": validation.int_or_zero(credits, "n"),
         "open_sla_credit_cents": validation.int_or_zero(credits, "cents"),
@@ -47,7 +43,6 @@ def contract_book(store: store.Store, as_of: str) -> Book:
 
 def procurement_book(store: store.Store, as_of: str) -> Book:
     """Open purchase orders, supplier exposure and receipt quality."""
-    day = validation.parse_date("as_of", as_of)
     suppliers = store.query(
         """
         SELECT category, COUNT(*) AS suppliers,
@@ -65,7 +60,7 @@ def procurement_book(store: store.Store, as_of: str) -> Book:
         WHERE state IN ('sent', 'acknowledged', 'part_received')
         GROUP BY state ORDER BY state
         """,
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     receipts = store.aggregate(
         "SELECT COALESCE(SUM(units_received), 0) AS received, "
@@ -76,7 +71,7 @@ def procurement_book(store: store.Store, as_of: str) -> Book:
     rejected = validation.int_or_zero(receipts, "rejected")
     quality = received * 10000 // (received + rejected) if received + rejected else None
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "approved_suppliers_by_category": suppliers,
         "open_orders_by_state": orders,
         "verified_units_received": received,
@@ -87,7 +82,6 @@ def procurement_book(store: store.Store, as_of: str) -> Book:
 
 def safety_book(store: store.Store, as_of: str) -> Book:
     """Open incidents, expiring training and overdue PPE inspections."""
-    day = validation.parse_date("as_of", as_of)
     incidents = store.query(
         """
         SELECT kind, severity, COUNT(*) AS incidents,
@@ -100,19 +94,19 @@ def safety_book(store: store.Store, as_of: str) -> Book:
     training = store.aggregate(
         "SELECT COUNT(*) AS expiring FROM training_record "
         "WHERE state = 'verified' AND expires_on <= ?",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     ppe = store.aggregate(
         "SELECT COUNT(*) AS overdue FROM ppe_item "
         "WHERE state = 'issued' AND inspection_due_on <= ?",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     talks = store.aggregate(
         "SELECT COUNT(*) AS held, COALESCE(SUM(attendees), 0) AS attendees "
         "FROM toolbox_talk WHERE state = 'held'"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "open_incidents": incidents,
         "training_expiring_by": validation.int_or_zero(training, "expiring"),
         "ppe_inspections_overdue": validation.int_or_zero(ppe, "overdue"),

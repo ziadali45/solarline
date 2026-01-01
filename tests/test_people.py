@@ -4,11 +4,11 @@ import pytest
 
 from solarline import errors
 from solarline.engine import Engine
-from tests.conftest import create, make_admin, make_customer, make_site
+from tests.conftest import assert_refusal, create, make_admin, make_customer, make_site
 
 
 def test_first_staff_must_be_admin(engine: Engine) -> None:
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("bootstrap_admin"):
         create(
             engine,
             "staff",
@@ -18,7 +18,6 @@ def test_first_staff_must_be_admin(engine: Engine) -> None:
             role="viewer",
             email="vic@example.com",
         )
-    assert caught.value.code == "bootstrap_admin"
 
 
 def test_registry_locks_and_viewer_is_read_only(engine: Engine) -> None:
@@ -48,9 +47,8 @@ def test_customer_lifecycle_and_illegal_transition(engine: Engine) -> None:
     make_customer(engine)
     row = engine.transition("customer", "acme", "active", "boss")
     assert row["state"] == "active"
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("bad_transition") as caught:
         engine.transition("customer", "acme", "prospect", "boss")
-    assert caught.value.code == "bad_transition"
     assert caught.value.exit_code == 1
 
 
@@ -82,9 +80,8 @@ def test_site_requires_real_customer_and_readonly_owner(engine: Engine) -> None:
     row = engine.show("site", "site1", "boss")
     assert row["mounting"] == "roof"
     assert row["latitude_microdeg"] == 30044000
-    with pytest.raises(errors.RefusalError) as readonly:
+    with assert_refusal("readonly_field"):
         engine.update("site", "site1", {"customer_id": "acme"}, "boss")
-    assert readonly.value.code == "readonly_field"
 
 
 def test_site_coordinate_range_refused_not_clamped(engine: Engine) -> None:

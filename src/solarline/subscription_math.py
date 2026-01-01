@@ -1,6 +1,5 @@
 """Solar lease and subscription payment arithmetic.
 
-Money is integer cents, subscribed capacity is watts (W), energy is watt-hours
 (Wh) and rates are integer basis points (bp, where ``FULL_BP`` is 100%). All
 arithmetic is exact integer arithmetic; where a division cannot be exact the
 rounding direction is stated in the function docstring, and payments floor so a

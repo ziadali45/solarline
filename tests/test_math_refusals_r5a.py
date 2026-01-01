@@ -7,6 +7,7 @@ from solarline import fleet_logistics_math as fleet
 from solarline import solar_desalination_math as desal
 from solarline import solar_water_heating_math as water
 from solarline import workforce_scheduling_math as workforce
+from tests.conftest import assert_input_error
 
 
 @pytest.mark.parametrize(
@@ -27,7 +28,7 @@ from solarline import workforce_scheduling_math as workforce
     ],
 )
 def test_thermal_and_operations_refusals(call: object) -> None:
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         call()  # type: ignore[operator]
 
 

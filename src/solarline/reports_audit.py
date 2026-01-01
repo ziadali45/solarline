@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def audit_book(store: store.Store, as_of: str) -> Book:
     """Open findings, overdue actions and obligations due review."""
-    day = validation.parse_date("as_of", as_of)
     findings = store.query(
         """
         SELECT severity, COUNT(*) AS findings,
@@ -23,12 +19,12 @@ def audit_book(store: store.Store, as_of: str) -> Book:
         "SELECT id, finding_id, owner, due_on FROM corrective_action "
         "WHERE state IN ('agreed', 'in_progress', 'done') AND due_on < ? "
         "ORDER BY due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     obligations_due = store.query(
         "SELECT id, title, source, owner, review_on FROM compliance_obligation "
         "WHERE state = 'active' AND review_on <= ? ORDER BY review_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     totals = store.aggregate(
         "SELECT COUNT(*) AS findings, "
@@ -43,7 +39,7 @@ def audit_book(store: store.Store, as_of: str) -> Book:
         "FROM audit_programme"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "findings_by_severity": findings,
         "overdue_actions": overdue_actions,
         "obligations_due": obligations_due,

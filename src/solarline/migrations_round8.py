@@ -1,0 +1,278 @@
+"""Literal migration DDL, round-eight era.
+
+Shipped DDL is never edited; a correction is a new
+migration appended after these."""
+
+from __future__ import annotations
+
+from solarline.migrations_core import Migration, entity_table
+
+MIGRATIONS_ROUND8: list[Migration] = [
+    (
+        45,
+        (
+            entity_table(
+                "frequency_response_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "response_ms INTEGER NOT NULL,\n        "
+                "limit_ms INTEGER NOT NULL,\n        "
+                "delivered_kw INTEGER NOT NULL,\n        "
+                "contracted_kw INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "voltage_dip_test",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "tested_on TEXT NOT NULL,\n        "
+                "retained_voltage_bp INTEGER NOT NULL,\n        "
+                "dip_duration_ms INTEGER NOT NULL,\n        "
+                "required_duration_ms INTEGER NOT NULL,\n        "
+                "outcome TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "power_quality_measurement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "measured_on TEXT NOT NULL,\n        "
+                "voltage_deviation_bp INTEGER NOT NULL,\n        "
+                "flicker_x100 INTEGER NOT NULL,\n        "
+                "unbalance_bp INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "harmonic_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "thd_bp INTEGER NOT NULL,\n        "
+                "limit_bp INTEGER NOT NULL,\n        "
+                "dominant_order INTEGER NOT NULL,\n        "
+                "mitigation TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
+    (
+        46,
+        (
+            entity_table(
+                "roof_condition_survey",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "surveyed_on TEXT NOT NULL,\n        "
+                "covering TEXT NOT NULL,\n        "
+                "remaining_life_years INTEGER NOT NULL,\n        "
+                "defect_count INTEGER NOT NULL,\n        "
+                "verdict TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "roof_load_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "dead_load_kg_m2 INTEGER NOT NULL,\n        "
+                "snow_load_kg_m2 INTEGER NOT NULL,\n        "
+                "capacity_kg_m2 INTEGER NOT NULL,\n        "
+                "engineer TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "penetration_detail",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "detail_ref TEXT NOT NULL,\n        "
+                "penetration_count INTEGER NOT NULL,\n        "
+                "sealed_count INTEGER NOT NULL,\n        "
+                "seal_kind TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "membrane_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "blister_count INTEGER NOT NULL,\n        "
+                "seam_failures INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
+    (
+        47,
+        (
+            entity_table(
+                "fire_risk_assessment",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "assessed_on TEXT NOT NULL,\n        "
+                "risk TEXT NOT NULL,\n        "
+                "open_actions INTEGER NOT NULL,\n        "
+                "review_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "dc_isolator_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "isolator_ref TEXT NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "contact_resistance_milliohm INTEGER NOT NULL,\n        "
+                "limit_milliohm INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "thermal_runaway_plan",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "battery_kwh INTEGER NOT NULL,\n        "
+                "separation_m INTEGER NOT NULL,\n        "
+                "required_separation_m INTEGER NOT NULL,\n        "
+                "suppression TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fire_break_inspection",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "width_m INTEGER NOT NULL,\n        "
+                "required_width_m INTEGER NOT NULL,\n        "
+                "obstruction_count INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
+    (
+        48,
+        (
+            entity_table(
+                "power_purchase_agreement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "offtaker TEXT NOT NULL,\n        "
+                "price_cents_per_mwh INTEGER NOT NULL,\n        "
+                "annual_mwh INTEGER NOT NULL,\n        "
+                "starts_on TEXT NOT NULL,\n        "
+                "ends_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "imbalance_settlement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "contracted_mwh INTEGER NOT NULL,\n        "
+                "delivered_mwh INTEGER NOT NULL,\n        "
+                "charge_cents INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "guarantee_of_origin",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "registry_ref TEXT NOT NULL,\n        "
+                "mwh INTEGER NOT NULL,\n        "
+                "issued_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "capacity_bid",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "auction_ref TEXT NOT NULL,\n        "
+                "bid_kw INTEGER NOT NULL,\n        "
+                "available_kw INTEGER NOT NULL,\n        "
+                "price_cents_per_kw INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
+    (
+        49,
+        (
+            entity_table(
+                "carbon_inventory",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "year INTEGER NOT NULL,\n        "
+                "scope1_kg INTEGER NOT NULL,\n        "
+                "scope2_kg INTEGER NOT NULL,\n        "
+                "scope3_kg INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "embodied_carbon_record",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "batch_ref TEXT NOT NULL,\n        "
+                "module_count INTEGER NOT NULL,\n        "
+                "kg_per_module INTEGER NOT NULL,\n        "
+                "declared_total_kg INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "offset_retirement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "registry_ref TEXT NOT NULL,\n        "
+                "tonnes INTEGER NOT NULL,\n        "
+                "retired_on TEXT NOT NULL,\n        "
+                "beneficiary TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "avoided_emissions_statement",
+                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+                "period_start TEXT NOT NULL,\n        "
+                "generation_mwh INTEGER NOT NULL,\n        "
+                "grid_factor_kg_per_mwh INTEGER NOT NULL,\n        "
+                "avoided_kg INTEGER NOT NULL,\n        ",
+            ),
+        ),
+    ),
+    (
+        50,
+        (
+            entity_table(
+                "complaint_case",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "opened_on TEXT NOT NULL,\n        "
+                "category TEXT NOT NULL,\n        "
+                "severity TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "satisfaction_survey",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "sent_on TEXT NOT NULL,\n        "
+                "score INTEGER NOT NULL,\n        "
+                "responses INTEGER NOT NULL,\n        "
+                "invited INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "escalation_record",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "escalated_on TEXT NOT NULL,\n        "
+                "level INTEGER NOT NULL,\n        "
+                "owner TEXT NOT NULL,\n        "
+                "due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "service_credit_note",
+                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
+                "amount_cents INTEGER NOT NULL,\n        "
+                "invoice_total_cents INTEGER NOT NULL,\n        "
+                "issued_on TEXT NOT NULL,\n        "
+                "reason TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
+    (
+        51,
+        (
+            entity_table(
+                "vehicle_inspection",
+                "registration TEXT NOT NULL,\n        "
+                "inspected_on TEXT NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        "
+                "defect_count INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+            entity_table(
+                "fuel_log",
+                "registration TEXT NOT NULL,\n        "
+                "filled_on TEXT NOT NULL,\n        "
+                "litres_x10 INTEGER NOT NULL,\n        "
+                "cost_cents INTEGER NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "driver_licence_check",
+                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
+                "licence_ref TEXT NOT NULL,\n        "
+                "checked_on TEXT NOT NULL,\n        "
+                "expires_on TEXT NOT NULL,\n        "
+                "points INTEGER NOT NULL,\n        ",
+            ),
+            entity_table(
+                "vehicle_service_record",
+                "registration TEXT NOT NULL,\n        "
+                "serviced_on TEXT NOT NULL,\n        "
+                "odometer_km INTEGER NOT NULL,\n        "
+                "cost_cents INTEGER NOT NULL,\n        "
+                "next_due_on TEXT NOT NULL,\n        ",
+            ),
+        ),
+    ),
+]

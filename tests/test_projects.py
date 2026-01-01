@@ -4,7 +4,13 @@ import pytest
 
 from solarline import errors
 from solarline.engine import Engine
-from tests.conftest import make_assignment, make_commissioning_test, make_crew, make_project
+from tests.conftest import (
+    assert_input_error,
+    make_assignment,
+    make_commissioning_test,
+    make_crew,
+    make_project,
+)
 
 
 def test_project_to_handover(seeded_engine: Engine) -> None:
@@ -31,5 +37,5 @@ def test_progress_bp_bounded(seeded_engine: Engine) -> None:
     make_project(seeded_engine)
     row = seeded_engine.update("project", "pr1", {"progress_bp": "4500"}, "boss")
     assert row["progress_bp"] == 4500
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         seeded_engine.update("project", "pr1", {"progress_bp": "10001"}, "boss")

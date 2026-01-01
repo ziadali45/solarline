@@ -2,13 +2,11 @@
 
 import random
 
-import pytest
-
-from solarline import errors
 from solarline.battery_math import usable_wh
 from solarline.finance_math import quote_total_cents
 from solarline.validation import parse_bp, parse_cents, parse_date
 from solarline.yield_math import annual_yield_wh, apply_loss_bp
+from tests.conftest import assert_input_error
 
 RNG = random.Random(20261226)
 
@@ -24,7 +22,7 @@ def test_fractional_cents_always_refused() -> None:
     for _ in range(100):
         whole = RNG.randint(0, 1000)
         thousandth = RNG.choice([1, 3, 7, 9])
-        with pytest.raises(errors.InputError):
+        with assert_input_error():
             parse_cents("amount", f"{whole}.00{thousandth}")
 
 
@@ -33,7 +31,7 @@ def test_bp_bounds_property() -> None:
         value = RNG.randint(0, 10000)
         assert parse_bp("rate", str(value)) == value
     for value in (-1, 10001, 99999):
-        with pytest.raises(errors.InputError):
+        with assert_input_error():
             parse_bp("rate", str(value))
 
 

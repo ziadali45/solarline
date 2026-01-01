@@ -69,9 +69,9 @@ def restore_backup(store: store.Store, source: str, actor: str) -> dict[str, obj
         Path(str(destination) + suffix).unlink(missing_ok=True)
     os.replace(staging, destination)
     reopened = type(store)(destination)
-    try:
-        with reopened.transaction():
-            audit.record(reopened, actor, "backup", src.name, "restore", {"path": str(src)})
-    finally:
-        reopened.close()
+    with reopened.transaction():
+        audit.record(reopened, actor, "backup", src.name, "restore", {"path": str(src)})
+    # Hand the live connection back: the caller's Store stays usable.
+    store.conn = reopened.conn
+    store._depth = 0
     return {"path": str(destination), "restored_from": str(src)}

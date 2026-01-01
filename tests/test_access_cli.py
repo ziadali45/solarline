@@ -27,11 +27,9 @@ def test_access_cli_delivery_flow(run_cli: RunCli) -> None:
         "--load-ref",
         "MOD-114",
     )
-    assert code == 0, err
-    assert json.loads(out)["state"] == "booked"
+    assert code == 0 and json.loads(out)["state"] == "booked", err
     code, out, err = run_cli("--json", "report", "access", "--as-of", "2027-09-01")
-    assert code == 0, err
-    assert json.loads(out)["traffic_plans_approved"] == 1
+    assert code == 0 and json.loads(out)["traffic_plans_approved"] == 1, err
 
 
 def test_access_cli_over_mass_refused(run_cli: RunCli) -> None:

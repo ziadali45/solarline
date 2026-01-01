@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-HABITAT_SURVEY = declarations.seated(
+HABITAT_SURVEY = declarations.chain(
     "engineering",
     name="habitat_survey",
     fields=(
@@ -22,11 +22,6 @@ HABITAT_SURVEY = declarations.seated(
         declarations.integer("species_count", minimum=0),
     ),
     states=("commissioned", "in_progress", "issued"),
-    transitions={
-        "commissioned": ("in_progress",),
-        "in_progress": ("issued",),
-        "issued": (),
-    },
     readonly_fields=("site_id", "habitat_kind", "surveyed_on"),
     summary_fields=("site_id", "habitat_kind", "condition_bp", "species_count"),
 )
@@ -55,7 +50,7 @@ BIODIVERSITY_ACTION = declarations.seated(
     summary_fields=("site_id", "action_kind", "due_on", "area_m2"),
 )
 
-NOISE_ASSESSMENT = declarations.seated(
+NOISE_ASSESSMENT = declarations.chain(
     "engineering",
     name="noise_assessment",
     fields=(
@@ -67,15 +62,11 @@ NOISE_ASSESSMENT = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("commissioned", "reported"),
-    transitions={
-        "commissioned": ("reported",),
-        "reported": (),
-    },
     readonly_fields=("site_id", "assessed_on", "receptor"),
     summary_fields=("site_id", "receptor", "measured_db_x10", "verdict"),
 )
 
-GLARE_ASSESSMENT = declarations.seated(
+GLARE_ASSESSMENT = declarations.chain(
     "engineering",
     name="glare_assessment",
     fields=(
@@ -86,10 +77,6 @@ GLARE_ASSESSMENT = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("commissioned", "reported"),
-    transitions={
-        "commissioned": ("reported",),
-        "reported": (),
-    },
     readonly_fields=("site_id", "assessed_on", "receptor_kind"),
     summary_fields=("site_id", "receptor_kind", "minutes_per_year", "verdict"),
 )

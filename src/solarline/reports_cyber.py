@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def firmware_book(store: store.Store, as_of: str) -> Book:
     """Releases by device kind with critical builds still unpublished."""
-    day = validation.parse_date("as_of", as_of)
     rows = store.query(
         """
         SELECT device_kind, COUNT(*) AS releases,
@@ -41,7 +37,7 @@ def firmware_book(store: store.Store, as_of: str) -> Book:
         "AS patched FROM patch_campaign"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_device_kind": rows,
         "campaigns": campaigns,
         "devices_in_scope": validation.int_or_zero(totals, "devices"),
@@ -51,12 +47,15 @@ def firmware_book(store: store.Store, as_of: str) -> Book:
 
 def security_book(store: store.Store, as_of: str) -> Book:
     """Access reviews due and vendor risk tiers on the books."""
-    day = validation.parse_date("as_of", as_of)
     reviews = store.query(
         "SELECT id, system, reviewer_id, state, due_on, "
         "accounts_reviewed, accounts_revoked FROM access_review ORDER BY due_on"
     )
-    overdue = [row for row in reviews if row["state"] != "completed" and row["due_on"] < day]
+    overdue = [
+        row
+        for row in reviews
+        if row["state"] != "completed" and row["due_on"] < validation.parse_date("as_of", as_of)
+    ]
     vendors = store.query(
         """
         SELECT tier, COUNT(*) AS assessments,
@@ -67,7 +66,7 @@ def security_book(store: store.Store, as_of: str) -> Book:
     stale = store.query(
         "SELECT id, supplier_id, tier, next_due_on FROM vendor_risk_assessment "
         "WHERE state = 'approved' AND next_due_on < ? ORDER BY next_due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     totals = store.aggregate(
         "SELECT COALESCE(SUM(accounts_reviewed), 0) AS reviewed, "
@@ -77,7 +76,7 @@ def security_book(store: store.Store, as_of: str) -> Book:
     reviewed = validation.int_or_zero(totals, "reviewed")
     revoked = validation.int_or_zero(totals, "revoked")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "access_reviews": reviews,
         "overdue_reviews": overdue,
         "vendor_tiers": vendors,

@@ -1,9 +1,6 @@
 """Fresnel reflector arithmetic for solar PV operations.
 
-Money is integer cents, ratios are integer basis points
-(10000 bp = 100%), power is integer watts and energy is
 integer watt-hours.  Figures describe the mirror row;
-signed margins stay signed and unknown shares are None.
 """
 
 from solarline import errors, validation

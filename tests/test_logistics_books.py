@@ -1,0 +1,69 @@
+"""Logistics and freight book, checks and CLI assert outcomes."""
+
+from solarline import reports, services_logistics
+from solarline.engine import Engine
+from solarline.store import Store
+from tests.conftest import (
+    RunCli,
+    assert_book_cli,
+    assert_checks_clean,
+    assert_duplicate,
+    failing_checks,
+    make_customs_entry,
+    make_freight_invoice,
+    make_route_survey,
+    make_shipment_plan,
+)
+
+
+def _seed_logistics(engine: Engine) -> None:
+    make_shipment_plan(engine, "r8logistics1")
+    services_logistics.book_shipment(engine, "r8logistics1", "boss")
+    make_customs_entry(engine, "r8logistics2")
+    services_logistics.clear_customs_entry(engine, "r8logistics2", "boss")
+    make_freight_invoice(engine, "r8logistics3")
+    engine.transition("freight_invoice", "r8logistics3", "checked", "boss")
+    services_logistics.approve_freight_invoice(engine, "r8logistics3", "boss")
+    make_route_survey(engine, "r8logistics4")
+    engine.transition("route_survey", "r8logistics4", "surveyed", "boss")
+    services_logistics.approve_route_survey(engine, "r8logistics4", "boss")
+
+
+def test_logistics_book_values(seeded_engine: Engine, store: Store) -> None:
+    _seed_logistics(seeded_engine)
+    book = reports.run_report(store, seeded_engine.catalog, "logistics", "2027-12-31")
+    assert book["pallets_planned"] == 42
+    assert book["customs_duty_cents"] == 1240000
+    assert book["freight_approved_cents"] == 840000
+    assert book["routes_approved"] == 1
+
+
+def test_logistics_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
+    _seed_logistics(seeded_engine)
+    assert_checks_clean(
+        store,
+        (
+            "booked_shipment_over_capacity",
+            "cleared_customs_duty_over_value",
+            "approved_freight_over_quote",
+            "approved_route_over_bridge",
+        ),
+    )
+    store.execute("UPDATE shipment_plan SET pallet_count = 90 WHERE id = 'r8logistics1'")
+    assert "booked_shipment_over_capacity" in failing_checks(store)
+
+
+def test_logistics_duplicate_refused(seeded_engine: Engine) -> None:
+    assert_duplicate(seeded_engine, make_shipment_plan, "r8logistics1", "shipment_plan")
+    assert_duplicate(seeded_engine, make_customs_entry, "r8logistics2", "customs_entry")
+    assert_duplicate(seeded_engine, make_freight_invoice, "r8logistics3", "freight_invoice")
+    assert_duplicate(seeded_engine, make_route_survey, "r8logistics4", "route_survey")
+
+
+def test_logistics_cli_report(run_cli: RunCli) -> None:
+    assert_book_cli(
+        run_cli,
+        "logistics",
+        ("shipment_plan", "customs_entry", "freight_invoice", "route_survey"),
+        ("pallets_planned", "customs_duty_cents", "freight_approved_cents", "routes_approved"),
+    )

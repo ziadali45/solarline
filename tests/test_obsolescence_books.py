@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_obsolescence
+from solarline import checks, reports, services_obsolescence
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, seed_cli
 
 
 def _seed_obsolescence(engine: Engine) -> None:
@@ -43,14 +41,12 @@ def test_obsolescence_checks_catch_drift(seeded_engine: Engine, store: Store) ->
 
 def test_obsolescence_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_obsolescence_notice(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_obsolescence_notice"):
         makers.make_obsolescence_notice(seeded_engine, "obs2")
-    assert caught.value.code == "duplicate_obsolescence_notice"
     makers.make_spare_forecast(seeded_engine)
     services_obsolescence.issue_spare_forecast(seeded_engine, "fc1", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_spare_forecast"):
         makers.make_spare_forecast(seeded_engine, "fc2")
-    assert caught.value.code == "duplicate_spare_forecast"
 
 
 def test_obsolescence_cli_round_trip(run_cli: RunCli) -> None:
@@ -60,8 +56,6 @@ def test_obsolescence_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "spare_forecast", "fc1")
     assert code == 0, err
     code, out, err = run_cli("--json", "issue-spare-forecast", "fc1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "issued"
+    assert code == 0 and json.loads(out)["state"] == "issued", err
     code, out, err = run_cli("--json", "report", "obsolescence", "--as-of", "2027-09-01")
-    assert code == 0, err
-    assert json.loads(out)["total_shortfall"] == 56
+    assert code == 0 and json.loads(out)["total_shortfall"] == 56, err

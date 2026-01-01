@@ -1,6 +1,5 @@
 """Returns-merchandise (RMA) arithmetic for solar PV equipment.
 
-Money is integer cents, ratios are integer basis points
 (10000 bp = 100%), energy is watt-hours (Wh) where named and
 durations are whole days.  Models are stated per function; a
 rate with no denominator is unknown, never a fabricated zero.

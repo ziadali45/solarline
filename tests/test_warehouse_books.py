@@ -1,0 +1,73 @@
+"""Warehouse and stores book, checks and CLI assert outcomes."""
+
+from solarline import reports, services_warehouse
+from solarline.engine import Engine
+from solarline.store import Store
+from tests.conftest import (
+    RunCli,
+    assert_book_cli,
+    assert_checks_clean,
+    assert_duplicate,
+    failing_checks,
+    make_cycle_count,
+    make_goods_issue,
+    make_pallet_record,
+    make_warehouse_location,
+)
+
+
+def _seed_warehouse(engine: Engine) -> None:
+    make_warehouse_location(engine, "r8warehouse1")
+    services_warehouse.mark_location_full(engine, "r8warehouse1", "boss")
+    make_cycle_count(engine, "r8warehouse2")
+    engine.transition("cycle_count", "r8warehouse2", "counted", "boss")
+    services_warehouse.reconcile_cycle_count(engine, "r8warehouse2", "boss")
+    make_pallet_record(engine, "r8warehouse3")
+    services_warehouse.pick_pallet(engine, "r8warehouse3", "boss")
+    make_goods_issue(engine, "r8warehouse4")
+    services_warehouse.issue_goods(engine, "r8warehouse4", "boss")
+
+
+def test_warehouse_book_values(seeded_engine: Engine, store: Store) -> None:
+    _seed_warehouse(seeded_engine)
+    book = reports.run_report(store, seeded_engine.catalog, "warehouse", "2027-12-31")
+    assert book["warehouse_pallets_used"] == 24
+    assert book["cycle_counts_reconciled"] == 1
+    assert book["pallets_stored"] == 0
+    assert book["goods_issued_units"] == 25
+
+
+def test_warehouse_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
+    _seed_warehouse(seeded_engine)
+    assert_checks_clean(
+        store,
+        (
+            "full_location_below_capacity",
+            "reconciled_cycle_count_variance",
+            "picked_pallet_overweight",
+            "issued_goods_over_stock",
+        ),
+    )
+    store.execute("UPDATE warehouse_location SET used_pallets = 9 WHERE id = 'r8warehouse1'")
+    assert "full_location_below_capacity" in failing_checks(store)
+
+
+def test_warehouse_duplicate_refused(seeded_engine: Engine) -> None:
+    assert_duplicate(seeded_engine, make_warehouse_location, "r8warehouse1", "warehouse_location")
+    assert_duplicate(seeded_engine, make_cycle_count, "r8warehouse2", "cycle_count")
+    assert_duplicate(seeded_engine, make_pallet_record, "r8warehouse3", "pallet_record")
+    assert_duplicate(seeded_engine, make_goods_issue, "r8warehouse4", "goods_issue")
+
+
+def test_warehouse_cli_report(run_cli: RunCli) -> None:
+    assert_book_cli(
+        run_cli,
+        "warehouse",
+        ("warehouse_location", "cycle_count", "pallet_record", "goods_issue"),
+        (
+            "warehouse_pallets_used",
+            "cycle_counts_reconciled",
+            "pallets_stored",
+            "goods_issued_units",
+        ),
+    )

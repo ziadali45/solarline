@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-OBSOLESCENCE_NOTICE = declarations.seated(
+OBSOLESCENCE_NOTICE = declarations.chain(
     "engineering",
     name="obsolescence_notice",
     fields=(
@@ -21,16 +21,11 @@ OBSOLESCENCE_NOTICE = declarations.seated(
         declarations.enum("severity", ("critical", "major", "minor")),
     ),
     states=("received", "assessed", "actioned"),
-    transitions={
-        "received": ("assessed",),
-        "assessed": ("actioned",),
-        "actioned": (),
-    },
     readonly_fields=("part_ref", "manufacturer", "notice_on"),
     summary_fields=("part_ref", "manufacturer", "last_order_on", "severity"),
 )
 
-LAST_TIME_BUY = declarations.seated(
+LAST_TIME_BUY = declarations.chain(
     "finance",
     name="last_time_buy",
     fields=(
@@ -41,17 +36,11 @@ LAST_TIME_BUY = declarations.seated(
         declarations.integer("cover_years", minimum=0),
     ),
     states=("proposed", "approved", "ordered", "received"),
-    transitions={
-        "proposed": ("approved",),
-        "approved": ("ordered",),
-        "ordered": ("received",),
-        "received": (),
-    },
     readonly_fields=("notice_id",),
     summary_fields=("notice_id", "quantity", "order_by_on", "cover_years"),
 )
 
-SPARE_FORECAST = declarations.seated(
+SPARE_FORECAST = declarations.chain(
     "engineering",
     name="spare_forecast",
     fields=(
@@ -62,16 +51,11 @@ SPARE_FORECAST = declarations.seated(
         declarations.integer("horizon_years", minimum=0),
     ),
     states=("draft", "issued", "superseded"),
-    transitions={
-        "draft": ("issued",),
-        "issued": ("superseded",),
-        "superseded": (),
-    },
     readonly_fields=("part_ref",),
     summary_fields=("part_ref", "installed_base", "stock_on_hand", "horizon_years"),
 )
 
-SUPERSESSION = declarations.seated(
+SUPERSESSION = declarations.chain(
     "engineering",
     name="supersession",
     fields=(
@@ -82,11 +66,6 @@ SUPERSESSION = declarations.seated(
         declarations.text("notes"),
     ),
     states=("proposed", "approved", "effective"),
-    transitions={
-        "proposed": ("approved",),
-        "approved": ("effective",),
-        "effective": (),
-    },
     readonly_fields=("old_part_ref", "new_part_ref"),
     summary_fields=("old_part_ref", "new_part_ref", "compatibility", "effective_on"),
 )

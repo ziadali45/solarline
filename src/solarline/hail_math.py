@@ -3,7 +3,6 @@
 Stone diameters, ratings and widths are whole millimetres, fall speed
 is metres per second, tracker angles are degrees, durations are
 seconds or days as named, energy proxies are unitless indices, money
-is integer cents and shares are basis points (bp, 10_000 bp is 100%).
 Power figures elsewhere in Solarline are watts and watt-hours; no
 hail figure here needs them, so none is invented.  Every result is
 reproducible by hand from the stated model.  A ratio whose
