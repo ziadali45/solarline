@@ -11,8 +11,7 @@ def test_export_price_env_override(run_cli: RunCli, monkeypatch: pytest.MonkeyPa
     bootstrap_cli(run_cli)
     monkeypatch.setenv("SOLARLINE_EXPORT_PRICE_CENTS_PER_KWH", "25")
     code, out, err = run_cli("--json", "report", "export", "--as-of", "2027-12-31")
-    assert code == 0, err
-    assert json.loads(out)["export_price_cents_per_kwh"] == 25
+    assert code == 0 and json.loads(out)["export_price_cents_per_kwh"] == 25, err
 
 
 def test_malformed_config_env_refused(run_cli: RunCli, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -2,21 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def protection_book(store: store.Store, as_of: str) -> Book:
     """Inspection overdue, earthing verdicts and device currency."""
-    day = validation.parse_date("as_of", as_of)
     lightning = store.query(
         "SELECT id, site_id, protection_class, inspection_due_on "
         "FROM lightning_protection WHERE state IN ('installed', 'inspected') "
         "AND inspection_due_on < ? ORDER BY inspection_due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     earthing = store.aggregate(
         "SELECT COUNT(*) AS verified, "
@@ -40,7 +36,7 @@ def protection_book(store: store.Store, as_of: str) -> Book:
     verified = validation.int_or_zero(earthing, "verified")
     passed = validation.int_or_zero(earthing, "passed")
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "lightning_inspection_overdue": lightning,
         "earthing_verified": verified,
         "earthing_pass_bp": validation.ratio_bp("passed", passed, "verified", verified),

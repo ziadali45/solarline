@@ -1,5 +1,67 @@
 # Changelog
 
+## Unreleased
+
+## 0.8.0 - 2026-12-26
+
+- Asset operations (insurance valuation, spares audit, tool calibration, vehicle replacement) with gated workflows, assetops book and checks.
+
+- Water operations (wash water record, borehole abstraction, runoff sample, water tank level) with gated workflows, waterops book and checks.
+
+- Charging operations (charger uptime record, session dispute, roaming settlement, load management event) with gated workflows, evops book and checks.
+
+- Battery operations (battery cycle record, battery thermal check, state of health test, battery augmentation) with gated workflows, batteryops book and checks.
+
+- Commercial operations (tender bid, framework agreement, rebate claim, price review) with gated workflows, commercialops book and checks.
+
+- Safety operations (permit audit, lifting plan, confined space entry, incident action) with gated workflows, safetyops book and checks.
+
+- Module operations (soiling measurement, hotspot scan, connector inspection, string balance test) with gated workflows, panelops book and checks.
+
+- Grid operations (outage notice, switching order, protection setting, metering point) with gated workflows, gridops book and checks.
+
+- Land operations (access track inspection, drainage ditch clearance, fence inspection, grazing agreement) with gated workflows, landops book and checks.
+
+- Billing operations (direct debit mandate, late payment charge, refund record, write off) with gated workflows, billingops book and checks.
+
+- Ecology enhancements (hedgerow planting, pond creation, bat box, wildflower strip) with gated workflows, ecology book and checks.
+
+- Inverter operations (derating event, fan replacement, capacitor bank, firmware config) with gated workflows, inverterops book and checks.
+
+- Mounting hardware (mounting rail, clamp record, ballast block, tracker drive) with gated workflows, mounting book and checks.
+
+- Community engagement (stakeholder consultation, community benefit fund, planning objection, neighbour notification) with gated workflows, engagement book and checks.
+
+- Telemetry operations (data logger, alarm threshold, telemetry gap, scada point) with gated workflows, telemetryops book and checks.
+
+- Logistics and freight (shipment plan, customs entry, freight invoice, route survey) with gated workflows, logistics book and checks.
+
+- Treasury (bank mandate, payment run, fx hedge, credit facility) with gated workflows, treasury book and checks.
+
+- Legal matters (contract dispute, settlement agreement, limitation deadline, legal notice) with gated workflows, legal book and checks.
+
+- Training academy (competency assessment, apprenticeship record, certification renewal, safety drill) with gated workflows, academy book and checks.
+
+- Weather resilience (snow load assessment, wind uplift test, hail resistance record, storm damage inspection) with gated workflows, storm book and checks.
+
+- Electrical design review (electrical design review, cable schedule, protection coordination study, earthing design) with gated workflows, design book and checks.
+
+- Warehouse and stores (warehouse location, cycle count, pallet record, goods issue) with gated workflows, warehouse book and checks.
+
+- Fleet operations (vehicle inspection, fuel log, driver licence check, vehicle service record) with gated workflows, fleetops book and checks.
+
+- Customer care (complaint case, satisfaction survey, escalation record, service credit note) with gated workflows, care book and checks.
+
+- Carbon accounting (carbon inventory, embodied carbon record, offset retirement, avoided emissions statement) with gated workflows, carbon book and checks.
+
+- Energy trading (power purchase agreement, imbalance settlement, guarantee of origin, capacity bid) with gated workflows, trading book and checks.
+
+- Fire safety (fire risk assessment, dc isolator inspection, thermal runaway plan, fire break inspection) with gated workflows, fire book and checks.
+
+- Roofing and mounting substrate (roof condition survey, roof load assessment, penetration detail, membrane inspection) with gated workflows, roofing book and checks.
+
+- Grid code compliance (frequency response test, voltage dip test, power quality measurement, harmonic assessment) with gated workflows, gridcode book and checks.
+
 ## 0.7.0 - 2026-12-26
 
 - Electrical protection (lightning protection, earthing tests,

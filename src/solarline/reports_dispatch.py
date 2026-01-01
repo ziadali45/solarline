@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def dispatch_book(store: store.Store, as_of: str) -> Book:
     """Executed dispatch by direction with revenue and success rate."""
-    day = validation.parse_date("as_of", as_of)
     by_direction = store.query(
         """
         SELECT direction, COUNT(*) AS events,
@@ -21,13 +17,13 @@ def dispatch_book(store: store.Store, as_of: str) -> Book:
         WHERE state = 'executed' AND event_on <= ?
         GROUP BY direction ORDER BY direction
         """,
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     outcomes = store.aggregate(
         "SELECT SUM(CASE WHEN state = 'executed' THEN 1 ELSE 0 END) AS done, "
         "SUM(CASE WHEN state IN ('executed', 'failed', 'curtailed') THEN 1 ELSE 0 END) "
         "AS finished FROM dispatch_event WHERE event_on <= ?",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     done = validation.int_or_zero(outcomes, "done")
     finished = validation.int_or_zero(outcomes, "finished")
@@ -36,7 +32,7 @@ def dispatch_book(store: store.Store, as_of: str) -> Book:
         "FROM dispatch_schedule WHERE state = 'active' ORDER BY valid_until"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "by_direction": by_direction,
         "execution_rate_bp": validation.ratio_bp("executed", done, "finished", finished),
         "active_schedules": active,

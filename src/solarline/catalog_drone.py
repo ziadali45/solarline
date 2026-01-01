@@ -31,7 +31,7 @@ DRONE_FLIGHT = declarations.seated(
     summary_fields=("site_id", "pilot", "flown_on", "duration_minutes"),
 )
 
-THERMOGRAPHY_SURVEY = declarations.seated(
+THERMOGRAPHY_SURVEY = declarations.chain(
     "engineering",
     name="thermography_survey",
     fields=(
@@ -43,17 +43,11 @@ THERMOGRAPHY_SURVEY = declarations.seated(
         declarations.integer("hot_spots", minimum=0),
     ),
     states=("commissioned", "captured", "analysed", "delivered"),
-    transitions={
-        "commissioned": ("captured",),
-        "captured": ("analysed",),
-        "analysed": ("delivered",),
-        "delivered": (),
-    },
     readonly_fields=("site_id", "flight_id", "surveyed_on"),
     summary_fields=("site_id", "surveyed_on", "coverage_bp", "hot_spots"),
 )
 
-DEFECT_FINDING = declarations.seated(
+DEFECT_FINDING = declarations.chain(
     "engineering",
     name="defect_finding",
     fields=(
@@ -64,16 +58,11 @@ DEFECT_FINDING = declarations.seated(
         declarations.text("location_ref"),
     ),
     states=("open", "action_agreed", "resolved"),
-    transitions={
-        "open": ("action_agreed",),
-        "action_agreed": ("resolved",),
-        "resolved": (),
-    },
     readonly_fields=("survey_id", "defect_kind", "location_ref"),
     summary_fields=("survey_id", "defect_kind", "severity", "module_count"),
 )
 
-IMAGERY_DELIVERY = declarations.seated(
+IMAGERY_DELIVERY = declarations.chain(
     "engineering",
     name="imagery_delivery",
     fields=(
@@ -84,11 +73,6 @@ IMAGERY_DELIVERY = declarations.seated(
         declarations.text("checksum"),
     ),
     states=("prepared", "sent", "acknowledged"),
-    transitions={
-        "prepared": ("sent",),
-        "sent": ("acknowledged",),
-        "acknowledged": (),
-    },
     readonly_fields=("survey_id", "recipient", "delivered_on"),
     summary_fields=("survey_id", "recipient", "delivered_on", "file_count"),
 )

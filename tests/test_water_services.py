@@ -1,10 +1,9 @@
 """Water workflows: attenuation proof and verdict bands."""
 
-import pytest
-
-from solarline import drainage_math, errors, services_water
+from solarline import drainage_math, services_water
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     make_drainage_plan,
     make_flood_risk_assessment,
     make_silt_control,
@@ -23,9 +22,8 @@ def test_drainage_arithmetic_exact() -> None:
 
 def test_approve_drainage_plan_attenuation_gate(seeded_engine: Engine) -> None:
     make_drainage_plan(seeded_engine, attenuation_m3="800")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("attenuation_shortfall"):
         services_water.approve_drainage_plan(seeded_engine, "drain1", "boss")
-    assert caught.value.code == "attenuation_shortfall"
     seeded_engine.update("drainage_plan", "drain1", {"attenuation_m3": "2900"}, "boss")
     approved = services_water.approve_drainage_plan(seeded_engine, "drain1", "boss")
     assert approved["state"] == "approved"
@@ -34,9 +32,8 @@ def test_approve_drainage_plan_attenuation_gate(seeded_engine: Engine) -> None:
 def test_issue_flood_assessment_design_event(seeded_engine: Engine) -> None:
     make_flood_risk_assessment(seeded_engine, design_event_years="10")
     seeded_engine.transition("flood_risk_assessment", "flood1", "in_progress", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("design_event_too_small"):
         services_water.issue_flood_assessment(seeded_engine, "flood1", "boss")
-    assert caught.value.code == "design_event_too_small"
     make_flood_risk_assessment(seeded_engine, "flood2", assessed_on="2027-10-06")
     seeded_engine.transition("flood_risk_assessment", "flood2", "in_progress", "boss")
     assert services_water.issue_flood_assessment(seeded_engine, "flood2", "boss")["state"] == (
@@ -66,9 +63,8 @@ def test_water_quality_verdict_bands(seeded_engine: Engine) -> None:
     assert services_water.water_quality_verdict(100, 550) == "fail"
     make_water_quality_sample(seeded_engine, turbidity_ntu_x10="260")
     seeded_engine.transition("water_quality_sample", "wq1", "analysed", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("water_verdict_mismatch"):
         services_water.report_water_quality(seeded_engine, "wq1", "boss")
-    assert caught.value.code == "water_verdict_mismatch"
     make_water_quality_sample(seeded_engine, "wq2", sampled_on="2027-10-11")
     seeded_engine.transition("water_quality_sample", "wq2", "analysed", "boss")
     assert services_water.report_water_quality(seeded_engine, "wq2", "boss")["state"] == "reported"

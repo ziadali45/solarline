@@ -738,3 +738,521 @@ solarline --db $DB --actor boss report protection --as-of 2028-07-01
 
 Earthing verdicts follow measured resistance against its limit,
 and arc-flash PPE category follows incident-energy bands.
+
+## 50. Grid code compliance
+
+```bash
+solarline --db $DB --actor boss frequency_response_test create r8gridcode1 --site-id site1 --tested-on 2027-05-10 --response-ms 180 --limit-ms 250 --delivered-kw 420 --contracted-kw 400
+solarline --db $DB --actor boss frequency_response_test transition r8gridcode1 --to performed
+solarline --db $DB --actor boss accept-frequency-response r8gridcode1
+solarline --db $DB --actor boss voltage_dip_test create r8gridcode2 --site-id site1 --tested-on 2027-05-11 --retained-voltage-bp 1500 --dip-duration-ms 160 --required-duration-ms 150 --outcome stayed_connected
+solarline --db $DB --actor boss voltage_dip_test transition r8gridcode2 --to performed
+solarline --db $DB --actor boss accept-voltage-dip r8gridcode2
+solarline --db $DB --actor boss power_quality_measurement create r8gridcode3 --site-id site1 --measured-on 2027-05-12 --voltage-deviation-bp 320 --flicker-x100 72 --unbalance-bp 140 --verdict pass
+solarline --db $DB --actor boss power_quality_measurement transition r8gridcode3 --to analysed
+solarline --db $DB --actor boss report-power-quality r8gridcode3
+solarline --db $DB --actor boss harmonic_assessment create r8gridcode4 --site-id site1 --assessed-on 2027-05-13 --thd-bp 310 --limit-bp 500 --dominant-order 5 --mitigation "passive filter"
+solarline --db $DB --actor boss issue-harmonic-assessment r8gridcode4
+solarline --db $DB --actor boss report gridcode --as-of 2027-12-31
+```
+
+Frequency response, voltage dips, power quality and harmonics proven against the connection agreement, not asserted.
+
+## 51. Roofing and mounting substrate
+
+```bash
+solarline --db $DB --actor boss roof_condition_survey create r8roofing1 --site-id site1 --surveyed-on 2027-05-10 --covering membrane --remaining-life-years 22 --defect-count 2 --verdict sound
+solarline --db $DB --actor boss roof_condition_survey transition r8roofing1 --to surveyed
+solarline --db $DB --actor boss issue-roof-survey r8roofing1
+solarline --db $DB --actor boss roof_load_assessment create r8roofing2 --site-id site1 --dead-load-kg-m2 14 --snow-load-kg-m2 45 --capacity-kg-m2 90 --engineer "R. Iqbal"
+solarline --db $DB --actor boss roof_load_assessment transition r8roofing2 --to checked
+solarline --db $DB --actor boss approve-roof-load r8roofing2
+solarline --db $DB --actor boss penetration_detail create r8roofing3 --site-id site1 --detail-ref PD-01 --penetration-count 48 --sealed-count 48 --seal-kind flashing
+solarline --db $DB --actor boss penetration_detail transition r8roofing3 --to installed
+solarline --db $DB --actor boss seal-penetrations r8roofing3
+solarline --db $DB --actor boss membrane_inspection create r8roofing4 --site-id site1 --inspected-on 2027-05-14 --blister-count 3 --seam-failures 0 --next-due-on 2028-05-14
+solarline --db $DB --actor boss membrane_inspection transition r8roofing4 --to inspected
+solarline --db $DB --actor boss close-membrane-inspection r8roofing4
+solarline --db $DB --actor boss report roofing --as-of 2027-12-31
+```
+
+The roof carries the array for decades: condition, load, penetrations and membrane are surveyed before rails land.
+
+## 52. Fire safety
+
+```bash
+solarline --db $DB --actor boss fire_risk_assessment create r8fire1 --site-id site1 --assessed-on 2027-05-10 --risk medium --open-actions 0 --review-due-on 2028-05-10
+solarline --db $DB --actor boss issue-fire-assessment r8fire1
+solarline --db $DB --actor boss dc_isolator_inspection create r8fire2 --site-id site1 --isolator-ref ISO-1 --inspected-on 2027-05-15 --contact-resistance-milliohm 12 --limit-milliohm 50 --next-due-on 2028-05-15
+solarline --db $DB --actor boss dc_isolator_inspection transition r8fire2 --to inspected
+solarline --db $DB --actor boss pass-dc-isolator r8fire2
+solarline --db $DB --actor boss thermal_runaway_plan create r8fire3 --site-id site1 --battery-kwh 215 --separation-m 6 --required-separation-m 5 --suppression aerosol
+solarline --db $DB --actor boss approve-runaway-plan r8fire3
+solarline --db $DB --actor boss fire_break_inspection create r8fire4 --site-id site1 --inspected-on 2027-05-16 --width-m 4 --required-width-m 3 --obstruction-count 0 --next-due-on 2027-11-16
+solarline --db $DB --actor boss fire_break_inspection transition r8fire4 --to inspected
+solarline --db $DB --actor boss close-fire-break r8fire4
+solarline --db $DB --actor boss report fire --as-of 2027-12-31
+```
+
+DC arcs and hot batteries are the fire load: assessments, isolators, runaway plans and fire breaks stay current.
+
+## 53. Energy trading
+
+```bash
+solarline --db $DB --actor boss power_purchase_agreement create r8trading1 --site-id site1 --offtaker GridCo --price-cents-per-mwh 8500 --annual-mwh 4200 --starts-on 2027-06-01 --ends-on 2037-05-31
+solarline --db $DB --actor boss power_purchase_agreement transition r8trading1 --to signed
+solarline --db $DB --actor boss activate-ppa r8trading1
+solarline --db $DB --actor boss imbalance_settlement create r8trading2 --site-id site1 --period-start 2027-05-01 --contracted-mwh 350 --delivered-mwh 338 --charge-cents 1250.00
+solarline --db $DB --actor boss imbalance_settlement transition r8trading2 --to calculated
+solarline --db $DB --actor boss settle-imbalance r8trading2
+solarline --db $DB --actor boss guarantee_of_origin create r8trading3 --site-id site1 --registry-ref GO-2027-001 --mwh 1200 --issued-on 2027-05-20 --expires-on 2028-05-20
+solarline --db $DB --actor boss issue-guarantee-of-origin r8trading3
+solarline --db $DB --actor boss capacity_bid create r8trading4 --site-id site1 --auction-ref CM-2028 --bid-kw 500 --available-kw 640 --price-cents-per-kw 4200
+solarline --db $DB --actor boss submit-capacity-bid r8trading4
+solarline --db $DB --actor boss report trading --as-of 2027-12-31
+```
+
+Power sold is power settled: PPAs, imbalance, guarantees of origin and capacity bids reconcile to the meter.
+
+## 54. Carbon accounting
+
+```bash
+solarline --db $DB --actor boss carbon_inventory create r8carbon1 --site-id site1 --year 2027 --scope1-kg 4200 --scope2-kg 1800 --scope3-kg 26000
+solarline --db $DB --actor boss verify-carbon-inventory r8carbon1
+solarline --db $DB --actor boss embodied_carbon_record create r8carbon2 --site-id site1 --batch-ref MOD-2027-A --module-count 1200 --kg-per-module 420 --declared-total-kg 504000
+solarline --db $DB --actor boss embodied_carbon_record transition r8carbon2 --to checked
+solarline --db $DB --actor boss accept-embodied-carbon r8carbon2
+solarline --db $DB --actor boss offset_retirement create r8carbon3 --site-id site1 --registry-ref OFF-991 --tonnes 320 --retired-on 2027-05-21 --beneficiary Acme
+solarline --db $DB --actor boss retire-offset r8carbon3
+solarline --db $DB --actor boss avoided_emissions_statement create r8carbon4 --site-id site1 --period-start 2027-01-01 --generation-mwh 5100 --grid-factor-kg-per-mwh 380 --avoided-kg 1938000
+solarline --db $DB --actor boss issue-avoided-statement r8carbon4
+solarline --db $DB --actor boss report carbon --as-of 2027-12-31
+```
+
+Avoided emissions are claimed only from metered generation, and embodied carbon is stated per module batch.
+
+## 55. Customer care
+
+```bash
+solarline --db $DB --actor boss complaint_case create r8care1 --customer-id acme --opened-on 2027-05-10 --category performance --severity medium --due-on 2027-05-24
+solarline --db $DB --actor boss complaint_case transition r8care1 --to investigating
+solarline --db $DB --actor boss resolve-complaint r8care1
+solarline --db $DB --actor boss satisfaction_survey create r8care2 --customer-id acme --sent-on 2027-05-11 --score 9 --responses 1 --invited 1
+solarline --db $DB --actor boss satisfaction_survey transition r8care2 --to answered
+solarline --db $DB --actor boss report-satisfaction r8care2
+solarline --db $DB --actor boss escalation_record create r8care3 --customer-id acme --escalated-on 2027-05-12 --level 2 --owner boss --due-on 2027-05-19
+solarline --db $DB --actor boss escalation_record transition r8care3 --to in_progress
+solarline --db $DB --actor boss close-escalation r8care3
+solarline --db $DB --actor boss service_credit_note create r8care4 --customer-id acme --amount-cents 250.00 --invoice-total-cents 1200.00 --issued-on 2027-05-13 --reason outage
+solarline --db $DB --actor boss issue-service-credit r8care4
+solarline --db $DB --actor boss report care --as-of 2027-12-31
+```
+
+Complaints, satisfaction, escalations and service credits are tracked to closure, not inbox memory.
+
+## 56. Fleet operations
+
+```bash
+solarline --db $DB --actor boss vehicle_inspection create r8fleetops1 --registration "AB12 CDE" --inspected-on 2027-05-10 --odometer-km 84200 --defect-count 0 --next-due-on 2028-05-10
+solarline --db $DB --actor boss vehicle_inspection transition r8fleetops1 --to inspected
+solarline --db $DB --actor boss pass-vehicle-inspection r8fleetops1
+solarline --db $DB --actor boss fuel_log create r8fleetops2 --registration "AB12 CDE" --filled-on 2027-05-11 --litres-x10 452 --cost-cents 68.40 --odometer-km 84510
+solarline --db $DB --actor boss fuel_log transition r8fleetops2 --to checked
+solarline --db $DB --actor boss post-fuel-log r8fleetops2
+solarline --db $DB --actor boss driver_licence_check create r8fleetops3 --staff-id boss --licence-ref LIC-77 --checked-on 2027-05-12 --expires-on 2029-05-12 --points 0
+solarline --db $DB --actor boss complete-licence-check r8fleetops3
+solarline --db $DB --actor boss vehicle_service_record create r8fleetops4 --registration "AB12 CDE" --serviced-on 2027-05-13 --odometer-km 85000 --cost-cents 420.00 --next-due-on 2028-05-13
+solarline --db $DB --actor boss vehicle_service_record transition r8fleetops4 --to serviced
+solarline --db $DB --actor boss close-vehicle-service r8fleetops4
+solarline --db $DB --actor boss report fleetops --as-of 2027-12-31
+```
+
+Vans carry crews and kit: inspections, fuel, licences and servicing stay road-legal and costed.
+
+## 57. Warehouse and stores
+
+```bash
+solarline --db $DB --actor boss warehouse_location create r8warehouse1 --code A-01-01 --zone A --capacity-pallets 24 --used-pallets 24
+solarline --db $DB --actor boss mark-location-full r8warehouse1
+solarline --db $DB --actor boss cycle_count create r8warehouse2 --location-code A-01-01 --counted-on 2027-05-10 --expected-units 140 --counted-units 140 --counter boss
+solarline --db $DB --actor boss cycle_count transition r8warehouse2 --to counted
+solarline --db $DB --actor boss reconcile-cycle-count r8warehouse2
+solarline --db $DB --actor boss pallet_record create r8warehouse3 --pallet-ref PAL-001 --location-code A-01-01 --weight-kg 640 --rated-kg 1000 --contents modules
+solarline --db $DB --actor boss pick-pallet r8warehouse3
+solarline --db $DB --actor boss goods_issue create r8warehouse4 --site-id site1 --part-ref MC4-SET --quantity 25 --stock-before 60 --issued-on 2027-05-11
+solarline --db $DB --actor boss issue-goods r8warehouse4
+solarline --db $DB --actor boss report warehouse --as-of 2027-12-31
+```
+
+Pallets, locations and cycle counts keep spares findable when a site is down.
+
+## 58. Electrical design review
+
+```bash
+solarline --db $DB --actor boss electrical_design_review create r8design1 --site-id site1 --drawing-ref DWG-E-01 --revision 3 --open-comments 0 --reviewer "M. Chen"
+solarline --db $DB --actor boss electrical_design_review transition r8design1 --to in_review
+solarline --db $DB --actor boss approve-design-review r8design1
+solarline --db $DB --actor boss cable_schedule create r8design2 --site-id site1 --circuit-ref DC-STR-01 --length-m 85 --size-mm2-x10 60 --voltage-drop-bp 120 --limit-bp 200
+solarline --db $DB --actor boss cable_schedule transition r8design2 --to checked
+solarline --db $DB --actor boss issue-cable-schedule r8design2
+solarline --db $DB --actor boss protection_coordination_study create r8design3 --site-id site1 --studied-on 2027-05-10 --fault-current-a 4200 --breaker-rating-a 6300 --grading-margin-ms 180
+solarline --db $DB --actor boss issue-coordination-study r8design3
+solarline --db $DB --actor boss earthing_design create r8design4 --site-id site1 --electrode-count 8 --target-milliohm 10000 --calculated-milliohm 7200 --soil-ref SOIL-1
+solarline --db $DB --actor boss approve-earthing-design r8design4
+solarline --db $DB --actor boss report design --as-of 2027-12-31
+```
+
+Designs are checked before they are built: reviews, cable schedules, protection coordination and earthing.
+
+## 59. Weather resilience
+
+```bash
+solarline --db $DB --actor boss snow_load_assessment create r8storm1 --site-id site1 --design-snow-kg-m2 60 --module-rating-kg-m2 90 --drift-factor-bp 12000 --assessed-on 2027-05-10
+solarline --db $DB --actor boss issue-snow-assessment r8storm1
+solarline --db $DB --actor boss wind_uplift_test create r8storm2 --site-id site1 --tested-on 2027-05-11 --applied-pa 2400 --design-pa 1800 --clamp-failures 0
+solarline --db $DB --actor boss wind_uplift_test transition r8storm2 --to performed
+solarline --db $DB --actor boss pass-wind-uplift r8storm2
+solarline --db $DB --actor boss hail_resistance_record create r8storm3 --site-id site1 --module-ref MOD-HAIL --stone-mm 35 --required-mm 25 --cracked-cells 0
+solarline --db $DB --actor boss verify-hail-resistance r8storm3
+solarline --db $DB --actor boss storm_damage_inspection create r8storm4 --site-id site1 --storm-on 2027-05-12 --damaged-modules 6 --isolated-strings 2 --inspected-on 2027-05-13
+solarline --db $DB --actor boss storm_damage_inspection transition r8storm4 --to inspected
+solarline --db $DB --actor boss clear-storm-damage r8storm4
+solarline --db $DB --actor boss report storm --as-of 2027-12-31
+```
+
+Snow, wind and hail loads are assessed against the mounting, and storm damage is inspected before re-energising.
+
+## 60. Training academy
+
+```bash
+solarline --db $DB --actor boss competency_assessment create r8academy1 --staff-id boss --skill dc_isolation --assessed-on 2027-05-10 --score-bp 9200 --pass-bp 8000
+solarline --db $DB --actor boss competency_assessment transition r8academy1 --to assessed
+solarline --db $DB --actor boss pass-competency r8academy1
+solarline --db $DB --actor boss apprenticeship_record create r8academy2 --staff-id boss --programme electrical_l3 --started-on 2026-09-01 --hours-logged 1900 --hours-required 1800
+solarline --db $DB --actor boss apprenticeship_record transition r8academy2 --to in_progress
+solarline --db $DB --actor boss complete-apprenticeship r8academy2
+solarline --db $DB --actor boss certification_renewal create r8academy3 --staff-id boss --certification working_at_height --expires-on 2027-06-30 --renewed-on 2027-05-20 --new-expires-on 2030-05-20
+solarline --db $DB --actor boss renew-certification r8academy3
+solarline --db $DB --actor boss safety_drill create r8academy4 --site-id site1 --drilled-on 2027-05-14 --kind fire --participants 14 --evacuation-seconds 210 --limit-seconds 300
+solarline --db $DB --actor boss safety_drill transition r8academy4 --to performed
+solarline --db $DB --actor boss close-safety-drill r8academy4
+solarline --db $DB --actor boss report academy --as-of 2027-12-31
+```
+
+Competency is assessed, apprentices progress, certifications renew and drills are practised before they are needed.
+
+## 61. Legal matters
+
+```bash
+solarline --db $DB --actor boss contract_dispute create r8legal1 --customer-id acme --raised-on 2027-05-10 --amount-cents 45000.00 --grounds delay --due-on 2027-06-09
+solarline --db $DB --actor boss contract_dispute transition r8legal1 --to negotiating
+solarline --db $DB --actor boss settle-dispute r8legal1
+solarline --db $DB --actor boss settlement_agreement create r8legal2 --customer-id acme --settlement-cents 30000.00 --claimed-cents 45000.00 --signed-on 2027-05-20 --instalments 3
+solarline --db $DB --actor boss sign-settlement r8legal2
+solarline --db $DB --actor boss limitation_deadline create r8legal3 --customer-id acme --matter-ref MAT-01 --accrued-on 2021-06-01 --expires-on 2027-06-01 --owner boss
+solarline --db $DB --actor boss protect-limitation r8legal3
+solarline --db $DB --actor boss legal_notice create r8legal4 --customer-id acme --kind breach --served-on 2027-05-15 --cure-days 14 --cure-by-on 2027-05-29
+solarline --db $DB --actor boss serve-legal-notice r8legal4
+solarline --db $DB --actor boss report legal --as-of 2027-12-31
+```
+
+Disputes, settlements, limitation deadlines and formal notices are diarised before rights expire.
+
+## 62. Treasury
+
+```bash
+solarline --db $DB --actor boss bank_mandate create r8treasury1 --bank NorthBank --account-ref ACC-01 --signatory-count 3 --required-signatures 2 --review-due-on 2028-05-10
+solarline --db $DB --actor boss activate-bank-mandate r8treasury1
+solarline --db $DB --actor boss payment_run create r8treasury2 --run-on 2027-05-14 --payment-count 26 --total-cents 184000.00 --limit-cents 250000.00 --approved-by boss
+solarline --db $DB --actor boss approve-payment-run r8treasury2
+solarline --db $DB --actor boss fx_hedge create r8treasury3 --currency-pair EURUSD --notional-cents 50000000 --hedged-bp 8000 --matures-on 2027-11-30 --rate-x10000 10850
+solarline --db $DB --actor boss settle-fx-hedge r8treasury3
+solarline --db $DB --actor boss credit_facility create r8treasury4 --lender NorthBank --limit-cents 2000000.00 --drawn-cents 650000.00 --expires-on 2029-05-31 --margin-bp 275
+solarline --db $DB --actor boss activate-credit-facility r8treasury4
+solarline --db $DB --actor boss report treasury --as-of 2027-12-31
+```
+
+Bank mandates, payment runs, currency hedges and credit facilities keep cash controlled and authorised.
+
+## 63. Logistics and freight
+
+```bash
+solarline --db $DB --actor boss shipment_plan create r8logistics1 --site-id site1 --carrier FastFreight --pallet-count 42 --vehicle-capacity-pallets 48 --ship-on 2027-05-18
+solarline --db $DB --actor boss book-shipment r8logistics1
+solarline --db $DB --actor boss customs_entry create r8logistics2 --entry-ref CUS-2027-01 --commodity-code 854143 --duty-cents 12400.00 --goods-value-cents 620000.00 --cleared-on 2027-05-19
+solarline --db $DB --actor boss clear-customs-entry r8logistics2
+solarline --db $DB --actor boss freight_invoice create r8logistics3 --carrier FastFreight --invoice-ref FR-1001 --amount-cents 8400.00 --quoted-cents 8000.00 --tolerance-bp 1000
+solarline --db $DB --actor boss freight_invoice transition r8logistics3 --to checked
+solarline --db $DB --actor boss approve-freight-invoice r8logistics3
+solarline --db $DB --actor boss route_survey create r8logistics4 --site-id site1 --route-ref RTE-01 --max-vehicle-kg 26000 --bridge-limit-kg 30000 --tight-turns 2
+solarline --db $DB --actor boss route_survey transition r8logistics4 --to surveyed
+solarline --db $DB --actor boss approve-route-survey r8logistics4
+solarline --db $DB --actor boss report logistics --as-of 2027-12-31
+```
+
+Shipments, customs, freight invoices and route surveys get modules to site without surprises.
+
+## 64. Telemetry operations
+
+```bash
+solarline --db $DB --actor boss data_logger create r8telemetryops1 --site-id site1 --serial LOG-001 --channel-count 32 --channels-used 24 --installed-on 2027-05-10
+solarline --db $DB --actor boss activate-data-logger r8telemetryops1
+solarline --db $DB --actor boss alarm_threshold create r8telemetryops2 --site-id site1 --metric inverter_temp_c --warn-value 65 --alarm-value 80 --hysteresis 3
+solarline --db $DB --actor boss activate-alarm-threshold r8telemetryops2
+solarline --db $DB --actor boss telemetry_gap create r8telemetryops3 --site-id site1 --gap-start 2027-05-11 --gap-minutes 95 --backfilled-minutes 95 --cause comms
+solarline --db $DB --actor boss telemetry_gap transition r8telemetryops3 --to backfilled
+solarline --db $DB --actor boss accept-telemetry-gap r8telemetryops3
+solarline --db $DB --actor boss scada_point create r8telemetryops4 --site-id site1 --point-ref SCADA.PV.POWER --kind analog --scan-seconds 60 --deadband-bp 50
+solarline --db $DB --actor boss activate-scada-point r8telemetryops4
+solarline --db $DB --actor boss report telemetryops --as-of 2027-12-31
+```
+
+Loggers, alarm thresholds, data gaps and SCADA points keep monitoring honest about what it saw.
+
+## 65. Community engagement
+
+```bash
+solarline --db $DB --actor boss stakeholder_consultation create r8engagement1 --site-id site1 --opened-on 2027-05-01 --closes-on 2027-06-12 --responses 84 --support-bp 7200
+solarline --db $DB --actor boss stakeholder_consultation transition r8engagement1 --to open
+solarline --db $DB --actor boss close-consultation r8engagement1
+solarline --db $DB --actor boss community_benefit_fund create r8engagement2 --site-id site1 --annual-cents 25000.00 --disbursed-cents 9000.00 --year 2027 --administrator "Parish Trust"
+solarline --db $DB --actor boss disburse-benefit-fund r8engagement2
+solarline --db $DB --actor boss planning_objection create r8engagement3 --site-id site1 --objector "Resident A" --received-on 2027-05-15 --grounds visual --response-due-on 2027-06-14
+solarline --db $DB --actor boss respond-to-objection r8engagement3
+solarline --db $DB --actor boss neighbour_notification create r8engagement4 --site-id site1 --sent-on 2027-05-16 --households 240 --radius-m 500 --method letter
+solarline --db $DB --actor boss send-neighbour-notification r8engagement4
+solarline --db $DB --actor boss report engagement --as-of 2027-12-31
+```
+
+Consultation, benefit funds, objections and neighbour notice keep planning consent durable.
+
+## 66. Mounting hardware
+
+```bash
+solarline --db $DB --actor boss mounting_rail create r8mounting1 --site-id site1 --rail-ref RAIL-01 --length-mm 4200 --span-mm 1400 --max-span-mm 1600
+solarline --db $DB --actor boss mounting_rail transition r8mounting1 --to installed
+solarline --db $DB --actor boss inspect-mounting-rail r8mounting1
+solarline --db $DB --actor boss clamp_record create r8mounting2 --site-id site1 --clamp-ref CLP-01 --torque-nm-x10 140 --required-torque-nm-x10 130 --clamp-count 96
+solarline --db $DB --actor boss clamp_record transition r8mounting2 --to torqued
+solarline --db $DB --actor boss verify-clamp-torque r8mounting2
+solarline --db $DB --actor boss ballast_block create r8mounting3 --site-id site1 --block-ref BAL-01 --mass-kg 180 --required-mass-kg 160 --block-count 64
+solarline --db $DB --actor boss ballast_block transition r8mounting3 --to checked
+solarline --db $DB --actor boss accept-ballast r8mounting3
+solarline --db $DB --actor boss tracker_drive create r8mounting4 --site-id site1 --drive-ref TRK-01 --rows-driven 12 --rated-rows 16 --backlash-deg-x10 4 --limit-deg-x10 10
+solarline --db $DB --actor boss tracker_drive transition r8mounting4 --to commissioned
+solarline --db $DB --actor boss activate-tracker-drive r8mounting4
+solarline --db $DB --actor boss report mounting --as-of 2027-12-31
+```
+
+Rails, clamps, ballast and tracker drives hold modules at design tilt through design wind.
+
+## 67. Inverter operations
+
+```bash
+solarline --db $DB --actor boss derating_event create r8inverterops1 --site-id site1 --event-on 2027-07-15 --ambient-c 41 --derated-bp 8200 --lost-kwh 340
+solarline --db $DB --actor boss derating_event transition r8inverterops1 --to reviewed
+solarline --db $DB --actor boss close-derating-event r8inverterops1
+solarline --db $DB --actor boss fan_replacement create r8inverterops2 --site-id site1 --inverter-ref INV-01 --replaced-on 2027-05-20 --run-hours 28400 --rated-hours 30000
+solarline --db $DB --actor boss fan_replacement transition r8inverterops2 --to replaced
+solarline --db $DB --actor boss verify-fan-replacement r8inverterops2
+solarline --db $DB --actor boss capacitor_bank create r8inverterops3 --site-id site1 --bank-ref CAP-01 --capacitance-uf 4700 --minimum-uf 4000 --tested-on 2027-05-21
+solarline --db $DB --actor boss capacitor_bank transition r8inverterops3 --to tested
+solarline --db $DB --actor boss accept-capacitor-bank r8inverterops3
+solarline --db $DB --actor boss firmware_config create r8inverterops4 --site-id site1 --inverter-ref INV-01 --parameter export_limit_w --value-w 8000 --rated-w 10000
+solarline --db $DB --actor boss firmware_config transition r8inverterops4 --to applied
+solarline --db $DB --actor boss verify-firmware-config r8inverterops4
+solarline --db $DB --actor boss report inverterops --as-of 2027-12-31
+```
+
+Derating, fans, capacitor banks and firmware configuration keep inverters converting at rating.
+
+## 68. Ecology enhancements
+
+```bash
+solarline --db $DB --actor boss hedgerow_planting create r8ecology1 --site-id site1 --length-m 420 --plants 2100 --survival-bp 8800 --planted-on 2027-03-15
+solarline --db $DB --actor boss hedgerow_planting transition r8ecology1 --to planted
+solarline --db $DB --actor boss establish-hedgerow r8ecology1
+solarline --db $DB --actor boss pond_creation create r8ecology2 --site-id site1 --area-m2 380 --depth-mm 1200 --liner-mm 1 --dug-on 2027-04-10
+solarline --db $DB --actor boss pond_creation transition r8ecology2 --to dug
+solarline --db $DB --actor boss fill-pond r8ecology2
+solarline --db $DB --actor boss bat_box create r8ecology3 --site-id site1 --box-ref BAT-01 --height-m-x10 45 --minimum-height-m-x10 30 --installed-on 2027-05-01
+solarline --db $DB --actor boss inspect-bat-box r8ecology3
+solarline --db $DB --actor boss wildflower_strip create r8ecology4 --site-id site1 --area-m2 2400 --species-count 18 --minimum-species 12 --sown-on 2027-04-20
+solarline --db $DB --actor boss wildflower_strip transition r8ecology4 --to germinated
+solarline --db $DB --actor boss confirm-wildflower r8ecology4
+solarline --db $DB --actor boss report ecology --as-of 2027-12-31
+```
+
+Hedgerows, ponds, bat boxes and wildflower strips deliver the biodiversity the consent promised.
+
+## 69. Billing operations
+
+```bash
+solarline --db $DB --actor boss direct_debit_mandate create r8billingops1 --customer-id acme --mandate-ref DD-001 --signed-on 2027-05-01 --max-amount-cents 500000 --typical-cents 1200.00
+solarline --db $DB --actor boss activate-direct-debit r8billingops1
+solarline --db $DB --actor boss late_payment_charge create r8billingops2 --customer-id acme --overdue-cents 2400.00 --days-late 32 --rate-bp 800 --charge-cents 16.85
+solarline --db $DB --actor boss apply-late-charge r8billingops2
+solarline --db $DB --actor boss refund_record create r8billingops3 --customer-id acme --amount-cents 350.00 --paid-cents 1200.00 --refunded-on 2027-05-22 --reason overpayment
+solarline --db $DB --actor boss approve-refund r8billingops3
+solarline --db $DB --actor boss write_off create r8billingops4 --customer-id acme --amount-cents 780.00 --age-days 410 --minimum-age-days 365 --approved-by boss
+solarline --db $DB --actor boss approve-write-off r8billingops4
+solarline --db $DB --actor boss report billingops --as-of 2027-12-31
+```
+
+Direct debits, late charges, refunds and write-offs keep receivables collectable and auditable.
+
+## 70. Land operations
+
+```bash
+solarline --db $DB --actor boss access_track_inspection create r8landops1 --site-id site1 --inspected-on 2027-06-10 --rut-depth-mm 40 --limit-mm 75 --verdict pass
+solarline --db $DB --actor boss access_track_inspection transition r8landops1 --to inspected
+solarline --db $DB --actor boss close-track-inspection r8landops1
+solarline --db $DB --actor boss drainage_ditch_clearance create r8landops2 --site-id site1 --cleared-on 2027-06-11 --length-m 850 --planned-m 800 --cost-cents 2400.00
+solarline --db $DB --actor boss drainage_ditch_clearance transition r8landops2 --to cleared
+solarline --db $DB --actor boss verify-ditch-clearance r8landops2
+solarline --db $DB --actor boss fence_inspection create r8landops3 --site-id site1 --inspected-on 2027-06-12 --breaches 0 --posts-checked 120 --condition intact
+solarline --db $DB --actor boss fence_inspection transition r8landops3 --to inspected
+solarline --db $DB --actor boss close-fence-inspection r8landops3
+solarline --db $DB --actor boss grazing_agreement create r8landops4 --site-id site1 --grazer "Hill Farm" --sheep-count 240 --max-sheep 300 --expires-on 2028-06-30
+solarline --db $DB --actor boss activate-grazing r8landops4
+solarline --db $DB --actor boss report landops --as-of 2027-12-31
+```
+
+Access tracks, drainage ditches, fencing and grazing keep the leased land workable and the landlord relationship intact.
+
+## 71. Grid operations
+
+```bash
+solarline --db $DB --actor boss outage_notice create r8gridops1 --site-id site1 --starts-on 2027-06-15 --duration-hours 6 --notice-days 21 --minimum-notice-days 14
+solarline --db $DB --actor boss acknowledge-outage r8gridops1
+solarline --db $DB --actor boss switching_order create r8gridops2 --site-id site1 --circuit-ref CKT-7 --scheduled-on 2027-06-16 --steps 12 --checked-steps 12
+solarline --db $DB --actor boss approve-switching-order r8gridops2
+solarline --db $DB --actor boss protection_setting create r8gridops3 --site-id site1 --relay-ref RLY-3 --pickup-a 420 --rating-a 500 --set-on 2027-06-17
+solarline --db $DB --actor boss apply-protection-setting r8gridops3
+solarline --db $DB --actor boss metering_point create r8gridops4 --site-id site1 --mpan-ref MPAN-991 --capacity-kw 4800 --export-kw 4200 --registered-on 2027-06-18
+solarline --db $DB --actor boss register-metering-point r8gridops4
+solarline --db $DB --actor boss report gridops --as-of 2027-12-31
+```
+
+Outage notices, switching orders, protection settings and metering points keep the network operator relationship exact.
+
+## 72. Module operations
+
+```bash
+solarline --db $DB --actor boss soiling_measurement create r8panelops1 --site-id site1 --measured-on 2027-06-20 --loss-bp 180 --clean-threshold-bp 300 --action monitor
+solarline --db $DB --actor boss soiling_measurement transition r8panelops1 --to assessed
+solarline --db $DB --actor boss close-soiling-measurement r8panelops1
+solarline --db $DB --actor boss hotspot_scan create r8panelops2 --site-id site1 --scanned-on 2027-06-21 --hotspots 2 --modules-scanned 1400 --replaced 2
+solarline --db $DB --actor boss hotspot_scan transition r8panelops2 --to scanned
+solarline --db $DB --actor boss close-hotspot-scan r8panelops2
+solarline --db $DB --actor boss connector_inspection create r8panelops3 --site-id site1 --inspected-on 2027-06-22 --checked 640 --failed 3 --remade 3
+solarline --db $DB --actor boss connector_inspection transition r8panelops3 --to inspected
+solarline --db $DB --actor boss close-connector-inspection r8panelops3
+solarline --db $DB --actor boss string_balance_test create r8panelops4 --site-id site1 --tested-on 2027-06-23 --spread-bp 240 --limit-bp 400 --strings 96
+solarline --db $DB --actor boss string_balance_test transition r8panelops4 --to tested
+solarline --db $DB --actor boss accept-string-balance r8panelops4
+solarline --db $DB --actor boss report panelops --as-of 2027-12-31
+```
+
+Soiling losses, hot-spot scans, connector checks and string balancing keep module yield honest.
+
+## 73. Safety operations
+
+```bash
+solarline --db $DB --actor boss permit_audit create r8safetyops1 --site-id site1 --audited-on 2027-06-25 --permits-checked 18 --findings 1 --findings-closed 1
+solarline --db $DB --actor boss permit_audit transition r8safetyops1 --to audited
+solarline --db $DB --actor boss close-permit-audit r8safetyops1
+solarline --db $DB --actor boss lifting_plan create r8safetyops2 --site-id site1 --load-ref TX-40 --load-kg 4200 --crane-capacity-kg 6000 --lift-on 2027-06-26
+solarline --db $DB --actor boss approve-lifting-plan r8safetyops2
+solarline --db $DB --actor boss confined_space_entry create r8safetyops3 --site-id site1 --space-ref CS-2 --entered-on 2027-06-27 --oxygen-bp 2090 --minimum-oxygen-bp 1950
+solarline --db $DB --actor boss enter-confined-space r8safetyops3
+solarline --db $DB --actor boss incident_action create r8safetyops4 --site-id site1 --action-ref IA-11 --due-on 2027-07-15 --closed-on 2027-07-10 --status done
+solarline --db $DB --actor boss verify-incident-action r8safetyops4
+solarline --db $DB --actor boss report safetyops --as-of 2027-12-31
+```
+
+Permit audits, lifting plans, confined-space entries and incident actions keep high-risk work controlled.
+
+## 74. Commercial operations
+
+```bash
+solarline --db $DB --actor boss tender_bid create r8commercialops1 --customer-id acme --tender-ref TND-5 --bid-cents 840000.00 --floor-cents 780000.00 --submitted-on 2027-06-28
+solarline --db $DB --actor boss submit-tender-bid r8commercialops1
+solarline --db $DB --actor boss framework_agreement create r8commercialops2 --customer-id acme --framework-ref FW-9 --ceiling-cents 5000000.00 --committed-cents 3200000.00 --expires-on 2029-06-30
+solarline --db $DB --actor boss activate-framework r8commercialops2
+solarline --db $DB --actor boss rebate_claim create r8commercialops3 --customer-id acme --claimed-cents 42000.00 --eligible-cents 51000.00 --claimed-on 2027-06-29 --scheme volume_rebate
+solarline --db $DB --actor boss submit-rebate-claim r8commercialops3
+solarline --db $DB --actor boss price_review create r8commercialops4 --customer-id acme --increase-bp 450 --cap-bp 600 --effective-on 2027-07-01 --basis index_linked
+solarline --db $DB --actor boss agree-price-review r8commercialops4
+solarline --db $DB --actor boss report commercialops --as-of 2027-12-31
+```
+
+Tender bids, framework agreements, rebate claims and price reviews keep the commercial book disciplined.
+
+## 75. Battery operations
+
+```bash
+solarline --db $DB --actor boss battery_cycle_record create r8batteryops1 --site-id site1 --recorded-on 2027-07-01 --cycles 1240 --warranty-cycles 6000 --depth-bp 8000
+solarline --db $DB --actor boss review-battery-cycles r8batteryops1
+solarline --db $DB --actor boss battery_thermal_check create r8batteryops2 --site-id site1 --checked-on 2027-07-02 --max-temp-c 38 --limit-c 45 --verdict pass
+solarline --db $DB --actor boss battery_thermal_check transition r8batteryops2 --to checked
+solarline --db $DB --actor boss close-thermal-check r8batteryops2
+solarline --db $DB --actor boss state_of_health_test create r8batteryops3 --site-id site1 --tested-on 2027-07-03 --health-bp 9200 --minimum-bp 8000 --capacity-kwh 1840
+solarline --db $DB --actor boss state_of_health_test transition r8batteryops3 --to tested
+solarline --db $DB --actor boss accept-health-test r8batteryops3
+solarline --db $DB --actor boss battery_augmentation create r8batteryops4 --site-id site1 --added-kwh 400 --required-kwh 350 --cost-cents 180000.00 --due-on 2027-09-30
+solarline --db $DB --actor boss approve-augmentation r8batteryops4
+solarline --db $DB --actor boss report batteryops --as-of 2027-12-31
+```
+
+Cycle counts, thermal checks, state-of-health tests and augmentation keep storage capacity contracted and safe.
+
+## 76. Charging operations
+
+```bash
+solarline --db $DB --actor boss charger_uptime_record create r8evops1 --site-id site1 --recorded-on 2027-07-05 --uptime-bp 9850 --target-bp 9700 --faults 2
+solarline --db $DB --actor boss review-charger-uptime r8evops1
+solarline --db $DB --actor boss session_dispute create r8evops2 --customer-id acme --charged-cents 42.50 --correct-cents 38.00 --raised-on 2027-07-06 --reason overstay_fee
+solarline --db $DB --actor boss resolve-session-dispute r8evops2
+solarline --db $DB --actor boss roaming_settlement create r8evops3 --partner ChargeNet --gross-cents 12400.00 --fee-bp 1200 --net-cents 10912.00 --period-end-on 2027-06-30
+solarline --db $DB --actor boss agree-roaming-settlement r8evops3
+solarline --db $DB --actor boss load_management_event create r8evops4 --site-id site1 --event-on 2027-07-07 --capped-kw 300 --limit-kw 350 --sessions 48
+solarline --db $DB --actor boss activate-load-management r8evops4
+solarline --db $DB --actor boss report evops --as-of 2027-12-31
+```
+
+Charger uptime, session disputes, roaming settlements and load management keep charging revenue collectable.
+
+## 77. Water operations
+
+```bash
+solarline --db $DB --actor boss wash_water_record create r8waterops1 --site-id site1 --washed-on 2027-07-10 --litres 4200 --permitted-litres 5000 --modules 1400
+solarline --db $DB --actor boss verify-wash-water r8waterops1
+solarline --db $DB --actor boss borehole_abstraction create r8waterops2 --site-id site1 --recorded-on 2027-07-11 --cubic-metres 86 --limit-m3 100 --meter-ref BH-1
+solarline --db $DB --actor boss report-abstraction r8waterops2
+solarline --db $DB --actor boss runoff_sample create r8waterops3 --site-id site1 --sampled-on 2027-07-12 --sediment-mg-l 42 --limit-mg-l 100 --verdict pass
+solarline --db $DB --actor boss runoff_sample transition r8waterops3 --to analysed
+solarline --db $DB --actor boss report-runoff-sample r8waterops3
+solarline --db $DB --actor boss water_tank_level create r8waterops4 --site-id site1 --measured-on 2027-07-13 --level-bp 6400 --minimum-bp 2500 --tank-ref WT-2
+solarline --db $DB --actor boss review-tank-level r8waterops4
+solarline --db $DB --actor boss report waterops --as-of 2027-12-31
+```
+
+Panel washing water, borehole abstraction, runoff sampling and tank levels keep water use permitted.
+
+## 78. Asset operations
+
+```bash
+solarline --db $DB --actor boss insurance_valuation create r8assetops1 --site-id site1 --value-cents 4200000.00 --insured-cents 4500000.00 --valued-on 2027-07-15 --valuer SurveyCo
+solarline --db $DB --actor boss agree-insurance-valuation r8assetops1
+solarline --db $DB --actor boss spares_audit create r8assetops2 --site-id site1 --audited-on 2027-07-16 --lines-counted 212 --lines-expected 212 --variances 0
+solarline --db $DB --actor boss spares_audit transition r8assetops2 --to counted
+solarline --db $DB --actor boss close-spares-audit r8assetops2
+solarline --db $DB --actor boss tool_calibration create r8assetops3 --tool-ref TQ-44 --calibrated-on 2027-07-17 --expires-on 2028-07-17 --error-bp 120 --limit-bp 300
+solarline --db $DB --actor boss complete-tool-calibration r8assetops3
+solarline --db $DB --actor boss vehicle_replacement create r8assetops4 --vehicle-ref VAN-7 --mileage-km 186000 --threshold-km 180000 --budget-cents 38000.00 --due-on 2027-10-31
+solarline --db $DB --actor boss approve-vehicle-replacement r8assetops4
+solarline --db $DB --actor boss report assetops --as-of 2027-12-31
+```
+
+Insurance valuations, spares audits, tool calibrations and vehicle replacements keep the asset base proven.

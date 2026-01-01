@@ -1,0 +1,83 @@
+"""Weather resilience book, checks and CLI assert outcomes."""
+
+from solarline import reports, services_storm
+from solarline.engine import Engine
+from solarline.store import Store
+from tests.conftest import (
+    RunCli,
+    assert_book_cli,
+    assert_checks_clean,
+    assert_duplicate,
+    failing_checks,
+    make_hail_resistance_record,
+    make_snow_load_assessment,
+    make_storm_damage_inspection,
+    make_wind_uplift_test,
+)
+
+
+def _seed_storm(engine: Engine) -> None:
+    make_snow_load_assessment(engine, "r8storm1")
+    services_storm.issue_snow_assessment(engine, "r8storm1", "boss")
+    make_wind_uplift_test(engine, "r8storm2")
+    engine.transition("wind_uplift_test", "r8storm2", "performed", "boss")
+    services_storm.pass_wind_uplift(engine, "r8storm2", "boss")
+    make_hail_resistance_record(engine, "r8storm3")
+    services_storm.verify_hail_resistance(engine, "r8storm3", "boss")
+    make_storm_damage_inspection(engine, "r8storm4")
+    engine.transition("storm_damage_inspection", "r8storm4", "inspected", "boss")
+    services_storm.clear_storm_damage(engine, "r8storm4", "boss")
+
+
+def test_storm_book_values(seeded_engine: Engine, store: Store) -> None:
+    _seed_storm(seeded_engine)
+    book = reports.run_report(store, seeded_engine.catalog, "storm", "2027-12-31")
+    assert book["snow_assessments_issued"] == 1
+    assert book["wind_tests_passed"] == 1
+    assert book["hail_records_verified"] == 1
+    assert book["storm_inspections_cleared"] == 1
+
+
+def test_storm_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
+    _seed_storm(seeded_engine)
+    assert_checks_clean(
+        store,
+        (
+            "issued_snow_over_rating",
+            "passed_wind_uplift_failed",
+            "verified_hail_failed",
+            "cleared_storm_not_isolated",
+        ),
+    )
+    store.execute("UPDATE snow_load_assessment SET design_snow_kg_m2 = 100 WHERE id = 'r8storm1'")
+    assert "issued_snow_over_rating" in failing_checks(store)
+
+
+def test_storm_duplicate_refused(seeded_engine: Engine) -> None:
+    assert_duplicate(seeded_engine, make_snow_load_assessment, "r8storm1", "snow_load_assessment")
+    assert_duplicate(seeded_engine, make_wind_uplift_test, "r8storm2", "wind_uplift_test")
+    assert_duplicate(
+        seeded_engine, make_hail_resistance_record, "r8storm3", "hail_resistance_record"
+    )
+    assert_duplicate(
+        seeded_engine, make_storm_damage_inspection, "r8storm4", "storm_damage_inspection"
+    )
+
+
+def test_storm_cli_report(run_cli: RunCli) -> None:
+    assert_book_cli(
+        run_cli,
+        "storm",
+        (
+            "snow_load_assessment",
+            "wind_uplift_test",
+            "hail_resistance_record",
+            "storm_damage_inspection",
+        ),
+        (
+            "snow_assessments_issued",
+            "wind_tests_passed",
+            "hail_records_verified",
+            "storm_inspections_cleared",
+        ),
+    )

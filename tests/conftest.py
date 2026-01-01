@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
-from solarline import schema
+from solarline import errors, schema
 from solarline.catalog import build_catalog
 from solarline.cli import main
 from solarline.engine import Engine
@@ -520,6 +521,128 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "lightning_protection": ("site1", "II", "24", "2027-06-01", "2028-06-01"),
     "earthing_test": ("site1", "2027-06-10", "820", "1000", "pass"),
     "surge_device": ("site1", "Inverter station 1", "type1", "25", "2027-06-01", "2032-06-01"),
+    "frequency_response_test": ("site1", "2027-05-10", "180", "250", "420", "400"),
+    "voltage_dip_test": ("site1", "2027-05-11", "1500", "160", "150", "stayed_connected"),
+    "power_quality_measurement": ("site1", "2027-05-12", "320", "72", "140", "pass"),
+    "harmonic_assessment": ("site1", "2027-05-13", "310", "500", "5", "passive filter"),
+    "roof_condition_survey": ("site1", "2027-05-10", "membrane", "22", "2", "sound"),
+    "roof_load_assessment": ("site1", "14", "45", "90", "R. Iqbal"),
+    "penetration_detail": ("site1", "PD-01", "48", "48", "flashing"),
+    "membrane_inspection": ("site1", "2027-05-14", "3", "0", "2028-05-14"),
+    "fire_risk_assessment": ("site1", "2027-05-10", "medium", "0", "2028-05-10"),
+    "dc_isolator_inspection": ("site1", "ISO-1", "2027-05-15", "12", "50", "2028-05-15"),
+    "thermal_runaway_plan": ("site1", "215", "6", "5", "aerosol"),
+    "fire_break_inspection": ("site1", "2027-05-16", "4", "3", "0", "2027-11-16"),
+    "power_purchase_agreement": ("site1", "GridCo", "8500", "4200", "2027-06-01", "2037-05-31"),
+    "imbalance_settlement": ("site1", "2027-05-01", "350", "338", "1250.00"),
+    "guarantee_of_origin": ("site1", "GO-2027-001", "1200", "2027-05-20", "2028-05-20"),
+    "capacity_bid": ("site1", "CM-2028", "500", "640", "4200"),
+    "carbon_inventory": ("site1", "2027", "4200", "1800", "26000"),
+    "embodied_carbon_record": ("site1", "MOD-2027-A", "1200", "420", "504000"),
+    "offset_retirement": ("site1", "OFF-991", "320", "2027-05-21", "Acme"),
+    "avoided_emissions_statement": ("site1", "2027-01-01", "5100", "380", "1938000"),
+    "complaint_case": ("acme", "2027-05-10", "performance", "medium", "2027-05-24"),
+    "satisfaction_survey": ("acme", "2027-05-11", "9", "1", "1"),
+    "escalation_record": ("acme", "2027-05-12", "2", "boss", "2027-05-19"),
+    "service_credit_note": ("acme", "250.00", "1200.00", "2027-05-13", "outage"),
+    "vehicle_inspection": ("AB12 CDE", "2027-05-10", "84200", "0", "2028-05-10"),
+    "fuel_log": ("AB12 CDE", "2027-05-11", "452", "68.40", "84510"),
+    "driver_licence_check": ("boss", "LIC-77", "2027-05-12", "2029-05-12", "0"),
+    "vehicle_service_record": ("AB12 CDE", "2027-05-13", "85000", "420.00", "2028-05-13"),
+    "warehouse_location": ("A-01-01", "A", "24", "24"),
+    "cycle_count": ("A-01-01", "2027-05-10", "140", "140", "boss"),
+    "pallet_record": ("PAL-001", "A-01-01", "640", "1000", "modules"),
+    "goods_issue": ("site1", "MC4-SET", "25", "60", "2027-05-11"),
+    "electrical_design_review": ("site1", "DWG-E-01", "3", "0", "M. Chen"),
+    "cable_schedule": ("site1", "DC-STR-01", "85", "60", "120", "200"),
+    "protection_coordination_study": ("site1", "2027-05-10", "4200", "6300", "180"),
+    "earthing_design": ("site1", "8", "10000", "7200", "SOIL-1"),
+    "snow_load_assessment": ("site1", "60", "90", "12000", "2027-05-10"),
+    "wind_uplift_test": ("site1", "2027-05-11", "2400", "1800", "0"),
+    "hail_resistance_record": ("site1", "MOD-HAIL", "35", "25", "0"),
+    "storm_damage_inspection": ("site1", "2027-05-12", "6", "2", "2027-05-13"),
+    "competency_assessment": ("boss", "dc_isolation", "2027-05-10", "9200", "8000"),
+    "apprenticeship_record": ("boss", "electrical_l3", "2026-09-01", "1900", "1800"),
+    "certification_renewal": (
+        "boss",
+        "working_at_height",
+        "2027-06-30",
+        "2027-05-20",
+        "2030-05-20",
+    ),
+    "safety_drill": ("site1", "2027-05-14", "fire", "14", "210", "300"),
+    "contract_dispute": ("acme", "2027-05-10", "45000.00", "delay", "2027-06-09"),
+    "settlement_agreement": ("acme", "30000.00", "45000.00", "2027-05-20", "3"),
+    "limitation_deadline": ("acme", "MAT-01", "2021-06-01", "2027-06-01", "boss"),
+    "legal_notice": ("acme", "breach", "2027-05-15", "14", "2027-05-29"),
+    "bank_mandate": ("NorthBank", "ACC-01", "3", "2", "2028-05-10"),
+    "payment_run": ("2027-05-14", "26", "184000.00", "250000.00", "boss"),
+    "fx_hedge": ("EURUSD", "50000000", "8000", "2027-11-30", "10850"),
+    "credit_facility": ("NorthBank", "2000000.00", "650000.00", "2029-05-31", "275"),
+    "shipment_plan": ("site1", "FastFreight", "42", "48", "2027-05-18"),
+    "customs_entry": ("CUS-2027-01", "854143", "12400.00", "620000.00", "2027-05-19"),
+    "freight_invoice": ("FastFreight", "FR-1001", "8400.00", "8000.00", "1000"),
+    "route_survey": ("site1", "RTE-01", "26000", "30000", "2"),
+    "data_logger": ("site1", "LOG-001", "32", "24", "2027-05-10"),
+    "alarm_threshold": ("site1", "inverter_temp_c", "65", "80", "3"),
+    "telemetry_gap": ("site1", "2027-05-11", "95", "95", "comms"),
+    "scada_point": ("site1", "SCADA.PV.POWER", "analog", "60", "50"),
+    "stakeholder_consultation": ("site1", "2027-05-01", "2027-06-12", "84", "7200"),
+    "community_benefit_fund": ("site1", "25000.00", "9000.00", "2027", "Parish Trust"),
+    "planning_objection": ("site1", "Resident A", "2027-05-15", "visual", "2027-06-14"),
+    "neighbour_notification": ("site1", "2027-05-16", "240", "500", "letter"),
+    "mounting_rail": ("site1", "RAIL-01", "4200", "1400", "1600"),
+    "clamp_record": ("site1", "CLP-01", "140", "130", "96"),
+    "ballast_block": ("site1", "BAL-01", "180", "160", "64"),
+    "tracker_drive": ("site1", "TRK-01", "12", "16", "4", "10"),
+    "derating_event": ("site1", "2027-07-15", "41", "8200", "340"),
+    "fan_replacement": ("site1", "INV-01", "2027-05-20", "28400", "30000"),
+    "capacitor_bank": ("site1", "CAP-01", "4700", "4000", "2027-05-21"),
+    "firmware_config": ("site1", "INV-01", "export_limit_w", "8000", "10000"),
+    "hedgerow_planting": ("site1", "420", "2100", "8800", "2027-03-15"),
+    "pond_creation": ("site1", "380", "1200", "1", "2027-04-10"),
+    "bat_box": ("site1", "BAT-01", "45", "30", "2027-05-01"),
+    "wildflower_strip": ("site1", "2400", "18", "12", "2027-04-20"),
+    "direct_debit_mandate": ("acme", "DD-001", "2027-05-01", "500000", "1200.00"),
+    "late_payment_charge": ("acme", "2400.00", "32", "800", "16.85"),
+    "refund_record": ("acme", "350.00", "1200.00", "2027-05-22", "overpayment"),
+    "write_off": ("acme", "780.00", "410", "365", "boss"),
+    "access_track_inspection": ("site1", "2027-06-10", "40", "75", "pass"),
+    "drainage_ditch_clearance": ("site1", "2027-06-11", "850", "800", "2400.00"),
+    "fence_inspection": ("site1", "2027-06-12", "0", "120", "intact"),
+    "grazing_agreement": ("site1", "Hill Farm", "240", "300", "2028-06-30"),
+    "outage_notice": ("site1", "2027-06-15", "6", "21", "14"),
+    "switching_order": ("site1", "CKT-7", "2027-06-16", "12", "12"),
+    "protection_setting": ("site1", "RLY-3", "420", "500", "2027-06-17"),
+    "metering_point": ("site1", "MPAN-991", "4800", "4200", "2027-06-18"),
+    "soiling_measurement": ("site1", "2027-06-20", "180", "300", "monitor"),
+    "hotspot_scan": ("site1", "2027-06-21", "2", "1400", "2"),
+    "connector_inspection": ("site1", "2027-06-22", "640", "3", "3"),
+    "string_balance_test": ("site1", "2027-06-23", "240", "400", "96"),
+    "permit_audit": ("site1", "2027-06-25", "18", "1", "1"),
+    "lifting_plan": ("site1", "TX-40", "4200", "6000", "2027-06-26"),
+    "confined_space_entry": ("site1", "CS-2", "2027-06-27", "2090", "1950"),
+    "incident_action": ("site1", "IA-11", "2027-07-15", "2027-07-10", "done"),
+    "tender_bid": ("acme", "TND-5", "840000.00", "780000.00", "2027-06-28"),
+    "framework_agreement": ("acme", "FW-9", "5000000.00", "3200000.00", "2029-06-30"),
+    "rebate_claim": ("acme", "42000.00", "51000.00", "2027-06-29", "volume_rebate"),
+    "price_review": ("acme", "450", "600", "2027-07-01", "index_linked"),
+    "battery_cycle_record": ("site1", "2027-07-01", "1240", "6000", "8000"),
+    "battery_thermal_check": ("site1", "2027-07-02", "38", "45", "pass"),
+    "state_of_health_test": ("site1", "2027-07-03", "9200", "8000", "1840"),
+    "battery_augmentation": ("site1", "400", "350", "180000.00", "2027-09-30"),
+    "charger_uptime_record": ("site1", "2027-07-05", "9850", "9700", "2"),
+    "session_dispute": ("acme", "42.50", "38.00", "2027-07-06", "overstay_fee"),
+    "roaming_settlement": ("ChargeNet", "12400.00", "1200", "10912.00", "2027-06-30"),
+    "load_management_event": ("site1", "2027-07-07", "300", "350", "48"),
+    "wash_water_record": ("site1", "2027-07-10", "4200", "5000", "1400"),
+    "borehole_abstraction": ("site1", "2027-07-11", "86", "100", "BH-1"),
+    "runoff_sample": ("site1", "2027-07-12", "42", "100", "pass"),
+    "water_tank_level": ("site1", "2027-07-13", "6400", "2500", "WT-2"),
+    "insurance_valuation": ("site1", "4200000.00", "4500000.00", "2027-07-15", "SurveyCo"),
+    "spares_audit": ("site1", "2027-07-16", "212", "212", "0"),
+    "tool_calibration": ("TQ-44", "2027-07-17", "2028-07-17", "120", "300"),
+    "vehicle_replacement": ("VAN-7", "186000", "180000", "38000.00", "2027-10-31"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
 }
 
@@ -679,6 +802,122 @@ _SEED_IDS = {
     "earthing_test": "earth1",
     "surge_device": "spd1",
     "arc_flash_study": "arc1",
+    "frequency_response_test": "r8gridcode1",
+    "voltage_dip_test": "r8gridcode2",
+    "power_quality_measurement": "r8gridcode3",
+    "harmonic_assessment": "r8gridcode4",
+    "roof_condition_survey": "r8roofing1",
+    "roof_load_assessment": "r8roofing2",
+    "penetration_detail": "r8roofing3",
+    "membrane_inspection": "r8roofing4",
+    "fire_risk_assessment": "r8fire1",
+    "dc_isolator_inspection": "r8fire2",
+    "thermal_runaway_plan": "r8fire3",
+    "fire_break_inspection": "r8fire4",
+    "power_purchase_agreement": "r8trading1",
+    "imbalance_settlement": "r8trading2",
+    "guarantee_of_origin": "r8trading3",
+    "capacity_bid": "r8trading4",
+    "carbon_inventory": "r8carbon1",
+    "embodied_carbon_record": "r8carbon2",
+    "offset_retirement": "r8carbon3",
+    "avoided_emissions_statement": "r8carbon4",
+    "complaint_case": "r8care1",
+    "satisfaction_survey": "r8care2",
+    "escalation_record": "r8care3",
+    "service_credit_note": "r8care4",
+    "vehicle_inspection": "r8fleetops1",
+    "fuel_log": "r8fleetops2",
+    "driver_licence_check": "r8fleetops3",
+    "vehicle_service_record": "r8fleetops4",
+    "warehouse_location": "r8warehouse1",
+    "cycle_count": "r8warehouse2",
+    "pallet_record": "r8warehouse3",
+    "goods_issue": "r8warehouse4",
+    "electrical_design_review": "r8design1",
+    "cable_schedule": "r8design2",
+    "protection_coordination_study": "r8design3",
+    "earthing_design": "r8design4",
+    "snow_load_assessment": "r8storm1",
+    "wind_uplift_test": "r8storm2",
+    "hail_resistance_record": "r8storm3",
+    "storm_damage_inspection": "r8storm4",
+    "competency_assessment": "r8academy1",
+    "apprenticeship_record": "r8academy2",
+    "certification_renewal": "r8academy3",
+    "safety_drill": "r8academy4",
+    "contract_dispute": "r8legal1",
+    "settlement_agreement": "r8legal2",
+    "limitation_deadline": "r8legal3",
+    "legal_notice": "r8legal4",
+    "bank_mandate": "r8treasury1",
+    "payment_run": "r8treasury2",
+    "fx_hedge": "r8treasury3",
+    "credit_facility": "r8treasury4",
+    "shipment_plan": "r8logistics1",
+    "customs_entry": "r8logistics2",
+    "freight_invoice": "r8logistics3",
+    "route_survey": "r8logistics4",
+    "data_logger": "r8telemetryops1",
+    "alarm_threshold": "r8telemetryops2",
+    "telemetry_gap": "r8telemetryops3",
+    "scada_point": "r8telemetryops4",
+    "stakeholder_consultation": "r8engagement1",
+    "community_benefit_fund": "r8engagement2",
+    "planning_objection": "r8engagement3",
+    "neighbour_notification": "r8engagement4",
+    "mounting_rail": "r8mounting1",
+    "clamp_record": "r8mounting2",
+    "ballast_block": "r8mounting3",
+    "tracker_drive": "r8mounting4",
+    "derating_event": "r8inverterops1",
+    "fan_replacement": "r8inverterops2",
+    "capacitor_bank": "r8inverterops3",
+    "firmware_config": "r8inverterops4",
+    "hedgerow_planting": "r8ecology1",
+    "pond_creation": "r8ecology2",
+    "bat_box": "r8ecology3",
+    "wildflower_strip": "r8ecology4",
+    "direct_debit_mandate": "r8billingops1",
+    "late_payment_charge": "r8billingops2",
+    "refund_record": "r8billingops3",
+    "write_off": "r8billingops4",
+    "access_track_inspection": "r8landops1",
+    "drainage_ditch_clearance": "r8landops2",
+    "fence_inspection": "r8landops3",
+    "grazing_agreement": "r8landops4",
+    "outage_notice": "r8gridops1",
+    "switching_order": "r8gridops2",
+    "protection_setting": "r8gridops3",
+    "metering_point": "r8gridops4",
+    "soiling_measurement": "r8panelops1",
+    "hotspot_scan": "r8panelops2",
+    "connector_inspection": "r8panelops3",
+    "string_balance_test": "r8panelops4",
+    "permit_audit": "r8safetyops1",
+    "lifting_plan": "r8safetyops2",
+    "confined_space_entry": "r8safetyops3",
+    "incident_action": "r8safetyops4",
+    "tender_bid": "r8commercialops1",
+    "framework_agreement": "r8commercialops2",
+    "rebate_claim": "r8commercialops3",
+    "price_review": "r8commercialops4",
+    "battery_cycle_record": "r8batteryops1",
+    "battery_thermal_check": "r8batteryops2",
+    "state_of_health_test": "r8batteryops3",
+    "battery_augmentation": "r8batteryops4",
+    "charger_uptime_record": "r8evops1",
+    "session_dispute": "r8evops2",
+    "roaming_settlement": "r8evops3",
+    "load_management_event": "r8evops4",
+    "wash_water_record": "r8waterops1",
+    "borehole_abstraction": "r8waterops2",
+    "runoff_sample": "r8waterops3",
+    "water_tank_level": "r8waterops4",
+    "insurance_valuation": "r8assetops1",
+    "spares_audit": "r8assetops2",
+    "tool_calibration": "r8assetops3",
+    "vehicle_replacement": "r8assetops4",
 }
 
 
@@ -813,3 +1052,59 @@ def seed_live_charging(engine: Engine) -> None:
     services_charging.activate_charging_tariff(engine, "ctariff1", "boss")
     _seed_maker("charge_point")(engine)
     services_charging.activate_charge_point(engine, "cp1", "boss")
+
+
+def assert_duplicate(engine: Engine, maker: object, record_id: str, entity: str) -> None:
+    """Creating the same identifying record twice is refused by code."""
+    maker(engine, record_id)  # type: ignore[operator]
+    with pytest.raises(errors.RefusalError) as caught:
+        maker(engine, f"{record_id}dup")  # type: ignore[operator]
+    assert caught.value.code == f"duplicate_{entity}"
+
+
+def failing_checks(store: Store) -> set[str]:
+    """Names of reconciliation checks currently failing."""
+    from solarline import checks
+
+    result = checks.run_checks(store, "2027-12-31")
+    return {c["check"] for c in result["checks"] if c["status"] == "fail"}
+
+
+def assert_checks_clean(store: Store, names: tuple[str, ...]) -> None:
+    """None of the named checks fail on the seeded records."""
+    assert not set(names) & failing_checks(store)
+
+
+@contextmanager
+def assert_refusal(code: str) -> Iterator[object]:
+    """The enclosed call is refused with exactly this stable code."""
+    with pytest.raises(errors.RefusalError) as caught:
+        yield caught
+    assert caught.value.code == code
+
+
+def assert_book_cli(
+    run_cli: RunCli,
+    key: str,
+    entities: tuple[str, ...],
+    book_keys: tuple[str, ...],
+) -> None:
+    """The report command answers with every stated book figure."""
+    bootstrap_cli(run_cli)
+    cli_site(run_cli)
+    for index, entity in enumerate(entities, start=1):
+        cli_seed_record(run_cli, entity, f"r8{key}{index}")
+    code, out, err = run_cli("--json", "report", key, "--as-of", "2027-12-31")
+    assert code == 0, err
+    book = json.loads(out)
+    for book_key in book_keys:
+        assert book_key in book
+
+
+@contextmanager
+def assert_input_error(code: str | None = None) -> Iterator[object]:
+    """The enclosed call is refused as unusable input, by code if stated."""
+    with pytest.raises(errors.InputError) as caught:
+        yield caught
+    if code is not None:
+        assert caught.value.code == code

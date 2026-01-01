@@ -5,7 +5,7 @@ import pytest
 from solarline import errors
 from solarline.engine import Engine
 from solarline.yield_math import annual_yield_wh
-from tests.conftest import make_survey
+from tests.conftest import assert_input_error, make_survey
 
 
 def test_survey_lifecycle(seeded_engine: Engine) -> None:
@@ -26,12 +26,11 @@ def test_survey_bad_date_and_pitch_refused(seeded_engine: Engine) -> None:
         "shading_loss_bp": "0",
         "structure": "sound",
     }
-    with pytest.raises(errors.InputError) as caught:
+    with assert_input_error("bad_date"):
         seeded_engine.create("survey", "svx", base, "boss")
-    assert caught.value.code == "bad_date"
     base["surveyed_on"] = "2026-12-20"
     base["roof_pitch_deg"] = "91"
-    with pytest.raises(errors.InputError):
+    with assert_input_error():
         seeded_engine.create("survey", "svx", base, "boss")
 
 

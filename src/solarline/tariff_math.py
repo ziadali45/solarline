@@ -1,6 +1,5 @@
 """Tariff arithmetic: import, export, standing and demand charges.
 
-Money is integer cents and energy integer watt-hours; prices are
 cents per kilowatt-hour, so a charge is ``wh * price // 1000`` with
 the sub-cent remainder truncated toward zero, never rounded up in
 either party's favour.  Signed results are kept signed where the

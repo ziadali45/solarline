@@ -1,0 +1,81 @@
+"""Training academy book, checks and CLI assert outcomes."""
+
+from solarline import reports, services_academy
+from solarline.engine import Engine
+from solarline.store import Store
+from tests.conftest import (
+    RunCli,
+    assert_book_cli,
+    assert_checks_clean,
+    assert_duplicate,
+    failing_checks,
+    make_apprenticeship_record,
+    make_certification_renewal,
+    make_competency_assessment,
+    make_safety_drill,
+)
+
+
+def _seed_academy(engine: Engine) -> None:
+    make_competency_assessment(engine, "r8academy1")
+    engine.transition("competency_assessment", "r8academy1", "assessed", "boss")
+    services_academy.pass_competency(engine, "r8academy1", "boss")
+    make_apprenticeship_record(engine, "r8academy2")
+    engine.transition("apprenticeship_record", "r8academy2", "in_progress", "boss")
+    services_academy.complete_apprenticeship(engine, "r8academy2", "boss")
+    make_certification_renewal(engine, "r8academy3")
+    services_academy.renew_certification(engine, "r8academy3", "boss")
+    make_safety_drill(engine, "r8academy4")
+    engine.transition("safety_drill", "r8academy4", "performed", "boss")
+    services_academy.close_safety_drill(engine, "r8academy4", "boss")
+
+
+def test_academy_book_values(seeded_engine: Engine, store: Store) -> None:
+    _seed_academy(seeded_engine)
+    book = reports.run_report(store, seeded_engine.catalog, "academy", "2027-12-31")
+    assert book["competencies_passed"] == 1
+    assert book["apprenticeships_completed"] == 1
+    assert book["certifications_renewed"] == 1
+    assert book["drills_closed"] == 1
+
+
+def test_academy_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
+    _seed_academy(seeded_engine)
+    assert_checks_clean(
+        store,
+        (
+            "passed_competency_below_pass",
+            "completed_apprenticeship_hours_short",
+            "renewed_certification_not_extended",
+            "closed_drill_over_limit",
+        ),
+    )
+    store.execute("UPDATE competency_assessment SET score_bp = 5000 WHERE id = 'r8academy1'")
+    assert "passed_competency_below_pass" in failing_checks(store)
+
+
+def test_academy_duplicate_refused(seeded_engine: Engine) -> None:
+    assert_duplicate(
+        seeded_engine, make_competency_assessment, "r8academy1", "competency_assessment"
+    )
+    assert_duplicate(
+        seeded_engine, make_apprenticeship_record, "r8academy2", "apprenticeship_record"
+    )
+    assert_duplicate(
+        seeded_engine, make_certification_renewal, "r8academy3", "certification_renewal"
+    )
+    assert_duplicate(seeded_engine, make_safety_drill, "r8academy4", "safety_drill")
+
+
+def test_academy_cli_report(run_cli: RunCli) -> None:
+    assert_book_cli(
+        run_cli,
+        "academy",
+        ("competency_assessment", "apprenticeship_record", "certification_renewal", "safety_drill"),
+        (
+            "competencies_passed",
+            "apprenticeships_completed",
+            "certifications_renewed",
+            "drills_closed",
+        ),
+    )

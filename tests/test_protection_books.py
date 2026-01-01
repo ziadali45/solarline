@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_protection
+from solarline import checks, reports, services_protection
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_protection(engine: Engine) -> None:
@@ -44,13 +42,11 @@ def test_protection_checks_catch_drift(seeded_engine: Engine, store: Store) -> N
 
 def test_protection_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_lightning_protection(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_lightning_protection"):
         makers.make_lightning_protection(seeded_engine, "lp2")
-    assert caught.value.code == "duplicate_lightning_protection"
     makers.make_surge_device(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_surge_device"):
         makers.make_surge_device(seeded_engine, "spd2")
-    assert caught.value.code == "duplicate_surge_device"
 
 
 def test_protection_cli_round_trip(run_cli: RunCli) -> None:
@@ -61,8 +57,6 @@ def test_protection_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = run_cli("earthing_test", "transition", "earth1", "--to", "recorded")
     assert code == 0, err
     code, out, err = run_cli("--json", "verify-earthing-test", "earth1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "verified"
+    assert code == 0 and json.loads(out)["state"] == "verified", err
     code, out, err = run_cli("--json", "report", "protection", "--as-of", "2027-07-01")
-    assert code == 0, err
-    assert json.loads(out)["earthing_verified"] == 1
+    assert code == 0 and json.loads(out)["earthing_verified"] == 1, err

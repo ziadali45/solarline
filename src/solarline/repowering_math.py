@@ -1,8 +1,6 @@
 """Repowering arithmetic in exact integer units.
 
-Money is integer cents, prices are cents per kilowatt-hour,
 energy is watt-hours (Wh), power and capacity are watts (W),
-shares are basis points (bp, 10_000 bp is 100%), mass is grams
 and periods are whole days or years as each name states.  Signed
 results stay signed: a repowering that shrinks capacity, salvage
 that costs more to recover than it fetches and headroom already

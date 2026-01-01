@@ -1,11 +1,10 @@
 """Water book, checks and invariants assert outcomes."""
 
-import pytest
-
-from solarline import checks, errors, reports, services_water
+from solarline import checks, reports, services_water
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
+from tests.conftest import assert_refusal
 
 
 def _seed_water(engine: Engine) -> None:
@@ -46,10 +45,8 @@ def test_water_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
 def test_water_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_drainage_plan(seeded_engine)
     services_water.approve_drainage_plan(seeded_engine, "drain1", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_drainage_plan"):
         makers.make_drainage_plan(seeded_engine, "drain2")
-    assert caught.value.code == "duplicate_drainage_plan"
     makers.make_watercourse_consent(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_watercourse_consent"):
         makers.make_watercourse_consent(seeded_engine, "wc2")
-    assert caught.value.code == "duplicate_watercourse_consent"

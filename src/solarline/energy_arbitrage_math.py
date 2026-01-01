@@ -1,6 +1,5 @@
 """Battery energy-arbitrage arithmetic: spreads, losses, degradation.
 
-Money is integer cents, prices are cents per kilowatt-hour, energy is
 integer watt-hours (Wh) and efficiencies or shares are basis points
 (bp, 10_000 bp is 100%).  Division truncates toward zero, signed
 margins included, so a losing cycle reports its loss rather than a

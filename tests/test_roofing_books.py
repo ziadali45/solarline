@@ -1,0 +1,85 @@
+"""Roofing and mounting substrate book, checks and CLI assert outcomes."""
+
+from solarline import reports, services_roofing
+from solarline.engine import Engine
+from solarline.store import Store
+from tests.conftest import (
+    RunCli,
+    assert_book_cli,
+    assert_checks_clean,
+    assert_duplicate,
+    failing_checks,
+    make_membrane_inspection,
+    make_penetration_detail,
+    make_roof_condition_survey,
+    make_roof_load_assessment,
+)
+
+
+def _seed_roofing(engine: Engine) -> None:
+    make_roof_condition_survey(engine, "r8roofing1")
+    engine.transition("roof_condition_survey", "r8roofing1", "surveyed", "boss")
+    services_roofing.issue_roof_survey(engine, "r8roofing1", "boss")
+    make_roof_load_assessment(engine, "r8roofing2")
+    engine.transition("roof_load_assessment", "r8roofing2", "checked", "boss")
+    services_roofing.approve_roof_load(engine, "r8roofing2", "boss")
+    make_penetration_detail(engine, "r8roofing3")
+    engine.transition("penetration_detail", "r8roofing3", "installed", "boss")
+    services_roofing.seal_penetrations(engine, "r8roofing3", "boss")
+    make_membrane_inspection(engine, "r8roofing4")
+    engine.transition("membrane_inspection", "r8roofing4", "inspected", "boss")
+    services_roofing.close_membrane_inspection(engine, "r8roofing4", "boss")
+
+
+def test_roofing_book_values(seeded_engine: Engine, store: Store) -> None:
+    _seed_roofing(seeded_engine)
+    book = reports.run_report(store, seeded_engine.catalog, "roofing", "2027-12-31")
+    assert book["roof_surveys_issued"] == 1
+    assert book["roof_load_headroom_kg_m2"] == 31
+    assert book["penetrations_sealed"] == 48
+    assert book["membrane_inspections_closed"] == 1
+
+
+def test_roofing_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
+    _seed_roofing(seeded_engine)
+    assert_checks_clean(
+        store,
+        (
+            "issued_roof_sound_short_life",
+            "approved_roof_over_capacity",
+            "sealed_penetrations_incomplete",
+            "closed_membrane_seam_failures",
+        ),
+    )
+    store.execute(
+        "UPDATE roof_condition_survey SET remaining_life_years = 8 WHERE id = 'r8roofing1'"
+    )
+    assert "issued_roof_sound_short_life" in failing_checks(store)
+
+
+def test_roofing_duplicate_refused(seeded_engine: Engine) -> None:
+    assert_duplicate(
+        seeded_engine, make_roof_condition_survey, "r8roofing1", "roof_condition_survey"
+    )
+    assert_duplicate(seeded_engine, make_roof_load_assessment, "r8roofing2", "roof_load_assessment")
+    assert_duplicate(seeded_engine, make_penetration_detail, "r8roofing3", "penetration_detail")
+    assert_duplicate(seeded_engine, make_membrane_inspection, "r8roofing4", "membrane_inspection")
+
+
+def test_roofing_cli_report(run_cli: RunCli) -> None:
+    assert_book_cli(
+        run_cli,
+        "roofing",
+        (
+            "roof_condition_survey",
+            "roof_load_assessment",
+            "penetration_detail",
+            "membrane_inspection",
+        ),
+        (
+            "roof_surveys_issued",
+            "roof_load_headroom_kg_m2",
+            "penetrations_sealed",
+            "membrane_inspections_closed",
+        ),
+    )

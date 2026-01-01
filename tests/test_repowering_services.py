@@ -1,10 +1,9 @@
 """Repowering workflows: uplift proof and programme closure."""
 
-import pytest
-
-from solarline import errors, services_repowering
+from solarline import services_repowering
 from solarline.engine import Engine
 from tests.conftest import (
+    assert_refusal,
     make_inverter_upgrade,
     make_module_replacement_programme,
     make_repowering_assessment,
@@ -21,9 +20,8 @@ def test_uplift_bp_exact() -> None:
 def test_issue_assessment_needs_uplift(seeded_engine: Engine) -> None:
     make_repowering_assessment(seeded_engine, projected_yield_kwh="3800000")
     seeded_engine.transition("repowering_assessment", "rep1", "in_progress", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("no_projected_uplift"):
         services_repowering.issue_repowering_assessment(seeded_engine, "rep1", "boss")
-    assert caught.value.code == "no_projected_uplift"
     make_repowering_assessment(seeded_engine, "rep2", assessed_on="2027-12-11")
     seeded_engine.transition("repowering_assessment", "rep2", "in_progress", "boss")
     issued = services_repowering.issue_repowering_assessment(seeded_engine, "rep2", "boss")
@@ -33,16 +31,13 @@ def test_issue_assessment_needs_uplift(seeded_engine: Engine) -> None:
 def test_replacement_progress_and_completion(seeded_engine: Engine) -> None:
     make_module_replacement_programme(seeded_engine)
     seeded_engine.transition("module_replacement_programme", "mrp1", "in_progress", "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("replaced_exceeds_planned"):
         services_repowering.record_modules_replaced(seeded_engine, "mrp1", 4201, "boss")
-    assert caught.value.code == "replaced_exceeds_planned"
     services_repowering.record_modules_replaced(seeded_engine, "mrp1", 2000, "boss")
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("replaced_goes_backwards"):
         services_repowering.record_modules_replaced(seeded_engine, "mrp1", 1500, "boss")
-    assert caught.value.code == "replaced_goes_backwards"
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("programme_incomplete"):
         services_repowering.complete_replacement_programme(seeded_engine, "mrp1", "boss")
-    assert caught.value.code == "programme_incomplete"
     services_repowering.record_modules_replaced(seeded_engine, "mrp1", 4200, "boss")
     done = services_repowering.complete_replacement_programme(seeded_engine, "mrp1", "boss")
     assert done["state"] == "completed"

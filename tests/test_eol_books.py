@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_eol
+from solarline import checks, reports, services_eol
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_eol(engine: Engine) -> None:
@@ -46,13 +44,11 @@ def test_eol_checks_catch_drift(seeded_engine: Engine, store: Store) -> None:
 
 def test_eol_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_waste_transfer_note(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_waste_note"):
         makers.make_waste_transfer_note(seeded_engine, "wtn2")
-    assert caught.value.code == "duplicate_waste_note"
     makers.make_decommissioning_plan(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_decommissioning_plan"):
         makers.make_decommissioning_plan(seeded_engine, "decom2")
-    assert caught.value.code == "duplicate_decommissioning_plan"
 
 
 def test_eol_cli_round_trip(run_cli: RunCli) -> None:
@@ -61,8 +57,6 @@ def test_eol_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "decommissioning_plan", "decom1")
     assert code == 0, err
     code, out, err = run_cli("--json", "approve-decommissioning", "decom1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "approved"
+    assert code == 0 and json.loads(out)["state"] == "approved", err
     code, out, err = run_cli("--json", "report", "eol", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["plans"][0]["panels"] == 4200
+    assert code == 0 and json.loads(out)["plans"][0]["panels"] == 4200, err

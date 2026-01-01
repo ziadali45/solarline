@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from solarline import store, validation
-
-Book = dict[str, Any]
+from solarline.reports_common import Book
 
 
 def community_book(store: store.Store, as_of: str) -> Book:
     """Communities with active members, shares and allocation cover."""
-    day = validation.parse_date("as_of", as_of)
     communities = store.query(
         """
         SELECT c.id, c.name, c.region, c.state, c.capacity_w,
@@ -32,7 +28,7 @@ def community_book(store: store.Store, as_of: str) -> Book:
         "COALESCE(SUM(capacity_w), 0) AS capacity_w FROM energy_community"
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "communities": communities,
         "community_count": validation.int_or_zero(totals, "communities"),
         "active_communities": validation.int_or_zero(totals, "active"),
@@ -42,7 +38,6 @@ def community_book(store: store.Store, as_of: str) -> Book:
 
 def allocation_book(store: store.Store, as_of: str) -> Book:
     """Allocation periods with generated, allocated and billed energy."""
-    day = validation.parse_date("as_of", as_of)
     periods = store.query(
         """
         SELECT p.id, p.community_id, p.state, p.period_start, p.period_end,
@@ -72,10 +67,10 @@ def allocation_book(store: store.Store, as_of: str) -> Book:
     overdue = store.query(
         "SELECT id, member_id, amount_cents, due_on FROM member_bill "
         "WHERE state IN ('issued', 'overdue') AND due_on < ? ORDER BY due_on",
-        (day,),
+        (validation.parse_date("as_of", as_of),),
     )
     return {
-        "as_of": day,
+        "as_of": validation.parse_date("as_of", as_of),
         "periods": periods,
         "open_bills": validation.int_or_zero(open_totals, "open_bills"),
         "open_cents": validation.int_or_zero(open_totals, "open_cents"),

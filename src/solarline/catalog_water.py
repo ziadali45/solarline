@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from solarline import declarations
 
-FLOOD_RISK_ASSESSMENT = declarations.seated(
+FLOOD_RISK_ASSESSMENT = declarations.chain(
     "engineering",
     name="flood_risk_assessment",
     fields=(
@@ -21,11 +21,6 @@ FLOOD_RISK_ASSESSMENT = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("commissioned", "in_progress", "issued"),
-    transitions={
-        "commissioned": ("in_progress",),
-        "in_progress": ("issued",),
-        "issued": (),
-    },
     readonly_fields=("site_id", "assessed_on"),
     summary_fields=("site_id", "design_event_years", "peak_depth_mm", "verdict"),
 )
@@ -93,7 +88,7 @@ SILT_CONTROL = declarations.seated(
     summary_fields=("site_id", "kind", "location_ref", "inspection_due_on"),
 )
 
-WATER_QUALITY_SAMPLE = declarations.seated(
+WATER_QUALITY_SAMPLE = declarations.chain(
     "engineering",
     name="water_quality_sample",
     fields=(
@@ -104,11 +99,6 @@ WATER_QUALITY_SAMPLE = declarations.seated(
         declarations.enum("verdict", ("pass", "marginal", "fail")),
     ),
     states=("taken", "analysed", "reported"),
-    transitions={
-        "taken": ("analysed",),
-        "analysed": ("reported",),
-        "reported": (),
-    },
     readonly_fields=("site_id", "sampled_on"),
     summary_fields=("site_id", "sampled_on", "turbidity_ntu_x10", "verdict"),
 )

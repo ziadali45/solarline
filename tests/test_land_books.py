@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_land
+from solarline import checks, reports, services_land
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_site, seed_cli
 
 
 def _seed_land(engine: Engine) -> None:
@@ -58,17 +56,14 @@ def test_land_checks_catch_planted_drift(seeded_engine: Engine, store: Store) ->
 
 def test_land_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_land_lease(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_live_lease"):
         makers.make_land_lease(seeded_engine, "lease2")
-    assert caught.value.code == "duplicate_live_lease"
     makers.make_rent_review(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_open_review"):
         makers.make_rent_review(seeded_engine, "review2")
-    assert caught.value.code == "duplicate_open_review"
     makers.make_easement(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_easement"):
         makers.make_easement(seeded_engine, "ease2")
-    assert caught.value.code == "duplicate_easement"
 
 
 def test_land_diary_lists_deadlines(seeded_engine: Engine, store: Store) -> None:
@@ -104,11 +99,9 @@ def test_land_cli_round_trip(run_cli: RunCli) -> None:
     )
     assert code == 0, err
     code, out, err = run_cli("--json", "activate-lease", "lease1")
-    assert code == 0, err
-    assert json.loads(out)["state"] == "active"
+    assert code == 0 and json.loads(out)["state"] == "active", err
     code, out, err = run_cli("--json", "report", "land", "--as-of", "2027-06-01")
-    assert code == 0, err
-    assert json.loads(out)["live_rent_cents"] == 1_200_000
+    assert code == 0 and json.loads(out)["live_rent_cents"] == 1_200_000, err
     code, out, err = run_cli("serve-break", "lease1", "--served-on", "2042-06-01")
     assert code == 1
     assert "break_notice_late" in err

@@ -2,13 +2,11 @@
 
 import json
 
-import pytest
-
-from solarline import checks, errors, reports, services_environment
+from solarline import checks, reports, services_environment
 from solarline.engine import Engine
 from solarline.store import Store
 from tests import conftest as makers
-from tests.conftest import RunCli, cli_create_attempt, cli_site, seed_cli
+from tests.conftest import RunCli, assert_refusal, cli_create_attempt, cli_site, seed_cli
 
 
 def _seed_environment(engine: Engine) -> None:
@@ -45,13 +43,11 @@ def test_environment_checks_catch_drift(seeded_engine: Engine, store: Store) -> 
 
 def test_environment_invariants_refuse_duplicates(seeded_engine: Engine) -> None:
     makers.make_habitat_survey(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_habitat_survey"):
         makers.make_habitat_survey(seeded_engine, "hab2")
-    assert caught.value.code == "duplicate_habitat_survey"
     makers.make_biodiversity_action(seeded_engine)
-    with pytest.raises(errors.RefusalError) as caught:
+    with assert_refusal("duplicate_biodiversity_action"):
         makers.make_biodiversity_action(seeded_engine, "bio2")
-    assert caught.value.code == "duplicate_biodiversity_action"
 
 
 def test_environment_cli_round_trip(run_cli: RunCli) -> None:
@@ -60,8 +56,6 @@ def test_environment_cli_round_trip(run_cli: RunCli) -> None:
     code, _, err = cli_create_attempt(run_cli, "biodiversity_action", "bio1")
     assert code == 0, err
     code, out, err = run_cli("--json", "flag-overdue-biodiversity", "--as-of", "2027-11-01")
-    assert code == 0, err
-    assert json.loads(out)["flagged"] == ["bio1"]
+    assert code == 0 and json.loads(out)["flagged"] == ["bio1"], err
     code, out, err = run_cli("--json", "report", "environment", "--as-of", "2027-11-01")
-    assert code == 0, err
-    assert [row["id"] for row in json.loads(out)["overdue_actions"]] == ["bio1"]
+    assert code == 0 and [row["id"] for row in json.loads(out)["overdue_actions"]] == ["bio1"], err
