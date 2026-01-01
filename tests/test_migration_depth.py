@@ -31,3 +31,25 @@ def test_latest_migration_version() -> None:
     version, statements = migrations.MIGRATIONS[-1]
     assert version == 73
     assert any("CREATE TABLE" in s for s in statements)
+
+
+def test_entity_tables_spec_matches_literal_ddl() -> None:
+    from solarline.migrations_core import entity_table, entity_tables
+
+    literal = entity_table(
+        "hedgerow_planting",
+        "site_id TEXT NOT NULL REFERENCES site(id),\n        "
+        "length_m INTEGER NOT NULL,\n        "
+        "planted_on TEXT NOT NULL,\n        ",
+    )
+    (compact,) = entity_tables("hedgerow_planting site_id>site length_m:i planted_on:t")
+    assert compact == literal
+
+
+def test_entity_tables_refuses_unknown_column_kind() -> None:
+    import pytest
+
+    from solarline.migrations_core import entity_tables
+
+    with pytest.raises(ValueError, match="unknown column spec"):
+        entity_tables("widget size:float")
