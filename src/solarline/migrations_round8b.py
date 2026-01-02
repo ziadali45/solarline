@@ -5,416 +5,126 @@ migration appended after these."""
 
 from __future__ import annotations
 
-from solarline.migrations_core import Migration, entity_table
+from solarline.migrations_core import Migration, entity_tables
 
 MIGRATIONS_ROUND8B: list[Migration] = [
     (
         52,
-        (
-            entity_table(
-                "warehouse_location",
-                "code TEXT NOT NULL,\n        "
-                "zone TEXT NOT NULL,\n        "
-                "capacity_pallets INTEGER NOT NULL,\n        "
-                "used_pallets INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "cycle_count",
-                "location_code TEXT NOT NULL,\n        "
-                "counted_on TEXT NOT NULL,\n        "
-                "expected_units INTEGER NOT NULL,\n        "
-                "counted_units INTEGER NOT NULL,\n        "
-                "counter TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "pallet_record",
-                "pallet_ref TEXT NOT NULL,\n        "
-                "location_code TEXT NOT NULL,\n        "
-                "weight_kg INTEGER NOT NULL,\n        "
-                "rated_kg INTEGER NOT NULL,\n        "
-                "contents TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "goods_issue",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "part_ref TEXT NOT NULL,\n        "
-                "quantity INTEGER NOT NULL,\n        "
-                "stock_before INTEGER NOT NULL,\n        "
-                "issued_on TEXT NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "warehouse_location code:t zone:t capacity_pallets:i used_pallets:i",
+            "cycle_count location_code:t counted_on:t expected_units:i counted_units:i counter:t",
+            "pallet_record pallet_ref:t location_code:t weight_kg:i rated_kg:i contents:t",
+            "goods_issue site_id>site part_ref:t quantity:i stock_before:i issued_on:t",
         ),
     ),
     (
         53,
-        (
-            entity_table(
-                "electrical_design_review",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "drawing_ref TEXT NOT NULL,\n        "
-                "revision INTEGER NOT NULL,\n        "
-                "open_comments INTEGER NOT NULL,\n        "
-                "reviewer TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "cable_schedule",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "circuit_ref TEXT NOT NULL,\n        "
-                "length_m INTEGER NOT NULL,\n        "
-                "size_mm2_x10 INTEGER NOT NULL,\n        "
-                "voltage_drop_bp INTEGER NOT NULL,\n        "
-                "limit_bp INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "protection_coordination_study",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "studied_on TEXT NOT NULL,\n        "
-                "fault_current_a INTEGER NOT NULL,\n        "
-                "breaker_rating_a INTEGER NOT NULL,\n        "
-                "grading_margin_ms INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "earthing_design",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "electrode_count INTEGER NOT NULL,\n        "
-                "target_milliohm INTEGER NOT NULL,\n        "
-                "calculated_milliohm INTEGER NOT NULL,\n        "
-                "soil_ref TEXT NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "electrical_design_review site_id>site drawing_ref:t revision:i open_comments:i "
+            "reviewer:t",
+            "cable_schedule site_id>site circuit_ref:t length_m:i size_mm2_x10:i "
+            "voltage_drop_bp:i limit_bp:i",
+            "protection_coordination_study site_id>site studied_on:t fault_current_a:i "
+            "breaker_rating_a:i grading_margin_ms:i",
+            "earthing_design site_id>site electrode_count:i target_milliohm:i "
+            "calculated_milliohm:i soil_ref:t",
         ),
     ),
     (
         54,
-        (
-            entity_table(
-                "snow_load_assessment",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "design_snow_kg_m2 INTEGER NOT NULL,\n        "
-                "module_rating_kg_m2 INTEGER NOT NULL,\n        "
-                "drift_factor_bp INTEGER NOT NULL,\n        "
-                "assessed_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "wind_uplift_test",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "tested_on TEXT NOT NULL,\n        "
-                "applied_pa INTEGER NOT NULL,\n        "
-                "design_pa INTEGER NOT NULL,\n        "
-                "clamp_failures INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "hail_resistance_record",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "module_ref TEXT NOT NULL,\n        "
-                "stone_mm INTEGER NOT NULL,\n        "
-                "required_mm INTEGER NOT NULL,\n        "
-                "cracked_cells INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "storm_damage_inspection",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "storm_on TEXT NOT NULL,\n        "
-                "damaged_modules INTEGER NOT NULL,\n        "
-                "isolated_strings INTEGER NOT NULL,\n        "
-                "inspected_on TEXT NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "snow_load_assessment site_id>site design_snow_kg_m2:i module_rating_kg_m2:i "
+            "drift_factor_bp:i assessed_on:t",
+            "wind_uplift_test site_id>site tested_on:t applied_pa:i design_pa:i clamp_failures:i",
+            "hail_resistance_record site_id>site module_ref:t stone_mm:i required_mm:i "
+            "cracked_cells:i",
+            "storm_damage_inspection site_id>site storm_on:t damaged_modules:i "
+            "isolated_strings:i inspected_on:t",
         ),
     ),
     (
         55,
-        (
-            entity_table(
-                "competency_assessment",
-                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
-                "skill TEXT NOT NULL,\n        "
-                "assessed_on TEXT NOT NULL,\n        "
-                "score_bp INTEGER NOT NULL,\n        "
-                "pass_bp INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "apprenticeship_record",
-                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
-                "programme TEXT NOT NULL,\n        "
-                "started_on TEXT NOT NULL,\n        "
-                "hours_logged INTEGER NOT NULL,\n        "
-                "hours_required INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "certification_renewal",
-                "staff_id TEXT NOT NULL REFERENCES staff(id),\n        "
-                "certification TEXT NOT NULL,\n        "
-                "expires_on TEXT NOT NULL,\n        "
-                "renewed_on TEXT NOT NULL,\n        "
-                "new_expires_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "safety_drill",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "drilled_on TEXT NOT NULL,\n        "
-                "kind TEXT NOT NULL,\n        "
-                "participants INTEGER NOT NULL,\n        "
-                "evacuation_seconds INTEGER NOT NULL,\n        "
-                "limit_seconds INTEGER NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "competency_assessment staff_id>staff skill:t assessed_on:t score_bp:i pass_bp:i",
+            "apprenticeship_record staff_id>staff programme:t started_on:t hours_logged:i "
+            "hours_required:i",
+            "certification_renewal staff_id>staff certification:t expires_on:t renewed_on:t "
+            "new_expires_on:t",
+            "safety_drill site_id>site drilled_on:t kind:t participants:i evacuation_seconds:i "
+            "limit_seconds:i",
         ),
     ),
     (
         56,
-        (
-            entity_table(
-                "contract_dispute",
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "raised_on TEXT NOT NULL,\n        "
-                "amount_cents INTEGER NOT NULL,\n        "
-                "grounds TEXT NOT NULL,\n        "
-                "due_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "settlement_agreement",
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "settlement_cents INTEGER NOT NULL,\n        "
-                "claimed_cents INTEGER NOT NULL,\n        "
-                "signed_on TEXT NOT NULL,\n        "
-                "instalments INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "limitation_deadline",
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "matter_ref TEXT NOT NULL,\n        "
-                "accrued_on TEXT NOT NULL,\n        "
-                "expires_on TEXT NOT NULL,\n        "
-                "owner TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "legal_notice",
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "kind TEXT NOT NULL,\n        "
-                "served_on TEXT NOT NULL,\n        "
-                "cure_days INTEGER NOT NULL,\n        "
-                "cure_by_on TEXT NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "contract_dispute customer_id>customer raised_on:t amount_cents:i grounds:t due_on:t",
+            "settlement_agreement customer_id>customer settlement_cents:i claimed_cents:i "
+            "signed_on:t instalments:i",
+            "limitation_deadline customer_id>customer matter_ref:t accrued_on:t expires_on:t "
+            "owner:t",
+            "legal_notice customer_id>customer kind:t served_on:t cure_days:i cure_by_on:t",
         ),
     ),
     (
         57,
-        (
-            entity_table(
-                "bank_mandate",
-                "bank TEXT NOT NULL,\n        "
-                "account_ref TEXT NOT NULL,\n        "
-                "signatory_count INTEGER NOT NULL,\n        "
-                "required_signatures INTEGER NOT NULL,\n        "
-                "review_due_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "payment_run",
-                "run_on TEXT NOT NULL,\n        "
-                "payment_count INTEGER NOT NULL,\n        "
-                "total_cents INTEGER NOT NULL,\n        "
-                "limit_cents INTEGER NOT NULL,\n        "
-                "approved_by TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "fx_hedge",
-                "currency_pair TEXT NOT NULL,\n        "
-                "notional_cents INTEGER NOT NULL,\n        "
-                "hedged_bp INTEGER NOT NULL,\n        "
-                "matures_on TEXT NOT NULL,\n        "
-                "rate_x10000 INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "credit_facility",
-                "lender TEXT NOT NULL,\n        "
-                "limit_cents INTEGER NOT NULL,\n        "
-                "drawn_cents INTEGER NOT NULL,\n        "
-                "expires_on TEXT NOT NULL,\n        "
-                "margin_bp INTEGER NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "bank_mandate bank:t account_ref:t signatory_count:i required_signatures:i "
+            "review_due_on:t",
+            "payment_run run_on:t payment_count:i total_cents:i limit_cents:i approved_by:t",
+            "fx_hedge currency_pair:t notional_cents:i hedged_bp:i matures_on:t rate_x10000:i",
+            "credit_facility lender:t limit_cents:i drawn_cents:i expires_on:t margin_bp:i",
         ),
     ),
     (
         58,
-        (
-            entity_table(
-                "shipment_plan",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "carrier TEXT NOT NULL,\n        "
-                "pallet_count INTEGER NOT NULL,\n        "
-                "vehicle_capacity_pallets INTEGER NOT NULL,\n        "
-                "ship_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "customs_entry",
-                "entry_ref TEXT NOT NULL,\n        "
-                "commodity_code TEXT NOT NULL,\n        "
-                "duty_cents INTEGER NOT NULL,\n        "
-                "goods_value_cents INTEGER NOT NULL,\n        "
-                "cleared_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "freight_invoice",
-                "carrier TEXT NOT NULL,\n        "
-                "invoice_ref TEXT NOT NULL,\n        "
-                "amount_cents INTEGER NOT NULL,\n        "
-                "quoted_cents INTEGER NOT NULL,\n        "
-                "tolerance_bp INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "route_survey",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "route_ref TEXT NOT NULL,\n        "
-                "max_vehicle_kg INTEGER NOT NULL,\n        "
-                "bridge_limit_kg INTEGER NOT NULL,\n        "
-                "tight_turns INTEGER NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "shipment_plan site_id>site carrier:t pallet_count:i vehicle_capacity_pallets:i "
+            "ship_on:t",
+            "customs_entry entry_ref:t commodity_code:t duty_cents:i goods_value_cents:i "
+            "cleared_on:t",
+            "freight_invoice carrier:t invoice_ref:t amount_cents:i quoted_cents:i tolerance_bp:i",
+            "route_survey site_id>site route_ref:t max_vehicle_kg:i bridge_limit_kg:i "
+            "tight_turns:i",
         ),
     ),
     (
         59,
-        (
-            entity_table(
-                "data_logger",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "serial TEXT NOT NULL,\n        "
-                "channel_count INTEGER NOT NULL,\n        "
-                "channels_used INTEGER NOT NULL,\n        "
-                "installed_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "alarm_threshold",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "metric TEXT NOT NULL,\n        "
-                "warn_value INTEGER NOT NULL,\n        "
-                "alarm_value INTEGER NOT NULL,\n        "
-                "hysteresis INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "telemetry_gap",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "gap_start TEXT NOT NULL,\n        "
-                "gap_minutes INTEGER NOT NULL,\n        "
-                "backfilled_minutes INTEGER NOT NULL,\n        "
-                "cause TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "scada_point",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "point_ref TEXT NOT NULL,\n        "
-                "kind TEXT NOT NULL,\n        "
-                "scan_seconds INTEGER NOT NULL,\n        "
-                "deadband_bp INTEGER NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "data_logger site_id>site serial:t channel_count:i channels_used:i installed_on:t",
+            "alarm_threshold site_id>site metric:t warn_value:i alarm_value:i hysteresis:i",
+            "telemetry_gap site_id>site gap_start:t gap_minutes:i backfilled_minutes:i cause:t",
+            "scada_point site_id>site point_ref:t kind:t scan_seconds:i deadband_bp:i",
         ),
     ),
     (
         60,
-        (
-            entity_table(
-                "stakeholder_consultation",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "opened_on TEXT NOT NULL,\n        "
-                "closes_on TEXT NOT NULL,\n        "
-                "responses INTEGER NOT NULL,\n        "
-                "support_bp INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "community_benefit_fund",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "annual_cents INTEGER NOT NULL,\n        "
-                "disbursed_cents INTEGER NOT NULL,\n        "
-                "year INTEGER NOT NULL,\n        "
-                "administrator TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "planning_objection",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "objector TEXT NOT NULL,\n        "
-                "received_on TEXT NOT NULL,\n        "
-                "grounds TEXT NOT NULL,\n        "
-                "response_due_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "neighbour_notification",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "sent_on TEXT NOT NULL,\n        "
-                "households INTEGER NOT NULL,\n        "
-                "radius_m INTEGER NOT NULL,\n        "
-                "method TEXT NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "stakeholder_consultation site_id>site opened_on:t closes_on:t responses:i "
+            "support_bp:i",
+            "community_benefit_fund site_id>site annual_cents:i disbursed_cents:i year:i "
+            "administrator:t",
+            "planning_objection site_id>site objector:t received_on:t grounds:t response_due_on:t",
+            "neighbour_notification site_id>site sent_on:t households:i radius_m:i method:t",
         ),
     ),
     (
         61,
-        (
-            entity_table(
-                "mounting_rail",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "rail_ref TEXT NOT NULL,\n        "
-                "length_mm INTEGER NOT NULL,\n        "
-                "span_mm INTEGER NOT NULL,\n        "
-                "max_span_mm INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "clamp_record",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "clamp_ref TEXT NOT NULL,\n        "
-                "torque_nm_x10 INTEGER NOT NULL,\n        "
-                "required_torque_nm_x10 INTEGER NOT NULL,\n        "
-                "clamp_count INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "ballast_block",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "block_ref TEXT NOT NULL,\n        "
-                "mass_kg INTEGER NOT NULL,\n        "
-                "required_mass_kg INTEGER NOT NULL,\n        "
-                "block_count INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "tracker_drive",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "drive_ref TEXT NOT NULL,\n        "
-                "rows_driven INTEGER NOT NULL,\n        "
-                "rated_rows INTEGER NOT NULL,\n        "
-                "backlash_deg_x10 INTEGER NOT NULL,\n        "
-                "limit_deg_x10 INTEGER NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "mounting_rail site_id>site rail_ref:t length_mm:i span_mm:i max_span_mm:i",
+            "clamp_record site_id>site clamp_ref:t torque_nm_x10:i required_torque_nm_x10:i "
+            "clamp_count:i",
+            "ballast_block site_id>site block_ref:t mass_kg:i required_mass_kg:i block_count:i",
+            "tracker_drive site_id>site drive_ref:t rows_driven:i rated_rows:i "
+            "backlash_deg_x10:i limit_deg_x10:i",
         ),
     ),
     (
         62,
-        (
-            entity_table(
-                "derating_event",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "event_on TEXT NOT NULL,\n        "
-                "ambient_c INTEGER NOT NULL,\n        "
-                "derated_bp INTEGER NOT NULL,\n        "
-                "lost_kwh INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "fan_replacement",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "inverter_ref TEXT NOT NULL,\n        "
-                "replaced_on TEXT NOT NULL,\n        "
-                "run_hours INTEGER NOT NULL,\n        "
-                "rated_hours INTEGER NOT NULL,\n        ",
-            ),
-            entity_table(
-                "capacitor_bank",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "bank_ref TEXT NOT NULL,\n        "
-                "capacitance_uf INTEGER NOT NULL,\n        "
-                "minimum_uf INTEGER NOT NULL,\n        "
-                "tested_on TEXT NOT NULL,\n        ",
-            ),
-            entity_table(
-                "firmware_config",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "inverter_ref TEXT NOT NULL,\n        "
-                "parameter TEXT NOT NULL,\n        "
-                "value_w INTEGER NOT NULL,\n        "
-                "rated_w INTEGER NOT NULL,\n        ",
-            ),
+        entity_tables(
+            "derating_event site_id>site event_on:t ambient_c:i derated_bp:i lost_kwh:i",
+            "fan_replacement site_id>site inverter_ref:t replaced_on:t run_hours:i rated_hours:i",
+            "capacitor_bank site_id>site bank_ref:t capacitance_uf:i minimum_uf:i tested_on:t",
+            "firmware_config site_id>site inverter_ref:t parameter:t value_w:i rated_w:i",
         ),
     ),
 ]
