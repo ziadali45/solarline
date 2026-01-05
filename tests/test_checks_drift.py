@@ -175,3 +175,24 @@ def test_project_without_manager_training_drift(seeded_engine: Engine, store: St
     seeded_engine.transition("project", "pr1", "scheduled", "boss")
     seeded_engine.transition("project", "pr1", "installing", "boss")
     assert "project_without_manager_training" in failing_names(store)
+
+
+def test_field_checks_builds_comparison_sql() -> None:
+    from solarline.checkspec import field_checks
+
+    (check,) = field_checks(
+        "closed_spares_short|Closed spares audits counted every line|"
+        "spares_audit|lines_expected|lines_counted|closed|<"
+    )
+    assert check.name == "closed_spares_short"
+    assert "FROM spares_audit WHERE state = 'closed'" in check.sql
+    assert "lines_counted < lines_expected" in check.sql
+
+
+def test_field_checks_refuses_unknown_operator() -> None:
+    import pytest
+
+    from solarline.checkspec import field_checks
+
+    with pytest.raises(ValueError, match="unknown check operator"):
+        field_checks("x|X|spares_audit|a|b|closed|~")
