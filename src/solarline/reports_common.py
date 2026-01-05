@@ -30,3 +30,30 @@ def aggregate_book(
     for key, _table, _expression, _where in rows:
         book[key] = found.get(key)
     return book
+
+
+def spec_book(store: store.Store, as_of: str, *specs: str) -> Book:
+    """Aggregate book from compact row specs stated as data.
+
+    Each spec is ``key table sum:field states`` or
+    ``key table count states`` where states is one lifecycle state
+    or several joined by commas. Specs are literal declarations in
+    reporting modules, never caller input; the composed query is
+    the same UNION ALL ``aggregate_book`` runs.
+    """
+    rows = []
+    for spec in specs:
+        key, table, measure, states = spec.split(" ")
+        state_list = states.split(",")
+        if len(state_list) == 1:
+            where = f"state = '{state_list[0]}'"
+        else:
+            where = "state IN (" + ",".join(f"'{state}'" for state in state_list) + ")"
+        if measure == "count":
+            expression = "COUNT(*)"
+        elif measure.startswith("sum:"):
+            expression = f"COALESCE(SUM({measure[4:]}), 0)"
+        else:
+            raise ValueError(f"unknown book measure {measure!r} in {spec!r}")
+        rows.append((key, table, expression, where))
+    return aggregate_book(store, as_of, tuple(rows))
