@@ -46,3 +46,38 @@ def test_maintenance_and_asset_books(seeded_engine: Engine, store: Store) -> Non
     assert plans[0]["due"] == 1
     assets = reports.asset_book(store)
     assert assets["assets"] == []
+
+
+def test_spec_book_matches_aggregate_book(seeded_engine: Engine, store: Store) -> None:
+    from solarline.reports_common import aggregate_book, spec_book
+
+    make_meter_reading(seeded_engine, "mr1", channel="export", energy_wh="15000000")
+    compact = spec_book(
+        store,
+        "2027-12-31",
+        "export_wh meter_reading sum:energy_wh recorded,verified",
+        "readings meter_reading count recorded",
+    )
+    literal = aggregate_book(
+        store,
+        "2027-12-31",
+        (
+            (
+                "export_wh",
+                "meter_reading",
+                "COALESCE(SUM(energy_wh), 0)",
+                "state IN ('recorded','verified')",
+            ),
+            ("readings", "meter_reading", "COUNT(*)", "state = 'recorded'"),
+        ),
+    )
+    assert compact == literal
+
+
+def test_spec_book_refuses_unknown_measure(store: Store) -> None:
+    import pytest
+
+    from solarline.reports_common import spec_book
+
+    with pytest.raises(ValueError, match="unknown book measure"):
+        spec_book(store, "2027-12-31", "x meter_reading avg:energy_wh recorded")
