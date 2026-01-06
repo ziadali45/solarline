@@ -62,17 +62,7 @@ def test_savepoint_isolates_row(store: Store) -> None:
 
 def test_fetch_many_json_in_list(store: Store) -> None:
     for record_id in ("a", "b", "c"):
-        store.insert_row(
-            "audit_log",
-            {
-                "at": "2027-01-01T00:00:00+00:00",
-                "actor": "boss",
-                "entity": "customer",
-                "record_id": record_id,
-                "action": "create",
-                "detail": "{}",
-            },
-        )
+        store.insert_row("audit_log", _audit_row(record_id))
     rows = store.query(
         "SELECT record_id FROM audit_log WHERE record_id IN (SELECT value FROM json_each(?))",
         ('["a", "c"]',),
