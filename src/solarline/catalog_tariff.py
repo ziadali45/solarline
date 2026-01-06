@@ -23,13 +23,8 @@ TARIFF_PLAN = declarations.seated(
         declarations.day("valid_from"),
         declarations.day("valid_until"),
     ),
-    states=("draft", "active", "superseded", "expired"),
-    transitions={
-        "draft": ("active", "expired"),
-        "active": ("superseded", "expired"),
-        "superseded": (),
-        "expired": (),
-    },
+    states=declarations.VALIDITY_STATES,
+    transitions=declarations.VALIDITY_TRANSITIONS,
     readonly_fields=("customer_id", "valid_from"),
     summary_fields=("customer_id", "supplier_name", "plan_code", "valid_until"),
 )
