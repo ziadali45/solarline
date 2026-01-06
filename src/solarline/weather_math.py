@@ -109,15 +109,16 @@ def cell_temperature_c(
     return ambient_temp_c + rise_c
 
 
-def temperature_derate_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
-    """Output lost to heat above the 25 C rating point, never a gain."""
+def _require_temperature_inputs(cell_temp_c: int, temp_coeff_bp_per_c: int) -> None:
     validation.require_range("cell_temp_c", cell_temp_c, _MIN_CELL_TEMP_C, _MAX_CELL_TEMP_C)
     validation.require_range(
-        "temp_coeff_bp_per_c",
-        temp_coeff_bp_per_c,
-        0,
-        _MAX_TEMP_COEFF_BP_PER_C,
+        "temp_coeff_bp_per_c", temp_coeff_bp_per_c, 0, _MAX_TEMP_COEFF_BP_PER_C
     )
+
+
+def temperature_derate_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
+    """Output lost to heat above the 25 C rating point, never a gain."""
+    _require_temperature_inputs(cell_temp_c, temp_coeff_bp_per_c)
     excess_degrees = cell_temp_c - _REFERENCE_CELL_TEMP_C
     if excess_degrees <= 0:
         return 0
@@ -129,13 +130,7 @@ def temperature_derate_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
 
 def temperature_factor_bp(cell_temp_c: int, temp_coeff_bp_per_c: int) -> int:
     """Signed temperature factor, so cold bright days earn their gain."""
-    validation.require_range("cell_temp_c", cell_temp_c, _MIN_CELL_TEMP_C, _MAX_CELL_TEMP_C)
-    validation.require_range(
-        "temp_coeff_bp_per_c",
-        temp_coeff_bp_per_c,
-        0,
-        _MAX_TEMP_COEFF_BP_PER_C,
-    )
+    _require_temperature_inputs(cell_temp_c, temp_coeff_bp_per_c)
     offset_bp = (cell_temp_c - _REFERENCE_CELL_TEMP_C) * temp_coeff_bp_per_c
     factor_bp = validation.FULL_BP - offset_bp
     if factor_bp < 0:
