@@ -7,6 +7,7 @@ from typing import Any
 from solarline import (
     cli_services_round7,
     cli_services_round8,
+    cli_services_round9,
     services,
     services_assets,
     services_charging,
@@ -208,6 +209,7 @@ SERVICE_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
 
 SERVICE_CALLS.update(cli_services_round7.ROUND7_CALLS)
 SERVICE_CALLS.update(cli_services_round8.ROUND8_CALLS)
+SERVICE_CALLS.update(cli_services_round9.ROUND9_CALLS)
 
 # Fields for service commands dispatched outside SERVICE_CALLS.
 _EXTRA_FIELDS: dict[str, tuple[str, ...]] = {"diagnose": ("as_of",)}
@@ -369,6 +371,7 @@ _PARSER_SPECS: dict[
 }
 _PARSER_SPECS.update(cli_services_round7.ROUND7_PARSER_SPECS)
 _PARSER_SPECS.update(cli_services_round8.ROUND8_PARSER_SPECS)
+_PARSER_SPECS.update(cli_services_round9.ROUND9_PARSER_SPECS)
 
 
 def add_service_parsers(sub: Any) -> None:
