@@ -644,6 +644,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "tool_calibration": ("TQ-44", "2027-07-17", "2028-07-17", "120", "300"),
     "vehicle_replacement": ("VAN-7", "186000", "180000", "38000.00", "2027-10-31"),
     "arc_flash_study": ("site1", "2027-06-15", "640", "455", "cat2"),
+    "thermal_scan": ("site1", "3", "5", "2027-08-01", "CAM-1"),
+    "cooling_check": ("site1", "9200", "8500", "2027-08-02", "anemometer"),
+    "heat_derating_review": ("site1", "640", "900", "2027-08-03", "38"),
+    "junction_box_inspection": ("site1", "240", "2", "2027-08-04", "Rivera"),
+    "thermal_remediation": ("site1", "12", "12", "2027-08-20", "4500.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -918,6 +923,11 @@ _SEED_IDS = {
     "spares_audit": "r8assetops2",
     "tool_calibration": "r8assetops3",
     "vehicle_replacement": "r8assetops4",
+    "thermal_scan": "r9thermalops1",
+    "cooling_check": "r9thermalops2",
+    "heat_derating_review": "r9thermalops3",
+    "junction_box_inspection": "r9thermalops4",
+    "thermal_remediation": "r9thermalops5",
 }
 
 
