@@ -338,6 +338,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("spares_audit", "smoke-spares_audit", seed_payload("spares_audit")),
     ("tool_calibration", "smoke-tool_calibration", seed_payload("tool_calibration")),
     ("vehicle_replacement", "smoke-vehicle_replacement", seed_payload("vehicle_replacement")),
+    ("thermal_scan", "smoke-thermal_scan", seed_payload("thermal_scan")),
+    ("cooling_check", "smoke-cooling_check", seed_payload("cooling_check")),
+    ("heat_derating_review", "smoke-heat_derating_review", seed_payload("heat_derating_review")),
+    (
+        "junction_box_inspection",
+        "smoke-junction_box_inspection",
+        seed_payload("junction_box_inspection"),
+    ),
+    ("thermal_remediation", "smoke-thermal_remediation", seed_payload("thermal_remediation")),
 ]
 
 
