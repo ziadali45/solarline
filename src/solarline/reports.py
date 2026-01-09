@@ -87,6 +87,7 @@ from solarline.reports_safetyops import safetyops_book
 from solarline.reports_storm import storm_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
 from solarline.reports_telemetryops import telemetryops_book
+from solarline.reports_thermalops import thermalops_book
 from solarline.reports_trading import trading_book
 from solarline.reports_treasury import treasury_book
 from solarline.reports_warehouse import warehouse_book
@@ -374,6 +375,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("evops", evops_book),
     ("waterops", waterops_book),
     ("assetops", assetops_book),
+    ("thermalops", thermalops_book),
 )
 
 
