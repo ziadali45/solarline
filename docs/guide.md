@@ -1256,3 +1256,21 @@ solarline --db $DB --actor boss report assetops --as-of 2027-12-31
 ```
 
 Insurance valuations, spares audits, tool calibrations and vehicle replacements keep the asset base proven.
+
+## 79. Thermal operations
+
+```bash
+solarline --db $DB --actor boss thermal_scan create r9thermalops1 --site-id site1 --hotspots 3 --hotspot-limit 5 --scanned-on 2027-08-01 --camera-ref CAM-1
+solarline --db $DB --actor boss review-thermal-scan r9thermalops1
+solarline --db $DB --actor boss cooling_check create r9thermalops2 --site-id site1 --airflow-bp 9200 --minimum-airflow-bp 8500 --checked-on 2027-08-02 --method anemometer
+solarline --db $DB --actor boss verify-cooling-check r9thermalops2
+solarline --db $DB --actor boss heat_derating_review create r9thermalops3 --site-id site1 --derating-bp 640 --derating-limit-bp 900 --reviewed-on 2027-08-03 --ambient-c 38
+solarline --db $DB --actor boss accept-heat-derating-review r9thermalops3
+solarline --db $DB --actor boss junction_box_inspection create r9thermalops4 --site-id site1 --boxes-checked 240 --boxes-failed 2 --inspected-on 2027-08-04 --inspector Rivera
+solarline --db $DB --actor boss pass-junction-box-inspection r9thermalops4
+solarline --db $DB --actor boss thermal_remediation create r9thermalops5 --site-id site1 --actions-done 12 --actions-required 12 --due-on 2027-08-20 --cost-cents 4500.00
+solarline --db $DB --actor boss verify-thermal-remediation r9thermalops5
+solarline --db $DB --actor boss report thermalops --as-of 2027-12-31
+```
+
+Thermal scans, cooling checks and derating reviews keep heat losses visible.
