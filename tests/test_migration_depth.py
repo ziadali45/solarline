@@ -53,3 +53,11 @@ def test_entity_tables_refuses_unknown_column_kind() -> None:
 
     with pytest.raises(ValueError, match="unknown column spec"):
         entity_tables("widget size:float")
+
+
+def test_entity_tables_nullable_kinds() -> None:
+    from solarline.migrations_core import entity_table, entity_tables
+
+    assert entity_tables("thing name:t? count:i?")[0] == entity_table(
+        "thing", "name TEXT,\n        count INTEGER,\n        "
+    )
