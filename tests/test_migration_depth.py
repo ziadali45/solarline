@@ -61,3 +61,11 @@ def test_entity_tables_nullable_kinds() -> None:
     assert entity_tables("thing name:t? count:i?")[0] == entity_table(
         "thing", "name TEXT,\n        count INTEGER,\n        "
     )
+
+
+def test_entity_tables_nullable_reference() -> None:
+    from solarline.migrations_core import entity_table, entity_tables
+
+    assert entity_tables("thing owner_id>?owner")[0] == entity_table(
+        "thing", "owner_id TEXT REFERENCES owner(id),\n        "
+    )
