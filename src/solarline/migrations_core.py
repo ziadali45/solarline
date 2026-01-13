@@ -47,6 +47,7 @@ def entity_tables(*specs: str) -> tuple[str, ...]:
     tables = []
     for spec in specs:
         name, _, columns = spec.partition(" ")
+        columns = columns.removesuffix(" ~")
         rendered = []
         for column in columns.split():
             if ">?" in column:
