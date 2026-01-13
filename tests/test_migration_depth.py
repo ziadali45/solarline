@@ -69,3 +69,9 @@ def test_entity_tables_nullable_reference() -> None:
     assert entity_tables("thing owner_id>?owner")[0] == entity_table(
         "thing", "owner_id TEXT REFERENCES owner(id),\n        "
     )
+
+
+def test_entity_tables_comma_trailing() -> None:
+    from solarline.migrations_core import entity_table, entity_tables
+
+    assert entity_tables("thing name:t ~")[0] == entity_table("thing", "name TEXT NOT NULL,")
