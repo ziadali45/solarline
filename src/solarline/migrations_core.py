@@ -38,7 +38,7 @@ def entity_tables(*specs: str) -> tuple[str, ...]:
 
     Each spec is ``table field:kind ...`` where kind is ``t`` (text) or
     ``i`` (integer), NOT NULL unless suffixed ``?`` (nullable), or a
-    reference written ``field>table``.
+    reference written ``field>table`` (``field>?table`` nullable).
     The composed statements match the literal ``entity_table`` form
     exactly, so converting an era changes no shipped schema text.
     """
@@ -47,7 +47,10 @@ def entity_tables(*specs: str) -> tuple[str, ...]:
         name, _, columns = spec.partition(" ")
         rendered = []
         for column in columns.split():
-            if ">" in column:
+            if ">?" in column:
+                field, _, target = column.partition(">?")
+                rendered.append(f"{field} TEXT REFERENCES {target}(id)")
+            elif ">" in column:
                 field, _, target = column.partition(">")
                 rendered.append(f"{field} TEXT NOT NULL REFERENCES {target}(id)")
             elif column.endswith((":int", ":i")):
