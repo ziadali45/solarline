@@ -38,7 +38,9 @@ def entity_tables(*specs: str) -> tuple[str, ...]:
 
     Each spec is ``table field:kind ...`` where kind is ``t`` (text) or
     ``i`` (integer), NOT NULL unless suffixed ``?`` (nullable), or a
-    reference written ``field>table`` (``field>?table`` nullable).
+    reference written ``field>table`` (``field>?table`` nullable). A
+    trailing ``~`` keeps the literal form whose column list ends at the
+    comma, preserving shipped DDL byte for byte.
     The composed statements match the literal ``entity_table`` form
     exactly, so converting an era changes no shipped schema text.
     """
@@ -63,7 +65,10 @@ def entity_tables(*specs: str) -> tuple[str, ...]:
                 rendered.append(f"{column[:-3]} TEXT")
             else:
                 raise ValueError(f"unknown column spec {column!r} in {spec!r}")
-        tables.append(entity_table(name, ",\n        ".join(rendered) + ",\n        "))
+        trailing = ",\n        "
+        if spec.endswith(" ~"):
+            trailing = ","
+        tables.append(entity_table(name, ",\n        ".join(rendered) + trailing))
     return tuple(tables)
 
 
