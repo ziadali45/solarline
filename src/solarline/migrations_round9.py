@@ -24,4 +24,19 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        75,
+        entity_tables(
+            "tracker_stow_test site_id>site stow_seconds:i stow_limit_seconds:i tested_on:t "
+            "wind_ref:t",
+            "tracker_drive_check site_id>site drives_checked:i drives_faulty:i checked_on:t "
+            "availability_bp:i",
+            "backtracking_review site_id>site shading_saved_bp:i shading_target_bp:i "
+            "reviewed_on:t rows:i",
+            "tracker_battery_swap site_id>site batteries_swapped:i batteries_due:i due_on:t "
+            "cost_cents:i",
+            "tracker_angle_audit site_id>site angle_error_mdeg:i angle_limit_mdeg:i "
+            "audited_on:t tool_ref:t",
+        ),
+    ),
 ]

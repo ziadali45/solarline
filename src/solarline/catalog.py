@@ -68,6 +68,7 @@ from solarline import (
     catalog_tariff,
     catalog_telemetryops,
     catalog_thermalops,
+    catalog_trackerops,
     catalog_trading,
     catalog_treasury,
     catalog_warehouse,
@@ -156,6 +157,7 @@ AREAS = (
     catalog_waterops,
     catalog_assetops,
     catalog_thermalops,
+    catalog_trackerops,
 )
 
 
