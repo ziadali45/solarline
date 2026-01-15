@@ -649,6 +649,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "heat_derating_review": ("site1", "640", "900", "2027-08-03", "38"),
     "junction_box_inspection": ("site1", "240", "2", "2027-08-04", "Rivera"),
     "thermal_remediation": ("site1", "12", "12", "2027-08-20", "4500.00"),
+    "tracker_stow_test": ("site1", "180", "300", "2027-08-05", "WIND-1"),
+    "tracker_drive_check": ("site1", "96", "1", "2027-08-06", "9900"),
+    "backtracking_review": ("site1", "1250", "1000", "2027-08-07", "48"),
+    "tracker_battery_swap": ("site1", "24", "24", "2027-08-25", "2100.00"),
+    "tracker_angle_audit": ("site1", "420", "800", "2027-08-08", "INC-2"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -928,6 +933,11 @@ _SEED_IDS = {
     "heat_derating_review": "r9thermalops3",
     "junction_box_inspection": "r9thermalops4",
     "thermal_remediation": "r9thermalops5",
+    "tracker_stow_test": "r9trackerops1",
+    "tracker_drive_check": "r9trackerops2",
+    "backtracking_review": "r9trackerops3",
+    "tracker_battery_swap": "r9trackerops4",
+    "tracker_angle_audit": "r9trackerops5",
 }
 
 
