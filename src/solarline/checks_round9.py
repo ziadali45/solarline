@@ -17,4 +17,14 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "junction_box_inspection|boxes_checked|boxes_failed|passed,closed|>",
     "verified_remediation_incomplete|Verified thermal remediation completed every action|"
     "thermal_remediation|actions_required|actions_done|verified,closed|<",
+    "passed_stow_too_slow|Passed stow tests beat the stow limit|tracker_stow_test|"
+    "stow_limit_seconds|stow_seconds|passed,closed|>",
+    "verified_drive_faults_over|Verified drive checks faulted fewer than checked|"
+    "tracker_drive_check|drives_checked|drives_faulty|verified,closed|>",
+    "accepted_backtracking_below|Accepted backtracking reviews met shading target|"
+    "backtracking_review|shading_target_bp|shading_saved_bp|accepted,applied|<",
+    "completed_battery_swap_short|Completed battery swaps covered every due battery|"
+    "tracker_battery_swap|batteries_due|batteries_swapped|completed,closed|<",
+    "passed_angle_error_over|Passed angle audits sat inside error limit|"
+    "tracker_angle_audit|angle_limit_mdeg|angle_error_mdeg|passed,closed|>",
 )
