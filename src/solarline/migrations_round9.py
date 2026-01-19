@@ -39,4 +39,18 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "audited_on:t tool_ref:t",
         ),
     ),
+    (
+        76,
+        entity_tables(
+            "insulation_test site_id>site resistance_mohm:i minimum_mohm:i tested_on:t "
+            "circuit_ref:t",
+            "trench_inspection site_id>site depth_mm:i minimum_depth_mm:i inspected_on:t "
+            "route_ref:t",
+            "cable_joint_record site_id>site joints_made:i joints_tested:i jointed_on:t jointer:t",
+            "cable_route_survey site_id>site length_m:i planned_length_m:i surveyed_on:t "
+            "deviation_bp:i",
+            "cable_replacement site_id>site metres_replaced:i metres_required:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
