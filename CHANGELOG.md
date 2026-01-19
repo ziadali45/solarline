@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tracker operations (tracker stow test, tracker drive check, backtracking review, tracker battery swap, tracker angle audit) with gated workflows, trackerops book and checks.
+
 - Thermal operations (thermal scan, cooling check, heat derating review, junction box inspection, thermal remediation) with gated workflows, thermalops book and checks.
 
 ## 0.8.0 - 2026-12-26
