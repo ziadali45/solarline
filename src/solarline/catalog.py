@@ -12,6 +12,7 @@ from solarline import (
     catalog_batteryops,
     catalog_billing,
     catalog_billingops,
+    catalog_cableops,
     catalog_carbon,
     catalog_care,
     catalog_charging,
@@ -158,6 +159,7 @@ AREAS = (
     catalog_assetops,
     catalog_thermalops,
     catalog_trackerops,
+    catalog_cableops,
 )
 
 

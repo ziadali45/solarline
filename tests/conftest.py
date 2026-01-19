@@ -654,6 +654,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "backtracking_review": ("site1", "1250", "1000", "2027-08-07", "48"),
     "tracker_battery_swap": ("site1", "24", "24", "2027-08-25", "2100.00"),
     "tracker_angle_audit": ("site1", "420", "800", "2027-08-08", "INC-2"),
+    "insulation_test": ("site1", "850", "100", "2027-08-09", "CKT-11"),
+    "trench_inspection": ("site1", "750", "600", "2027-08-10", "TR-4"),
+    "cable_joint_record": ("site1", "36", "36", "2027-08-11", "Okafor"),
+    "cable_route_survey": ("site1", "1240", "1300", "2027-08-12", "180"),
+    "cable_replacement": ("site1", "320", "320", "2027-08-28", "9800.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -938,6 +943,11 @@ _SEED_IDS = {
     "backtracking_review": "r9trackerops3",
     "tracker_battery_swap": "r9trackerops4",
     "tracker_angle_audit": "r9trackerops5",
+    "insulation_test": "r9cableops1",
+    "trench_inspection": "r9cableops2",
+    "cable_joint_record": "r9cableops3",
+    "cable_route_survey": "r9cableops4",
+    "cable_replacement": "r9cableops5",
 }
 
 
