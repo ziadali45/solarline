@@ -8,12 +8,13 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops.
 
 ## Service commands
 
 Workflow commands beyond entity actions:
 
+- `accept-backtracking-review`
 - `accept-ballast`
 - `accept-capacitor-bank`
 - `accept-embodied-carbon`
@@ -122,6 +123,7 @@ Workflow commands beyond entity actions:
 - `complete-retirement`
 - `complete-session`
 - `complete-tool-calibration`
+- `complete-tracker-battery-swap`
 - `complete-transfer`
 - `comply-curtailment`
 - `confirm-wildflower`
@@ -180,6 +182,8 @@ Workflow commands beyond entity actions:
 - `pass-competency`
 - `pass-dc-isolator`
 - `pass-junction-box-inspection`
+- `pass-tracker-angle-audit`
+- `pass-tracker-stow-test`
 - `pass-vehicle-inspection`
 - `pass-wind-uplift`
 - `pay-claim`
@@ -261,6 +265,7 @@ Workflow commands beyond entity actions:
 - `verify-hail-resistance`
 - `verify-incident-action`
 - `verify-thermal-remediation`
+- `verify-tracker-drive-check`
 - `verify-wash-water`
 - `verify-yield-uplift`
 - `win-opportunity`
@@ -509,6 +514,20 @@ States: draft, issued, superseded.
 | generation_mwh | int | yes |
 | grid_factor_kg_per_mwh | int | yes |
 | avoided_kg | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## backtracking_review
+
+States: draft, accepted, applied.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| shading_saved_bp | bp | yes |
+| shading_target_bp | bp | yes |
+| reviewed_on | date | yes |
+| rows | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3765,6 +3784,34 @@ States: planned, held, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## tracker_angle_audit
+
+States: booked, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| angle_error_mdeg | int | yes |
+| angle_limit_mdeg | int | yes |
+| audited_on | date | yes |
+| tool_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tracker_battery_swap
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| batteries_swapped | int | yes |
+| batteries_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## tracker_drive
 
 States: installed, commissioned, active, faulted.
@@ -3779,6 +3826,34 @@ States: installed, commissioned, active, faulted.
 | limit_deg_x10 | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tracker_drive_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drives_checked | int | yes |
+| drives_faulty | int | yes |
+| checked_on | date | yes |
+| availability_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tracker_stow_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| stow_seconds | int | yes |
+| stow_limit_seconds | int | yes |
+| tested_on | date | yes |
+| wind_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## traffic_management_plan
 

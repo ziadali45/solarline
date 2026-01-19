@@ -1274,3 +1274,21 @@ solarline --db $DB --actor boss report thermalops --as-of 2027-12-31
 ```
 
 Thermal scans, cooling checks and derating reviews keep heat losses visible.
+
+## 80. Tracker operations
+
+```bash
+solarline --db $DB --actor boss tracker_stow_test create r9trackerops1 --site-id site1 --stow-seconds 180 --stow-limit-seconds 300 --tested-on 2027-08-05 --wind-ref WIND-1
+solarline --db $DB --actor boss pass-tracker-stow-test r9trackerops1
+solarline --db $DB --actor boss tracker_drive_check create r9trackerops2 --site-id site1 --drives-checked 96 --drives-faulty 1 --checked-on 2027-08-06 --availability-bp 9900
+solarline --db $DB --actor boss verify-tracker-drive-check r9trackerops2
+solarline --db $DB --actor boss backtracking_review create r9trackerops3 --site-id site1 --shading-saved-bp 1250 --shading-target-bp 1000 --reviewed-on 2027-08-07 --rows 48
+solarline --db $DB --actor boss accept-backtracking-review r9trackerops3
+solarline --db $DB --actor boss tracker_battery_swap create r9trackerops4 --site-id site1 --batteries-swapped 24 --batteries-due 24 --due-on 2027-08-25 --cost-cents 2100.00
+solarline --db $DB --actor boss complete-tracker-battery-swap r9trackerops4
+solarline --db $DB --actor boss tracker_angle_audit create r9trackerops5 --site-id site1 --angle-error-mdeg 420 --angle-limit-mdeg 800 --audited-on 2027-08-08 --tool-ref INC-2
+solarline --db $DB --actor boss pass-tracker-angle-audit r9trackerops5
+solarline --db $DB --actor boss report trackerops --as-of 2027-12-31
+```
+
+Stow tests, drive checks and backtracking reviews keep trackers honest.
