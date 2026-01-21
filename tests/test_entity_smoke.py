@@ -352,6 +352,11 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("backtracking_review", "smoke-backtracking_review", seed_payload("backtracking_review")),
     ("tracker_battery_swap", "smoke-tracker_battery_swap", seed_payload("tracker_battery_swap")),
     ("tracker_angle_audit", "smoke-tracker_angle_audit", seed_payload("tracker_angle_audit")),
+    ("insulation_test", "smoke-insulation_test", seed_payload("insulation_test")),
+    ("trench_inspection", "smoke-trench_inspection", seed_payload("trench_inspection")),
+    ("cable_joint_record", "smoke-cable_joint_record", seed_payload("cable_joint_record")),
+    ("cable_route_survey", "smoke-cable_route_survey", seed_payload("cable_route_survey")),
+    ("cable_replacement", "smoke-cable_replacement", seed_payload("cable_replacement")),
 ]
 
 
