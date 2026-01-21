@@ -27,4 +27,15 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "tracker_battery_swap|batteries_due|batteries_swapped|completed,closed|<",
     "passed_angle_error_over|Passed angle audits sat inside error limit|"
     "tracker_angle_audit|angle_limit_mdeg|angle_error_mdeg|passed,closed|>",
+    "passed_insulation_low|Passed insulation tests met resistance minimum|"
+    "insulation_test|minimum_mohm|resistance_mohm|passed,closed|<",
+    "verified_trench_shallow|Verified trenches met depth minimum|trench_inspection|"
+    "minimum_depth_mm|depth_mm|verified,backfilled|<",
+    "verified_joints_untested|Verified joint records tested every joint|"
+    "cable_joint_record|joints_made|joints_tested|verified,closed|<",
+    "accepted_route_over|Accepted cable routes sat inside planned length|"
+    "cable_route_survey|planned_length_m|length_m|accepted,filed|>",
+    "completed_cable_replacement_short|"
+    "Completed cable replacements covered required metres|cable_replacement|"
+    "metres_required|metres_replaced|completed,closed|<",
 )
