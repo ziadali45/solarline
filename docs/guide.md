@@ -1292,3 +1292,21 @@ solarline --db $DB --actor boss report trackerops --as-of 2027-12-31
 ```
 
 Stow tests, drive checks and backtracking reviews keep trackers honest.
+
+## 81. Cable operations
+
+```bash
+solarline --db $DB --actor boss insulation_test create r9cableops1 --site-id site1 --resistance-mohm 850 --minimum-mohm 100 --tested-on 2027-08-09 --circuit-ref CKT-11
+solarline --db $DB --actor boss pass-insulation-test r9cableops1
+solarline --db $DB --actor boss trench_inspection create r9cableops2 --site-id site1 --depth-mm 750 --minimum-depth-mm 600 --inspected-on 2027-08-10 --route-ref TR-4
+solarline --db $DB --actor boss verify-trench-inspection r9cableops2
+solarline --db $DB --actor boss cable_joint_record create r9cableops3 --site-id site1 --joints-made 36 --joints-tested 36 --jointed-on 2027-08-11 --jointer Okafor
+solarline --db $DB --actor boss verify-cable-joint-record r9cableops3
+solarline --db $DB --actor boss cable_route_survey create r9cableops4 --site-id site1 --length-m 1240 --planned-length-m 1300 --surveyed-on 2027-08-12 --deviation-bp 180
+solarline --db $DB --actor boss accept-cable-route-survey r9cableops4
+solarline --db $DB --actor boss cable_replacement create r9cableops5 --site-id site1 --metres-replaced 320 --metres-required 320 --due-on 2027-08-28 --cost-cents 9800.00
+solarline --db $DB --actor boss complete-cable-replacement r9cableops5
+solarline --db $DB --actor boss report cableops --as-of 2027-12-31
+```
+
+Insulation tests, trench inspections and joint records keep cables proven.
