@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cable operations (insulation test, trench inspection, cable joint record, cable route survey, cable replacement) with gated workflows, cableops book and checks.
+
 - Tracker operations (tracker stow test, tracker drive check, backtracking review, tracker battery swap, tracker angle audit) with gated workflows, trackerops book and checks.
 
 - Thermal operations (thermal scan, cooling check, heat derating review, junction box inspection, thermal remediation) with gated workflows, thermalops book and checks.
