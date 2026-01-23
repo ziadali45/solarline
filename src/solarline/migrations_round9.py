@@ -53,4 +53,18 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        77,
+        entity_tables(
+            "earth_resistance_test site_id>site resistance_milliohm:i limit_milliohm:i "
+            "tested_on:t electrode_ref:t",
+            "electrode_inspection site_id>site electrodes_checked:i electrodes_failed:i "
+            "inspected_on:t inspector:t",
+            "bonding_audit site_id>site bonds_checked:i bonds_missing:i audited_on:t coverage_bp:i",
+            "lightning_down_conductor_check site_id>site conductors_checked:i "
+            "conductors_damaged:i checked_on:t route_ref:t",
+            "earth_grid_extension site_id>site metres_added:i metres_planned:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]

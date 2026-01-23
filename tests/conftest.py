@@ -659,6 +659,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "cable_joint_record": ("site1", "36", "36", "2027-08-11", "Okafor"),
     "cable_route_survey": ("site1", "1240", "1300", "2027-08-12", "180"),
     "cable_replacement": ("site1", "320", "320", "2027-08-28", "9800.00"),
+    "earth_resistance_test": ("site1", "4200", "10000", "2027-08-13", "EL-1"),
+    "electrode_inspection": ("site1", "64", "0", "2027-08-14", "Novak"),
+    "bonding_audit": ("site1", "480", "3", "2027-08-15", "9940"),
+    "lightning_down_conductor_check": ("site1", "28", "1", "2027-08-16", "DC-3"),
+    "earth_grid_extension": ("site1", "540", "540", "2027-08-31", "7200.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -948,6 +953,11 @@ _SEED_IDS = {
     "cable_joint_record": "r9cableops3",
     "cable_route_survey": "r9cableops4",
     "cable_replacement": "r9cableops5",
+    "earth_resistance_test": "r9earthingops1",
+    "electrode_inspection": "r9earthingops2",
+    "bonding_audit": "r9earthingops3",
+    "lightning_down_conductor_check": "r9earthingops4",
+    "earth_grid_extension": "r9earthingops5",
 }
 
 
