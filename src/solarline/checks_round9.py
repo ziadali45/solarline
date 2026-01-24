@@ -38,4 +38,16 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "completed_cable_replacement_short|"
     "Completed cable replacements covered required metres|cable_replacement|"
     "metres_required|metres_replaced|completed,closed|<",
+    "passed_earth_resistance_over|Passed earth tests sat inside resistance limit|"
+    "earth_resistance_test|limit_milliohm|resistance_milliohm|passed,closed|>",
+    "verified_electrode_failures_over|"
+    "Verified electrode inspections failed fewer than checked|electrode_inspection|"
+    "electrodes_checked|electrodes_failed|verified,closed|>",
+    "passed_bonding_missing_over|Passed bonding audits missed fewer than checked|"
+    "bonding_audit|bonds_checked|bonds_missing|passed,closed|>",
+    "verified_conductor_damage_over|Verified conductor checks damaged fewer than checked|"
+    "lightning_down_conductor_check|conductors_checked|conductors_damaged|"
+    "verified,closed|>",
+    "completed_earth_extension_short|Completed earth extensions covered planned metres|"
+    "earth_grid_extension|metres_planned|metres_added|completed,closed|<",
 )
