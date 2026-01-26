@@ -48,6 +48,7 @@ from solarline.reports_inverterops import inverterops_book
 from solarline.reports_land import bond_book, easement_book, land_book
 from solarline.reports_landops import landops_book
 from solarline.reports_legal import legal_book
+from solarline.reports_lightningops import lightningops_book
 from solarline.reports_logistics import logistics_book
 from solarline.reports_mounting import mounting_book
 from solarline.reports_obsolescence import obsolescence_book
@@ -382,6 +383,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("trackerops", trackerops_book),
     ("cableops", cableops_book),
     ("earthingops", earthingops_book),
+    ("lightningops", lightningops_book),
 )
 
 
