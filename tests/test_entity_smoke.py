@@ -366,6 +366,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("lightning_down_conductor_check"),
     ),
     ("earth_grid_extension", "smoke-earth_grid_extension", seed_payload("earth_grid_extension")),
+    (
+        "strike_counter_reading",
+        "smoke-strike_counter_reading",
+        seed_payload("strike_counter_reading"),
+    ),
+    ("surge_device_check", "smoke-surge_device_check", seed_payload("surge_device_check")),
+    ("air_terminal_audit", "smoke-air_terminal_audit", seed_payload("air_terminal_audit")),
+    ("surge_replacement", "smoke-surge_replacement", seed_payload("surge_replacement")),
+    ("lightning_risk_review", "smoke-lightning_risk_review", seed_payload("lightning_risk_review")),
 ]
 
 
