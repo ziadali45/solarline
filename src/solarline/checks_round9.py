@@ -50,4 +50,14 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "verified,closed|>",
     "completed_earth_extension_short|Completed earth extensions covered planned metres|"
     "earth_grid_extension|metres_planned|metres_added|completed,closed|<",
+    "reviewed_strikes_over|Reviewed strike readings sat inside limit|"
+    "strike_counter_reading|strike_limit|strikes|reviewed,closed|>",
+    "verified_surge_failures_over|Verified surge checks failed fewer than checked|"
+    "surge_device_check|devices_checked|devices_failed|verified,closed|>",
+    "passed_terminal_damage_over|Passed terminal audits damaged fewer than checked|"
+    "air_terminal_audit|terminals_checked|terminals_damaged|passed,closed|>",
+    "completed_surge_replacement_short|Completed surge replacements covered due devices|"
+    "surge_replacement|devices_due|devices_replaced|completed,closed|<",
+    "accepted_lightning_risk_over|Accepted lightning reviews sat inside risk limit|"
+    "lightning_risk_review|risk_limit_bp|risk_bp|accepted,filed|>",
 )
