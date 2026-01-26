@@ -67,4 +67,17 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        78,
+        entity_tables(
+            "strike_counter_reading site_id>site strikes:i strike_limit:i read_on:t counter_ref:t",
+            "surge_device_check site_id>site devices_checked:i devices_failed:i checked_on:t "
+            "device_ref:t",
+            "air_terminal_audit site_id>site terminals_checked:i terminals_damaged:i "
+            "audited_on:t coverage_bp:i",
+            "surge_replacement site_id>site devices_replaced:i devices_due:i due_on:t cost_cents:i",
+            "lightning_risk_review site_id>site risk_bp:i risk_limit_bp:i reviewed_on:t "
+            "standard_ref:t",
+        ),
+    ),
 ]

@@ -664,6 +664,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "bonding_audit": ("site1", "480", "3", "2027-08-15", "9940"),
     "lightning_down_conductor_check": ("site1", "28", "1", "2027-08-16", "DC-3"),
     "earth_grid_extension": ("site1", "540", "540", "2027-08-31", "7200.00"),
+    "strike_counter_reading": ("site1", "2", "5", "2027-09-01", "SC-1"),
+    "surge_device_check": ("site1", "140", "1", "2027-09-02", "SPD-7"),
+    "air_terminal_audit": ("site1", "36", "0", "2027-09-03", "10000"),
+    "surge_replacement": ("site1", "18", "18", "2027-09-20", "3600.00"),
+    "lightning_risk_review": ("site1", "420", "800", "2027-09-04", "IEC-62305"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -958,6 +963,11 @@ _SEED_IDS = {
     "bonding_audit": "r9earthingops3",
     "lightning_down_conductor_check": "r9earthingops4",
     "earth_grid_extension": "r9earthingops5",
+    "strike_counter_reading": "r9lightningops1",
+    "surge_device_check": "r9lightningops2",
+    "air_terminal_audit": "r9lightningops3",
+    "surge_replacement": "r9lightningops4",
+    "lightning_risk_review": "r9lightningops5",
 }
 
 
