@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops.
 
 ## Service commands
 
@@ -120,6 +120,7 @@ Workflow commands beyond entity actions:
 - `complete-campaign`
 - `complete-cleaning`
 - `complete-decommissioning`
+- `complete-earth-grid-extension`
 - `complete-licence-check`
 - `complete-replacement-programme`
 - `complete-retirement`
@@ -181,8 +182,10 @@ Workflow commands beyond entity actions:
 - `open-vegetation-action`
 - `overdue-invoices`
 - `overdue-member-bills`
+- `pass-bonding-audit`
 - `pass-competency`
 - `pass-dc-isolator`
+- `pass-earth-resistance-test`
 - `pass-insulation-test`
 - `pass-junction-box-inspection`
 - `pass-tracker-angle-audit`
@@ -264,10 +267,12 @@ Workflow commands beyond entity actions:
 - `verify-corrective-action`
 - `verify-ditch-clearance`
 - `verify-earthing-test`
+- `verify-electrode-inspection`
 - `verify-fan-replacement`
 - `verify-firmware-config`
 - `verify-hail-resistance`
 - `verify-incident-action`
+- `verify-lightning-down-conductor-check`
 - `verify-thermal-remediation`
 - `verify-tracker-drive-check`
 - `verify-trench-inspection`
@@ -666,6 +671,20 @@ States: planned, in_progress, completed, overdue.
 | completed_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## bonding_audit
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| bonds_checked | int | yes |
+| bonds_missing | int | yes |
+| audited_on | date | yes |
+| coverage_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## borehole_abstraction
 
@@ -1422,6 +1441,34 @@ States: planned, flown, aborted.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## earth_grid_extension
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| metres_added | int | yes |
+| metres_planned | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## earth_resistance_test
+
+States: booked, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| resistance_milliohm | int | yes |
+| limit_milliohm | int | yes |
+| tested_on | date | yes |
+| electrode_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## earthing_design
 
 States: draft, approved, built.
@@ -1478,6 +1525,20 @@ States: draft, in_review, approved, superseded.
 | reviewer | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## electrode_inspection
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| electrodes_checked | int | yes |
+| electrodes_failed | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## embodied_carbon_record
 
@@ -2258,6 +2319,20 @@ States: draft, approved, completed.
 | lift_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## lightning_down_conductor_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| conductors_checked | int | yes |
+| conductors_damaged | int | yes |
+| checked_on | date | yes |
+| route_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## lightning_protection
 
