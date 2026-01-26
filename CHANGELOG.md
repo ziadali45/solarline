@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Earthing operations (earth resistance test, electrode inspection, bonding audit, lightning down conductor check, earth grid extension) with gated workflows, earthingops book and checks.
+
 - Cable operations (insulation test, trench inspection, cable joint record, cable route survey, cable replacement) with gated workflows, cableops book and checks.
 
 - Tracker operations (tracker stow test, tracker drive check, backtracking review, tracker battery swap, tracker angle audit) with gated workflows, trackerops book and checks.

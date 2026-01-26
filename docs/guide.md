@@ -1310,3 +1310,21 @@ solarline --db $DB --actor boss report cableops --as-of 2027-12-31
 ```
 
 Insulation tests, trench inspections and joint records keep cables proven.
+
+## 82. Earthing operations
+
+```bash
+solarline --db $DB --actor boss earth_resistance_test create r9earthingops1 --site-id site1 --resistance-milliohm 4200 --limit-milliohm 10000 --tested-on 2027-08-13 --electrode-ref EL-1
+solarline --db $DB --actor boss pass-earth-resistance-test r9earthingops1
+solarline --db $DB --actor boss electrode_inspection create r9earthingops2 --site-id site1 --electrodes-checked 64 --electrodes-failed 0 --inspected-on 2027-08-14 --inspector Novak
+solarline --db $DB --actor boss verify-electrode-inspection r9earthingops2
+solarline --db $DB --actor boss bonding_audit create r9earthingops3 --site-id site1 --bonds-checked 480 --bonds-missing 3 --audited-on 2027-08-15 --coverage-bp 9940
+solarline --db $DB --actor boss pass-bonding-audit r9earthingops3
+solarline --db $DB --actor boss lightning_down_conductor_check create r9earthingops4 --site-id site1 --conductors-checked 28 --conductors-damaged 1 --checked-on 2027-08-16 --route-ref DC-3
+solarline --db $DB --actor boss verify-lightning-down-conductor-check r9earthingops4
+solarline --db $DB --actor boss earth_grid_extension create r9earthingops5 --site-id site1 --metres-added 540 --metres-planned 540 --due-on 2027-08-31 --cost-cents 7200.00
+solarline --db $DB --actor boss complete-earth-grid-extension r9earthingops5
+solarline --db $DB --actor boss report earthingops --as-of 2027-12-31
+```
+
+Resistance tests, electrode checks and bonding audits keep earthing proven.
