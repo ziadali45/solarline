@@ -669,6 +669,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "air_terminal_audit": ("site1", "36", "0", "2027-09-03", "10000"),
     "surge_replacement": ("site1", "18", "18", "2027-09-20", "3600.00"),
     "lightning_risk_review": ("site1", "420", "800", "2027-09-04", "IEC-62305"),
+    "drainage_check": ("site1", "22", "1", "2027-09-05", "DR-2"),
+    "bund_inspection": ("site1", "12000", "10000", "2027-09-06", "BUND-1"),
+    "flood_plan_review": ("site1", "9", "9", "2027-09-07", "FP-3"),
+    "culvert_clearance": ("site1", "14", "14", "2027-09-25", "2900.00"),
+    "water_level_sensor_check": ("site1", "16", "0", "2027-09-08", "9950"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -968,6 +973,11 @@ _SEED_IDS = {
     "air_terminal_audit": "r9lightningops3",
     "surge_replacement": "r9lightningops4",
     "lightning_risk_review": "r9lightningops5",
+    "drainage_check": "r9floodops1",
+    "bund_inspection": "r9floodops2",
+    "flood_plan_review": "r9floodops3",
+    "culvert_clearance": "r9floodops4",
+    "water_level_sensor_check": "r9floodops5",
 }
 
 
