@@ -80,4 +80,19 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "standard_ref:t",
         ),
     ),
+    (
+        79,
+        entity_tables(
+            "drainage_check site_id>site channels_checked:i channels_blocked:i checked_on:t "
+            "route_ref:t",
+            "bund_inspection site_id>site bund_volume_l:i required_volume_l:i inspected_on:t "
+            "bund_ref:t",
+            "flood_plan_review site_id>site actions_done:i actions_required:i reviewed_on:t "
+            "plan_ref:t",
+            "culvert_clearance site_id>site culverts_cleared:i culverts_due:i due_on:t "
+            "cost_cents:i",
+            "water_level_sensor_check site_id>site sensors_checked:i sensors_faulty:i "
+            "checked_on:t availability_bp:i",
+        ),
+    ),
 ]
