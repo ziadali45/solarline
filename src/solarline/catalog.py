@@ -37,6 +37,7 @@ from solarline import (
     catalog_fire,
     catalog_fleetops,
     catalog_flexibility,
+    catalog_floodops,
     catalog_gridcode,
     catalog_gridops,
     catalog_insurance,
@@ -164,6 +165,7 @@ AREAS = (
     catalog_cableops,
     catalog_earthingops,
     catalog_lightningops,
+    catalog_floodops,
 )
 
 
