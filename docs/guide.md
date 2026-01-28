@@ -1328,3 +1328,21 @@ solarline --db $DB --actor boss report earthingops --as-of 2027-12-31
 ```
 
 Resistance tests, electrode checks and bonding audits keep earthing proven.
+
+## 83. Lightning operations
+
+```bash
+solarline --db $DB --actor boss strike_counter_reading create r9lightningops1 --site-id site1 --strikes 2 --strike-limit 5 --read-on 2027-09-01 --counter-ref SC-1
+solarline --db $DB --actor boss review-strike-counter-reading r9lightningops1
+solarline --db $DB --actor boss surge_device_check create r9lightningops2 --site-id site1 --devices-checked 140 --devices-failed 1 --checked-on 2027-09-02 --device-ref SPD-7
+solarline --db $DB --actor boss verify-surge-device-check r9lightningops2
+solarline --db $DB --actor boss air_terminal_audit create r9lightningops3 --site-id site1 --terminals-checked 36 --terminals-damaged 0 --audited-on 2027-09-03 --coverage-bp 10000
+solarline --db $DB --actor boss pass-air-terminal-audit r9lightningops3
+solarline --db $DB --actor boss surge_replacement create r9lightningops4 --site-id site1 --devices-replaced 18 --devices-due 18 --due-on 2027-09-20 --cost-cents 3600.00
+solarline --db $DB --actor boss complete-surge-replacement r9lightningops4
+solarline --db $DB --actor boss lightning_risk_review create r9lightningops5 --site-id site1 --risk-bp 420 --risk-limit-bp 800 --reviewed-on 2027-09-04 --standard-ref IEC-62305
+solarline --db $DB --actor boss accept-lightning-risk-review r9lightningops5
+solarline --db $DB --actor boss report lightningops --as-of 2027-12-31
+```
+
+Strike counters, surge checks and terminal audits keep lightning risk visible.
