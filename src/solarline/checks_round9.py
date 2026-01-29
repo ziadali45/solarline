@@ -60,4 +60,14 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "surge_replacement|devices_due|devices_replaced|completed,closed|<",
     "accepted_lightning_risk_over|Accepted lightning reviews sat inside risk limit|"
     "lightning_risk_review|risk_limit_bp|risk_bp|accepted,filed|>",
+    "verified_channel_blockage_over|Verified drainage checks blocked fewer than checked|"
+    "drainage_check|channels_checked|channels_blocked|verified,closed|>",
+    "passed_bund_too_small|Passed bund inspections met containment volume|"
+    "bund_inspection|required_volume_l|bund_volume_l|passed,closed|<",
+    "accepted_flood_plan_incomplete|Accepted flood plans completed every action|"
+    "flood_plan_review|actions_required|actions_done|accepted,filed|<",
+    "completed_culvert_clearance_short|Completed culvert clearances covered due culverts|"
+    "culvert_clearance|culverts_due|culverts_cleared|completed,closed|<",
+    "verified_sensor_faults_over|Verified sensor checks faulted fewer than checked|"
+    "water_level_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
 )
