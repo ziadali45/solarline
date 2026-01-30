@@ -375,6 +375,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("air_terminal_audit", "smoke-air_terminal_audit", seed_payload("air_terminal_audit")),
     ("surge_replacement", "smoke-surge_replacement", seed_payload("surge_replacement")),
     ("lightning_risk_review", "smoke-lightning_risk_review", seed_payload("lightning_risk_review")),
+    ("drainage_check", "smoke-drainage_check", seed_payload("drainage_check")),
+    ("bund_inspection", "smoke-bund_inspection", seed_payload("bund_inspection")),
+    ("flood_plan_review", "smoke-flood_plan_review", seed_payload("flood_plan_review")),
+    ("culvert_clearance", "smoke-culvert_clearance", seed_payload("culvert_clearance")),
+    (
+        "water_level_sensor_check",
+        "smoke-water_level_sensor_check",
+        seed_payload("water_level_sensor_check"),
+    ),
 ]
 
 
