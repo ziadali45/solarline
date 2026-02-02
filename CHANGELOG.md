@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Flood operations (drainage check, bund inspection, flood plan review, culvert clearance, water level sensor check) with gated workflows, floodops book and checks.
+
 - Lightning operations (strike counter reading, surge device check, air terminal audit, surge replacement, lightning risk review) with gated workflows, lightningops book and checks.
 
 - Earthing operations (earth resistance test, electrode inspection, bonding audit, lightning down conductor check, earth grid extension) with gated workflows, earthingops book and checks.

@@ -1346,3 +1346,21 @@ solarline --db $DB --actor boss report lightningops --as-of 2027-12-31
 ```
 
 Strike counters, surge checks and terminal audits keep lightning risk visible.
+
+## 84. Flood operations
+
+```bash
+solarline --db $DB --actor boss drainage_check create r9floodops1 --site-id site1 --channels-checked 22 --channels-blocked 1 --checked-on 2027-09-05 --route-ref DR-2
+solarline --db $DB --actor boss verify-drainage-check r9floodops1
+solarline --db $DB --actor boss bund_inspection create r9floodops2 --site-id site1 --bund-volume-l 12000 --required-volume-l 10000 --inspected-on 2027-09-06 --bund-ref BUND-1
+solarline --db $DB --actor boss pass-bund-inspection r9floodops2
+solarline --db $DB --actor boss flood_plan_review create r9floodops3 --site-id site1 --actions-done 9 --actions-required 9 --reviewed-on 2027-09-07 --plan-ref FP-3
+solarline --db $DB --actor boss accept-flood-plan-review r9floodops3
+solarline --db $DB --actor boss culvert_clearance create r9floodops4 --site-id site1 --culverts-cleared 14 --culverts-due 14 --due-on 2027-09-25 --cost-cents 2900.00
+solarline --db $DB --actor boss complete-culvert-clearance r9floodops4
+solarline --db $DB --actor boss water_level_sensor_check create r9floodops5 --site-id site1 --sensors-checked 16 --sensors-faulty 0 --checked-on 2027-09-08 --availability-bp 9950
+solarline --db $DB --actor boss verify-water-level-sensor-check r9floodops5
+solarline --db $DB --actor boss report floodops --as-of 2027-12-31
+```
+
+Drainage, bunds and flood plans keep water away from equipment.
