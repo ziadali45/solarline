@@ -95,4 +95,18 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "checked_on:t availability_bp:i",
         ),
     ),
+    (
+        80,
+        entity_tables(
+            "anchorage_check site_id>site anchors_checked:i anchors_loose:i checked_on:t "
+            "zone_ref:t",
+            "racking_seismic_review site_id>site capacity_bp:i demand_bp:i reviewed_on:t "
+            "standard_ref:t",
+            "post_event_inspection site_id>site rows_inspected:i rows_damaged:i inspected_on:t "
+            "magnitude_milli:i",
+            "anchor_retorque site_id>site anchors_torqued:i anchors_due:i due_on:t cost_cents:i",
+            "foundation_movement_survey site_id>site movement_mm:i movement_limit_mm:i "
+            "surveyed_on:t survey_ref:t",
+        ),
+    ),
 ]

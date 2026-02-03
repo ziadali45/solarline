@@ -66,6 +66,7 @@ from solarline import (
     catalog_roofing,
     catalog_safety,
     catalog_safetyops,
+    catalog_seismicops,
     catalog_stock,
     catalog_storm,
     catalog_survey,
@@ -166,6 +167,7 @@ AREAS = (
     catalog_earthingops,
     catalog_lightningops,
     catalog_floodops,
+    catalog_seismicops,
 )
 
 
