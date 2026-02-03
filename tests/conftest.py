@@ -674,6 +674,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "flood_plan_review": ("site1", "9", "9", "2027-09-07", "FP-3"),
     "culvert_clearance": ("site1", "14", "14", "2027-09-25", "2900.00"),
     "water_level_sensor_check": ("site1", "16", "0", "2027-09-08", "9950"),
+    "anchorage_check": ("site1", "640", "4", "2027-09-09", "ZN-A"),
+    "racking_seismic_review": ("site1", "12500", "10000", "2027-09-10", "ASCE-7"),
+    "post_event_inspection": ("site1", "48", "1", "2027-09-11", "4200"),
+    "anchor_retorque": ("site1", "320", "320", "2027-09-28", "4100.00"),
+    "foundation_movement_survey": ("site1", "6", "15", "2027-09-12", "SV-9"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -978,6 +983,11 @@ _SEED_IDS = {
     "flood_plan_review": "r9floodops3",
     "culvert_clearance": "r9floodops4",
     "water_level_sensor_check": "r9floodops5",
+    "anchorage_check": "r9seismicops1",
+    "racking_seismic_review": "r9seismicops2",
+    "post_event_inspection": "r9seismicops3",
+    "anchor_retorque": "r9seismicops4",
+    "foundation_movement_survey": "r9seismicops5",
 }
 
 
