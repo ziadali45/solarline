@@ -70,4 +70,15 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "culvert_clearance|culverts_due|culverts_cleared|completed,closed|<",
     "verified_sensor_faults_over|Verified sensor checks faulted fewer than checked|"
     "water_level_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
+    "verified_anchor_looseness_over|"
+    "Verified anchorage checks loosened fewer than checked|anchorage_check|"
+    "anchors_checked|anchors_loose|verified,closed|>",
+    "accepted_seismic_capacity_short|Accepted seismic reviews met design demand|"
+    "racking_seismic_review|demand_bp|capacity_bp|accepted,filed|<",
+    "passed_event_damage_over|Passed event inspections damaged fewer than inspected|"
+    "post_event_inspection|rows_inspected|rows_damaged|passed,closed|>",
+    "completed_retorque_short|Completed retorques covered due anchors|anchor_retorque|"
+    "anchors_due|anchors_torqued|completed,closed|<",
+    "reviewed_movement_over|Reviewed movement surveys sat inside limit|"
+    "foundation_movement_survey|movement_limit_mm|movement_mm|reviewed,closed|>",
 )
