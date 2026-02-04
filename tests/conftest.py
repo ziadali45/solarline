@@ -675,7 +675,7 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "culvert_clearance": ("site1", "14", "14", "2027-09-25", "2900.00"),
     "water_level_sensor_check": ("site1", "16", "0", "2027-09-08", "9950"),
     "anchorage_check": ("site1", "640", "4", "2027-09-09", "ZN-A"),
-    "racking_seismic_review": ("site1", "12500", "10000", "2027-09-10", "ASCE-7"),
+    "racking_seismic_review": ("site1", "9800", "8200", "2027-09-10", "ASCE-7"),
     "post_event_inspection": ("site1", "48", "1", "2027-09-11", "4200"),
     "anchor_retorque": ("site1", "320", "320", "2027-09-28", "4100.00"),
     "foundation_movement_survey": ("site1", "6", "15", "2027-09-12", "SV-9"),
