@@ -1364,3 +1364,21 @@ solarline --db $DB --actor boss report floodops --as-of 2027-12-31
 ```
 
 Drainage, bunds and flood plans keep water away from equipment.
+
+## 85. Seismic operations
+
+```bash
+solarline --db $DB --actor boss anchorage_check create r9seismicops1 --site-id site1 --anchors-checked 640 --anchors-loose 4 --checked-on 2027-09-09 --zone-ref ZN-A
+solarline --db $DB --actor boss verify-anchorage-check r9seismicops1
+solarline --db $DB --actor boss racking_seismic_review create r9seismicops2 --site-id site1 --capacity-bp 9800 --demand-bp 8200 --reviewed-on 2027-09-10 --standard-ref ASCE-7
+solarline --db $DB --actor boss accept-racking-seismic-review r9seismicops2
+solarline --db $DB --actor boss post_event_inspection create r9seismicops3 --site-id site1 --rows-inspected 48 --rows-damaged 1 --inspected-on 2027-09-11 --magnitude-milli 4200
+solarline --db $DB --actor boss pass-post-event-inspection r9seismicops3
+solarline --db $DB --actor boss anchor_retorque create r9seismicops4 --site-id site1 --anchors-torqued 320 --anchors-due 320 --due-on 2027-09-28 --cost-cents 4100.00
+solarline --db $DB --actor boss complete-anchor-retorque r9seismicops4
+solarline --db $DB --actor boss foundation_movement_survey create r9seismicops5 --site-id site1 --movement-mm 6 --movement-limit-mm 15 --surveyed-on 2027-09-12 --survey-ref SV-9
+solarline --db $DB --actor boss review-foundation-movement-survey r9seismicops5
+solarline --db $DB --actor boss report seismicops --as-of 2027-12-31
+```
+
+Anchorage, racking reviews and post-event inspections keep arrays secured.

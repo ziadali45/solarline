@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops.
 
 ## Service commands
 
@@ -25,6 +25,7 @@ Workflow commands beyond entity actions:
 - `accept-heat-derating-review`
 - `accept-lightning-risk-review`
 - `accept-quote`
+- `accept-racking-seismic-review`
 - `accept-renewal`
 - `accept-string-balance`
 - `accept-telemetry-gap`
@@ -115,6 +116,7 @@ Workflow commands beyond entity actions:
 - `commit-saving`
 - `complete-access-review`
 - `complete-activity`
+- `complete-anchor-retorque`
 - `complete-apprenticeship`
 - `complete-audit-programme`
 - `complete-biodiversity`
@@ -194,6 +196,7 @@ Workflow commands beyond entity actions:
 - `pass-earth-resistance-test`
 - `pass-insulation-test`
 - `pass-junction-box-inspection`
+- `pass-post-event-inspection`
 - `pass-tracker-angle-audit`
 - `pass-tracker-stow-test`
 - `pass-vehicle-inspection`
@@ -242,6 +245,7 @@ Workflow commands beyond entity actions:
 - `reverse-payment`
 - `review-battery-cycles`
 - `review-charger-uptime`
+- `review-foundation-movement-survey`
 - `review-obligation`
 - `review-strike-counter-reading`
 - `review-tank-level`
@@ -267,6 +271,7 @@ Workflow commands beyond entity actions:
 - `submit-rebate-claim`
 - `submit-tender-bid`
 - `submit-timesheet`
+- `verify-anchorage-check`
 - `verify-cable-joint-record`
 - `verify-carbon-inventory`
 - `verify-clamp-torque`
@@ -391,6 +396,34 @@ States: draft, allocated, settled, cancelled.
 | price_cents_per_kwh | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## anchor_retorque
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| anchors_torqued | int | yes |
+| anchors_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## anchorage_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| anchors_checked | int | yes |
+| anchors_loose | int | yes |
+| checked_on | date | yes |
+| zone_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## ancillary_contract
 
@@ -1822,6 +1855,20 @@ States: commissioned, in_progress, issued.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## foundation_movement_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| movement_mm | int | yes |
+| movement_limit_mm | int | yes |
+| surveyed_on | date | yes |
+| survey_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## framework_agreement
 
 States: draft, active, expired.
@@ -2942,6 +2989,20 @@ States: queued, generated, downloaded, expired, failed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## post_event_inspection
+
+States: booked, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rows_inspected | int | yes |
+| rows_damaged | int | yes |
+| inspected_on | date | yes |
+| magnitude_milli | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## power_purchase_agreement
 
 States: negotiating, signed, active, expired.
@@ -3125,6 +3186,20 @@ States: included, optional, excluded, cancelled.
 | line_total_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## racking_seismic_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| capacity_bp | bp | yes |
+| demand_bp | bp | yes |
+| reviewed_on | date | yes |
+| standard_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## rebate_claim
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Seismic operations (anchorage check, racking seismic review, post event inspection, anchor retorque, foundation movement survey) with gated workflows, seismicops book and checks.
+
 - Flood operations (drainage check, bund inspection, flood plan review, culvert clearance, water level sensor check) with gated workflows, floodops book and checks.
 
 - Lightning operations (strike counter reading, surge device check, air terminal audit, surge replacement, lightning risk review) with gated workflows, lightningops book and checks.
