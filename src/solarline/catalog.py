@@ -80,6 +80,7 @@ from solarline import (
     catalog_warranty,
     catalog_water,
     catalog_waterops,
+    catalog_windops,
     catalog_workforce,
     engine,
     invariants,
@@ -168,6 +169,7 @@ AREAS = (
     catalog_lightningops,
     catalog_floodops,
     catalog_seismicops,
+    catalog_windops,
 )
 
 
