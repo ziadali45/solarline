@@ -679,6 +679,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "post_event_inspection": ("site1", "48", "1", "2027-09-11", "4200"),
     "anchor_retorque": ("site1", "320", "320", "2027-09-28", "4100.00"),
     "foundation_movement_survey": ("site1", "6", "15", "2027-09-12", "SV-9"),
+    "anemometer_check": ("site1", "180", "400", "2027-09-13", "AN-2"),
+    "uplift_review": ("site1", "9800", "8400", "2027-09-14", "ZN-B"),
+    "storm_securing": ("site1", "86", "86", "2027-09-15", "STM-1"),
+    "wind_damage_survey": ("site1", "1200", "3", "2027-09-16", "118"),
+    "clamp_replacement": ("site1", "480", "480", "2027-09-30", "5300.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -988,6 +993,11 @@ _SEED_IDS = {
     "post_event_inspection": "r9seismicops3",
     "anchor_retorque": "r9seismicops4",
     "foundation_movement_survey": "r9seismicops5",
+    "anemometer_check": "r9windops1",
+    "uplift_review": "r9windops2",
+    "storm_securing": "r9windops3",
+    "wind_damage_survey": "r9windops4",
+    "clamp_replacement": "r9windops5",
 }
 
 
