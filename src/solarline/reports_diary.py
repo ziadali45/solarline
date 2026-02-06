@@ -123,6 +123,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("surge_replacement", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("culvert_clearance", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("anchor_retorque", "site_id", "due_on", "state IN ('open', 'completed')"),
+    ("storm_securing", "site_id", "due_on", "state IN ('open', 'verified')"),
 ]
 
 
