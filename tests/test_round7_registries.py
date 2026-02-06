@@ -6,9 +6,9 @@ from solarline.store import Store
 
 
 def test_round7_registry_counts(seeded_engine: Engine) -> None:
-    assert len(seeded_engine.catalog.names()) == 291
-    assert len(reports.REPORTS) == 115
-    assert len(checks.CHECKS) == 272
+    assert len(seeded_engine.catalog.names()) == 296
+    assert len(reports.REPORTS) == 116
+    assert len(checks.CHECKS) == 277
 
 
 def test_every_report_runs_on_seeded_store(seeded_engine: Engine, store: Store) -> None:

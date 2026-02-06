@@ -81,4 +81,14 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "anchors_due|anchors_torqued|completed,closed|<",
     "reviewed_movement_over|Reviewed movement surveys sat inside limit|"
     "foundation_movement_survey|movement_limit_mm|movement_mm|reviewed,closed|>",
+    "verified_anemometer_error_over|Verified anemometers sat inside error limit|"
+    "anemometer_check|error_limit_bp|reading_error_bp|verified,closed|>",
+    "accepted_uplift_short|Accepted uplift reviews met wind demand|uplift_review|"
+    "uplift_demand_bp|resistance_bp|accepted,filed|<",
+    "verified_storm_securing_short|Verified storm securing covered required items|"
+    "storm_securing|items_required|items_secured|verified,closed|<",
+    "reviewed_wind_damage_over|Reviewed wind surveys damaged fewer than checked|"
+    "wind_damage_survey|panels_checked|panels_damaged|reviewed,closed|>",
+    "completed_clamp_replacement_short|Completed clamp replacements covered due clamps|"
+    "clamp_replacement|clamps_due|clamps_replaced|completed,closed|<",
 )
