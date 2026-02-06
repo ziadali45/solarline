@@ -109,4 +109,17 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "surveyed_on:t survey_ref:t",
         ),
     ),
+    (
+        81,
+        entity_tables(
+            "anemometer_check site_id>site reading_error_bp:i error_limit_bp:i checked_on:t "
+            "sensor_ref:t",
+            "uplift_review site_id>site resistance_bp:i uplift_demand_bp:i reviewed_on:t "
+            "zone_ref:t",
+            "storm_securing site_id>site items_secured:i items_required:i due_on:t storm_ref:t",
+            "wind_damage_survey site_id>site panels_checked:i panels_damaged:i surveyed_on:t "
+            "gust_kmh:i",
+            "clamp_replacement site_id>site clamps_replaced:i clamps_due:i due_on:t cost_cents:i",
+        ),
+    ),
 ]
