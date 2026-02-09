@@ -402,6 +402,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("storm_securing", "smoke-storm_securing", seed_payload("storm_securing")),
     ("wind_damage_survey", "smoke-wind_damage_survey", seed_payload("wind_damage_survey")),
     ("clamp_replacement", "smoke-clamp_replacement", seed_payload("clamp_replacement")),
+    ("hail_assessment", "smoke-hail_assessment", seed_payload("hail_assessment")),
+    ("glass_integrity_check", "smoke-glass_integrity_check", seed_payload("glass_integrity_check")),
+    (
+        "hail_protection_review",
+        "smoke-hail_protection_review",
+        seed_payload("hail_protection_review"),
+    ),
+    ("cracked_module_swap", "smoke-cracked_module_swap", seed_payload("cracked_module_swap")),
+    ("hail_sensor_check", "smoke-hail_sensor_check", seed_payload("hail_sensor_check")),
 ]
 
 
