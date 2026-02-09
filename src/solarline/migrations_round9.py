@@ -122,4 +122,19 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "clamp_replacement site_id>site clamps_replaced:i clamps_due:i due_on:t cost_cents:i",
         ),
     ),
+    (
+        82,
+        entity_tables(
+            "hail_assessment site_id>site modules_checked:i modules_cracked:i assessed_on:t "
+            "stone_mm:i",
+            "glass_integrity_check site_id>site panels_tested:i panels_failed:i checked_on:t "
+            "method:t",
+            "hail_protection_review site_id>site cover_bp:i cover_target_bp:i reviewed_on:t "
+            "insurer_ref:t",
+            "cracked_module_swap site_id>site modules_swapped:i modules_due:i due_on:t "
+            "cost_cents:i",
+            "hail_sensor_check site_id>site sensors_checked:i sensors_faulty:i checked_on:t "
+            "availability_bp:i",
+        ),
+    ),
 ]
