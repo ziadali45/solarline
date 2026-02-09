@@ -1382,3 +1382,21 @@ solarline --db $DB --actor boss report seismicops --as-of 2027-12-31
 ```
 
 Anchorage, racking reviews and post-event inspections keep arrays secured.
+
+## 86. Wind operations
+
+```bash
+solarline --db $DB --actor boss anemometer_check create r9windops1 --site-id site1 --reading-error-bp 180 --error-limit-bp 400 --checked-on 2027-09-13 --sensor-ref AN-2
+solarline --db $DB --actor boss verify-anemometer-check r9windops1
+solarline --db $DB --actor boss uplift_review create r9windops2 --site-id site1 --resistance-bp 9800 --uplift-demand-bp 8400 --reviewed-on 2027-09-14 --zone-ref ZN-B
+solarline --db $DB --actor boss accept-uplift-review r9windops2
+solarline --db $DB --actor boss storm_securing create r9windops3 --site-id site1 --items-secured 86 --items-required 86 --due-on 2027-09-15 --storm-ref STM-1
+solarline --db $DB --actor boss verify-storm-securing r9windops3
+solarline --db $DB --actor boss wind_damage_survey create r9windops4 --site-id site1 --panels-checked 1200 --panels-damaged 3 --surveyed-on 2027-09-16 --gust-kmh 118
+solarline --db $DB --actor boss review-wind-damage-survey r9windops4
+solarline --db $DB --actor boss clamp_replacement create r9windops5 --site-id site1 --clamps-replaced 480 --clamps-due 480 --due-on 2027-09-30 --cost-cents 5300.00
+solarline --db $DB --actor boss complete-clamp-replacement r9windops5
+solarline --db $DB --actor boss report windops --as-of 2027-12-31
+```
+
+Anemometers, uplift reviews and storm securing keep wind ratings honest.
