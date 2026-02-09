@@ -91,4 +91,14 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "wind_damage_survey|panels_checked|panels_damaged|reviewed,closed|>",
     "completed_clamp_replacement_short|Completed clamp replacements covered due clamps|"
     "clamp_replacement|clamps_due|clamps_replaced|completed,closed|<",
+    "reviewed_hail_cracks_over|Reviewed hail assessments cracked fewer than checked|"
+    "hail_assessment|modules_checked|modules_cracked|reviewed,closed|>",
+    "verified_glass_failures_over|Verified glass checks failed fewer than tested|"
+    "glass_integrity_check|panels_tested|panels_failed|verified,closed|>",
+    "accepted_hail_cover_short|Accepted hail reviews met cover target|"
+    "hail_protection_review|cover_target_bp|cover_bp|accepted,filed|<",
+    "completed_module_swap_short|Completed module swaps covered due modules|"
+    "cracked_module_swap|modules_due|modules_swapped|completed,closed|<",
+    "verified_hail_sensor_faults_over|Verified hail sensors faulted fewer than checked|"
+    "hail_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
 )
