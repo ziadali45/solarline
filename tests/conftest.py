@@ -684,6 +684,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "storm_securing": ("site1", "86", "86", "2027-09-15", "STM-1"),
     "wind_damage_survey": ("site1", "1200", "3", "2027-09-16", "118"),
     "clamp_replacement": ("site1", "480", "480", "2027-09-30", "5300.00"),
+    "hail_assessment": ("site1", "900", "6", "2027-09-17", "32"),
+    "glass_integrity_check": ("site1", "240", "2", "2027-09-18", "electroluminescence"),
+    "hail_protection_review": ("site1", "9200", "8500", "2027-09-19", "INS-4"),
+    "cracked_module_swap": ("site1", "42", "42", "2027-10-05", "12400.00"),
+    "hail_sensor_check": ("site1", "8", "0", "2027-09-20", "9980"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -998,6 +1003,11 @@ _SEED_IDS = {
     "storm_securing": "r9windops3",
     "wind_damage_survey": "r9windops4",
     "clamp_replacement": "r9windops5",
+    "hail_assessment": "r9hailops1",
+    "glass_integrity_check": "r9hailops2",
+    "hail_protection_review": "r9hailops3",
+    "cracked_module_swap": "r9hailops4",
+    "hail_sensor_check": "r9hailops5",
 }
 
 
