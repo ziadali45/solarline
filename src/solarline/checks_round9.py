@@ -101,4 +101,14 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "cracked_module_swap|modules_due|modules_swapped|completed,closed|<",
     "verified_hail_sensor_faults_over|Verified hail sensors faulted fewer than checked|"
     "hail_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
+    "completed_wash_cycle_short|Completed wash cycles covered planned rows|wash_cycle|"
+    "rows_planned|rows_washed|completed,closed|<",
+    "verified_soiling_recovery_short|Verified soiling recovery met target|"
+    "soiling_recovery_check|recovery_target_bp|recovery_bp|verified,closed|<",
+    "accepted_cleaning_water_over|Accepted water accounts sat inside budget|"
+    "cleaning_water_account|litres_budget|litres_used|accepted,filed|>",
+    "completed_robot_service_short|Completed robot services covered due robots|"
+    "robot_cleaner_service|robots_due|robots_serviced|completed,closed|<",
+    "accepted_cleaning_saving_short|Accepted cleaning reviews met saving target|"
+    "cleaning_contract_review|saving_target_bp|saving_bp|accepted,filed|<",
 )
