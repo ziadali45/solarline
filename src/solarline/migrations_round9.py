@@ -137,4 +137,18 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "availability_bp:i",
         ),
     ),
+    (
+        83,
+        entity_tables(
+            "wash_cycle site_id>site rows_washed:i rows_planned:i washed_on:t water_litres:i",
+            "soiling_recovery_check site_id>site recovery_bp:i recovery_target_bp:i "
+            "checked_on:t method:t",
+            "cleaning_water_account site_id>site litres_used:i litres_budget:i accounted_on:t "
+            "cost_cents:i",
+            "robot_cleaner_service site_id>site robots_serviced:i robots_due:i due_on:t "
+            "cost_cents:i",
+            "cleaning_contract_review customer_id>customer saving_bp:i saving_target_bp:i "
+            "reviewed_on:t value_cents:i",
+        ),
+    ),
 ]
