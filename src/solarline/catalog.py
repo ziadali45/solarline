@@ -16,6 +16,7 @@ from solarline import (
     catalog_carbon,
     catalog_care,
     catalog_charging,
+    catalog_cleaningops,
     catalog_commercialops,
     catalog_commissioning,
     catalog_community,
@@ -172,6 +173,7 @@ AREAS = (
     catalog_seismicops,
     catalog_windops,
     catalog_hailops,
+    catalog_cleaningops,
 )
 
 
