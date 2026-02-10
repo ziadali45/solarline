@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hail operations (hail assessment, glass integrity check, hail protection review, cracked module swap, hail sensor check) with gated workflows, hailops book and checks.
+
 - Wind operations (anemometer check, uplift review, storm securing, wind damage survey, clamp replacement) with gated workflows, windops book and checks.
 
 - Seismic operations (anchorage check, racking seismic review, post event inspection, anchor retorque, foundation movement survey) with gated workflows, seismicops book and checks.
