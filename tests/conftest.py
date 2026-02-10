@@ -689,6 +689,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "hail_protection_review": ("site1", "9200", "8500", "2027-09-19", "INS-4"),
     "cracked_module_swap": ("site1", "42", "42", "2027-10-05", "12400.00"),
     "hail_sensor_check": ("site1", "8", "0", "2027-09-20", "9980"),
+    "wash_cycle": ("site1", "48", "48", "2027-09-21", "9600"),
+    "soiling_recovery_check": ("site1", "860", "700", "2027-09-22", "reference-cell"),
+    "cleaning_water_account": ("site1", "42000", "50000", "2027-09-23", "1800.00"),
+    "robot_cleaner_service": ("site1", "12", "12", "2027-10-10", "6700.00"),
+    "cleaning_contract_review": ("acme", "1250", "900", "2027-09-24", "22000.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1008,6 +1013,11 @@ _SEED_IDS = {
     "hail_protection_review": "r9hailops3",
     "cracked_module_swap": "r9hailops4",
     "hail_sensor_check": "r9hailops5",
+    "wash_cycle": "r9cleaningops1",
+    "soiling_recovery_check": "r9cleaningops2",
+    "cleaning_water_account": "r9cleaningops3",
+    "robot_cleaner_service": "r9cleaningops4",
+    "cleaning_contract_review": "r9cleaningops5",
 }
 
 
