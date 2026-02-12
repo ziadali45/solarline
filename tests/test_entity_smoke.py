@@ -411,6 +411,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("cracked_module_swap", "smoke-cracked_module_swap", seed_payload("cracked_module_swap")),
     ("hail_sensor_check", "smoke-hail_sensor_check", seed_payload("hail_sensor_check")),
+    ("wash_cycle", "smoke-wash_cycle", seed_payload("wash_cycle")),
+    (
+        "soiling_recovery_check",
+        "smoke-soiling_recovery_check",
+        seed_payload("soiling_recovery_check"),
+    ),
+    (
+        "cleaning_water_account",
+        "smoke-cleaning_water_account",
+        seed_payload("cleaning_water_account"),
+    ),
+    ("robot_cleaner_service", "smoke-robot_cleaner_service", seed_payload("robot_cleaner_service")),
+    (
+        "cleaning_contract_review",
+        "smoke-cleaning_contract_review",
+        seed_payload("cleaning_contract_review"),
+    ),
 ]
 
 
