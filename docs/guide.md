@@ -1418,3 +1418,21 @@ solarline --db $DB --actor boss report hailops --as-of 2027-12-31
 ```
 
 Hail assessments and glass checks keep storm damage priced.
+
+## 88. Cleaning operations
+
+```bash
+solarline --db $DB --actor boss wash_cycle create r9cleaningops1 --site-id site1 --rows-washed 48 --rows-planned 48 --washed-on 2027-09-21 --water-litres 9600
+solarline --db $DB --actor boss complete-wash-cycle r9cleaningops1
+solarline --db $DB --actor boss soiling_recovery_check create r9cleaningops2 --site-id site1 --recovery-bp 860 --recovery-target-bp 700 --checked-on 2027-09-22 --method reference-cell
+solarline --db $DB --actor boss verify-soiling-recovery-check r9cleaningops2
+solarline --db $DB --actor boss cleaning_water_account create r9cleaningops3 --site-id site1 --litres-used 42000 --litres-budget 50000 --accounted-on 2027-09-23 --cost-cents 1800.00
+solarline --db $DB --actor boss accept-cleaning-water-account r9cleaningops3
+solarline --db $DB --actor boss robot_cleaner_service create r9cleaningops4 --site-id site1 --robots-serviced 12 --robots-due 12 --due-on 2027-10-10 --cost-cents 6700.00
+solarline --db $DB --actor boss complete-robot-cleaner-service r9cleaningops4
+solarline --db $DB --actor boss cleaning_contract_review create r9cleaningops5 --customer-id acme --saving-bp 1250 --saving-target-bp 900 --reviewed-on 2027-09-24 --value-cents 22000.00
+solarline --db $DB --actor boss accept-cleaning-contract-review r9cleaningops5
+solarline --db $DB --actor boss report cleaningops --as-of 2027-12-31
+```
+
+Wash cycles, water use and soiling recovery keep cleaning worthwhile.
