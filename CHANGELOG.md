@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cleaning operations (wash cycle, soiling recovery check, cleaning water account, robot cleaner service, cleaning contract review) with gated workflows, cleaningops book and checks.
+
 - Hail operations (hail assessment, glass integrity check, hail protection review, cracked module swap, hail sensor check) with gated workflows, hailops book and checks.
 
 - Wind operations (anemometer check, uplift review, storm securing, wind damage survey, clamp replacement) with gated workflows, windops book and checks.
