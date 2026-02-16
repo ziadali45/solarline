@@ -18,5 +18,5 @@ def hailops_book(store: store.Store, as_of: str) -> Book:
         "panels_tested glass_integrity_check sum:panels_tested verified",
         "hail_reviews hail_protection_review count accepted",
         "module_swap_cost_cents cracked_module_swap sum:cost_cents completed",
-        "hail_sensors_checked hail_sensor_check sum:sensors_checked verified",
+        "hail_hail_sensors_checked hail_sensor_check sum:hail_sensors_checked verified",
     )
