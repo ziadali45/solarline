@@ -78,6 +78,7 @@ from solarline import (
     catalog_trackerops,
     catalog_trading,
     catalog_treasury,
+    catalog_vegetationops,
     catalog_warehouse,
     catalog_warranty,
     catalog_water,
@@ -174,6 +175,7 @@ AREAS = (
     catalog_windops,
     catalog_hailops,
     catalog_cleaningops,
+    catalog_vegetationops,
 )
 
 

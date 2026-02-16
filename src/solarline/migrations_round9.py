@@ -133,8 +133,8 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "insurer_ref:t",
             "cracked_module_swap site_id>site modules_swapped:i modules_due:i due_on:t "
             "cost_cents:i",
-            "hail_sensor_check site_id>site hail_sensors_checked:i hail_sensors_faulty:i checked_on:t "
-            "availability_bp:i",
+            "hail_sensor_check site_id>site hail_sensors_checked:i "
+            "hail_sensors_faulty:i checked_on:t availability_bp:i",
         ),
     ),
     (
@@ -149,6 +149,31 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "cost_cents:i",
             "cleaning_contract_review customer_id>customer saving_bp:i saving_target_bp:i "
             "reviewed_on:t value_cents:i",
+        ),
+    ),
+    (
+        84,
+        entity_tables(
+            "array_mowing_round site_id>site hectares_mown:i hectares_planned:i due_on:t "
+            "mowing_cost_cents:i",
+            "sheep_grazing_rotation site_id>site ewes_grazing:i ewes_agreed:i rotation_on:t "
+            "paddock_ref:t",
+            "herbicide_application_record site_id>site litres_applied:i litres_permitted:i "
+            "sprayed_on:t chemical_ref:t",
+            "vegetation_shading_survey site_id>site shading_loss_bp:i shading_allowance_bp:i "
+            "surveyed_on:t rows_affected:i",
+            "firebreak_clearance site_id>site firebreak_metres:i firebreak_required_m:i "
+            "cleared_on:t clearance_cost_cents:i",
+            "invasive_species_treatment site_id>site plants_treated:i plants_found:i "
+            "treated_on:t species_ref:t",
+            "hedgerow_trimming site_id>site hedge_metres_trimmed:i hedge_metres_due:i "
+            "trim_due_on:t trimming_cost_cents:i",
+            "tree_canopy_assessment site_id>site canopy_height_cm:i canopy_limit_cm:i "
+            "assessed_on:t tree_ref:t",
+            "ground_cover_sowing site_id>site cover_established_bp:i cover_target_bp:i "
+            "sown_on:t seed_kg:i",
+            "erosion_control_works site_id>site gullies_repaired:i gullies_identified:i "
+            "repair_due_on:t erosion_cost_cents:i",
         ),
     ),
 ]
