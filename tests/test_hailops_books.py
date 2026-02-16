@@ -37,7 +37,7 @@ def test_hailops_book_values(seeded_engine: Engine, store: Store) -> None:
     assert book["panels_tested"] == 240
     assert book["hail_reviews"] == 1
     assert book["module_swap_cost_cents"] == 1240000
-    assert book["hail_sensors_checked"] == 8
+    assert book["hail_hail_sensors_checked"] == 8
 
 
 def test_hailops_checks_clean_then_drift(seeded_engine: Engine, store: Store) -> None:
@@ -84,6 +84,6 @@ def test_hailops_cli_report(run_cli: RunCli) -> None:
             "panels_tested",
             "hail_reviews",
             "module_swap_cost_cents",
-            "hail_sensors_checked",
+            "hail_hail_sensors_checked",
         ),
     )

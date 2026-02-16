@@ -69,7 +69,7 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "completed_culvert_clearance_short|Completed culvert clearances covered due culverts|"
     "culvert_clearance|culverts_due|culverts_cleared|completed,closed|<",
     "verified_sensor_faults_over|Verified sensor checks faulted fewer than checked|"
-    "water_level_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
+    "water_level_sensor_check|hail_sensors_checked|hail_sensors_faulty|verified,closed|>",
     "verified_anchor_looseness_over|"
     "Verified anchorage checks loosened fewer than checked|anchorage_check|"
     "anchors_checked|anchors_loose|verified,closed|>",
@@ -100,7 +100,7 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "completed_module_swap_short|Completed module swaps covered due modules|"
     "cracked_module_swap|modules_due|modules_swapped|completed,closed|<",
     "verified_hail_sensor_faults_over|Verified hail sensors faulted fewer than checked|"
-    "hail_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
+    "hail_sensor_check|hail_sensors_checked|hail_sensors_faulty|verified,closed|>",
     "completed_wash_cycle_short|Completed wash cycles covered planned rows|wash_cycle|"
     "rows_planned|rows_washed|completed,closed|<",
     "verified_soiling_recovery_short|Verified soiling recovery met target|"
