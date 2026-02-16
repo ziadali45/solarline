@@ -2189,8 +2189,8 @@ States: planned, verified, closed.
 | Field | Kind | Required |
 |---|---|---|
 | site_id | ref:site | yes |
-| sensors_checked | int | yes |
-| sensors_faulty | int | yes |
+| hail_sensors_checked | int | yes |
+| hail_sensors_faulty | int | yes |
 | checked_on | date | yes |
 | availability_bp | bp | yes |
 
@@ -4622,8 +4622,8 @@ States: planned, verified, closed.
 | Field | Kind | Required |
 |---|---|---|
 | site_id | ref:site | yes |
-| sensors_checked | int | yes |
-| sensors_faulty | int | yes |
+| hail_sensors_checked | int | yes |
+| hail_sensors_faulty | int | yes |
 | checked_on | date | yes |
 | availability_bp | bp | yes |
 

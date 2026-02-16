@@ -76,14 +76,14 @@ HAIL_SENSOR_CHECK = declarations.chain(
     name="hail_sensor_check",
     fields=declarations.field_spec(
         "ref:site_id:site",
-        "int:sensors_checked",
-        "int:sensors_faulty",
+        "int:hail_sensors_checked",
+        "int:hail_sensors_faulty",
         "day:checked_on",
         "bp:availability_bp",
     ),
     states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "sensors_checked"),
-    summary_fields=("site_id", "sensors_checked", "sensors_faulty", "checked_on"),
+    readonly_fields=("site_id", "hail_sensors_checked"),
+    summary_fields=("site_id", "hail_sensors_checked", "hail_sensors_faulty", "checked_on"),
     unique_fields=("site_id", "checked_on"),
 )
 

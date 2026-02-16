@@ -49,8 +49,8 @@ def test_complete_cracked_module_swap_gate(seeded_engine: Engine) -> None:
 
 
 def test_verify_hail_sensor_check_gate(seeded_engine: Engine) -> None:
-    make_hail_sensor_check(seeded_engine, "r9hailops5bad", sensors_faulty="12")
-    with assert_refusal("hail_sensors_faulty_over"):
+    make_hail_sensor_check(seeded_engine, "r9hailops5bad", hail_sensors_faulty="12")
+    with assert_refusal("hail_hail_sensors_faulty_over"):
         services_hailops.verify_hail_sensor_check(seeded_engine, "r9hailops5bad", "boss")
     make_hail_sensor_check(seeded_engine, "r9hailops5", checked_on="2027-10-04")
     done = services_hailops.verify_hail_sensor_check(seeded_engine, "r9hailops5", "boss")

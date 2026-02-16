@@ -52,7 +52,7 @@ verify_hail_sensor_check = workflow.gate(
     "hail_sensor_check",
     "planned",
     "verified",
-    lambda row: int(row["sensors_faulty"]) > int(row["sensors_checked"]),
-    "hail_sensors_faulty_over",
+    lambda row: int(row["hail_sensors_faulty"]) > int(row["hail_sensors_checked"]),
+    "hail_hail_sensors_faulty_over",
     "faulty hail sensors above sensors checked",
 )
