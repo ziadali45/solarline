@@ -694,6 +694,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "cleaning_water_account": ("site1", "42000", "50000", "2027-09-23", "1800.00"),
     "robot_cleaner_service": ("site1", "12", "12", "2027-10-10", "6700.00"),
     "cleaning_contract_review": ("acme", "1250", "900", "2027-09-24", "22000.00"),
+    "array_mowing_round": ("site1", "42", "42", "2027-10-03", "3800.00"),
+    "sheep_grazing_rotation": ("site1", "320", "300", "2027-10-04", "PAD-6"),
+    "herbicide_application_record": ("site1", "85", "120", "2027-10-05", "CHEM-2"),
+    "vegetation_shading_survey": ("site1", "340", "600", "2027-10-06", "14"),
+    "firebreak_clearance": ("site1", "2400", "2400", "2027-10-07", "2600.00"),
+    "invasive_species_treatment": ("site1", "140", "140", "2027-10-08", "KNOTWEED"),
+    "hedgerow_trimming": ("site1", "850", "850", "2027-10-09", "1900.00"),
+    "tree_canopy_assessment": ("site1", "420", "600", "2027-10-10", "TREE-9"),
+    "ground_cover_sowing": ("site1", "7800", "7000", "2027-10-11", "260"),
+    "erosion_control_works": ("site1", "26", "26", "2027-10-12", "5400.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1018,6 +1028,16 @@ _SEED_IDS = {
     "cleaning_water_account": "r9cleaningops3",
     "robot_cleaner_service": "r9cleaningops4",
     "cleaning_contract_review": "r9cleaningops5",
+    "array_mowing_round": "r9vegetationops1",
+    "sheep_grazing_rotation": "r9vegetationops2",
+    "herbicide_application_record": "r9vegetationops3",
+    "vegetation_shading_survey": "r9vegetationops4",
+    "firebreak_clearance": "r9vegetationops5",
+    "invasive_species_treatment": "r9vegetationops6",
+    "hedgerow_trimming": "r9vegetationops7",
+    "tree_canopy_assessment": "r9vegetationops8",
+    "ground_cover_sowing": "r9vegetationops9",
+    "erosion_control_works": "r9vegetationops10",
 }
 
 
