@@ -126,6 +126,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("storm_securing", "site_id", "due_on", "state IN ('open', 'verified')"),
     ("cracked_module_swap", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("robot_cleaner_service", "site_id", "due_on", "state IN ('open', 'completed')"),
+    ("array_mowing_round", "site_id", "due_on", "state IN ('scheduled', 'completed')"),
 ]
 
 

@@ -69,7 +69,7 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "completed_culvert_clearance_short|Completed culvert clearances covered due culverts|"
     "culvert_clearance|culverts_due|culverts_cleared|completed,closed|<",
     "verified_sensor_faults_over|Verified sensor checks faulted fewer than checked|"
-    "water_level_sensor_check|hail_sensors_checked|hail_sensors_faulty|verified,closed|>",
+    "water_level_sensor_check|sensors_checked|sensors_faulty|verified,closed|>",
     "verified_anchor_looseness_over|"
     "Verified anchorage checks loosened fewer than checked|anchorage_check|"
     "anchors_checked|anchors_loose|verified,closed|>",
@@ -111,4 +111,25 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "robot_cleaner_service|robots_due|robots_serviced|completed,closed|<",
     "accepted_cleaning_saving_short|Accepted cleaning reviews met saving target|"
     "cleaning_contract_review|saving_target_bp|saving_bp|accepted,filed|<",
+    "completed_mowing_round_short|Completed mowing rounds covered planned hectares|"
+    "array_mowing_round|hectares_planned|hectares_mown|completed,closed|<",
+    "confirmed_grazing_flock_short|Confirmed grazing rotations met the agreed flock|"
+    "sheep_grazing_rotation|ewes_agreed|ewes_grazing|confirmed,closed|<",
+    "recorded_herbicide_over_permit|Recorded herbicide applications sat inside permit|"
+    "herbicide_application_record|litres_permitted|litres_applied|recorded,filed|>",
+    "reviewed_vegetation_shading_over|Reviewed shading surveys sat inside allowance|"
+    "vegetation_shading_survey|shading_allowance_bp|shading_loss_bp|reviewed,filed|>",
+    "verified_firebreak_clearance_short|Verified firebreaks covered required metres|"
+    "firebreak_clearance|firebreak_required_m|firebreak_metres|verified,closed|<",
+    "eradicated_invasive_treatment_short|"
+    "Eradicated invasive treatments covered plants found|invasive_species_treatment|"
+    "plants_found|plants_treated|eradicated,closed|<",
+    "completed_hedgerow_trimming_short|Completed hedgerow trimming covered due metres|"
+    "hedgerow_trimming|hedge_metres_due|hedge_metres_trimmed|completed,closed|<",
+    "passed_canopy_over_limit|Passed canopy assessments sat inside height limit|"
+    "tree_canopy_assessment|canopy_limit_cm|canopy_height_cm|passed,filed|>",
+    "accepted_ground_cover_short|Accepted ground cover met establishment target|"
+    "ground_cover_sowing|cover_target_bp|cover_established_bp|accepted,filed|<",
+    "certified_erosion_works_short|Certified erosion works repaired identified gullies|"
+    "erosion_control_works|gullies_identified|gullies_repaired|certified,closed|<",
 )
