@@ -91,7 +91,7 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "plan_ref:t",
             "culvert_clearance site_id>site culverts_cleared:i culverts_due:i due_on:t "
             "cost_cents:i",
-            "water_level_sensor_check site_id>site hail_sensors_checked:i hail_sensors_faulty:i "
+            "water_level_sensor_check site_id>site sensors_checked:i sensors_faulty:i "
             "checked_on:t availability_bp:i",
         ),
     ),
