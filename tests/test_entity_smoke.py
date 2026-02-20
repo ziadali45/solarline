@@ -428,6 +428,36 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-cleaning_contract_review",
         seed_payload("cleaning_contract_review"),
     ),
+    ("array_mowing_round", "smoke-array_mowing_round", seed_payload("array_mowing_round")),
+    (
+        "sheep_grazing_rotation",
+        "smoke-sheep_grazing_rotation",
+        seed_payload("sheep_grazing_rotation"),
+    ),
+    (
+        "herbicide_application_record",
+        "smoke-herbicide_application_record",
+        seed_payload("herbicide_application_record"),
+    ),
+    (
+        "vegetation_shading_survey",
+        "smoke-vegetation_shading_survey",
+        seed_payload("vegetation_shading_survey"),
+    ),
+    ("firebreak_clearance", "smoke-firebreak_clearance", seed_payload("firebreak_clearance")),
+    (
+        "invasive_species_treatment",
+        "smoke-invasive_species_treatment",
+        seed_payload("invasive_species_treatment"),
+    ),
+    ("hedgerow_trimming", "smoke-hedgerow_trimming", seed_payload("hedgerow_trimming")),
+    (
+        "tree_canopy_assessment",
+        "smoke-tree_canopy_assessment",
+        seed_payload("tree_canopy_assessment"),
+    ),
+    ("ground_cover_sowing", "smoke-ground_cover_sowing", seed_payload("ground_cover_sowing")),
+    ("erosion_control_works", "smoke-erosion_control_works", seed_payload("erosion_control_works")),
 ]
 
 
