@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Vegetation operations (array mowing round, sheep grazing rotation, herbicide application record, vegetation shading survey, firebreak clearance, invasive species treatment, hedgerow trimming, tree canopy assessment, ground cover sowing, erosion control works) with gated workflows, vegetationops book and checks.
+
 - Cleaning operations (wash cycle, soiling recovery check, cleaning water account, robot cleaner service, cleaning contract review) with gated workflows, cleaningops book and checks.
 
 - Hail operations (hail assessment, glass integrity check, hail protection review, cracked module swap, hail sensor check) with gated workflows, hailops book and checks.

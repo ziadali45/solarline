@@ -1436,3 +1436,31 @@ solarline --db $DB --actor boss report cleaningops --as-of 2027-12-31
 ```
 
 Wash cycles, water use and soiling recovery keep cleaning worthwhile.
+
+## 89. Vegetation operations
+
+```bash
+solarline --db $DB --actor boss array_mowing_round create r9vegetationops1 --site-id site1 --hectares-mown 42 --hectares-planned 42 --due-on 2027-10-03 --mowing-cost-cents 3800.00
+solarline --db $DB --actor boss complete-array-mowing-round r9vegetationops1
+solarline --db $DB --actor boss sheep_grazing_rotation create r9vegetationops2 --site-id site1 --ewes-grazing 320 --ewes-agreed 300 --rotation-on 2027-10-04 --paddock-ref PAD-6
+solarline --db $DB --actor boss confirm-sheep-grazing-rotation r9vegetationops2
+solarline --db $DB --actor boss herbicide_application_record create r9vegetationops3 --site-id site1 --litres-applied 85 --litres-permitted 120 --sprayed-on 2027-10-05 --chemical-ref CHEM-2
+solarline --db $DB --actor boss record-herbicide-application-record r9vegetationops3
+solarline --db $DB --actor boss vegetation_shading_survey create r9vegetationops4 --site-id site1 --shading-loss-bp 340 --shading-allowance-bp 600 --surveyed-on 2027-10-06 --rows-affected 14
+solarline --db $DB --actor boss review-vegetation-shading-survey r9vegetationops4
+solarline --db $DB --actor boss firebreak_clearance create r9vegetationops5 --site-id site1 --firebreak-metres 2400 --firebreak-required-m 2400 --cleared-on 2027-10-07 --clearance-cost-cents 2600.00
+solarline --db $DB --actor boss verify-firebreak-clearance r9vegetationops5
+solarline --db $DB --actor boss invasive_species_treatment create r9vegetationops6 --site-id site1 --plants-treated 140 --plants-found 140 --treated-on 2027-10-08 --species-ref KNOTWEED
+solarline --db $DB --actor boss eradicate-invasive-species-treatment r9vegetationops6
+solarline --db $DB --actor boss hedgerow_trimming create r9vegetationops7 --site-id site1 --hedge-metres-trimmed 850 --hedge-metres-due 850 --trim-due-on 2027-10-09 --trimming-cost-cents 1900.00
+solarline --db $DB --actor boss complete-hedgerow-trimming r9vegetationops7
+solarline --db $DB --actor boss tree_canopy_assessment create r9vegetationops8 --site-id site1 --canopy-height-cm 420 --canopy-limit-cm 600 --assessed-on 2027-10-10 --tree-ref TREE-9
+solarline --db $DB --actor boss pass-tree-canopy-assessment r9vegetationops8
+solarline --db $DB --actor boss ground_cover_sowing create r9vegetationops9 --site-id site1 --cover-established-bp 7800 --cover-target-bp 7000 --sown-on 2027-10-11 --seed-kg 260
+solarline --db $DB --actor boss accept-ground-cover-sowing r9vegetationops9
+solarline --db $DB --actor boss erosion_control_works create r9vegetationops10 --site-id site1 --gullies-repaired 26 --gullies-identified 26 --repair-due-on 2027-10-12 --erosion-cost-cents 5400.00
+solarline --db $DB --actor boss certify-erosion-control-works r9vegetationops10
+solarline --db $DB --actor boss report vegetationops --as-of 2027-12-31
+```
+
+Mowing rounds, grazing rotations and firebreaks keep vegetation managed.
