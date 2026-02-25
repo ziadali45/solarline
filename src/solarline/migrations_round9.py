@@ -176,4 +176,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "repair_due_on:t erosion_cost_cents:i",
         ),
     ),
+    (
+        85,
+        entity_tables(
+            "drone_survey_flight site_id>site flight_minutes:i flight_limit_minutes:i "
+            "flown_on:t pilot_ref:t",
+            "orthomosaic_delivery site_id>site tiles_delivered:i tiles_expected:i due_on:t "
+            "processing_cost_cents:i",
+            "defect_annotation_batch site_id>site defects_annotated:i defects_detected:i "
+            "annotated_on:t annotation_confidence_bp:i",
+            "image_georeferencing_run site_id>site georef_error_cm:i georef_tolerance_cm:i "
+            "processed_on:t datum_ref:t",
+            "camera_calibration_record site_id>site lens_drift_units:i lens_drift_limit:i "
+            "calibrated_on:t lens_type:t",
+            "flight_permission_grant site_id>site permissions_granted:i permissions_requested:i "
+            "granted_on:t authority_ref:t",
+            "imagery_archive_transfer site_id>site gigabytes_archived:i gigabytes_captured:i "
+            "archived_on:t storage_cost_cents:i",
+            "panel_defect_classification site_id>site classification_accuracy_bp:i "
+            "accuracy_target_bp:i classified_on:t modules_classified:i",
+            "drone_battery_rotation site_id>site batteries_rotated:i batteries_available:i "
+            "rotated_on:t charger_ref:t",
+            "aerial_shading_capture site_id>site shade_images_captured:i shade_images_planned:i "
+            "capture_due_on:t altitude_m:i",
+        ),
+    ),
 ]
