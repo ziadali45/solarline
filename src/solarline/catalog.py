@@ -42,6 +42,7 @@ from solarline import (
     catalog_gridcode,
     catalog_gridops,
     catalog_hailops,
+    catalog_imageryops,
     catalog_insurance,
     catalog_inverterops,
     catalog_land,
@@ -176,6 +177,7 @@ AREAS = (
     catalog_hailops,
     catalog_cleaningops,
     catalog_vegetationops,
+    catalog_imageryops,
 )
 
 
