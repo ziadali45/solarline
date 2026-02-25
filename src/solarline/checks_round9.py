@@ -132,4 +132,29 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "ground_cover_sowing|cover_target_bp|cover_established_bp|accepted,filed|<",
     "certified_erosion_works_short|Certified erosion works repaired identified gullies|"
     "erosion_control_works|gullies_identified|gullies_repaired|certified,closed|<",
+    "completed_drone_flight_over_limit|Completed drone flights sat inside minute limit|"
+    "drone_survey_flight|flight_limit_minutes|flight_minutes|completed,closed|>",
+    "delivered_orthomosaic_tiles_short|Delivered orthomosaics covered expected tiles|"
+    "orthomosaic_delivery|tiles_expected|tiles_delivered|delivered,closed|<",
+    "verified_annotation_batch_short|"
+    "Verified annotation batches covered detected defects|defect_annotation_batch|"
+    "defects_detected|defects_annotated|verified,closed|<",
+    "passed_georef_error_over|Passed georeferencing runs sat inside tolerance|"
+    "image_georeferencing_run|georef_tolerance_cm|georef_error_cm|passed,filed|>",
+    "recorded_lens_drift_over|Recorded camera calibrations sat inside drift limit|"
+    "camera_calibration_record|lens_drift_limit|lens_drift_units|recorded,filed|>",
+    "approved_flight_permissions_short|"
+    "Approved flight permissions covered requested flights|flight_permission_grant|"
+    "permissions_requested|permissions_granted|approved,filed|<",
+    "confirmed_imagery_archive_short|"
+    "Confirmed imagery archives covered captured gigabytes|imagery_archive_transfer|"
+    "gigabytes_captured|gigabytes_archived|confirmed,closed|<",
+    "accepted_classification_accuracy_short|Accepted classifications met accuracy target|"
+    "panel_defect_classification|accuracy_target_bp|classification_accuracy_bp|"
+    "accepted,filed|<",
+    "dispatched_battery_rotation_over|"
+    "Dispatched battery rotations sat inside availability|drone_battery_rotation|"
+    "batteries_available|batteries_rotated|dispatched,closed|>",
+    "reviewed_shading_capture_short|Reviewed shading captures covered planned images|"
+    "aerial_shading_capture|shade_images_planned|shade_images_captured|reviewed,closed|<",
 )
