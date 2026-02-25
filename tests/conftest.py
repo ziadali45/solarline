@@ -704,6 +704,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "tree_canopy_assessment": ("site1", "420", "600", "2027-10-10", "TREE-9"),
     "ground_cover_sowing": ("site1", "7800", "7000", "2027-10-11", "260"),
     "erosion_control_works": ("site1", "26", "26", "2027-10-12", "5400.00"),
+    "drone_survey_flight": ("site1", "38", "45", "2027-10-03", "PILOT-4"),
+    "orthomosaic_delivery": ("site1", "128", "128", "2027-10-14", "4700.00"),
+    "defect_annotation_batch": ("site1", "214", "214", "2027-10-05", "9400"),
+    "image_georeferencing_run": ("site1", "4", "10", "2027-10-06", "WGS84"),
+    "camera_calibration_record": ("site1", "3", "8", "2027-10-07", "rgb"),
+    "flight_permission_grant": ("site1", "6", "6", "2027-10-08", "CAA-7"),
+    "imagery_archive_transfer": ("site1", "840", "840", "2027-10-09", "1100.00"),
+    "panel_defect_classification": ("site1", "9600", "9200", "2027-10-10", "3200"),
+    "drone_battery_rotation": ("site1", "18", "24", "2027-10-11", "CHG-3"),
+    "aerial_shading_capture": ("site1", "96", "96", "2027-10-12", "60"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1038,6 +1048,16 @@ _SEED_IDS = {
     "tree_canopy_assessment": "r9vegetationops8",
     "ground_cover_sowing": "r9vegetationops9",
     "erosion_control_works": "r9vegetationops10",
+    "drone_survey_flight": "r9imageryops1",
+    "orthomosaic_delivery": "r9imageryops2",
+    "defect_annotation_batch": "r9imageryops3",
+    "image_georeferencing_run": "r9imageryops4",
+    "camera_calibration_record": "r9imageryops5",
+    "flight_permission_grant": "r9imageryops6",
+    "imagery_archive_transfer": "r9imageryops7",
+    "panel_defect_classification": "r9imageryops8",
+    "drone_battery_rotation": "r9imageryops9",
+    "aerial_shading_capture": "r9imageryops10",
 }
 
 
