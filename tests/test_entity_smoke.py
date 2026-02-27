@@ -458,6 +458,48 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("ground_cover_sowing", "smoke-ground_cover_sowing", seed_payload("ground_cover_sowing")),
     ("erosion_control_works", "smoke-erosion_control_works", seed_payload("erosion_control_works")),
+    ("drone_survey_flight", "smoke-drone_survey_flight", seed_payload("drone_survey_flight")),
+    ("orthomosaic_delivery", "smoke-orthomosaic_delivery", seed_payload("orthomosaic_delivery")),
+    (
+        "defect_annotation_batch",
+        "smoke-defect_annotation_batch",
+        seed_payload("defect_annotation_batch"),
+    ),
+    (
+        "image_georeferencing_run",
+        "smoke-image_georeferencing_run",
+        seed_payload("image_georeferencing_run"),
+    ),
+    (
+        "camera_calibration_record",
+        "smoke-camera_calibration_record",
+        seed_payload("camera_calibration_record"),
+    ),
+    (
+        "flight_permission_grant",
+        "smoke-flight_permission_grant",
+        seed_payload("flight_permission_grant"),
+    ),
+    (
+        "imagery_archive_transfer",
+        "smoke-imagery_archive_transfer",
+        seed_payload("imagery_archive_transfer"),
+    ),
+    (
+        "panel_defect_classification",
+        "smoke-panel_defect_classification",
+        seed_payload("panel_defect_classification"),
+    ),
+    (
+        "drone_battery_rotation",
+        "smoke-drone_battery_rotation",
+        seed_payload("drone_battery_rotation"),
+    ),
+    (
+        "aerial_shading_capture",
+        "smoke-aerial_shading_capture",
+        seed_payload("aerial_shading_capture"),
+    ),
 ]
 
 
