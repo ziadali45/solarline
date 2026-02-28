@@ -2,19 +2,19 @@
 
 from solarline import services_imageryops
 from solarline.engine import Engine
-from tests.conftest import (
-    assert_refusal,
-    make_aerial_shading_capture,
-    make_camera_calibration_record,
-    make_defect_annotation_batch,
-    make_drone_battery_rotation,
-    make_drone_survey_flight,
-    make_flight_permission_grant,
-    make_image_georeferencing_run,
-    make_imagery_archive_transfer,
-    make_orthomosaic_delivery,
-    make_panel_defect_classification,
-)
+from tests import conftest as _conftest
+from tests.conftest import assert_refusal
+
+make_aerial_shading_capture = _conftest.make_aerial_shading_capture
+make_camera_calibration_record = _conftest.make_camera_calibration_record
+make_defect_annotation_batch = _conftest.make_defect_annotation_batch
+make_drone_battery_rotation = _conftest.make_drone_battery_rotation
+make_drone_survey_flight = _conftest.make_drone_survey_flight
+make_flight_permission_grant = _conftest.make_flight_permission_grant
+make_image_georeferencing_run = _conftest.make_image_georeferencing_run
+make_imagery_archive_transfer = _conftest.make_imagery_archive_transfer
+make_orthomosaic_delivery = _conftest.make_orthomosaic_delivery
+make_panel_defect_classification = _conftest.make_panel_defect_classification
 
 
 def test_complete_drone_survey_flight_gate(seeded_engine: Engine) -> None:
