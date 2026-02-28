@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Imagery operations (drone survey flight, orthomosaic delivery, defect annotation batch, image georeferencing run, camera calibration record, flight permission grant, imagery archive transfer, panel defect classification, drone battery rotation, aerial shading capture) with gated workflows, imageryops book and checks.
+
 - Vegetation operations (array mowing round, sheep grazing rotation, herbicide application record, vegetation shading survey, firebreak clearance, invasive species treatment, hedgerow trimming, tree canopy assessment, ground cover sowing, erosion control works) with gated workflows, vegetationops book and checks.
 
 - Cleaning operations (wash cycle, soiling recovery check, cleaning water account, robot cleaner service, cleaning contract review) with gated workflows, cleaningops book and checks.
