@@ -2,19 +2,19 @@
 
 from solarline import services_vegetationops
 from solarline.engine import Engine
-from tests.conftest import (
-    assert_refusal,
-    make_array_mowing_round,
-    make_erosion_control_works,
-    make_firebreak_clearance,
-    make_ground_cover_sowing,
-    make_hedgerow_trimming,
-    make_herbicide_application_record,
-    make_invasive_species_treatment,
-    make_sheep_grazing_rotation,
-    make_tree_canopy_assessment,
-    make_vegetation_shading_survey,
-)
+from tests import conftest as _conftest
+from tests.conftest import assert_refusal
+
+make_array_mowing_round = _conftest.make_array_mowing_round
+make_erosion_control_works = _conftest.make_erosion_control_works
+make_firebreak_clearance = _conftest.make_firebreak_clearance
+make_ground_cover_sowing = _conftest.make_ground_cover_sowing
+make_hedgerow_trimming = _conftest.make_hedgerow_trimming
+make_herbicide_application_record = _conftest.make_herbicide_application_record
+make_invasive_species_treatment = _conftest.make_invasive_species_treatment
+make_sheep_grazing_rotation = _conftest.make_sheep_grazing_rotation
+make_tree_canopy_assessment = _conftest.make_tree_canopy_assessment
+make_vegetation_shading_survey = _conftest.make_vegetation_shading_survey
 
 
 def test_complete_array_mowing_round_gate(seeded_engine: Engine) -> None:
