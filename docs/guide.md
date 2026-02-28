@@ -1464,3 +1464,31 @@ solarline --db $DB --actor boss report vegetationops --as-of 2027-12-31
 ```
 
 Mowing rounds, grazing rotations and firebreaks keep vegetation managed.
+
+## 90. Imagery operations
+
+```bash
+solarline --db $DB --actor boss drone_survey_flight create r9imageryops1 --site-id site1 --flight-minutes 38 --flight-limit-minutes 45 --flown-on 2027-10-03 --pilot-ref PILOT-4
+solarline --db $DB --actor boss complete-drone-survey-flight r9imageryops1
+solarline --db $DB --actor boss orthomosaic_delivery create r9imageryops2 --site-id site1 --tiles-delivered 128 --tiles-expected 128 --due-on 2027-10-14 --processing-cost-cents 4700.00
+solarline --db $DB --actor boss deliver-orthomosaic-delivery r9imageryops2
+solarline --db $DB --actor boss defect_annotation_batch create r9imageryops3 --site-id site1 --defects-annotated 214 --defects-detected 214 --annotated-on 2027-10-05 --annotation-confidence-bp 9400
+solarline --db $DB --actor boss verify-defect-annotation-batch r9imageryops3
+solarline --db $DB --actor boss image_georeferencing_run create r9imageryops4 --site-id site1 --georef-error-cm 4 --georef-tolerance-cm 10 --processed-on 2027-10-06 --datum-ref WGS84
+solarline --db $DB --actor boss pass-image-georeferencing-run r9imageryops4
+solarline --db $DB --actor boss camera_calibration_record create r9imageryops5 --site-id site1 --lens-drift-units 3 --lens-drift-limit 8 --calibrated-on 2027-10-07 --lens-type rgb
+solarline --db $DB --actor boss record-camera-calibration-record r9imageryops5
+solarline --db $DB --actor boss flight_permission_grant create r9imageryops6 --site-id site1 --permissions-granted 6 --permissions-requested 6 --granted-on 2027-10-08 --authority-ref CAA-7
+solarline --db $DB --actor boss approve-flight-permission-grant r9imageryops6
+solarline --db $DB --actor boss imagery_archive_transfer create r9imageryops7 --site-id site1 --gigabytes-archived 840 --gigabytes-captured 840 --archived-on 2027-10-09 --storage-cost-cents 1100.00
+solarline --db $DB --actor boss confirm-imagery-archive-transfer r9imageryops7
+solarline --db $DB --actor boss panel_defect_classification create r9imageryops8 --site-id site1 --classification-accuracy-bp 9600 --accuracy-target-bp 9200 --classified-on 2027-10-10 --modules-classified 3200
+solarline --db $DB --actor boss accept-panel-defect-classification r9imageryops8
+solarline --db $DB --actor boss drone_battery_rotation create r9imageryops9 --site-id site1 --batteries-rotated 18 --batteries-available 24 --rotated-on 2027-10-11 --charger-ref CHG-3
+solarline --db $DB --actor boss dispatch-drone-battery-rotation r9imageryops9
+solarline --db $DB --actor boss aerial_shading_capture create r9imageryops10 --site-id site1 --shade-images-captured 96 --shade-images-planned 96 --capture-due-on 2027-10-12 --altitude-m 60
+solarline --db $DB --actor boss review-aerial-shading-capture r9imageryops10
+solarline --db $DB --actor boss report imageryops --as-of 2027-12-31
+```
+
+Drone surveys and annotated defects keep imagery evidence usable.
