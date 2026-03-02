@@ -201,4 +201,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "capture_due_on:t altitude_m:i",
         ),
     ),
+    (
+        86,
+        entity_tables(
+            "scada_alarm_triage site_id>site alarms_triaged:i alarms_raised:i triaged_on:t "
+            "shift_ref:t",
+            "historian_data_backfill site_id>site records_backfilled:i records_missing:i "
+            "backfilled_on:t backfill_completeness_bp:i",
+            "rtu_polling_audit site_id>site rtus_polled:i rtus_registered:i polled_on:t "
+            "failed_polls:i",
+            "scada_time_sync_check site_id>site clock_drift_ms:i drift_limit_ms:i synced_on:t "
+            "ntp_ref:t",
+            "tag_mapping_review site_id>site mapping_errors:i mapping_error_limit:i "
+            "reviewed_on:t plant_ref:t",
+            "network_latency_probe site_id>site latency_ms:i latency_limit_ms:i probed_on:t "
+            "link_ref:t",
+            "data_completeness_report site_id>site completeness_score_bp:i "
+            "completeness_target_bp:i reported_on:t tags_reported:i",
+            "inverter_control_command site_id>site commands_acknowledged:i commands_issued:i "
+            "commanded_on:t command_type:t",
+            "scada_access_review site_id>site accounts_reviewed:i accounts_due_review:i "
+            "due_on:t access_audit_cost_cents:i",
+            "alarm_threshold_tuning site_id>site threshold_changes:i changes_approved:i "
+            "tuned_on:t engineer_ref:t",
+        ),
+    ),
 ]

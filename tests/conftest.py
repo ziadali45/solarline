@@ -714,6 +714,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "panel_defect_classification": ("site1", "9600", "9200", "2027-10-10", "3200"),
     "drone_battery_rotation": ("site1", "18", "24", "2027-10-11", "CHG-3"),
     "aerial_shading_capture": ("site1", "96", "96", "2027-10-12", "60"),
+    "scada_alarm_triage": ("site1", "57", "57", "2027-10-03", "SHIFT-A"),
+    "historian_data_backfill": ("site1", "18400", "18400", "2027-10-04", "9990"),
+    "rtu_polling_audit": ("site1", "44", "44", "2027-10-05", "1"),
+    "scada_time_sync_check": ("site1", "120", "500", "2027-10-06", "NTP-1"),
+    "tag_mapping_review": ("site1", "2", "10", "2027-10-07", "PLANT-1"),
+    "network_latency_probe": ("site1", "84", "250", "2027-10-08", "LINK-5"),
+    "data_completeness_report": ("site1", "9850", "9700", "2027-10-09", "1260"),
+    "inverter_control_command": ("site1", "12", "12", "2027-10-10", "setpoint"),
+    "scada_access_review": ("site1", "38", "38", "2027-10-15", "3200.00"),
+    "alarm_threshold_tuning": ("site1", "9", "12", "2027-10-12", "ENG-8"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1058,6 +1068,16 @@ _SEED_IDS = {
     "panel_defect_classification": "r9imageryops8",
     "drone_battery_rotation": "r9imageryops9",
     "aerial_shading_capture": "r9imageryops10",
+    "scada_alarm_triage": "r9scadaops1",
+    "historian_data_backfill": "r9scadaops2",
+    "rtu_polling_audit": "r9scadaops3",
+    "scada_time_sync_check": "r9scadaops4",
+    "tag_mapping_review": "r9scadaops5",
+    "network_latency_probe": "r9scadaops6",
+    "data_completeness_report": "r9scadaops7",
+    "inverter_control_command": "r9scadaops8",
+    "scada_access_review": "r9scadaops9",
+    "alarm_threshold_tuning": "r9scadaops10",
 }
 
 
