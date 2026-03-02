@@ -157,4 +157,27 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "batteries_available|batteries_rotated|dispatched,closed|>",
     "reviewed_shading_capture_short|Reviewed shading captures covered planned images|"
     "aerial_shading_capture|shade_images_planned|shade_images_captured|reviewed,closed|<",
+    "completed_alarm_triage_short|Completed alarm triage covered raised alarms|"
+    "scada_alarm_triage|alarms_raised|alarms_triaged|completed,closed|<",
+    "verified_historian_backfill_short|"
+    "Verified backfills covered missing historian records|historian_data_backfill|"
+    "records_missing|records_backfilled|verified,closed|<",
+    "passed_rtu_polling_short|Passed polling audits covered registered RTUs|"
+    "rtu_polling_audit|rtus_registered|rtus_polled|passed,closed|<",
+    "validated_clock_drift_over|Validated time syncs sat inside drift limit|"
+    "scada_time_sync_check|drift_limit_ms|clock_drift_ms|validated,closed|>",
+    "reviewed_tag_mapping_errors_over|Reviewed tag mappings sat inside error limit|"
+    "tag_mapping_review|mapping_error_limit|mapping_errors|reviewed,filed|>",
+    "measured_network_latency_over|Measured latency probes sat inside limit|"
+    "network_latency_probe|latency_limit_ms|latency_ms|measured,filed|>",
+    "published_data_completeness_short|Published completeness reports met target score|"
+    "data_completeness_report|completeness_target_bp|completeness_score_bp|"
+    "published,archived|<",
+    "dispatched_control_commands_unacked|"
+    "Dispatched control commands were all acknowledged|inverter_control_command|"
+    "commands_issued|commands_acknowledged|dispatched,closed|<",
+    "approved_access_review_short|Approved access reviews covered due accounts|"
+    "scada_access_review|accounts_due_review|accounts_reviewed|approved,closed|<",
+    "authorised_threshold_changes_over|Authorised threshold tuning sat inside approvals|"
+    "alarm_threshold_tuning|changes_approved|threshold_changes|authorised,applied|>",
 )
