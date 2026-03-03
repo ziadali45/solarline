@@ -500,6 +500,32 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-aerial_shading_capture",
         seed_payload("aerial_shading_capture"),
     ),
+    ("scada_alarm_triage", "smoke-scada_alarm_triage", seed_payload("scada_alarm_triage")),
+    (
+        "historian_data_backfill",
+        "smoke-historian_data_backfill",
+        seed_payload("historian_data_backfill"),
+    ),
+    ("rtu_polling_audit", "smoke-rtu_polling_audit", seed_payload("rtu_polling_audit")),
+    ("scada_time_sync_check", "smoke-scada_time_sync_check", seed_payload("scada_time_sync_check")),
+    ("tag_mapping_review", "smoke-tag_mapping_review", seed_payload("tag_mapping_review")),
+    ("network_latency_probe", "smoke-network_latency_probe", seed_payload("network_latency_probe")),
+    (
+        "data_completeness_report",
+        "smoke-data_completeness_report",
+        seed_payload("data_completeness_report"),
+    ),
+    (
+        "inverter_control_command",
+        "smoke-inverter_control_command",
+        seed_payload("inverter_control_command"),
+    ),
+    ("scada_access_review", "smoke-scada_access_review", seed_payload("scada_access_review")),
+    (
+        "alarm_threshold_tuning",
+        "smoke-alarm_threshold_tuning",
+        seed_payload("alarm_threshold_tuning"),
+    ),
 ]
 
 
