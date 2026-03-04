@@ -724,6 +724,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "inverter_control_command": ("site1", "12", "12", "2027-10-10", "setpoint"),
     "scada_access_review": ("site1", "38", "38", "2027-10-15", "3200.00"),
     "alarm_threshold_tuning": ("site1", "9", "12", "2027-10-12", "ENG-8"),
+    "metered_generation_settlement": ("acme", "1840", "1840", "2027-10-07", "92000.00"),
+    "imbalance_charge_review": ("acme", "4200", "6000", "2027-10-08", "3100.00"),
+    "ppa_invoice_run": ("acme", "24", "24", "2027-10-16", "148000.00"),
+    "curtailment_compensation_claim": ("acme", "310", "400", "2027-10-10", "18600.00"),
+    "availability_payment_calculation": ("acme", "9820", "9600", "2027-10-11", "27400.00"),
+    "deemed_generation_estimate": ("site1", "145", "200", "2027-10-12", "PRORATA"),
+    "tariff_rate_application": ("acme", "320", "500", "2027-10-13", "66300.00"),
+    "settlement_reconciliation": ("acme", "640", "640", "2027-10-14", "3"),
+    "credit_note_issuance": ("acme", "7", "10", "2027-10-15", "8400.00"),
+    "payment_run_authorisation": ("acme", "58", "58", "2027-10-17", "231000.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1078,6 +1088,16 @@ _SEED_IDS = {
     "inverter_control_command": "r9scadaops8",
     "scada_access_review": "r9scadaops9",
     "alarm_threshold_tuning": "r9scadaops10",
+    "metered_generation_settlement": "r9settlementops1",
+    "imbalance_charge_review": "r9settlementops2",
+    "ppa_invoice_run": "r9settlementops3",
+    "curtailment_compensation_claim": "r9settlementops4",
+    "availability_payment_calculation": "r9settlementops5",
+    "deemed_generation_estimate": "r9settlementops6",
+    "tariff_rate_application": "r9settlementops7",
+    "settlement_reconciliation": "r9settlementops8",
+    "credit_note_issuance": "r9settlementops9",
+    "payment_run_authorisation": "r9settlementops10",
 }
 
 
