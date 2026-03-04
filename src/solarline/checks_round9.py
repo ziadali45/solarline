@@ -180,4 +180,29 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "scada_access_review|accounts_due_review|accounts_reviewed|approved,closed|<",
     "authorised_threshold_changes_over|Authorised threshold tuning sat inside approvals|"
     "alarm_threshold_tuning|changes_approved|threshold_changes|authorised,applied|>",
+    "settled_generation_settlement_short|"
+    "Settled generation covered metered megawatt hours|metered_generation_settlement|"
+    "megawatt_hours_metered|megawatt_hours_settled|settled,paid|<",
+    "reviewed_imbalance_over_allowance|Reviewed imbalance charges sat inside allowance|"
+    "imbalance_charge_review|imbalance_allowance_kwh|imbalance_kwh|reviewed,filed|>",
+    "issued_ppa_invoices_short|Issued PPA invoice runs covered due invoices|"
+    "ppa_invoice_run|invoices_due|invoices_issued|issued,paid|<",
+    "approved_curtailment_claim_over|"
+    "Approved curtailment claims sat inside compensable hours|"
+    "curtailment_compensation_claim|compensable_mwh|curtailed_mwh|approved,paid|>",
+    "certified_availability_below_threshold|"
+    "Certified availability calculations met payment threshold|"
+    "availability_payment_calculation|availability_threshold_bp|availability_score_bp|"
+    "certified,paid|<",
+    "accepted_deemed_generation_over_cap|Accepted deemed generation sat inside cap|"
+    "deemed_generation_estimate|deemed_cap_mwh|deemed_mwh|accepted,filed|>",
+    "applied_tariff_uplift_over_cap|Applied tariff uplifts sat inside cap|"
+    "tariff_rate_application|uplift_cap_bp|tariff_uplift_bp|applied,filed|>",
+    "reconciled_settlement_reconciliation_short|"
+    "Reconciled settlements covered posted entries|settlement_reconciliation|"
+    "entries_posted|entries_reconciled|reconciled,closed|<",
+    "released_credit_notes_over_approved|Released credit notes sat inside approvals|"
+    "credit_note_issuance|credit_notes_approved|credit_notes_issued|released,paid|>",
+    "confirmed_payment_run_short|Confirmed payment runs covered scheduled payments|"
+    "payment_run_authorisation|payments_scheduled|payments_authorised|confirmed,paid|<",
 )
