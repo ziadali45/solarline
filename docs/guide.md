@@ -1492,3 +1492,31 @@ solarline --db $DB --actor boss report imageryops --as-of 2027-12-31
 ```
 
 Drone surveys and annotated defects keep imagery evidence usable.
+
+## 91. SCADA operations
+
+```bash
+solarline --db $DB --actor boss scada_alarm_triage create r9scadaops1 --site-id site1 --alarms-triaged 57 --alarms-raised 57 --triaged-on 2027-10-03 --shift-ref SHIFT-A
+solarline --db $DB --actor boss complete-scada-alarm-triage r9scadaops1
+solarline --db $DB --actor boss historian_data_backfill create r9scadaops2 --site-id site1 --records-backfilled 18400 --records-missing 18400 --backfilled-on 2027-10-04 --backfill-completeness-bp 9990
+solarline --db $DB --actor boss verify-historian-data-backfill r9scadaops2
+solarline --db $DB --actor boss rtu_polling_audit create r9scadaops3 --site-id site1 --rtus-polled 44 --rtus-registered 44 --polled-on 2027-10-05 --failed-polls 1
+solarline --db $DB --actor boss pass-rtu-polling-audit r9scadaops3
+solarline --db $DB --actor boss scada_time_sync_check create r9scadaops4 --site-id site1 --clock-drift-ms 120 --drift-limit-ms 500 --synced-on 2027-10-06 --ntp-ref NTP-1
+solarline --db $DB --actor boss validate-scada-time-sync-check r9scadaops4
+solarline --db $DB --actor boss tag_mapping_review create r9scadaops5 --site-id site1 --mapping-errors 2 --mapping-error-limit 10 --reviewed-on 2027-10-07 --plant-ref PLANT-1
+solarline --db $DB --actor boss review-tag-mapping-review r9scadaops5
+solarline --db $DB --actor boss network_latency_probe create r9scadaops6 --site-id site1 --latency-ms 84 --latency-limit-ms 250 --probed-on 2027-10-08 --link-ref LINK-5
+solarline --db $DB --actor boss measure-network-latency-probe r9scadaops6
+solarline --db $DB --actor boss data_completeness_report create r9scadaops7 --site-id site1 --completeness-score-bp 9850 --completeness-target-bp 9700 --reported-on 2027-10-09 --tags-reported 1260
+solarline --db $DB --actor boss publish-data-completeness-report r9scadaops7
+solarline --db $DB --actor boss inverter_control_command create r9scadaops8 --site-id site1 --commands-acknowledged 12 --commands-issued 12 --commanded-on 2027-10-10 --command-type setpoint
+solarline --db $DB --actor boss dispatch-inverter-control-command r9scadaops8
+solarline --db $DB --actor boss scada_access_review create r9scadaops9 --site-id site1 --accounts-reviewed 38 --accounts-due-review 38 --due-on 2027-10-15 --access-audit-cost-cents 3200.00
+solarline --db $DB --actor boss approve-scada-access-review r9scadaops9
+solarline --db $DB --actor boss alarm_threshold_tuning create r9scadaops10 --site-id site1 --threshold-changes 9 --changes-approved 12 --tuned-on 2027-10-12 --engineer-ref ENG-8
+solarline --db $DB --actor boss authorise-alarm-threshold-tuning r9scadaops10
+solarline --db $DB --actor boss report scadaops --as-of 2027-12-31
+```
+
+Alarm triage, polling audits and time sync keep SCADA honest.
