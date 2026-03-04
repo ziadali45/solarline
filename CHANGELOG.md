@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SCADA operations (scada alarm triage, historian data backfill, rtu polling audit, scada time sync check, tag mapping review, network latency probe, data completeness report, inverter control command, scada access review, alarm threshold tuning) with gated workflows, scadaops book and checks.
+
 - Imagery operations (drone survey flight, orthomosaic delivery, defect annotation batch, image georeferencing run, camera calibration record, flight permission grant, imagery archive transfer, panel defect classification, drone battery rotation, aerial shading capture) with gated workflows, imageryops book and checks.
 
 - Vegetation operations (array mowing round, sheep grazing rotation, herbicide application record, vegetation shading survey, firebreak clearance, invasive species treatment, hedgerow trimming, tree canopy assessment, ground cover sowing, erosion control works) with gated workflows, vegetationops book and checks.
