@@ -226,4 +226,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "tuned_on:t engineer_ref:t",
         ),
     ),
+    (
+        87,
+        entity_tables(
+            "metered_generation_settlement customer_id>customer megawatt_hours_settled:i "
+            "megawatt_hours_metered:i settled_on:t settlement_value_cents:i",
+            "imbalance_charge_review customer_id>customer imbalance_kwh:i "
+            "imbalance_allowance_kwh:i reviewed_on:t imbalance_cost_cents:i",
+            "ppa_invoice_run customer_id>customer invoices_issued:i invoices_due:i due_on:t "
+            "invoiced_total_cents:i",
+            "curtailment_compensation_claim customer_id>customer curtailed_mwh:i "
+            "compensable_mwh:i claimed_on:t compensation_cents:i",
+            "availability_payment_calculation customer_id>customer availability_score_bp:i "
+            "availability_threshold_bp:i calculated_on:t availability_payment_cents:i",
+            "deemed_generation_estimate site_id>site deemed_mwh:i deemed_cap_mwh:i "
+            "estimated_on:t method_ref:t",
+            "tariff_rate_application customer_id>customer tariff_uplift_bp:i uplift_cap_bp:i "
+            "applied_on:t tariff_revenue_cents:i",
+            "settlement_reconciliation customer_id>customer entries_reconciled:i "
+            "entries_posted:i reconciled_on:t variance_count:i",
+            "credit_note_issuance customer_id>customer credit_notes_issued:i "
+            "credit_notes_approved:i issued_on:t credit_total_cents:i",
+            "payment_run_authorisation customer_id>customer payments_authorised:i "
+            "payments_scheduled:i authorised_on:t payment_total_cents:i",
+        ),
+    ),
 ]
