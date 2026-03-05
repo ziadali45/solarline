@@ -526,6 +526,48 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-alarm_threshold_tuning",
         seed_payload("alarm_threshold_tuning"),
     ),
+    (
+        "metered_generation_settlement",
+        "smoke-metered_generation_settlement",
+        seed_payload("metered_generation_settlement"),
+    ),
+    (
+        "imbalance_charge_review",
+        "smoke-imbalance_charge_review",
+        seed_payload("imbalance_charge_review"),
+    ),
+    ("ppa_invoice_run", "smoke-ppa_invoice_run", seed_payload("ppa_invoice_run")),
+    (
+        "curtailment_compensation_claim",
+        "smoke-curtailment_compensation_claim",
+        seed_payload("curtailment_compensation_claim"),
+    ),
+    (
+        "availability_payment_calculation",
+        "smoke-availability_payment_calculation",
+        seed_payload("availability_payment_calculation"),
+    ),
+    (
+        "deemed_generation_estimate",
+        "smoke-deemed_generation_estimate",
+        seed_payload("deemed_generation_estimate"),
+    ),
+    (
+        "tariff_rate_application",
+        "smoke-tariff_rate_application",
+        seed_payload("tariff_rate_application"),
+    ),
+    (
+        "settlement_reconciliation",
+        "smoke-settlement_reconciliation",
+        seed_payload("settlement_reconciliation"),
+    ),
+    ("credit_note_issuance", "smoke-credit_note_issuance", seed_payload("credit_note_issuance")),
+    (
+        "payment_run_authorisation",
+        "smoke-payment_run_authorisation",
+        seed_payload("payment_run_authorisation"),
+    ),
 ]
 
 
