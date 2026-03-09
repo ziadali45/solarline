@@ -1520,3 +1520,31 @@ solarline --db $DB --actor boss report scadaops --as-of 2027-12-31
 ```
 
 Alarm triage, polling audits and time sync keep SCADA honest.
+
+## 92. Settlement operations
+
+```bash
+solarline --db $DB --actor boss metered_generation_settlement create r9settlementops1 --customer-id acme --megawatt-hours-settled 1840 --megawatt-hours-metered 1840 --settled-on 2027-10-07 --settlement-value-cents 92000.00
+solarline --db $DB --actor boss settle-metered-generation-settlement r9settlementops1
+solarline --db $DB --actor boss imbalance_charge_review create r9settlementops2 --customer-id acme --imbalance-kwh 4200 --imbalance-allowance-kwh 6000 --reviewed-on 2027-10-08 --imbalance-cost-cents 3100.00
+solarline --db $DB --actor boss review-imbalance-charge-review r9settlementops2
+solarline --db $DB --actor boss ppa_invoice_run create r9settlementops3 --customer-id acme --invoices-issued 24 --invoices-due 24 --due-on 2027-10-16 --invoiced-total-cents 148000.00
+solarline --db $DB --actor boss issue-ppa-invoice-run r9settlementops3
+solarline --db $DB --actor boss curtailment_compensation_claim create r9settlementops4 --customer-id acme --curtailed-mwh 310 --compensable-mwh 400 --claimed-on 2027-10-10 --compensation-cents 18600.00
+solarline --db $DB --actor boss approve-curtailment-compensation-claim r9settlementops4
+solarline --db $DB --actor boss availability_payment_calculation create r9settlementops5 --customer-id acme --availability-score-bp 9820 --availability-threshold-bp 9600 --calculated-on 2027-10-11 --availability-payment-cents 27400.00
+solarline --db $DB --actor boss certify-availability-payment-calculation r9settlementops5
+solarline --db $DB --actor boss deemed_generation_estimate create r9settlementops6 --site-id site1 --deemed-mwh 145 --deemed-cap-mwh 200 --estimated-on 2027-10-12 --method-ref PRORATA
+solarline --db $DB --actor boss accept-deemed-generation-estimate r9settlementops6
+solarline --db $DB --actor boss tariff_rate_application create r9settlementops7 --customer-id acme --tariff-uplift-bp 320 --uplift-cap-bp 500 --applied-on 2027-10-13 --tariff-revenue-cents 66300.00
+solarline --db $DB --actor boss apply-tariff-rate-application r9settlementops7
+solarline --db $DB --actor boss settlement_reconciliation create r9settlementops8 --customer-id acme --entries-reconciled 640 --entries-posted 640 --reconciled-on 2027-10-14 --variance-count 3
+solarline --db $DB --actor boss reconcile-settlement-reconciliation r9settlementops8
+solarline --db $DB --actor boss credit_note_issuance create r9settlementops9 --customer-id acme --credit-notes-issued 7 --credit-notes-approved 10 --issued-on 2027-10-15 --credit-total-cents 8400.00
+solarline --db $DB --actor boss release-credit-note-issuance r9settlementops9
+solarline --db $DB --actor boss payment_run_authorisation create r9settlementops10 --customer-id acme --payments-authorised 58 --payments-scheduled 58 --authorised-on 2027-10-17 --payment-total-cents 231000.00
+solarline --db $DB --actor boss confirm-payment-run-authorisation r9settlementops10
+solarline --db $DB --actor boss report settlementops --as-of 2027-12-31
+```
+
+Settlement runs, reconciliations and payment authorisations keep revenue clean.
