@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settlement operations (metered generation settlement, imbalance charge review, ppa invoice run, curtailment compensation claim, availability payment calculation, deemed generation estimate, tariff rate application, settlement reconciliation, credit note issuance, payment run authorisation) with gated workflows, settlementops book and checks.
+
 - SCADA operations (scada alarm triage, historian data backfill, rtu polling audit, scada time sync check, tag mapping review, network latency probe, data completeness report, inverter control command, scada access review, alarm threshold tuning) with gated workflows, scadaops book and checks.
 
 - Imagery operations (drone survey flight, orthomosaic delivery, defect annotation batch, image georeferencing run, camera calibration record, flight permission grant, imagery archive transfer, panel defect classification, drone battery rotation, aerial shading capture) with gated workflows, imageryops book and checks.

@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops.
 
 ## Service commands
 
@@ -20,6 +20,7 @@ Workflow commands beyond entity actions:
 - `accept-capacitor-bank`
 - `accept-cleaning-contract-review`
 - `accept-cleaning-water-account`
+- `accept-deemed-generation-estimate`
 - `accept-embodied-carbon`
 - `accept-flood-plan-review`
 - `accept-frequency-response`
@@ -70,7 +71,9 @@ Workflow commands beyond entity actions:
 - `apply-protection-setting`
 - `apply-rent-review`
 - `apply-sla-credit`
+- `apply-tariff-rate-application`
 - `approve-augmentation`
+- `approve-curtailment-compensation-claim`
 - `approve-decommissioning`
 - `approve-design-review`
 - `approve-drainage-plan`
@@ -100,6 +103,7 @@ Workflow commands beyond entity actions:
 - `book-delivery`
 - `book-shipment`
 - `build-quote`
+- `certify-availability-payment-calculation`
 - `certify-erosion-control-works`
 - `check-string`
 - `checkout-tool`
@@ -154,6 +158,7 @@ Workflow commands beyond entity actions:
 - `complete-wash-cycle`
 - `comply-curtailment`
 - `confirm-imagery-archive-transfer`
+- `confirm-payment-run-authorisation`
 - `confirm-sheep-grazing-rotation`
 - `confirm-wildflower`
 - `convert-lead`
@@ -195,6 +200,7 @@ Workflow commands beyond entity actions:
 - `issue-guarantee-of-origin`
 - `issue-habitat-survey`
 - `issue-harmonic-assessment`
+- `issue-ppa-invoice-run`
 - `issue-repowering-assessment`
 - `issue-roof-survey`
 - `issue-run`
@@ -244,6 +250,7 @@ Workflow commands beyond entity actions:
 - `receive-goods`
 - `receive-waste-note`
 - `reconcile-cycle-count`
+- `reconcile-settlement-reconciliation`
 - `record-camera-calibration-record`
 - `record-campaign-spend`
 - `record-herbicide-application-record`
@@ -253,6 +260,7 @@ Workflow commands beyond entity actions:
 - `register-metering-point`
 - `reimburse-expense`
 - `release-bond`
+- `release-credit-note-issuance`
 - `renew-calibration`
 - `renew-certification`
 - `replace-component`
@@ -279,6 +287,7 @@ Workflow commands beyond entity actions:
 - `review-charger-uptime`
 - `review-foundation-movement-survey`
 - `review-hail-assessment`
+- `review-imbalance-charge-review`
 - `review-obligation`
 - `review-strike-counter-reading`
 - `review-tag-mapping-review`
@@ -298,6 +307,7 @@ Workflow commands beyond entity actions:
 - `settle-fx-hedge`
 - `settle-imbalance`
 - `settle-material-recovery`
+- `settle-metered-generation-settlement`
 - `settle-period`
 - `ship-rma`
 - `sign-settlement`
@@ -670,6 +680,20 @@ States: planned, in_progress, completed, cancelled.
 | planned_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## availability_payment_calculation
+
+States: draft, certified, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| availability_score_bp | bp | yes |
+| availability_threshold_bp | bp | yes |
+| calculated_on | date | yes |
+| availability_payment_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## avoided_emissions_statement
 
@@ -1406,6 +1430,20 @@ States: negotiating, active, expired, repaid.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## credit_note_issuance
+
+States: pending, released, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| credit_notes_issued | int | yes |
+| credit_notes_approved | int | yes |
+| issued_on | date | yes |
+| credit_total_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## crew
 
 States: active, stood_down, disbanded.
@@ -1432,6 +1470,20 @@ States: open, completed, closed.
 | cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## curtailment_compensation_claim
+
+States: pending, approved, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| curtailed_mwh | int | yes |
+| compensable_mwh | int | yes |
+| claimed_on | date | yes |
+| compensation_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## curtailment_instruction
 
@@ -1545,6 +1597,20 @@ States: draft, approved, in_progress, completed.
 | panel_count | int | yes |
 | estimated_mass_kg | int | yes |
 | estimated_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## deemed_generation_estimate
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| deemed_mwh | int | yes |
+| deemed_cap_mwh | int | yes |
+| estimated_on | date | yes |
+| method_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -2535,6 +2601,20 @@ States: prepared, sent, acknowledged.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## imbalance_charge_review
+
+States: draft, reviewed, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| imbalance_kwh | int | yes |
+| imbalance_allowance_kwh | int | yes |
+| reviewed_on | date | yes |
+| imbalance_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## imbalance_settlement
 
 States: open, calculated, settled, disputed.
@@ -3041,6 +3121,20 @@ States: recorded, verified, disputed, superseded.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## metered_generation_settlement
+
+States: draft, settled, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| megawatt_hours_settled | int | yes |
+| megawatt_hours_metered | int | yes |
+| settled_on | date | yes |
+| settlement_value_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## metering_point
 
 States: pending, registered, retired.
@@ -3334,6 +3428,20 @@ States: prepared, approved, executed, rejected.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## payment_run_authorisation
+
+States: pending, confirmed, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| payments_authorised | int | yes |
+| payments_scheduled | int | yes |
+| authorised_on | date | yes |
+| payment_total_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## penetration_detail
 
 States: designed, installed, sealed, inspected.
@@ -3511,6 +3619,20 @@ States: taken, analysed, reported.
 | verdict | enum:pass/marginal/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## ppa_invoice_run
+
+States: draft, issued, paid.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| invoices_issued | int | yes |
+| invoices_due | int | yes |
+| due_on | date | yes |
+| invoiced_total_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## ppe_item
 
@@ -4103,6 +4225,20 @@ States: draft, signed, performed, breached.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## settlement_reconciliation
+
+States: open, reconciled, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| entries_reconciled | int | yes |
+| entries_posted | int | yes |
+| reconciled_on | date | yes |
+| variance_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## sheep_grazing_rotation
 
 States: planned, confirmed, closed.
@@ -4563,6 +4699,20 @@ States: draft, active, superseded, expired.
 | valid_until | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## tariff_rate_application
+
+States: draft, applied, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| tariff_uplift_bp | bp | yes |
+| uplift_cap_bp | bp | yes |
+| applied_on | date | yes |
+| tariff_revenue_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## task
 
