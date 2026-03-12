@@ -251,4 +251,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "payments_scheduled:i authorised_on:t payment_total_cents:i",
         ),
     ),
+    (
+        88,
+        entity_tables(
+            "export_meter_reading site_id>site export_kwh:i export_capacity_kwh:i read_on:t "
+            "meter_ref:t",
+            "curtailment_instruction_log site_id>site instructions_followed:i "
+            "instructions_received:i instructed_on:t curtailed_kw:i",
+            "grid_compliance_certificate site_id>site compliance_score_bp:i "
+            "compliance_minimum_bp:i certified_on:t standard_ref:t",
+            "reactive_power_dispatch site_id>site reactive_kvar:i reactive_limit_kvar:i "
+            "dispatched_on:t power_mode:t",
+            "frequency_response_event site_id>site response_seconds:i "
+            "response_deadline_seconds:i responded_on:t frequency_millihertz:i",
+            "export_limit_breach_review site_id>site peak_export_kw:i export_limit_kw:i "
+            "reviewed_on:t feeder_ref:t",
+            "connection_agreement_renewal customer_id>customer clauses_agreed:i "
+            "clauses_required:i due_on:t legal_cost_cents:i",
+            "outage_notification_dispatch customer_id>customer notices_sent:i "
+            "notices_required:i notified_on:t channel_ref:t",
+            "ramp_rate_assessment site_id>site ramp_kw_per_minute:i ramp_limit_kw_per_minute:i "
+            "assessed_on:t ramp_compliance_bp:i",
+            "power_quality_survey site_id>site harmonic_distortion_bp:i distortion_limit_bp:i "
+            "measured_on:t analyser_ref:t",
+        ),
+    ),
 ]
