@@ -734,6 +734,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "settlement_reconciliation": ("acme", "640", "640", "2027-10-14", "3"),
     "credit_note_issuance": ("acme", "7", "10", "2027-10-15", "8400.00"),
     "payment_run_authorisation": ("acme", "58", "58", "2027-10-17", "231000.00"),
+    "export_meter_reading": ("site1", "48200", "60000", "2027-10-03", "EXP-1"),
+    "curtailment_instruction_log": ("site1", "9", "9", "2027-10-04", "850"),
+    "grid_compliance_certificate": ("site1", "9900", "9500", "2027-10-05", "G99"),
+    "reactive_power_dispatch": ("site1", "1250", "1800", "2027-10-06", "lagging"),
+    "frequency_response_event": ("site1", "6", "10", "2027-10-07", "49800"),
+    "export_limit_breach_review": ("site1", "4200", "5000", "2027-10-08", "FEEDER-2"),
+    "connection_agreement_renewal": ("acme", "34", "34", "2027-10-18", "9800.00"),
+    "outage_notification_dispatch": ("acme", "120", "120", "2027-10-10", "EMAIL"),
+    "ramp_rate_assessment": ("site1", "180", "300", "2027-10-11", "9950"),
+    "power_quality_survey": ("site1", "240", "500", "2027-10-12", "PQA-3"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1098,6 +1108,16 @@ _SEED_IDS = {
     "settlement_reconciliation": "r9settlementops8",
     "credit_note_issuance": "r9settlementops9",
     "payment_run_authorisation": "r9settlementops10",
+    "export_meter_reading": "r9exportops1",
+    "curtailment_instruction_log": "r9exportops2",
+    "grid_compliance_certificate": "r9exportops3",
+    "reactive_power_dispatch": "r9exportops4",
+    "frequency_response_event": "r9exportops5",
+    "export_limit_breach_review": "r9exportops6",
+    "connection_agreement_renewal": "r9exportops7",
+    "outage_notification_dispatch": "r9exportops8",
+    "ramp_rate_assessment": "r9exportops9",
+    "power_quality_survey": "r9exportops10",
 }
 
 
