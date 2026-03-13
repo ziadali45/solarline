@@ -205,4 +205,30 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "credit_note_issuance|credit_notes_approved|credit_notes_issued|released,paid|>",
     "confirmed_payment_run_short|Confirmed payment runs covered scheduled payments|"
     "payment_run_authorisation|payments_scheduled|payments_authorised|confirmed,paid|<",
+    "recorded_export_over_capacity|Recorded export readings sat inside capacity|"
+    "export_meter_reading|export_capacity_kwh|export_kwh|recorded,filed|>",
+    "acknowledged_curtailment_instructions_missed|"
+    "Acknowledged curtailment logs followed every instruction|"
+    "curtailment_instruction_log|instructions_received|instructions_followed|"
+    "acknowledged,closed|<",
+    "certified_grid_compliance_short|Certified grid compliance met minimum score|"
+    "grid_compliance_certificate|compliance_minimum_bp|compliance_score_bp|"
+    "certified,filed|<",
+    "dispatched_reactive_power_over|Dispatched reactive power sat inside limit|"
+    "reactive_power_dispatch|reactive_limit_kvar|reactive_kvar|dispatched,closed|>",
+    "reviewed_frequency_response_late|Reviewed frequency responses beat the deadline|"
+    "frequency_response_event|response_deadline_seconds|response_seconds|reviewed,closed|"
+    ">",
+    "investigated_peak_export_over_limit|Investigated peak exports sat inside limit|"
+    "export_limit_breach_review|export_limit_kw|peak_export_kw|investigated,closed|>",
+    "approved_connection_clauses_short|"
+    "Approved connection renewals agreed required clauses|connection_agreement_renewal|"
+    "clauses_required|clauses_agreed|approved,filed|<",
+    "sent_outage_notices_short|Sent outage notifications covered required notices|"
+    "outage_notification_dispatch|notices_required|notices_sent|sent,closed|<",
+    "passed_ramp_rate_over|Passed ramp assessments sat inside rate limit|"
+    "ramp_rate_assessment|ramp_limit_kw_per_minute|ramp_kw_per_minute|passed,filed|>",
+    "verified_harmonic_distortion_over|"
+    "Verified power quality sat inside distortion limit|power_quality_survey|"
+    "distortion_limit_bp|harmonic_distortion_bp|verified,closed|>",
 )

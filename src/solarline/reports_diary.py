@@ -130,6 +130,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("orthomosaic_delivery", "site_id", "due_on", "state IN ('open', 'delivered')"),
     ("scada_access_review", "site_id", "due_on", "state IN ('open', 'approved')"),
     ("ppa_invoice_run", "customer_id", "due_on", "state IN ('draft', 'issued')"),
+    ("connection_agreement_renewal", "customer_id", "due_on", "state IN ('pending', 'approved')"),
 ]
 
 
