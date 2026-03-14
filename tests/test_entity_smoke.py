@@ -568,6 +568,44 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-payment_run_authorisation",
         seed_payload("payment_run_authorisation"),
     ),
+    ("export_meter_reading", "smoke-export_meter_reading", seed_payload("export_meter_reading")),
+    (
+        "curtailment_instruction_log",
+        "smoke-curtailment_instruction_log",
+        seed_payload("curtailment_instruction_log"),
+    ),
+    (
+        "grid_compliance_certificate",
+        "smoke-grid_compliance_certificate",
+        seed_payload("grid_compliance_certificate"),
+    ),
+    (
+        "reactive_power_dispatch",
+        "smoke-reactive_power_dispatch",
+        seed_payload("reactive_power_dispatch"),
+    ),
+    (
+        "frequency_response_event",
+        "smoke-frequency_response_event",
+        seed_payload("frequency_response_event"),
+    ),
+    (
+        "export_limit_breach_review",
+        "smoke-export_limit_breach_review",
+        seed_payload("export_limit_breach_review"),
+    ),
+    (
+        "connection_agreement_renewal",
+        "smoke-connection_agreement_renewal",
+        seed_payload("connection_agreement_renewal"),
+    ),
+    (
+        "outage_notification_dispatch",
+        "smoke-outage_notification_dispatch",
+        seed_payload("outage_notification_dispatch"),
+    ),
+    ("ramp_rate_assessment", "smoke-ramp_rate_assessment", seed_payload("ramp_rate_assessment")),
+    ("power_quality_survey", "smoke-power_quality_survey", seed_payload("power_quality_survey")),
 ]
 
 
