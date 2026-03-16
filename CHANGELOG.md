@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Export operations (export meter reading, curtailment instruction log, grid compliance certificate, reactive power dispatch, frequency response event, export limit breach review, connection agreement renewal, outage notification dispatch, ramp rate assessment, power quality survey) with gated workflows, exportops book and checks.
+
 - Settlement operations (metered generation settlement, imbalance charge review, ppa invoice run, curtailment compensation claim, availability payment calculation, deemed generation estimate, tariff rate application, settlement reconciliation, credit note issuance, payment run authorisation) with gated workflows, settlementops book and checks.
 
 - SCADA operations (scada alarm triage, historian data backfill, rtu polling audit, scada time sync check, tag mapping review, network latency probe, data completeness report, inverter control command, scada access review, alarm threshold tuning) with gated workflows, scadaops book and checks.
