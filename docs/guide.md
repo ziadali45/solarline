@@ -1548,3 +1548,31 @@ solarline --db $DB --actor boss report settlementops --as-of 2027-12-31
 ```
 
 Settlement runs, reconciliations and payment authorisations keep revenue clean.
+
+## 93. Export operations
+
+```bash
+solarline --db $DB --actor boss export_meter_reading create r9exportops1 --site-id site1 --export-kwh 48200 --export-capacity-kwh 60000 --read-on 2027-10-03 --meter-ref EXP-1
+solarline --db $DB --actor boss record-export-meter-reading r9exportops1
+solarline --db $DB --actor boss curtailment_instruction_log create r9exportops2 --site-id site1 --instructions-followed 9 --instructions-received 9 --instructed-on 2027-10-04 --curtailed-kw 850
+solarline --db $DB --actor boss acknowledge-curtailment-instruction-log r9exportops2
+solarline --db $DB --actor boss grid_compliance_certificate create r9exportops3 --site-id site1 --compliance-score-bp 9900 --compliance-minimum-bp 9500 --certified-on 2027-10-05 --standard-ref G99
+solarline --db $DB --actor boss certify-grid-compliance-certificate r9exportops3
+solarline --db $DB --actor boss reactive_power_dispatch create r9exportops4 --site-id site1 --reactive-kvar 1250 --reactive-limit-kvar 1800 --dispatched-on 2027-10-06 --power-mode lagging
+solarline --db $DB --actor boss dispatch-reactive-power-dispatch r9exportops4
+solarline --db $DB --actor boss frequency_response_event create r9exportops5 --site-id site1 --response-seconds 6 --response-deadline-seconds 10 --responded-on 2027-10-07 --frequency-millihertz 49800
+solarline --db $DB --actor boss review-frequency-response-event r9exportops5
+solarline --db $DB --actor boss export_limit_breach_review create r9exportops6 --site-id site1 --peak-export-kw 4200 --export-limit-kw 5000 --reviewed-on 2027-10-08 --feeder-ref FEEDER-2
+solarline --db $DB --actor boss investigate-export-limit-breach-review r9exportops6
+solarline --db $DB --actor boss connection_agreement_renewal create r9exportops7 --customer-id acme --clauses-agreed 34 --clauses-required 34 --due-on 2027-10-18 --legal-cost-cents 9800.00
+solarline --db $DB --actor boss approve-connection-agreement-renewal r9exportops7
+solarline --db $DB --actor boss outage_notification_dispatch create r9exportops8 --customer-id acme --notices-sent 120 --notices-required 120 --notified-on 2027-10-10 --channel-ref EMAIL
+solarline --db $DB --actor boss send-outage-notification-dispatch r9exportops8
+solarline --db $DB --actor boss ramp_rate_assessment create r9exportops9 --site-id site1 --ramp-kw-per-minute 180 --ramp-limit-kw-per-minute 300 --assessed-on 2027-10-11 --ramp-compliance-bp 9950
+solarline --db $DB --actor boss pass-ramp-rate-assessment r9exportops9
+solarline --db $DB --actor boss power_quality_survey create r9exportops10 --site-id site1 --harmonic-distortion-bp 240 --distortion-limit-bp 500 --measured-on 2027-10-12 --analyser-ref PQA-3
+solarline --db $DB --actor boss verify-power-quality-survey r9exportops10
+solarline --db $DB --actor boss report exportops --as-of 2027-12-31
+```
+
+Export limits, ramp rates and power quality keep grid export compliant.
