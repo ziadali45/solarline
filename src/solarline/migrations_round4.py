@@ -15,12 +15,12 @@ MIGRATIONS_ROUND4: list[Migration] = [
         24,
         (
             """
-            CREATE TABLE id_sequence (
-                name TEXT PRIMARY KEY,
-                next_value INTEGER NOT NULL
-            )
-            """
-            + "INSERT INTO id_sequence (name, next_value) "
+    CREATE TABLE id_sequence (
+        name TEXT PRIMARY KEY,
+        next_value INTEGER NOT NULL
+    )
+    """,
+            "INSERT INTO id_sequence (name, next_value) "
             "SELECT 'import_run', COUNT(*) + 1 FROM import_run",
         ),
     ),
