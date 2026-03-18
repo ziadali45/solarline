@@ -276,4 +276,28 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "measured_on:t analyser_ref:t",
         ),
     ),
+    (
+        89,
+        entity_tables(
+            "nameplate_capacity_audit site_id>site declared_kw:i nameplate_kw:i audited_on:t "
+            "plate_ref:t",
+            "export_capacity_test site_id>site export_kw:i connection_kw:i tested_on:t "
+            "headroom_bp:i",
+            "availability_capacity_claim customer_id>customer available_bp:i contracted_bp:i "
+            "claimed_on:t claim_cents:i",
+            "curtailment_capacity_notice site_id>site curtailed_kw:i instructed_kw:i "
+            "noticed_on:t operator_ref:t",
+            "capacity_upgrade_plan site_id>site added_kw:i planned_kw:i due_on:t upgrade_cents:i",
+            "inverter_loading_balance site_id>site dc_kw:i dc_limit_kw:i balanced_on:t "
+            "string_count:i",
+            "capacity_factor_review site_id>site factor_bp:i forecast_bp:i reviewed_on:t "
+            "revenue_cents:i",
+            "grid_capacity_reservation site_id>site reserved_kw:i offered_kw:i reserved_on:t "
+            "reservation_cents:i",
+            "peak_capacity_dispatch site_id>site dispatched_kw:i committed_kw:i dispatched_on:t "
+            "market_ref:t",
+            "capacity_shortfall_notice site_id>site shortfall_kw:i tolerance_kw:i notified_on:t "
+            "surcharge_bp:i",
+        ),
+    ),
 ]

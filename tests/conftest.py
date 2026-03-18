@@ -744,6 +744,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "outage_notification_dispatch": ("acme", "120", "120", "2027-10-10", "EMAIL"),
     "ramp_rate_assessment": ("site1", "180", "300", "2027-10-11", "9950"),
     "power_quality_survey": ("site1", "240", "500", "2027-10-12", "PQA-3"),
+    "nameplate_capacity_audit": ("site1", "4950", "5000", "2027-10-01", "NP-7"),
+    "export_capacity_test": ("site1", "4800", "5000", "2027-10-02", "400"),
+    "availability_capacity_claim": ("acme", "9650", "9500", "2027-10-03", "18400.00"),
+    "curtailment_capacity_notice": ("site1", "1200", "1200", "2027-10-04", "TSO-3"),
+    "capacity_upgrade_plan": ("site1", "800", "800", "2027-10-20", "96250.00"),
+    "inverter_loading_balance": ("site1", "1320", "1500", "2027-10-05", "96"),
+    "capacity_factor_review": ("site1", "2410", "2300", "2027-10-06", "512300.00"),
+    "grid_capacity_reservation": ("site1", "4000", "4500", "2027-10-07", "27000.00"),
+    "peak_capacity_dispatch": ("site1", "3600", "3600", "2027-10-08", "MKT-9"),
+    "capacity_shortfall_notice": ("site1", "140", "250", "2027-10-09", "320"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1118,6 +1128,16 @@ _SEED_IDS = {
     "outage_notification_dispatch": "r9exportops8",
     "ramp_rate_assessment": "r9exportops9",
     "power_quality_survey": "r9exportops10",
+    "nameplate_capacity_audit": "r9capacityops1",
+    "export_capacity_test": "r9capacityops2",
+    "availability_capacity_claim": "r9capacityops3",
+    "curtailment_capacity_notice": "r9capacityops4",
+    "capacity_upgrade_plan": "r9capacityops5",
+    "inverter_loading_balance": "r9capacityops6",
+    "capacity_factor_review": "r9capacityops7",
+    "grid_capacity_reservation": "r9capacityops8",
+    "peak_capacity_dispatch": "r9capacityops9",
+    "capacity_shortfall_notice": "r9capacityops10",
 }
 
 
