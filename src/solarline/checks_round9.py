@@ -231,4 +231,27 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "verified_harmonic_distortion_over|"
     "Verified power quality sat inside distortion limit|power_quality_survey|"
     "distortion_limit_bp|harmonic_distortion_bp|verified,closed|>",
+    "verified_declared_over_nameplate|"
+    "Verified nameplate audits declared no more than rated|nameplate_capacity_audit|"
+    "nameplate_kw|declared_kw|verified,closed|>",
+    "passed_export_over_connection|Passed export tests stayed inside connection limit|"
+    "export_capacity_test|connection_kw|export_kw|passed,closed|>",
+    "accepted_availability_below_contract|"
+    "Accepted capacity claims met contracted availability|availability_capacity_claim|"
+    "contracted_bp|available_bp|accepted,filed|<",
+    "acknowledged_curtailment_short|Acknowledged curtailments met operator instruction|"
+    "curtailment_capacity_notice|instructed_kw|curtailed_kw|acknowledged,closed|<",
+    "completed_capacity_upgrade_short|"
+    "Completed capacity upgrades delivered planned kilowatts|capacity_upgrade_plan|"
+    "planned_kw|added_kw|completed,closed|<",
+    "accepted_dc_loading_over|Accepted loading balances sat inside DC limit|"
+    "inverter_loading_balance|dc_limit_kw|dc_kw|accepted,applied|>",
+    "accepted_capacity_factor_below|Accepted capacity factor reviews met forecast|"
+    "capacity_factor_review|forecast_bp|factor_bp|accepted,filed|<",
+    "confirmed_reservation_over_offer|Confirmed reservations sat inside offered capacity|"
+    "grid_capacity_reservation|offered_kw|reserved_kw|confirmed,closed|>",
+    "delivered_peak_dispatch_short|Delivered peak dispatches met commitment|"
+    "peak_capacity_dispatch|committed_kw|dispatched_kw|delivered,closed|<",
+    "reviewed_shortfall_over_tolerance|Reviewed shortfall notices sat inside tolerance|"
+    "capacity_shortfall_notice|tolerance_kw|shortfall_kw|reviewed,closed|>",
 )
