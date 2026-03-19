@@ -606,6 +606,48 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("ramp_rate_assessment", "smoke-ramp_rate_assessment", seed_payload("ramp_rate_assessment")),
     ("power_quality_survey", "smoke-power_quality_survey", seed_payload("power_quality_survey")),
+    (
+        "nameplate_capacity_audit",
+        "smoke-nameplate_capacity_audit",
+        seed_payload("nameplate_capacity_audit"),
+    ),
+    ("export_capacity_test", "smoke-export_capacity_test", seed_payload("export_capacity_test")),
+    (
+        "availability_capacity_claim",
+        "smoke-availability_capacity_claim",
+        seed_payload("availability_capacity_claim"),
+    ),
+    (
+        "curtailment_capacity_notice",
+        "smoke-curtailment_capacity_notice",
+        seed_payload("curtailment_capacity_notice"),
+    ),
+    ("capacity_upgrade_plan", "smoke-capacity_upgrade_plan", seed_payload("capacity_upgrade_plan")),
+    (
+        "inverter_loading_balance",
+        "smoke-inverter_loading_balance",
+        seed_payload("inverter_loading_balance"),
+    ),
+    (
+        "capacity_factor_review",
+        "smoke-capacity_factor_review",
+        seed_payload("capacity_factor_review"),
+    ),
+    (
+        "grid_capacity_reservation",
+        "smoke-grid_capacity_reservation",
+        seed_payload("grid_capacity_reservation"),
+    ),
+    (
+        "peak_capacity_dispatch",
+        "smoke-peak_capacity_dispatch",
+        seed_payload("peak_capacity_dispatch"),
+    ),
+    (
+        "capacity_shortfall_notice",
+        "smoke-capacity_shortfall_notice",
+        seed_payload("capacity_shortfall_notice"),
+    ),
 ]
 
 
