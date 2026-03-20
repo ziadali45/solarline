@@ -1576,3 +1576,31 @@ solarline --db $DB --actor boss report exportops --as-of 2027-12-31
 ```
 
 Export limits, ramp rates and power quality keep grid export compliant.
+
+## 94. Capacity operations
+
+```bash
+solarline --db $DB --actor boss nameplate_capacity_audit create r9capacityops1 --site-id site1 --declared-kw 4950 --nameplate-kw 5000 --audited-on 2027-10-01 --plate-ref NP-7
+solarline --db $DB --actor boss verify-nameplate-capacity-audit r9capacityops1
+solarline --db $DB --actor boss export_capacity_test create r9capacityops2 --site-id site1 --export-kw 4800 --connection-kw 5000 --tested-on 2027-10-02 --headroom-bp 400
+solarline --db $DB --actor boss pass-export-capacity-test r9capacityops2
+solarline --db $DB --actor boss availability_capacity_claim create r9capacityops3 --customer-id acme --available-bp 9650 --contracted-bp 9500 --claimed-on 2027-10-03 --claim-cents 18400.00
+solarline --db $DB --actor boss accept-availability-capacity-claim r9capacityops3
+solarline --db $DB --actor boss curtailment_capacity_notice create r9capacityops4 --site-id site1 --curtailed-kw 1200 --instructed-kw 1200 --noticed-on 2027-10-04 --operator-ref TSO-3
+solarline --db $DB --actor boss acknowledge-curtailment-capacity-notice r9capacityops4
+solarline --db $DB --actor boss capacity_upgrade_plan create r9capacityops5 --site-id site1 --added-kw 800 --planned-kw 800 --due-on 2027-10-20 --upgrade-cents 96250.00
+solarline --db $DB --actor boss complete-capacity-upgrade-plan r9capacityops5
+solarline --db $DB --actor boss inverter_loading_balance create r9capacityops6 --site-id site1 --dc-kw 1320 --dc-limit-kw 1500 --balanced-on 2027-10-05 --string-count 96
+solarline --db $DB --actor boss accept-inverter-loading-balance r9capacityops6
+solarline --db $DB --actor boss capacity_factor_review create r9capacityops7 --site-id site1 --factor-bp 2410 --forecast-bp 2300 --reviewed-on 2027-10-06 --revenue-cents 512300.00
+solarline --db $DB --actor boss accept-capacity-factor-review r9capacityops7
+solarline --db $DB --actor boss grid_capacity_reservation create r9capacityops8 --site-id site1 --reserved-kw 4000 --offered-kw 4500 --reserved-on 2027-10-07 --reservation-cents 27000.00
+solarline --db $DB --actor boss confirm-grid-capacity-reservation r9capacityops8
+solarline --db $DB --actor boss peak_capacity_dispatch create r9capacityops9 --site-id site1 --dispatched-kw 3600 --committed-kw 3600 --dispatched-on 2027-10-08 --market-ref MKT-9
+solarline --db $DB --actor boss deliver-peak-capacity-dispatch r9capacityops9
+solarline --db $DB --actor boss capacity_shortfall_notice create r9capacityops10 --site-id site1 --shortfall-kw 140 --tolerance-kw 250 --notified-on 2027-10-09 --surcharge-bp 320
+solarline --db $DB --actor boss review-capacity-shortfall-notice r9capacityops10
+solarline --db $DB --actor boss report capacityops --as-of 2027-12-31
+```
+
+Capacity audits, export tests and shortfall notices keep declared output provable.
