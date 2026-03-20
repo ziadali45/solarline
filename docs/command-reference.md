@@ -8,16 +8,18 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops.
 
 ## Service commands
 
 Workflow commands beyond entity actions:
 
+- `accept-availability-capacity-claim`
 - `accept-backtracking-review`
 - `accept-ballast`
 - `accept-cable-route-survey`
 - `accept-capacitor-bank`
+- `accept-capacity-factor-review`
 - `accept-cleaning-contract-review`
 - `accept-cleaning-water-account`
 - `accept-deemed-generation-estimate`
@@ -28,6 +30,7 @@ Workflow commands beyond entity actions:
 - `accept-hail-protection-review`
 - `accept-health-test`
 - `accept-heat-derating-review`
+- `accept-inverter-loading-balance`
 - `accept-lightning-risk-review`
 - `accept-panel-defect-classification`
 - `accept-quote`
@@ -38,6 +41,7 @@ Workflow commands beyond entity actions:
 - `accept-uplift-review`
 - `accept-voltage-dip`
 - `acknowledge-claim`
+- `acknowledge-curtailment-capacity-notice`
 - `acknowledge-curtailment-instruction-log`
 - `acknowledge-outage`
 - `action-obsolescence-notice`
@@ -140,6 +144,7 @@ Workflow commands beyond entity actions:
 - `complete-biodiversity`
 - `complete-cable-replacement`
 - `complete-campaign`
+- `complete-capacity-upgrade-plan`
 - `complete-clamp-replacement`
 - `complete-cleaning`
 - `complete-cracked-module-swap`
@@ -160,12 +165,14 @@ Workflow commands beyond entity actions:
 - `complete-transfer`
 - `complete-wash-cycle`
 - `comply-curtailment`
+- `confirm-grid-capacity-reservation`
 - `confirm-imagery-archive-transfer`
 - `confirm-payment-run-authorisation`
 - `confirm-sheep-grazing-rotation`
 - `confirm-wildflower`
 - `convert-lead`
 - `deliver-orthomosaic-delivery`
+- `deliver-peak-capacity-dispatch`
 - `deliver-thermography`
 - `disburse-benefit-fund`
 - `dispatch-drone-battery-rotation`
@@ -230,6 +237,7 @@ Workflow commands beyond entity actions:
 - `pass-competency`
 - `pass-dc-isolator`
 - `pass-earth-resistance-test`
+- `pass-export-capacity-test`
 - `pass-image-georeferencing-run`
 - `pass-insulation-test`
 - `pass-junction-box-inspection`
@@ -291,6 +299,7 @@ Workflow commands beyond entity actions:
 - `reverse-payment`
 - `review-aerial-shading-capture`
 - `review-battery-cycles`
+- `review-capacity-shortfall-notice`
 - `review-charger-uptime`
 - `review-foundation-movement-survey`
 - `review-frequency-response-event`
@@ -348,6 +357,7 @@ Workflow commands beyond entity actions:
 - `verify-historian-data-backfill`
 - `verify-incident-action`
 - `verify-lightning-down-conductor-check`
+- `verify-nameplate-capacity-audit`
 - `verify-power-quality-survey`
 - `verify-soiling-recovery-check`
 - `verify-storm-securing`
@@ -690,6 +700,20 @@ States: planned, in_progress, completed, cancelled.
 | planned_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## availability_capacity_claim
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| available_bp | bp | yes |
+| contracted_bp | bp | yes |
+| claimed_on | date | yes |
+| claim_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## availability_payment_calculation
 
@@ -1035,6 +1059,48 @@ States: draft, submitted, accepted, rejected.
 | price_cents_per_kw | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## capacity_factor_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| factor_bp | bp | yes |
+| forecast_bp | bp | yes |
+| reviewed_on | date | yes |
+| revenue_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## capacity_shortfall_notice
+
+States: issued, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| shortfall_kw | int | yes |
+| tolerance_kw | int | yes |
+| notified_on | date | yes |
+| surcharge_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## capacity_upgrade_plan
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| added_kw | int | yes |
+| planned_kw | int | yes |
+| due_on | date | yes |
+| upgrade_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## carbon_inventory
 
@@ -1492,6 +1558,20 @@ States: open, completed, closed.
 | culverts_due | int | yes |
 | due_on | date | yes |
 | cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## curtailment_capacity_notice
+
+States: issued, acknowledged, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| curtailed_kw | int | yes |
+| instructed_kw | int | yes |
+| noticed_on | date | yes |
+| operator_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -2041,6 +2121,20 @@ States: draft, submitted, approved, reimbursed, rejected.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## export_capacity_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| export_kw | int | yes |
+| connection_kw | int | yes |
+| tested_on | date | yes |
+| headroom_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## export_limit
 
 States: proposed, active, expired, superseded.
@@ -2423,6 +2517,20 @@ States: draft, active, ended.
 | sheep_count | int | yes |
 | max_sheep | int | yes |
 | expires_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## grid_capacity_reservation
+
+States: requested, confirmed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| reserved_kw | int | yes |
+| offered_kw | int | yes |
+| reserved_on | date | yes |
+| reservation_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
@@ -2872,6 +2980,20 @@ States: pending, dispatched, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## inverter_loading_balance
+
+States: draft, accepted, applied.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| dc_kw | int | yes |
+| dc_limit_kw | int | yes |
+| balanced_on | date | yes |
+| string_count | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## inverter_model
 
 States: listed, preferred, discontinued, cancelled.
@@ -3301,6 +3423,20 @@ States: specified, installed, inspected.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## nameplate_capacity_audit
+
+States: booked, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| declared_kw | int | yes |
+| nameplate_kw | int | yes |
+| audited_on | date | yes |
+| plate_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## neighbour_notification
 
 States: draft, sent, acknowledged.
@@ -3549,6 +3685,20 @@ States: pending, confirmed, paid.
 | payment_total_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## peak_capacity_dispatch
+
+States: scheduled, delivered, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| dispatched_kw | int | yes |
+| committed_kw | int | yes |
+| dispatched_on | date | yes |
+| market_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## penetration_detail
 
