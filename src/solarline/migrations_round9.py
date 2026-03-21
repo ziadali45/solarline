@@ -300,4 +300,27 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "surcharge_bp:i",
         ),
     ),
+    (
+        90,
+        entity_tables(
+            "spare_module_reserve site_id>site modules_held:i modules_required:i counted_on:t "
+            "store_ref:t",
+            "inverter_spare_stock site_id>site units_held:i units_minimum:i stocked_on:t "
+            "stock_cents:i",
+            "battery_reserve_hold site_id>site charge_bp:i reserve_floor_bp:i held_on:t mwh_held:i",
+            "contingency_reserve_fund site_id>site fund_cents:i target_cents:i funded_on:t "
+            "account_ref:t",
+            "reserve_capacity_bid site_id>site bid_kw:i qualified_kw:i bid_on:t bid_cents:i",
+            "genset_fuel_reserve site_id>site litres_held:i litres_minimum:i gauged_on:t "
+            "tank_ref:t",
+            "cleaning_water_reserve site_id>site tank_litres:i reserve_litres:i measured_on:t "
+            "level_bp:i",
+            "crew_reserve_roster site_id>site technicians_on_call:i technicians_required:i "
+            "rostered_on:t region_ref:t",
+            "reserve_replacement_schedule site_id>site units_scheduled:i units_due:i due_on:t "
+            "schedule_cents:i",
+            "insurance_reserve_estimate site_id>site reserve_cents:i exposure_cents:i "
+            "estimated_on:t confidence_bp:i",
+        ),
+    ),
 ]

@@ -754,6 +754,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "grid_capacity_reservation": ("site1", "4000", "4500", "2027-10-07", "27000.00"),
     "peak_capacity_dispatch": ("site1", "3600", "3600", "2027-10-08", "MKT-9"),
     "capacity_shortfall_notice": ("site1", "140", "250", "2027-10-09", "320"),
+    "spare_module_reserve": ("site1", "320", "300", "2027-10-01", "STORE-A"),
+    "inverter_spare_stock": ("site1", "14", "12", "2027-10-02", "68400.00"),
+    "battery_reserve_hold": ("site1", "7200", "6000", "2027-10-03", "18"),
+    "contingency_reserve_fund": ("site1", "125000.00", "120000.00", "2027-10-04", "ACC-41"),
+    "reserve_capacity_bid": ("site1", "2000", "2200", "2027-10-05", "15600.00"),
+    "genset_fuel_reserve": ("site1", "4200", "3600", "2027-10-06", "TANK-2"),
+    "cleaning_water_reserve": ("site1", "28000", "24000", "2027-10-07", "8600"),
+    "crew_reserve_roster": ("site1", "9", "8", "2027-10-08", "REG-N"),
+    "reserve_replacement_schedule": ("site1", "26", "26", "2027-10-21", "43100.00"),
+    "insurance_reserve_estimate": ("site1", "88000.00", "80000.00", "2027-10-09", "9100"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1138,6 +1148,16 @@ _SEED_IDS = {
     "grid_capacity_reservation": "r9capacityops8",
     "peak_capacity_dispatch": "r9capacityops9",
     "capacity_shortfall_notice": "r9capacityops10",
+    "spare_module_reserve": "r9reserveops1",
+    "inverter_spare_stock": "r9reserveops2",
+    "battery_reserve_hold": "r9reserveops3",
+    "contingency_reserve_fund": "r9reserveops4",
+    "reserve_capacity_bid": "r9reserveops5",
+    "genset_fuel_reserve": "r9reserveops6",
+    "cleaning_water_reserve": "r9reserveops7",
+    "crew_reserve_roster": "r9reserveops8",
+    "reserve_replacement_schedule": "r9reserveops9",
+    "insurance_reserve_estimate": "r9reserveops10",
 }
 
 
