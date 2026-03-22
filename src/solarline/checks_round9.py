@@ -254,4 +254,24 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "peak_capacity_dispatch|committed_kw|dispatched_kw|delivered,closed|<",
     "reviewed_shortfall_over_tolerance|Reviewed shortfall notices sat inside tolerance|"
     "capacity_shortfall_notice|tolerance_kw|shortfall_kw|reviewed,closed|>",
+    "verified_spare_modules_short|Verified spare module reserves met requirement|"
+    "spare_module_reserve|modules_required|modules_held|verified,closed|<",
+    "verified_inverter_spares_short|Verified inverter spare stock met minimum|"
+    "inverter_spare_stock|units_minimum|units_held|verified,closed|<",
+    "held_battery_charge_below_floor|Held battery reserves stayed above reserve floor|"
+    "battery_reserve_hold|reserve_floor_bp|charge_bp|held,released|<",
+    "accepted_contingency_fund_short|Accepted contingency funds met target|"
+    "contingency_reserve_fund|target_cents|fund_cents|accepted,filed|<",
+    "submitted_reserve_bid_over|Submitted reserve bids sat inside qualified capacity|"
+    "reserve_capacity_bid|qualified_kw|bid_kw|submitted,closed|>",
+    "verified_fuel_reserve_short|Verified fuel reserves met minimum|genset_fuel_reserve|"
+    "litres_minimum|litres_held|verified,closed|<",
+    "verified_water_reserve_short|Verified water reserves met reserve level|"
+    "cleaning_water_reserve|reserve_litres|tank_litres|verified,closed|<",
+    "confirmed_crew_reserve_short|Confirmed crew rosters met on-call requirement|"
+    "crew_reserve_roster|technicians_required|technicians_on_call|confirmed,closed|<",
+    "completed_reserve_replacement_short|Completed reserve schedules covered due units|"
+    "reserve_replacement_schedule|units_due|units_scheduled|completed,closed|<",
+    "accepted_insurance_reserve_short|Accepted insurance reserves covered exposure|"
+    "insurance_reserve_estimate|exposure_cents|reserve_cents|accepted,filed|<",
 )
