@@ -648,6 +648,32 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-capacity_shortfall_notice",
         seed_payload("capacity_shortfall_notice"),
     ),
+    ("spare_module_reserve", "smoke-spare_module_reserve", seed_payload("spare_module_reserve")),
+    ("inverter_spare_stock", "smoke-inverter_spare_stock", seed_payload("inverter_spare_stock")),
+    ("battery_reserve_hold", "smoke-battery_reserve_hold", seed_payload("battery_reserve_hold")),
+    (
+        "contingency_reserve_fund",
+        "smoke-contingency_reserve_fund",
+        seed_payload("contingency_reserve_fund"),
+    ),
+    ("reserve_capacity_bid", "smoke-reserve_capacity_bid", seed_payload("reserve_capacity_bid")),
+    ("genset_fuel_reserve", "smoke-genset_fuel_reserve", seed_payload("genset_fuel_reserve")),
+    (
+        "cleaning_water_reserve",
+        "smoke-cleaning_water_reserve",
+        seed_payload("cleaning_water_reserve"),
+    ),
+    ("crew_reserve_roster", "smoke-crew_reserve_roster", seed_payload("crew_reserve_roster")),
+    (
+        "reserve_replacement_schedule",
+        "smoke-reserve_replacement_schedule",
+        seed_payload("reserve_replacement_schedule"),
+    ),
+    (
+        "insurance_reserve_estimate",
+        "smoke-insurance_reserve_estimate",
+        seed_payload("insurance_reserve_estimate"),
+    ),
 ]
 
 
