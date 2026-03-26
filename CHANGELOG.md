@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reserve operations (spare module reserve, inverter spare stock, battery reserve hold, contingency reserve fund, reserve capacity bid, genset fuel reserve, cleaning water reserve, crew reserve roster, reserve replacement schedule, insurance reserve estimate) with gated workflows, reserveops book and checks.
+
 - Capacity operations (nameplate capacity audit, export capacity test, availability capacity claim, curtailment capacity notice, capacity upgrade plan, inverter loading balance, capacity factor review, grid capacity reservation, peak capacity dispatch, capacity shortfall notice) with gated workflows, capacityops book and checks.
 
 - Export operations (export meter reading, curtailment instruction log, grid compliance certificate, reactive power dispatch, frequency response event, export limit breach review, connection agreement renewal, outage notification dispatch, ramp rate assessment, power quality survey) with gated workflows, exportops book and checks.

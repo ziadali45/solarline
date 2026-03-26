@@ -1604,3 +1604,31 @@ solarline --db $DB --actor boss report capacityops --as-of 2027-12-31
 ```
 
 Capacity audits, export tests and shortfall notices keep declared output provable.
+
+## 95. Reserve operations
+
+```bash
+solarline --db $DB --actor boss spare_module_reserve create r9reserveops1 --site-id site1 --modules-held 320 --modules-required 300 --counted-on 2027-10-01 --store-ref STORE-A
+solarline --db $DB --actor boss verify-spare-module-reserve r9reserveops1
+solarline --db $DB --actor boss inverter_spare_stock create r9reserveops2 --site-id site1 --units-held 14 --units-minimum 12 --stocked-on 2027-10-02 --stock-cents 68400.00
+solarline --db $DB --actor boss verify-inverter-spare-stock r9reserveops2
+solarline --db $DB --actor boss battery_reserve_hold create r9reserveops3 --site-id site1 --charge-bp 7200 --reserve-floor-bp 6000 --held-on 2027-10-03 --mwh-held 18
+solarline --db $DB --actor boss hold-battery-reserve-hold r9reserveops3
+solarline --db $DB --actor boss contingency_reserve_fund create r9reserveops4 --site-id site1 --fund-cents 125000.00 --target-cents 120000.00 --funded-on 2027-10-04 --account-ref ACC-41
+solarline --db $DB --actor boss accept-contingency-reserve-fund r9reserveops4
+solarline --db $DB --actor boss reserve_capacity_bid create r9reserveops5 --site-id site1 --bid-kw 2000 --qualified-kw 2200 --bid-on 2027-10-05 --bid-cents 15600.00
+solarline --db $DB --actor boss submit-reserve-capacity-bid r9reserveops5
+solarline --db $DB --actor boss genset_fuel_reserve create r9reserveops6 --site-id site1 --litres-held 4200 --litres-minimum 3600 --gauged-on 2027-10-06 --tank-ref TANK-2
+solarline --db $DB --actor boss verify-genset-fuel-reserve r9reserveops6
+solarline --db $DB --actor boss cleaning_water_reserve create r9reserveops7 --site-id site1 --tank-litres 28000 --reserve-litres 24000 --measured-on 2027-10-07 --level-bp 8600
+solarline --db $DB --actor boss verify-cleaning-water-reserve r9reserveops7
+solarline --db $DB --actor boss crew_reserve_roster create r9reserveops8 --site-id site1 --technicians-on-call 9 --technicians-required 8 --rostered-on 2027-10-08 --region-ref REG-N
+solarline --db $DB --actor boss confirm-crew-reserve-roster r9reserveops8
+solarline --db $DB --actor boss reserve_replacement_schedule create r9reserveops9 --site-id site1 --units-scheduled 26 --units-due 26 --due-on 2027-10-21 --schedule-cents 43100.00
+solarline --db $DB --actor boss complete-reserve-replacement-schedule r9reserveops9
+solarline --db $DB --actor boss insurance_reserve_estimate create r9reserveops10 --site-id site1 --reserve-cents 88000.00 --exposure-cents 80000.00 --estimated-on 2027-10-09 --confidence-bp 9100
+solarline --db $DB --actor boss accept-insurance-reserve-estimate r9reserveops10
+solarline --db $DB --actor boss report reserveops --as-of 2027-12-31
+```
+
+Spare holdings, reserve floors and contingency funds keep outages covered.
