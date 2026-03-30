@@ -196,3 +196,12 @@ def test_field_checks_refuses_unknown_operator() -> None:
 
     with pytest.raises(ValueError, match="unknown check operator"):
         field_checks("x|X|spares_audit|a|b|closed|~")
+
+
+def test_field_gate_unknown_operator() -> None:
+    import pytest
+
+    from solarline import workflow
+
+    with pytest.raises(ValueError, match="unknown field gate operator"):
+        workflow.field_gate("ops.manage thing open done a ~~ b code|message")

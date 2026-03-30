@@ -91,3 +91,37 @@ def gate(
     run.__doc__ = f"Move a {entity.replace('_', ' ')} to {to_state} when its terms hold."
     run.gate = True  # type: ignore[attr-defined]
     return run
+
+
+_FIELD_OPS = {
+    "<": lambda actual, expected: actual < expected,
+    "<=": lambda actual, expected: actual <= expected,
+    ">": lambda actual, expected: actual > expected,
+    ">=": lambda actual, expected: actual >= expected,
+    "==": lambda actual, expected: actual == expected,
+    "!=": lambda actual, expected: actual != expected,
+}
+
+
+def field_gate(spec: str) -> object:
+    """Workflow gate from a compact field-comparison spec.
+
+    The spec is ``permission entity from to actual op expected code``
+    followed by ``|message``; the gate refuses when the row's actual
+    field compares to its expected field by the stated operator.
+    Unknown operators raise ``ValueError`` at declaration time.
+    """
+    head, _, message = spec.partition("|")
+    permission, entity, from_state, to_state, actual, op, expected, code = head.split()
+    if op not in _FIELD_OPS:
+        raise ValueError(f"unknown field gate operator {op!r} in {spec!r}")
+    compare = _FIELD_OPS[op]
+    return gate(
+        permission,
+        entity,
+        from_state,
+        to_state,
+        lambda row: compare(int(row[actual]), int(row[expected])),
+        code,
+        message,
+    )
