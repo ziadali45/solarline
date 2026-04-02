@@ -323,4 +323,28 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "estimated_on:t confidence_bp:i",
         ),
     ),
+    (
+        91,
+        entity_tables(
+            "frequency_response_delivery site_id>site response_kw:i contracted_kw:i "
+            "delivered_on:t accuracy_bp:i",
+            "reactive_power_support site_id>site kvar_supplied:i kvar_required:i supplied_on:t "
+            "feeder_ref:t",
+            "voltage_control_service site_id>site deviation_bp:i deviation_limit_bp:i "
+            "controlled_on:t tap_changes:i",
+            "black_start_drill site_id>site start_seconds:i start_limit_seconds:i drilled_on:t "
+            "genset_ref:t",
+            "inertia_emulation_setting site_id>site emulated_bp:i required_bp:i set_on:t "
+            "inverter_ref:t",
+            "ancillary_service_offer site_id>site offered_mw:i cap_mw:i offered_on:t offer_cents:i",
+            "fast_frequency_reserve site_id>site deployed_kw:i instructed_kw:i deployed_on:t "
+            "response_seconds:i",
+            "power_factor_correction site_id>site power_factor_bp:i minimum_factor_bp:i "
+            "corrected_on:t capacitor_steps:i",
+            "ancillary_revenue_settlement customer_id>customer settled_cents:i invoiced_cents:i "
+            "settled_on:t statement_ref:t",
+            "grid_support_dispatch site_id>site support_kw:i requested_kw:i due_on:t "
+            "dispatch_cents:i",
+        ),
+    ),
 ]
