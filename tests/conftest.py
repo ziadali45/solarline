@@ -764,6 +764,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "crew_reserve_roster": ("site1", "9", "8", "2027-10-08", "REG-N"),
     "reserve_replacement_schedule": ("site1", "26", "26", "2027-10-21", "43100.00"),
     "insurance_reserve_estimate": ("site1", "88000.00", "80000.00", "2027-10-09", "9100"),
+    "frequency_response_delivery": ("site1", "1500", "1500", "2027-10-01", "9750"),
+    "reactive_power_support": ("site1", "820", "800", "2027-10-02", "FDR-6"),
+    "voltage_control_service": ("site1", "240", "500", "2027-10-03", "11"),
+    "black_start_drill": ("site1", "420", "900", "2027-10-04", "GEN-1"),
+    "inertia_emulation_setting": ("site1", "6800", "6500", "2027-10-05", "INV-12"),
+    "ancillary_service_offer": ("site1", "18", "20", "2027-10-06", "9400.00"),
+    "fast_frequency_reserve": ("site1", "900", "900", "2027-10-07", "8"),
+    "power_factor_correction": ("site1", "9850", "9600", "2027-10-08", "6"),
+    "ancillary_revenue_settlement": ("acme", "42750.00", "42750.00", "2027-10-09", "ST-88"),
+    "grid_support_dispatch": ("site1", "1100", "1100", "2027-10-22", "7800.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1158,6 +1168,16 @@ _SEED_IDS = {
     "crew_reserve_roster": "r9reserveops8",
     "reserve_replacement_schedule": "r9reserveops9",
     "insurance_reserve_estimate": "r9reserveops10",
+    "frequency_response_delivery": "r9ancillaryops1",
+    "reactive_power_support": "r9ancillaryops2",
+    "voltage_control_service": "r9ancillaryops3",
+    "black_start_drill": "r9ancillaryops4",
+    "inertia_emulation_setting": "r9ancillaryops5",
+    "ancillary_service_offer": "r9ancillaryops6",
+    "fast_frequency_reserve": "r9ancillaryops7",
+    "power_factor_correction": "r9ancillaryops8",
+    "ancillary_revenue_settlement": "r9ancillaryops9",
+    "grid_support_dispatch": "r9ancillaryops10",
 }
 
 
