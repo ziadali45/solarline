@@ -274,4 +274,27 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "reserve_replacement_schedule|units_due|units_scheduled|completed,closed|<",
     "accepted_insurance_reserve_short|Accepted insurance reserves covered exposure|"
     "insurance_reserve_estimate|exposure_cents|reserve_cents|accepted,filed|<",
+    "delivered_frequency_response_short|"
+    "Delivered frequency response met contracted volume|frequency_response_delivery|"
+    "contracted_kw|response_kw|delivered,closed|<",
+    "supplied_reactive_support_short|Supplied reactive support met requirement|"
+    "reactive_power_support|kvar_required|kvar_supplied|supplied,closed|<",
+    "verified_voltage_deviation_over|"
+    "Verified voltage services sat inside deviation limit|voltage_control_service|"
+    "deviation_limit_bp|deviation_bp|verified,closed|>",
+    "passed_black_start_too_slow|Passed black start drills beat drill limit|"
+    "black_start_drill|start_limit_seconds|start_seconds|passed,closed|>",
+    "applied_inertia_emulation_short|Applied inertia settings met grid requirement|"
+    "inertia_emulation_setting|required_bp|emulated_bp|applied,closed|<",
+    "submitted_ancillary_offer_over|Submitted ancillary offers sat inside service cap|"
+    "ancillary_service_offer|cap_mw|offered_mw|submitted,closed|>",
+    "deployed_fast_reserve_short|Deployed fast reserve met instruction|"
+    "fast_frequency_reserve|instructed_kw|deployed_kw|deployed,closed|<",
+    "verified_power_factor_low|Verified power factor corrections met minimum|"
+    "power_factor_correction|minimum_factor_bp|power_factor_bp|verified,closed|<",
+    "accepted_ancillary_settlement_short|"
+    "Accepted ancillary settlements matched invoiced amount|ancillary_revenue_settlement|"
+    "invoiced_cents|settled_cents|accepted,filed|<",
+    "completed_grid_support_short|Completed grid support dispatches met requested volume|"
+    "grid_support_dispatch|requested_kw|support_kw|completed,closed|<",
 )
