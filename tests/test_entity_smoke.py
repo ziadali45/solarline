@@ -674,6 +674,48 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-insurance_reserve_estimate",
         seed_payload("insurance_reserve_estimate"),
     ),
+    (
+        "frequency_response_delivery",
+        "smoke-frequency_response_delivery",
+        seed_payload("frequency_response_delivery"),
+    ),
+    (
+        "reactive_power_support",
+        "smoke-reactive_power_support",
+        seed_payload("reactive_power_support"),
+    ),
+    (
+        "voltage_control_service",
+        "smoke-voltage_control_service",
+        seed_payload("voltage_control_service"),
+    ),
+    ("black_start_drill", "smoke-black_start_drill", seed_payload("black_start_drill")),
+    (
+        "inertia_emulation_setting",
+        "smoke-inertia_emulation_setting",
+        seed_payload("inertia_emulation_setting"),
+    ),
+    (
+        "ancillary_service_offer",
+        "smoke-ancillary_service_offer",
+        seed_payload("ancillary_service_offer"),
+    ),
+    (
+        "fast_frequency_reserve",
+        "smoke-fast_frequency_reserve",
+        seed_payload("fast_frequency_reserve"),
+    ),
+    (
+        "power_factor_correction",
+        "smoke-power_factor_correction",
+        seed_payload("power_factor_correction"),
+    ),
+    (
+        "ancillary_revenue_settlement",
+        "smoke-ancillary_revenue_settlement",
+        seed_payload("ancillary_revenue_settlement"),
+    ),
+    ("grid_support_dispatch", "smoke-grid_support_dispatch", seed_payload("grid_support_dispatch")),
 ]
 
 
