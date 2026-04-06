@@ -774,6 +774,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "power_factor_correction": ("site1", "9850", "9600", "2027-10-08", "6"),
     "ancillary_revenue_settlement": ("acme", "42750.00", "42750.00", "2027-10-09", "ST-88"),
     "grid_support_dispatch": ("site1", "1100", "1100", "2027-10-22", "7800.00"),
+    "carbon_offset_purchase": ("site1", "2400", "2400", "2027-10-01", "38400.00"),
+    "offset_retirement_certificate": ("site1", "1800", "1800", "2027-10-02", "REG-UK"),
+    "renewable_certificate_sale": ("acme", "3200", "3600", "2027-10-03", "57600.00"),
+    "emissions_offset_audit": ("site1", "1950", "2100", "2027-10-04", "10000"),
+    "guarantee_origin_transfer": ("acme", "8400", "9100", "2027-10-05", "GO-EU"),
+    "offset_project_diligence": ("site1", "8600", "7500", "2027-10-06", "PRJ-14"),
+    "biodiversity_offset_plan": ("site1", "42", "42", "2027-10-23", "51750.00"),
+    "carbon_credit_issuance": ("site1", "1500", "1620", "2027-10-07", "24750.00"),
+    "offset_shortfall_notice": ("acme", "60", "100", "2027-10-08", "450"),
+    "net_zero_ledger_entry": ("site1", "120", "500", "2027-10-09", "NZ-2027"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1178,6 +1188,16 @@ _SEED_IDS = {
     "power_factor_correction": "r9ancillaryops8",
     "ancillary_revenue_settlement": "r9ancillaryops9",
     "grid_support_dispatch": "r9ancillaryops10",
+    "carbon_offset_purchase": "r9offsetops1",
+    "offset_retirement_certificate": "r9offsetops2",
+    "renewable_certificate_sale": "r9offsetops3",
+    "emissions_offset_audit": "r9offsetops4",
+    "guarantee_origin_transfer": "r9offsetops5",
+    "offset_project_diligence": "r9offsetops6",
+    "biodiversity_offset_plan": "r9offsetops7",
+    "carbon_credit_issuance": "r9offsetops8",
+    "offset_shortfall_notice": "r9offsetops9",
+    "net_zero_ledger_entry": "r9offsetops10",
 }
 
 
