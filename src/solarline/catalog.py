@@ -57,6 +57,7 @@ from solarline import (
     catalog_metering,
     catalog_mounting,
     catalog_obsolescence,
+    catalog_offsetops,
     catalog_ops,
     catalog_panelops,
     catalog_people,
@@ -190,6 +191,7 @@ AREAS = (
     catalog_capacityops,
     catalog_reserveops,
     catalog_ancillaryops,
+    catalog_offsetops,
 )
 
 

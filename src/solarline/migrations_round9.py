@@ -347,4 +347,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "dispatch_cents:i",
         ),
     ),
+    (
+        92,
+        entity_tables(
+            "carbon_offset_purchase site_id>site tonnes_bought:i tonnes_pledged:i bought_on:t "
+            "purchase_cents:i",
+            "offset_retirement_certificate site_id>site certificates_retired:i "
+            "certificates_due:i retired_on:t registry_ref:t",
+            "renewable_certificate_sale customer_id>customer certificates_sold:i "
+            "certificates_held:i sold_on:t sale_cents:i",
+            "emissions_offset_audit site_id>site emissions_tonnes:i offsets_tonnes:i "
+            "verified_on:t offset_coverage_bp:i",
+            "guarantee_origin_transfer customer_id>customer mwh_transferred:i mwh_generated:i "
+            "transferred_on:t scheme_ref:t",
+            "offset_project_diligence site_id>site quality_bp:i quality_floor_bp:i "
+            "assessed_on:t project_ref:t",
+            "biodiversity_offset_plan site_id>site hectares_restored:i hectares_required:i "
+            "due_on:t restoration_cents:i",
+            "carbon_credit_issuance site_id>site credits_issued:i credits_verified:i "
+            "issued_on:t credit_cents:i",
+            "offset_shortfall_notice customer_id>customer shortfall_tonnes:i grace_tonnes:i "
+            "served_on:t offset_surcharge_bp:i",
+            "net_zero_ledger_entry site_id>site net_tonnes:i net_cap_tonnes:i booked_on:t "
+            "ledger_ref:t",
+        ),
+    ),
 ]
