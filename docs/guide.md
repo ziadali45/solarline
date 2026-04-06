@@ -1632,3 +1632,31 @@ solarline --db $DB --actor boss report reserveops --as-of 2027-12-31
 ```
 
 Spare holdings, reserve floors and contingency funds keep outages covered.
+
+## 96. Ancillary service operations
+
+```bash
+solarline --db $DB --actor boss frequency_response_delivery create r9ancillaryops1 --site-id site1 --response-kw 1500 --contracted-kw 1500 --delivered-on 2027-10-01 --accuracy-bp 9750
+solarline --db $DB --actor boss deliver-frequency-response-delivery r9ancillaryops1
+solarline --db $DB --actor boss reactive_power_support create r9ancillaryops2 --site-id site1 --kvar-supplied 820 --kvar-required 800 --supplied-on 2027-10-02 --feeder-ref FDR-6
+solarline --db $DB --actor boss supply-reactive-power-support r9ancillaryops2
+solarline --db $DB --actor boss voltage_control_service create r9ancillaryops3 --site-id site1 --deviation-bp 240 --deviation-limit-bp 500 --controlled-on 2027-10-03 --tap-changes 11
+solarline --db $DB --actor boss verify-voltage-control-service r9ancillaryops3
+solarline --db $DB --actor boss black_start_drill create r9ancillaryops4 --site-id site1 --start-seconds 420 --start-limit-seconds 900 --drilled-on 2027-10-04 --genset-ref GEN-1
+solarline --db $DB --actor boss pass-black-start-drill r9ancillaryops4
+solarline --db $DB --actor boss inertia_emulation_setting create r9ancillaryops5 --site-id site1 --emulated-bp 6800 --required-bp 6500 --set-on 2027-10-05 --inverter-ref INV-12
+solarline --db $DB --actor boss apply-inertia-emulation-setting r9ancillaryops5
+solarline --db $DB --actor boss ancillary_service_offer create r9ancillaryops6 --site-id site1 --offered-mw 18 --cap-mw 20 --offered-on 2027-10-06 --offer-cents 9400.00
+solarline --db $DB --actor boss submit-ancillary-service-offer r9ancillaryops6
+solarline --db $DB --actor boss fast_frequency_reserve create r9ancillaryops7 --site-id site1 --deployed-kw 900 --instructed-kw 900 --deployed-on 2027-10-07 --response-seconds 8
+solarline --db $DB --actor boss deploy-fast-frequency-reserve r9ancillaryops7
+solarline --db $DB --actor boss power_factor_correction create r9ancillaryops8 --site-id site1 --power-factor-bp 9850 --minimum-factor-bp 9600 --corrected-on 2027-10-08 --capacitor-steps 6
+solarline --db $DB --actor boss verify-power-factor-correction r9ancillaryops8
+solarline --db $DB --actor boss ancillary_revenue_settlement create r9ancillaryops9 --customer-id acme --settled-cents 42750.00 --invoiced-cents 42750.00 --settled-on 2027-10-09 --statement-ref ST-88
+solarline --db $DB --actor boss accept-ancillary-revenue-settlement r9ancillaryops9
+solarline --db $DB --actor boss grid_support_dispatch create r9ancillaryops10 --site-id site1 --support-kw 1100 --requested-kw 1100 --due-on 2027-10-22 --dispatch-cents 7800.00
+solarline --db $DB --actor boss complete-grid-support-dispatch r9ancillaryops10
+solarline --db $DB --actor boss report ancillaryops --as-of 2027-12-31
+```
+
+Frequency response, reactive support and voltage control keep grid services provable.
