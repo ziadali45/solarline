@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ancillary service operations (frequency response delivery, reactive power support, voltage control service, black start drill, inertia emulation setting, ancillary service offer, fast frequency reserve, power factor correction, ancillary revenue settlement, grid support dispatch) with gated workflows, ancillaryops book and checks.
+
 - Reserve operations (spare module reserve, inverter spare stock, battery reserve hold, contingency reserve fund, reserve capacity bid, genset fuel reserve, cleaning water reserve, crew reserve roster, reserve replacement schedule, insurance reserve estimate) with gated workflows, reserveops book and checks.
 
 - Capacity operations (nameplate capacity audit, export capacity test, availability capacity claim, curtailment capacity notice, capacity upgrade plan, inverter loading balance, capacity factor review, grid capacity reservation, peak capacity dispatch, capacity shortfall notice) with gated workflows, capacityops book and checks.
