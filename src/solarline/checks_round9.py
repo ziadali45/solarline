@@ -297,4 +297,27 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "invoiced_cents|settled_cents|accepted,filed|<",
     "completed_grid_support_short|Completed grid support dispatches met requested volume|"
     "grid_support_dispatch|requested_kw|support_kw|completed,closed|<",
+    "confirmed_offset_purchase_short|Confirmed offset purchases met pledged tonnes|"
+    "carbon_offset_purchase|tonnes_pledged|tonnes_bought|confirmed,closed|<",
+    "retired_offset_certificates_short|Retired offset certificates covered those due|"
+    "offset_retirement_certificate|certificates_due|certificates_retired|retired,closed|"
+    "<",
+    "confirmed_certificate_sale_over|Confirmed certificate sales sat inside holdings|"
+    "renewable_certificate_sale|certificates_held|certificates_sold|confirmed,closed|>",
+    "verified_emissions_over_offsets|Verified emissions stayed inside offsets held|"
+    "emissions_offset_audit|offsets_tonnes|emissions_tonnes|verified,closed|>",
+    "confirmed_origin_transfer_over|Confirmed origin transfers sat inside generation|"
+    "guarantee_origin_transfer|mwh_generated|mwh_transferred|confirmed,closed|>",
+    "accepted_offset_quality_low|Accepted offset projects met quality floor|"
+    "offset_project_diligence|quality_floor_bp|quality_bp|accepted,filed|<",
+    "completed_biodiversity_offset_short|"
+    "Completed biodiversity plans restored required hectares|biodiversity_offset_plan|"
+    "hectares_required|hectares_restored|completed,closed|<",
+    "issued_credits_over_verified|Issued carbon credits sat inside verified volume|"
+    "carbon_credit_issuance|credits_verified|credits_issued|issued,closed|>",
+    "reviewed_offset_shortfall_over|"
+    "Reviewed offset shortfalls sat inside grace allowance|offset_shortfall_notice|"
+    "grace_tonnes|shortfall_tonnes|reviewed,closed|>",
+    "accepted_net_tonnes_over|Accepted net zero entries sat inside ledger cap|"
+    "net_zero_ledger_entry|net_cap_tonnes|net_tonnes|accepted,filed|>",
 )
