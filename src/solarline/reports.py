@@ -59,6 +59,7 @@ from solarline.reports_lightningops import lightningops_book
 from solarline.reports_logistics import logistics_book
 from solarline.reports_mounting import mounting_book
 from solarline.reports_obsolescence import obsolescence_book
+from solarline.reports_offsetops import offsetops_book
 from solarline.reports_ops import (
     ageing_book,
     alert_book,
@@ -410,6 +411,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("capacityops", capacityops_book),
     ("reserveops", reserveops_book),
     ("ancillaryops", ancillaryops_book),
+    ("offsetops", offsetops_book),
 )
 
 
