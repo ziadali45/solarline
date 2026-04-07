@@ -716,6 +716,52 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("ancillary_revenue_settlement"),
     ),
     ("grid_support_dispatch", "smoke-grid_support_dispatch", seed_payload("grid_support_dispatch")),
+    (
+        "carbon_offset_purchase",
+        "smoke-carbon_offset_purchase",
+        seed_payload("carbon_offset_purchase"),
+    ),
+    (
+        "offset_retirement_certificate",
+        "smoke-offset_retirement_certificate",
+        seed_payload("offset_retirement_certificate"),
+    ),
+    (
+        "renewable_certificate_sale",
+        "smoke-renewable_certificate_sale",
+        seed_payload("renewable_certificate_sale"),
+    ),
+    (
+        "emissions_offset_audit",
+        "smoke-emissions_offset_audit",
+        seed_payload("emissions_offset_audit"),
+    ),
+    (
+        "guarantee_origin_transfer",
+        "smoke-guarantee_origin_transfer",
+        seed_payload("guarantee_origin_transfer"),
+    ),
+    (
+        "offset_project_diligence",
+        "smoke-offset_project_diligence",
+        seed_payload("offset_project_diligence"),
+    ),
+    (
+        "biodiversity_offset_plan",
+        "smoke-biodiversity_offset_plan",
+        seed_payload("biodiversity_offset_plan"),
+    ),
+    (
+        "carbon_credit_issuance",
+        "smoke-carbon_credit_issuance",
+        seed_payload("carbon_credit_issuance"),
+    ),
+    (
+        "offset_shortfall_notice",
+        "smoke-offset_shortfall_notice",
+        seed_payload("offset_shortfall_notice"),
+    ),
+    ("net_zero_ledger_entry", "smoke-net_zero_ledger_entry", seed_payload("net_zero_ledger_entry")),
 ]
 
 
