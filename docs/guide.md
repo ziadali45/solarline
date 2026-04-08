@@ -1660,3 +1660,31 @@ solarline --db $DB --actor boss report ancillaryops --as-of 2027-12-31
 ```
 
 Frequency response, reactive support and voltage control keep grid services provable.
+
+## 97. Offset operations
+
+```bash
+solarline --db $DB --actor boss carbon_offset_purchase create r9offsetops1 --site-id site1 --tonnes-bought 2400 --tonnes-pledged 2400 --bought-on 2027-10-01 --purchase-cents 38400.00
+solarline --db $DB --actor boss confirm-carbon-offset-purchase r9offsetops1
+solarline --db $DB --actor boss offset_retirement_certificate create r9offsetops2 --site-id site1 --certificates-retired 1800 --certificates-due 1800 --retired-on 2027-10-02 --registry-ref REG-UK
+solarline --db $DB --actor boss retire-offset-retirement-certificate r9offsetops2
+solarline --db $DB --actor boss renewable_certificate_sale create r9offsetops3 --customer-id acme --certificates-sold 3200 --certificates-held 3600 --sold-on 2027-10-03 --sale-cents 57600.00
+solarline --db $DB --actor boss confirm-renewable-certificate-sale r9offsetops3
+solarline --db $DB --actor boss emissions_offset_audit create r9offsetops4 --site-id site1 --emissions-tonnes 1950 --offsets-tonnes 2100 --verified-on 2027-10-04 --offset-coverage-bp 10000
+solarline --db $DB --actor boss verify-emissions-offset-audit r9offsetops4
+solarline --db $DB --actor boss guarantee_origin_transfer create r9offsetops5 --customer-id acme --mwh-transferred 8400 --mwh-generated 9100 --transferred-on 2027-10-05 --scheme-ref GO-EU
+solarline --db $DB --actor boss confirm-guarantee-origin-transfer r9offsetops5
+solarline --db $DB --actor boss offset_project_diligence create r9offsetops6 --site-id site1 --quality-bp 8600 --quality-floor-bp 7500 --assessed-on 2027-10-06 --project-ref PRJ-14
+solarline --db $DB --actor boss accept-offset-project-diligence r9offsetops6
+solarline --db $DB --actor boss biodiversity_offset_plan create r9offsetops7 --site-id site1 --hectares-restored 42 --hectares-required 42 --due-on 2027-10-23 --restoration-cents 51750.00
+solarline --db $DB --actor boss complete-biodiversity-offset-plan r9offsetops7
+solarline --db $DB --actor boss carbon_credit_issuance create r9offsetops8 --site-id site1 --credits-issued 1500 --credits-verified 1620 --issued-on 2027-10-07 --credit-cents 24750.00
+solarline --db $DB --actor boss issue-carbon-credit-issuance r9offsetops8
+solarline --db $DB --actor boss offset_shortfall_notice create r9offsetops9 --customer-id acme --shortfall-tonnes 60 --grace-tonnes 100 --served-on 2027-10-08 --offset-surcharge-bp 450
+solarline --db $DB --actor boss review-offset-shortfall-notice r9offsetops9
+solarline --db $DB --actor boss net_zero_ledger_entry create r9offsetops10 --site-id site1 --net-tonnes 120 --net-cap-tonnes 500 --booked-on 2027-10-09 --ledger-ref NZ-2027
+solarline --db $DB --actor boss accept-net-zero-ledger-entry r9offsetops10
+solarline --db $DB --actor boss report offsetops --as-of 2027-12-31
+```
+
+Offset purchases, retirements and origin transfers keep environmental claims backed.
