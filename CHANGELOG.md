@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Offset operations (carbon offset purchase, offset retirement certificate, renewable certificate sale, emissions offset audit, guarantee origin transfer, offset project diligence, biodiversity offset plan, carbon credit issuance, offset shortfall notice, net zero ledger entry) with gated workflows, offsetops book and checks.
+
 - Ancillary service operations (frequency response delivery, reactive power support, voltage control service, black start drill, inertia emulation setting, ancillary service offer, fast frequency reserve, power factor correction, ancillary revenue settlement, grid support dispatch) with gated workflows, ancillaryops book and checks.
 
 - Reserve operations (spare module reserve, inverter spare stock, battery reserve hold, contingency reserve fund, reserve capacity bid, genset fuel reserve, cleaning water reserve, crew reserve roster, reserve replacement schedule, insurance reserve estimate) with gated workflows, reserveops book and checks.
