@@ -320,4 +320,25 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "grace_tonnes|shortfall_tonnes|reviewed,closed|>",
     "accepted_net_tonnes_over|Accepted net zero entries sat inside ledger cap|"
     "net_zero_ledger_entry|net_cap_tonnes|net_tonnes|accepted,filed|>",
+    "processed_recycled_over_received|Processed recycling batches stayed inside receipts|"
+    "module_recycling_batch|modules_received|modules_recycled|processed,closed|>",
+    "verified_glass_yield_low|Verified glass yields met recovery floor|"
+    "glass_recovery_yield|yield_floor_bp|yield_bp|verified,closed|<",
+    "completed_frames_over_stripped|"
+    "Completed frame recovery stayed inside stripped frames|aluminium_frame_recovery|"
+    "frames_stripped|frames_recovered|completed,closed|>",
+    "verified_drums_over_manifest|Verified waste manifests matched drums shipped|"
+    "hazardous_waste_manifest|drums_manifested|drums_shipped|verified,closed|>",
+    "graded_passed_panels_over|Graded reuse panels passed fewer than graded|"
+    "panel_reuse_grading|panels_graded|panels_passed|graded,closed|>",
+    "accepted_diversion_below_target|Accepted contractor audits met diversion target|"
+    "recycling_contractor_audit|diversion_target_bp|diversion_bp|accepted,filed|<",
+    "consigned_cells_over_stored|Consigned battery shipments stayed inside stored cells|"
+    "battery_recycling_shipment|cells_stored|cells_shipped|consigned,closed|>",
+    "reviewed_silicon_purity_low|Reviewed silicon trials met purity floor|"
+    "silicon_recovery_trial|purity_floor_bp|purity_bp|reviewed,closed|<",
+    "accepted_eol_provision_short|Accepted end-of-life provisions covered estimated cost|"
+    "end_of_life_provision|estimated_cents|provision_cents|accepted,filed|<",
+    "completed_waste_removal_short|Completed waste plans removed planned tonnes|"
+    "decommissioning_waste_plan|tonnes_planned|tonnes_removed|completed,closed|<",
 )
