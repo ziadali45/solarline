@@ -784,6 +784,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "carbon_credit_issuance": ("site1", "1500", "1620", "2027-10-07", "24750.00"),
     "offset_shortfall_notice": ("acme", "60", "100", "2027-10-08", "450"),
     "net_zero_ledger_entry": ("site1", "120", "500", "2027-10-09", "NZ-2027"),
+    "module_recycling_batch": ("site1", "640", "680", "2027-10-01", "19200.00"),
+    "glass_recovery_yield": ("site1", "8800", "8000", "2027-10-02", "54"),
+    "aluminium_frame_recovery": ("site1", "598", "640", "2027-10-03", "4784"),
+    "hazardous_waste_manifest": ("site1", "36", "36", "2027-10-04", "MAN-51"),
+    "panel_reuse_grading": ("site1", "420", "168", "2027-10-05", "4000"),
+    "recycling_contractor_audit": ("site1", "9400", "9000", "2027-10-06", "CON-8"),
+    "battery_recycling_shipment": ("site1", "2400", "2600", "2027-10-07", "road"),
+    "silicon_recovery_trial": ("site1", "9650", "9400", "2027-10-08", "LAB-3"),
+    "end_of_life_provision": ("site1", "210000.00", "198000.00", "2027-10-09", "340"),
+    "decommissioning_waste_plan": ("site1", "860", "860", "2027-10-24", "73400.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1198,6 +1208,16 @@ _SEED_IDS = {
     "carbon_credit_issuance": "r9offsetops8",
     "offset_shortfall_notice": "r9offsetops9",
     "net_zero_ledger_entry": "r9offsetops10",
+    "module_recycling_batch": "r9recyclingops1",
+    "glass_recovery_yield": "r9recyclingops2",
+    "aluminium_frame_recovery": "r9recyclingops3",
+    "hazardous_waste_manifest": "r9recyclingops4",
+    "panel_reuse_grading": "r9recyclingops5",
+    "recycling_contractor_audit": "r9recyclingops6",
+    "battery_recycling_shipment": "r9recyclingops7",
+    "silicon_recovery_trial": "r9recyclingops8",
+    "end_of_life_provision": "r9recyclingops9",
+    "decommissioning_waste_plan": "r9recyclingops10",
 }
 
 
