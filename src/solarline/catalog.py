@@ -68,6 +68,7 @@ from solarline import (
     catalog_protection,
     catalog_quality,
     catalog_quotes,
+    catalog_recyclingops,
     catalog_repowering,
     catalog_reserveops,
     catalog_returns,
@@ -192,6 +193,7 @@ AREAS = (
     catalog_reserveops,
     catalog_ancillaryops,
     catalog_offsetops,
+    catalog_recyclingops,
 )
 
 
