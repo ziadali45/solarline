@@ -372,4 +372,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "ledger_ref:t",
         ),
     ),
+    (
+        93,
+        entity_tables(
+            "module_recycling_batch site_id>site modules_recycled:i modules_received:i "
+            "processed_on:t gate_cents:i",
+            "glass_recovery_yield site_id>site yield_bp:i yield_floor_bp:i assayed_on:t "
+            "tonnes_glass:i",
+            "aluminium_frame_recovery site_id>site frames_recovered:i frames_stripped:i "
+            "stripped_on:t kg_recovered:i",
+            "hazardous_waste_manifest site_id>site drums_shipped:i drums_manifested:i "
+            "shipped_on:t manifest_ref:t",
+            "panel_reuse_grading site_id>site panels_graded:i panels_passed:i graded_on:t "
+            "pass_rate_bp:i",
+            "recycling_contractor_audit site_id>site diversion_bp:i diversion_target_bp:i "
+            "inspected_on:t contractor_ref:t",
+            "battery_recycling_shipment site_id>site cells_shipped:i cells_stored:i "
+            "consigned_on:t route:t",
+            "silicon_recovery_trial site_id>site purity_bp:i purity_floor_bp:i trialled_on:t "
+            "lab_ref:t",
+            "end_of_life_provision site_id>site provision_cents:i estimated_cents:i "
+            "provided_on:t discount_bp:i",
+            "decommissioning_waste_plan site_id>site tonnes_removed:i tonnes_planned:i due_on:t "
+            "removal_cents:i",
+        ),
+    ),
 ]
