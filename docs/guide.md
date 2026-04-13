@@ -1688,3 +1688,31 @@ solarline --db $DB --actor boss report offsetops --as-of 2027-12-31
 ```
 
 Offset purchases, retirements and origin transfers keep environmental claims backed.
+
+## 98. Recycling operations
+
+```bash
+solarline --db $DB --actor boss module_recycling_batch create r9recyclingops1 --site-id site1 --modules-recycled 640 --modules-received 680 --processed-on 2027-10-01 --gate-cents 19200.00
+solarline --db $DB --actor boss process-module-recycling-batch r9recyclingops1
+solarline --db $DB --actor boss glass_recovery_yield create r9recyclingops2 --site-id site1 --yield-bp 8800 --yield-floor-bp 8000 --assayed-on 2027-10-02 --tonnes-glass 54
+solarline --db $DB --actor boss verify-glass-recovery-yield r9recyclingops2
+solarline --db $DB --actor boss aluminium_frame_recovery create r9recyclingops3 --site-id site1 --frames-recovered 598 --frames-stripped 640 --stripped-on 2027-10-03 --kg-recovered 4784
+solarline --db $DB --actor boss complete-aluminium-frame-recovery r9recyclingops3
+solarline --db $DB --actor boss hazardous_waste_manifest create r9recyclingops4 --site-id site1 --drums-shipped 36 --drums-manifested 36 --shipped-on 2027-10-04 --manifest-ref MAN-51
+solarline --db $DB --actor boss verify-hazardous-waste-manifest r9recyclingops4
+solarline --db $DB --actor boss panel_reuse_grading create r9recyclingops5 --site-id site1 --panels-graded 420 --panels-passed 168 --graded-on 2027-10-05 --pass-rate-bp 4000
+solarline --db $DB --actor boss grade-panel-reuse-grading r9recyclingops5
+solarline --db $DB --actor boss recycling_contractor_audit create r9recyclingops6 --site-id site1 --diversion-bp 9400 --diversion-target-bp 9000 --inspected-on 2027-10-06 --contractor-ref CON-8
+solarline --db $DB --actor boss accept-recycling-contractor-audit r9recyclingops6
+solarline --db $DB --actor boss battery_recycling_shipment create r9recyclingops7 --site-id site1 --cells-shipped 2400 --cells-stored 2600 --consigned-on 2027-10-07 --route road
+solarline --db $DB --actor boss consign-battery-recycling-shipment r9recyclingops7
+solarline --db $DB --actor boss silicon_recovery_trial create r9recyclingops8 --site-id site1 --purity-bp 9650 --purity-floor-bp 9400 --trialled-on 2027-10-08 --lab-ref LAB-3
+solarline --db $DB --actor boss review-silicon-recovery-trial r9recyclingops8
+solarline --db $DB --actor boss end_of_life_provision create r9recyclingops9 --site-id site1 --provision-cents 210000.00 --estimated-cents 198000.00 --provided-on 2027-10-09 --discount-bp 340
+solarline --db $DB --actor boss accept-end-of-life-provision r9recyclingops9
+solarline --db $DB --actor boss decommissioning_waste_plan create r9recyclingops10 --site-id site1 --tonnes-removed 860 --tonnes-planned 860 --due-on 2027-10-24 --removal-cents 73400.00
+solarline --db $DB --actor boss complete-decommissioning-waste-plan r9recyclingops10
+solarline --db $DB --actor boss report recyclingops --as-of 2027-12-31
+```
+
+Recycling batches, recovery yields and waste manifests keep disposal accounted.
