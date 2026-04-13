@@ -397,4 +397,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "removal_cents:i",
         ),
     ),
+    (
+        94,
+        entity_tables(
+            "array_disconnection_record site_id>site strings_isolated:i strings_connected:i "
+            "isolated_on:t isolation_permit_ref:t",
+            "module_dismantling_batch site_id>site modules_dismantled:i modules_scheduled:i "
+            "dismantled_on:t dismantling_cost_cents:i",
+            "inverter_decommissioning_record site_id>site inverters_deenergised:i "
+            "inverters_registered:i deenergised_on:t switchgear_ref:t",
+            "mounting_post_extraction site_id>site posts_extracted:i posts_installed:i "
+            "extracted_on:t steel_tonnes_recovered:i",
+            "buried_cable_recovery site_id>site cable_metres_recovered:i cable_metres_buried:i "
+            "recovered_on:t copper_scrap_value_cents:i",
+            "land_restoration_survey site_id>site topsoil_cover_bp:i restoration_target_bp:i "
+            "surveyed_on:t hectares_restored:i",
+            "site_handover_inspection site_id>site defects_closed:i defects_raised:i due_on:t "
+            "holdback_cents:i",
+            "decommissioning_bond_release customer_id>customer bond_released_cents:i "
+            "bond_held_cents:i released_on:t bank_guarantee_ref:t",
+            "asbestos_sheet_clearance site_id>site sheets_removed:i sheets_identified:i "
+            "cleared_on:t removal_contractor_ref:t",
+            "grid_disconnection_certificate site_id>site feeders_disconnected:i "
+            "feeders_supplied:i certified_on:t network_operator_ref:t",
+        ),
+    ),
 ]
