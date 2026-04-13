@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recycling operations (module recycling batch, glass recovery yield, aluminium frame recovery, hazardous waste manifest, panel reuse grading, recycling contractor audit, battery recycling shipment, silicon recovery trial, end of life provision, decommissioning waste plan) with gated workflows, recyclingops book and checks.
+
 - Offset operations (carbon offset purchase, offset retirement certificate, renewable certificate sale, emissions offset audit, guarantee origin transfer, offset project diligence, biodiversity offset plan, carbon credit issuance, offset shortfall notice, net zero ledger entry) with gated workflows, offsetops book and checks.
 
 - Ancillary service operations (frequency response delivery, reactive power support, voltage control service, black start drill, inertia emulation setting, ancillary service offer, fast frequency reserve, power factor correction, ancillary revenue settlement, grid support dispatch) with gated workflows, ancillaryops book and checks.
