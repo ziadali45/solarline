@@ -762,6 +762,44 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("offset_shortfall_notice"),
     ),
     ("net_zero_ledger_entry", "smoke-net_zero_ledger_entry", seed_payload("net_zero_ledger_entry")),
+    (
+        "module_recycling_batch",
+        "smoke-module_recycling_batch",
+        seed_payload("module_recycling_batch"),
+    ),
+    ("glass_recovery_yield", "smoke-glass_recovery_yield", seed_payload("glass_recovery_yield")),
+    (
+        "aluminium_frame_recovery",
+        "smoke-aluminium_frame_recovery",
+        seed_payload("aluminium_frame_recovery"),
+    ),
+    (
+        "hazardous_waste_manifest",
+        "smoke-hazardous_waste_manifest",
+        seed_payload("hazardous_waste_manifest"),
+    ),
+    ("panel_reuse_grading", "smoke-panel_reuse_grading", seed_payload("panel_reuse_grading")),
+    (
+        "recycling_contractor_audit",
+        "smoke-recycling_contractor_audit",
+        seed_payload("recycling_contractor_audit"),
+    ),
+    (
+        "battery_recycling_shipment",
+        "smoke-battery_recycling_shipment",
+        seed_payload("battery_recycling_shipment"),
+    ),
+    (
+        "silicon_recovery_trial",
+        "smoke-silicon_recovery_trial",
+        seed_payload("silicon_recovery_trial"),
+    ),
+    ("end_of_life_provision", "smoke-end_of_life_provision", seed_payload("end_of_life_provision")),
+    (
+        "decommissioning_waste_plan",
+        "smoke-decommissioning_waste_plan",
+        seed_payload("decommissioning_waste_plan"),
+    ),
 ]
 
 
