@@ -794,6 +794,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "silicon_recovery_trial": ("site1", "9650", "9400", "2027-10-08", "LAB-3"),
     "end_of_life_provision": ("site1", "210000.00", "198000.00", "2027-10-09", "340"),
     "decommissioning_waste_plan": ("site1", "860", "860", "2027-10-24", "73400.00"),
+    "array_disconnection_record": ("site1", "96", "96", "2027-10-02", "ISO-14"),
+    "module_dismantling_batch": ("site1", "1840", "1840", "2027-10-03", "26500.00"),
+    "inverter_decommissioning_record": ("site1", "24", "24", "2027-10-04", "SWG-8"),
+    "mounting_post_extraction": ("site1", "1260", "1260", "2027-10-05", "84"),
+    "buried_cable_recovery": ("site1", "9400", "9400", "2027-10-06", "18750.00"),
+    "land_restoration_survey": ("site1", "8800", "8000", "2027-10-07", "42"),
+    "site_handover_inspection": ("site1", "37", "37", "2027-10-21", "15000.00"),
+    "decommissioning_bond_release": ("acme", "45000.00", "50000.00", "2027-10-08", "BG-31"),
+    "asbestos_sheet_clearance": ("site1", "148", "148", "2027-10-09", "ACR-5"),
+    "grid_disconnection_certificate": ("site1", "6", "6", "2027-10-10", "DNO-2"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1218,6 +1228,16 @@ _SEED_IDS = {
     "silicon_recovery_trial": "r9recyclingops8",
     "end_of_life_provision": "r9recyclingops9",
     "decommissioning_waste_plan": "r9recyclingops10",
+    "array_disconnection_record": "r9decommissioningops1",
+    "module_dismantling_batch": "r9decommissioningops2",
+    "inverter_decommissioning_record": "r9decommissioningops3",
+    "mounting_post_extraction": "r9decommissioningops4",
+    "buried_cable_recovery": "r9decommissioningops5",
+    "land_restoration_survey": "r9decommissioningops6",
+    "site_handover_inspection": "r9decommissioningops7",
+    "decommissioning_bond_release": "r9decommissioningops8",
+    "asbestos_sheet_clearance": "r9decommissioningops9",
+    "grid_disconnection_certificate": "r9decommissioningops10",
 }
 
 

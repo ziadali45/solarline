@@ -26,6 +26,7 @@ from solarline import (
     catalog_crm,
     catalog_cyber,
     catalog_dataops,
+    catalog_decommissioningops,
     catalog_design,
     catalog_dispatch,
     catalog_drone,
@@ -194,6 +195,7 @@ AREAS = (
     catalog_ancillaryops,
     catalog_offsetops,
     catalog_recyclingops,
+    catalog_decommissioningops,
 )
 
 
