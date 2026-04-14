@@ -136,6 +136,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("grid_support_dispatch", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("biodiversity_offset_plan", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("decommissioning_waste_plan", "site_id", "due_on", "state IN ('open', 'completed')"),
+    ("site_handover_inspection", "site_id", "due_on", "state IN ('open', 'closed')"),
 ]
 
 

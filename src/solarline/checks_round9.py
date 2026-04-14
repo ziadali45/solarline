@@ -341,4 +341,33 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "end_of_life_provision|estimated_cents|provision_cents|accepted,filed|<",
     "completed_waste_removal_short|Completed waste plans removed planned tonnes|"
     "decommissioning_waste_plan|tonnes_planned|tonnes_removed|completed,closed|<",
+    "confirmed_strings_left_connected|"
+    "Confirmed disconnections isolated every connected string|array_disconnection_record|"
+    "strings_connected|strings_isolated|confirmed,closed|<",
+    "completed_dismantling_batch_short|"
+    "Completed dismantling batches removed every scheduled module|"
+    "module_dismantling_batch|modules_scheduled|modules_dismantled|completed,closed|<",
+    "verified_inverters_still_energised|"
+    "Verified decommissioning de-energised every registered inverter|"
+    "inverter_decommissioning_record|inverters_registered|inverters_deenergised|"
+    "verified,closed|<",
+    "extracted_posts_left_in_ground|"
+    "Extracted mounting posts covered every installed post|mounting_post_extraction|"
+    "posts_installed|posts_extracted|extracted,closed|<",
+    "recovered_buried_cable_left|Recovered buried cable covered every buried metre|"
+    "buried_cable_recovery|cable_metres_buried|cable_metres_recovered|recovered,closed|<",
+    "accepted_topsoil_cover_short|Accepted restoration surveys met topsoil cover target|"
+    "land_restoration_survey|restoration_target_bp|topsoil_cover_bp|accepted,filed|<",
+    "closed_handover_defects_open|"
+    "Closed handover inspections cleared every raised defect|site_handover_inspection|"
+    "defects_raised|defects_closed|closed,archived|<",
+    "released_bond_over_held|Released decommissioning bonds sat inside amounts held|"
+    "decommissioning_bond_release|bond_held_cents|bond_released_cents|released,closed|>",
+    "certified_asbestos_sheets_remaining|"
+    "Certified asbestos clearances removed every identified sheet|"
+    "asbestos_sheet_clearance|sheets_identified|sheets_removed|certified,closed|<",
+    "approved_feeders_still_supplied|"
+    "Approved disconnection certificates covered every supplied feeder|"
+    "grid_disconnection_certificate|feeders_supplied|feeders_disconnected|approved,filed|"
+    "<",
 )
