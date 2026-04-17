@@ -800,6 +800,52 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-decommissioning_waste_plan",
         seed_payload("decommissioning_waste_plan"),
     ),
+    (
+        "array_disconnection_record",
+        "smoke-array_disconnection_record",
+        seed_payload("array_disconnection_record"),
+    ),
+    (
+        "module_dismantling_batch",
+        "smoke-module_dismantling_batch",
+        seed_payload("module_dismantling_batch"),
+    ),
+    (
+        "inverter_decommissioning_record",
+        "smoke-inverter_decommissioning_record",
+        seed_payload("inverter_decommissioning_record"),
+    ),
+    (
+        "mounting_post_extraction",
+        "smoke-mounting_post_extraction",
+        seed_payload("mounting_post_extraction"),
+    ),
+    ("buried_cable_recovery", "smoke-buried_cable_recovery", seed_payload("buried_cable_recovery")),
+    (
+        "land_restoration_survey",
+        "smoke-land_restoration_survey",
+        seed_payload("land_restoration_survey"),
+    ),
+    (
+        "site_handover_inspection",
+        "smoke-site_handover_inspection",
+        seed_payload("site_handover_inspection"),
+    ),
+    (
+        "decommissioning_bond_release",
+        "smoke-decommissioning_bond_release",
+        seed_payload("decommissioning_bond_release"),
+    ),
+    (
+        "asbestos_sheet_clearance",
+        "smoke-asbestos_sheet_clearance",
+        seed_payload("asbestos_sheet_clearance"),
+    ),
+    (
+        "grid_disconnection_certificate",
+        "smoke-grid_disconnection_certificate",
+        seed_payload("grid_disconnection_certificate"),
+    ),
 ]
 
 
