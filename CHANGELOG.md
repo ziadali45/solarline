@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Decommissioning operations (array disconnection record, module dismantling batch, inverter decommissioning record, mounting post extraction, buried cable recovery, land restoration survey, site handover inspection, decommissioning bond release, asbestos sheet clearance, grid disconnection certificate) with gated workflows, decommissioningops book and checks.
+
 - Recycling operations (module recycling batch, glass recovery yield, aluminium frame recovery, hazardous waste manifest, panel reuse grading, recycling contractor audit, battery recycling shipment, silicon recovery trial, end of life provision, decommissioning waste plan) with gated workflows, recyclingops book and checks.
 
 - Offset operations (carbon offset purchase, offset retirement certificate, renewable certificate sale, emissions offset audit, guarantee origin transfer, offset project diligence, biodiversity offset plan, carbon credit issuance, offset shortfall notice, net zero ledger entry) with gated workflows, offsetops book and checks.
