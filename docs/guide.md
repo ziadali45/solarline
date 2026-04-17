@@ -1716,3 +1716,31 @@ solarline --db $DB --actor boss report recyclingops --as-of 2027-12-31
 ```
 
 Recycling batches, recovery yields and waste manifests keep disposal accounted.
+
+## 99. Decommissioning operations
+
+```bash
+solarline --db $DB --actor boss array_disconnection_record create r9decommissioningops1 --site-id site1 --strings-isolated 96 --strings-connected 96 --isolated-on 2027-10-02 --isolation-permit-ref ISO-14
+solarline --db $DB --actor boss confirm-array-disconnection-record r9decommissioningops1
+solarline --db $DB --actor boss module_dismantling_batch create r9decommissioningops2 --site-id site1 --modules-dismantled 1840 --modules-scheduled 1840 --dismantled-on 2027-10-03 --dismantling-cost-cents 26500.00
+solarline --db $DB --actor boss complete-module-dismantling-batch r9decommissioningops2
+solarline --db $DB --actor boss inverter_decommissioning_record create r9decommissioningops3 --site-id site1 --inverters-deenergised 24 --inverters-registered 24 --deenergised-on 2027-10-04 --switchgear-ref SWG-8
+solarline --db $DB --actor boss verify-inverter-decommissioning-record r9decommissioningops3
+solarline --db $DB --actor boss mounting_post_extraction create r9decommissioningops4 --site-id site1 --posts-extracted 1260 --posts-installed 1260 --extracted-on 2027-10-05 --steel-tonnes-recovered 84
+solarline --db $DB --actor boss extract-mounting-post-extraction r9decommissioningops4
+solarline --db $DB --actor boss buried_cable_recovery create r9decommissioningops5 --site-id site1 --cable-metres-recovered 9400 --cable-metres-buried 9400 --recovered-on 2027-10-06 --copper-scrap-value-cents 18750.00
+solarline --db $DB --actor boss recover-buried-cable-recovery r9decommissioningops5
+solarline --db $DB --actor boss land_restoration_survey create r9decommissioningops6 --site-id site1 --topsoil-cover-bp 8800 --restoration-target-bp 8000 --surveyed-on 2027-10-07 --hectares-restored 42
+solarline --db $DB --actor boss accept-land-restoration-survey r9decommissioningops6
+solarline --db $DB --actor boss site_handover_inspection create r9decommissioningops7 --site-id site1 --defects-closed 37 --defects-raised 37 --due-on 2027-10-21 --holdback-cents 15000.00
+solarline --db $DB --actor boss close-site-handover-inspection r9decommissioningops7
+solarline --db $DB --actor boss decommissioning_bond_release create r9decommissioningops8 --customer-id acme --bond-released-cents 45000.00 --bond-held-cents 50000.00 --released-on 2027-10-08 --bank-guarantee-ref BG-31
+solarline --db $DB --actor boss release-decommissioning-bond-release r9decommissioningops8
+solarline --db $DB --actor boss asbestos_sheet_clearance create r9decommissioningops9 --site-id site1 --sheets-removed 148 --sheets-identified 148 --cleared-on 2027-10-09 --removal-contractor-ref ACR-5
+solarline --db $DB --actor boss certify-asbestos-sheet-clearance r9decommissioningops9
+solarline --db $DB --actor boss grid_disconnection_certificate create r9decommissioningops10 --site-id site1 --feeders-disconnected 6 --feeders-supplied 6 --certified-on 2027-10-10 --network-operator-ref DNO-2
+solarline --db $DB --actor boss approve-grid-disconnection-certificate r9decommissioningops10
+solarline --db $DB --actor boss report decommissioningops --as-of 2027-12-31
+```
+
+Disconnection records, dismantling batches and restoration surveys prove retired sites are cleared.
