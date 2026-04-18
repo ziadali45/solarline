@@ -804,6 +804,16 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "decommissioning_bond_release": ("acme", "45000.00", "50000.00", "2027-10-08", "BG-31"),
     "asbestos_sheet_clearance": ("site1", "148", "148", "2027-10-09", "ACR-5"),
     "grid_disconnection_certificate": ("site1", "6", "6", "2027-10-10", "DNO-2"),
+    "optimizer_retrofit_batch": ("site1", "720", "720", "2027-10-02", "38400.00"),
+    "inverter_upgrade_record": ("site1", "1500", "1320", "2027-10-03", "INV-X9"),
+    "bifacial_panel_retrofit": ("site1", "960", "960", "2027-10-04", "780"),
+    "tracker_controller_retrofit": ("site1", "48", "48", "2027-10-05", "9650"),
+    "monitoring_gateway_retrofit": ("site1", "18", "18", "2027-10-06", "FW-4.2"),
+    "battery_storage_retrofit": ("site1", "2150", "2000", "2027-10-07", "412000.00"),
+    "dc_combiner_rewiring": ("site1", "36", "36", "2027-10-08", "864"),
+    "roof_rail_reinforcement": ("site1", "420", "420", "2027-10-09", "27600.00"),
+    "retrofit_commissioning_test": ("site1", "64", "64", "2027-10-22", "ENG-17"),
+    "retrofit_yield_uplift_review": ("acme", "1120", "900", "2027-10-10", "58500.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1238,6 +1248,16 @@ _SEED_IDS = {
     "decommissioning_bond_release": "r9decommissioningops8",
     "asbestos_sheet_clearance": "r9decommissioningops9",
     "grid_disconnection_certificate": "r9decommissioningops10",
+    "optimizer_retrofit_batch": "r9retrofitops1",
+    "inverter_upgrade_record": "r9retrofitops2",
+    "bifacial_panel_retrofit": "r9retrofitops3",
+    "tracker_controller_retrofit": "r9retrofitops4",
+    "monitoring_gateway_retrofit": "r9retrofitops5",
+    "battery_storage_retrofit": "r9retrofitops6",
+    "dc_combiner_rewiring": "r9retrofitops7",
+    "roof_rail_reinforcement": "r9retrofitops8",
+    "retrofit_commissioning_test": "r9retrofitops9",
+    "retrofit_yield_uplift_review": "r9retrofitops10",
 }
 
 
