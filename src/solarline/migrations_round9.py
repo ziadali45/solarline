@@ -422,4 +422,29 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "feeders_supplied:i certified_on:t network_operator_ref:t",
         ),
     ),
+    (
+        95,
+        entity_tables(
+            "optimizer_retrofit_batch site_id>site optimizers_fitted:i modules_targeted:i "
+            "fitted_on:t optimizer_cost_cents:i",
+            "inverter_upgrade_record site_id>site upgraded_capacity_kw:i legacy_capacity_kw:i "
+            "upgraded_on:t inverter_model_ref:t",
+            "bifacial_panel_retrofit site_id>site bifacial_panels_fitted:i "
+            "monofacial_panels_removed:i swapped_on:t rear_gain_bp:i",
+            "tracker_controller_retrofit site_id>site controllers_replaced:i "
+            "controllers_surveyed:i replaced_on:t tracking_accuracy_bp:i",
+            "monitoring_gateway_retrofit site_id>site gateways_online:i gateways_installed:i "
+            "validated_on:t firmware_ref:t",
+            "battery_storage_retrofit site_id>site storage_kwh_added:i storage_kwh_designed:i "
+            "energised_on:t storage_retrofit_cost_cents:i",
+            "dc_combiner_rewiring site_id>site combiners_rewired:i combiners_surveyed:i "
+            "rewired_on:t strings_reterminated:i",
+            "roof_rail_reinforcement site_id>site rails_strengthened:i rails_assessed:i "
+            "strengthened_on:t rail_steel_cost_cents:i",
+            "retrofit_commissioning_test site_id>site commissioning_tests_passed:i "
+            "commissioning_tests_required:i due_on:t test_engineer_ref:t",
+            "retrofit_yield_uplift_review customer_id>customer yield_uplift_bp:i "
+            "uplift_forecast_bp:i reviewed_on:t extra_revenue_cents:i",
+        ),
+    ),
 ]
