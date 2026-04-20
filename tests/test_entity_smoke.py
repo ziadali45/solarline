@@ -846,6 +846,52 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-grid_disconnection_certificate",
         seed_payload("grid_disconnection_certificate"),
     ),
+    (
+        "optimizer_retrofit_batch",
+        "smoke-optimizer_retrofit_batch",
+        seed_payload("optimizer_retrofit_batch"),
+    ),
+    (
+        "inverter_upgrade_record",
+        "smoke-inverter_upgrade_record",
+        seed_payload("inverter_upgrade_record"),
+    ),
+    (
+        "bifacial_panel_retrofit",
+        "smoke-bifacial_panel_retrofit",
+        seed_payload("bifacial_panel_retrofit"),
+    ),
+    (
+        "tracker_controller_retrofit",
+        "smoke-tracker_controller_retrofit",
+        seed_payload("tracker_controller_retrofit"),
+    ),
+    (
+        "monitoring_gateway_retrofit",
+        "smoke-monitoring_gateway_retrofit",
+        seed_payload("monitoring_gateway_retrofit"),
+    ),
+    (
+        "battery_storage_retrofit",
+        "smoke-battery_storage_retrofit",
+        seed_payload("battery_storage_retrofit"),
+    ),
+    ("dc_combiner_rewiring", "smoke-dc_combiner_rewiring", seed_payload("dc_combiner_rewiring")),
+    (
+        "roof_rail_reinforcement",
+        "smoke-roof_rail_reinforcement",
+        seed_payload("roof_rail_reinforcement"),
+    ),
+    (
+        "retrofit_commissioning_test",
+        "smoke-retrofit_commissioning_test",
+        seed_payload("retrofit_commissioning_test"),
+    ),
+    (
+        "retrofit_yield_uplift_review",
+        "smoke-retrofit_yield_uplift_review",
+        seed_payload("retrofit_yield_uplift_review"),
+    ),
 ]
 
 
