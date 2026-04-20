@@ -370,4 +370,33 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "Approved disconnection certificates covered every supplied feeder|"
     "grid_disconnection_certificate|feeders_supplied|feeders_disconnected|approved,filed|"
     "<",
+    "installed_optimizers_fitted_short|"
+    "Installed optimizer batches covered every targeted module|optimizer_retrofit_batch|"
+    "modules_targeted|optimizers_fitted|installed,closed|<",
+    "verified_upgrade_capacity_short|"
+    "Verified inverter upgrades at least matched legacy capacity|inverter_upgrade_record|"
+    "legacy_capacity_kw|upgraded_capacity_kw|verified,closed|<",
+    "completed_bifacial_panels_short|"
+    "Completed bifacial retrofits replaced every removed panel|bifacial_panel_retrofit|"
+    "monofacial_panels_removed|bifacial_panels_fitted|completed,closed|<",
+    "commissioned_tracker_controllers_short|"
+    "Commissioned controller retrofits covered every surveyed controller|"
+    "tracker_controller_retrofit|controllers_surveyed|controllers_replaced|"
+    "commissioned,closed|<",
+    "validated_gateways_offline|Validated gateway retrofits brought every gateway online|"
+    "monitoring_gateway_retrofit|gateways_installed|gateways_online|validated,closed|<",
+    "energised_storage_retrofit_short|"
+    "Energised storage retrofits met designed kilowatt hours|battery_storage_retrofit|"
+    "storage_kwh_designed|storage_kwh_added|energised,closed|<",
+    "rewired_combiners_unrewired|"
+    "Rewired combiner records covered every surveyed combiner|dc_combiner_rewiring|"
+    "combiners_surveyed|combiners_rewired|rewired,closed|<",
+    "reinforced_rails_unstrengthened|Reinforced roof rails covered every assessed rail|"
+    "roof_rail_reinforcement|rails_assessed|rails_strengthened|reinforced,closed|<",
+    "passed_commissioning_tests_short|"
+    "Passed retrofit commissioning covered every required test|"
+    "retrofit_commissioning_test|commissioning_tests_required|commissioning_tests_passed|"
+    "passed,closed|<",
+    "accepted_yield_uplift_short|Accepted yield uplift reviews met forecast uplift|"
+    "retrofit_yield_uplift_review|uplift_forecast_bp|yield_uplift_bp|accepted,filed|<",
 )
