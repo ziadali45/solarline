@@ -1744,3 +1744,31 @@ solarline --db $DB --actor boss report decommissioningops --as-of 2027-12-31
 ```
 
 Disconnection records, dismantling batches and restoration surveys prove retired sites are cleared.
+
+## 100. Retrofit operations
+
+```bash
+solarline --db $DB --actor boss optimizer_retrofit_batch create r9retrofitops1 --site-id site1 --optimizers-fitted 720 --modules-targeted 720 --fitted-on 2027-10-02 --optimizer-cost-cents 38400.00
+solarline --db $DB --actor boss install-optimizer-retrofit-batch r9retrofitops1
+solarline --db $DB --actor boss inverter_upgrade_record create r9retrofitops2 --site-id site1 --upgraded-capacity-kw 1500 --legacy-capacity-kw 1320 --upgraded-on 2027-10-03 --inverter-model-ref INV-X9
+solarline --db $DB --actor boss verify-inverter-upgrade-record r9retrofitops2
+solarline --db $DB --actor boss bifacial_panel_retrofit create r9retrofitops3 --site-id site1 --bifacial-panels-fitted 960 --monofacial-panels-removed 960 --swapped-on 2027-10-04 --rear-gain-bp 780
+solarline --db $DB --actor boss complete-bifacial-panel-retrofit r9retrofitops3
+solarline --db $DB --actor boss tracker_controller_retrofit create r9retrofitops4 --site-id site1 --controllers-replaced 48 --controllers-surveyed 48 --replaced-on 2027-10-05 --tracking-accuracy-bp 9650
+solarline --db $DB --actor boss commission-tracker-controller-retrofit r9retrofitops4
+solarline --db $DB --actor boss monitoring_gateway_retrofit create r9retrofitops5 --site-id site1 --gateways-online 18 --gateways-installed 18 --validated-on 2027-10-06 --firmware-ref FW-4.2
+solarline --db $DB --actor boss validate-monitoring-gateway-retrofit r9retrofitops5
+solarline --db $DB --actor boss battery_storage_retrofit create r9retrofitops6 --site-id site1 --storage-kwh-added 2150 --storage-kwh-designed 2000 --energised-on 2027-10-07 --storage-retrofit-cost-cents 412000.00
+solarline --db $DB --actor boss energise-battery-storage-retrofit r9retrofitops6
+solarline --db $DB --actor boss dc_combiner_rewiring create r9retrofitops7 --site-id site1 --combiners-rewired 36 --combiners-surveyed 36 --rewired-on 2027-10-08 --strings-reterminated 864
+solarline --db $DB --actor boss rewire-dc-combiner-rewiring r9retrofitops7
+solarline --db $DB --actor boss roof_rail_reinforcement create r9retrofitops8 --site-id site1 --rails-strengthened 420 --rails-assessed 420 --strengthened-on 2027-10-09 --rail-steel-cost-cents 27600.00
+solarline --db $DB --actor boss reinforce-roof-rail-reinforcement r9retrofitops8
+solarline --db $DB --actor boss retrofit_commissioning_test create r9retrofitops9 --site-id site1 --commissioning-tests-passed 64 --commissioning-tests-required 64 --due-on 2027-10-22 --test-engineer-ref ENG-17
+solarline --db $DB --actor boss pass-retrofit-commissioning-test r9retrofitops9
+solarline --db $DB --actor boss retrofit_yield_uplift_review create r9retrofitops10 --customer-id acme --yield-uplift-bp 1120 --uplift-forecast-bp 900 --reviewed-on 2027-10-10 --extra-revenue-cents 58500.00
+solarline --db $DB --actor boss accept-retrofit-yield-uplift-review r9retrofitops10
+solarline --db $DB --actor boss report retrofitops --as-of 2027-12-31
+```
+
+Retrofit batches, commissioning tests and yield reviews prove upgrades earned their cost.

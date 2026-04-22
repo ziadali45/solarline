@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops.
 
 ## Service commands
 
@@ -44,6 +44,7 @@ Workflow commands beyond entity actions:
 - `accept-racking-seismic-review`
 - `accept-recycling-contractor-audit`
 - `accept-renewal`
+- `accept-retrofit-yield-uplift-review`
 - `accept-string-balance`
 - `accept-telemetry-gap`
 - `accept-uplift-review`
@@ -146,6 +147,7 @@ Workflow commands beyond entity actions:
 - `close-track-inspection`
 - `close-vehicle-service`
 - `commission-inverter-upgrade`
+- `commission-tracker-controller-retrofit`
 - `commit-saving`
 - `complete-access-review`
 - `complete-activity`
@@ -154,6 +156,7 @@ Workflow commands beyond entity actions:
 - `complete-apprenticeship`
 - `complete-array-mowing-round`
 - `complete-audit-programme`
+- `complete-bifacial-panel-retrofit`
 - `complete-biodiversity`
 - `complete-biodiversity-offset-plan`
 - `complete-cable-replacement`
@@ -204,6 +207,7 @@ Workflow commands beyond entity actions:
 - `dispatch-drone-battery-rotation`
 - `dispatch-inverter-control-command`
 - `dispatch-reactive-power-dispatch`
+- `energise-battery-storage-retrofit`
 - `enter-confined-space`
 - `eradicate-invasive-species-treatment`
 - `escalate-overdue-activities`
@@ -230,6 +234,7 @@ Workflow commands beyond entity actions:
 - `inspect-lightning-protection`
 - `inspect-mounting-rail`
 - `inspect-silt-control`
+- `install-optimizer-retrofit-batch`
 - `investigate-export-limit-breach-review`
 - `issue-arc-flash-study`
 - `issue-avoided-statement`
@@ -274,6 +279,7 @@ Workflow commands beyond entity actions:
 - `pass-junction-box-inspection`
 - `pass-post-event-inspection`
 - `pass-ramp-rate-assessment`
+- `pass-retrofit-commissioning-test`
 - `pass-rtu-polling-audit`
 - `pass-tracker-angle-audit`
 - `pass-tracker-stow-test`
@@ -307,6 +313,7 @@ Workflow commands beyond entity actions:
 - `register-easement`
 - `register-metering-point`
 - `reimburse-expense`
+- `reinforce-roof-rail-reinforcement`
 - `release-bond`
 - `release-credit-note-issuance`
 - `release-decommissioning-bond-release`
@@ -349,6 +356,7 @@ Workflow commands beyond entity actions:
 - `review-thermal-scan`
 - `review-vegetation-shading-survey`
 - `review-wind-damage-survey`
+- `rewire-dc-combiner-rewiring`
 - `schedule-visits`
 - `seal-penetrations`
 - `send-imagery`
@@ -375,6 +383,7 @@ Workflow commands beyond entity actions:
 - `submit-tender-bid`
 - `submit-timesheet`
 - `supply-reactive-power-support`
+- `validate-monitoring-gateway-retrofit`
 - `validate-scada-time-sync-check`
 - `verify-anchorage-check`
 - `verify-anemometer-check`
@@ -403,6 +412,7 @@ Workflow commands beyond entity actions:
 - `verify-incident-action`
 - `verify-inverter-decommissioning-record`
 - `verify-inverter-spare-stock`
+- `verify-inverter-upgrade-record`
 - `verify-lightning-down-conductor-check`
 - `verify-nameplate-capacity-audit`
 - `verify-power-factor-correction`
@@ -1008,6 +1018,20 @@ States: scheduled, held, released.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## battery_storage_retrofit
+
+States: installed, energised, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| storage_kwh_added | int | yes |
+| storage_kwh_designed | int | yes |
+| energised_on | date | yes |
+| storage_retrofit_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## battery_thermal_check
 
 States: scheduled, checked, closed.
@@ -1021,6 +1045,20 @@ States: scheduled, checked, closed.
 | verdict | enum:pass/watch/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## bifacial_panel_retrofit
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| bifacial_panels_fitted | int | yes |
+| monofacial_panels_removed | int | yes |
+| swapped_on | date | yes |
+| rear_gain_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## biodiversity_action
 
@@ -1945,6 +1983,20 @@ States: installed, active, faulted, retired.
 | channel_count | int | yes |
 | channels_used | int | yes |
 | installed_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## dc_combiner_rewiring
+
+States: open, rewired, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| combiners_rewired | int | yes |
+| combiners_surveyed | int | yes |
+| rewired_on | date | yes |
+| strings_reterminated | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3511,6 +3563,20 @@ States: planned, installed, commissioned.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## inverter_upgrade_record
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| upgraded_capacity_kw | int | yes |
+| legacy_capacity_kw | int | yes |
+| upgraded_on | date | yes |
+| inverter_model_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## invoice
 
 States: draft, issued, part_paid, paid, overdue, void.
@@ -3935,6 +4001,20 @@ States: raised, acknowledged, cleared, escalated.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## monitoring_gateway_retrofit
+
+States: planned, validated, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| gateways_online | int | yes |
+| gateways_installed | int | yes |
+| validated_on | date | yes |
+| firmware_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## mounting_post_extraction
 
 States: open, extracted, closed.
@@ -4136,6 +4216,20 @@ States: draft, issued, accepted, rejected, superseded.
 | shifted_wh | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## optimizer_retrofit_batch
+
+States: scheduled, installed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| optimizers_fitted | int | yes |
+| modules_targeted | int | yes |
+| fitted_on | date | yes |
+| optimizer_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## orthomosaic_delivery
 
@@ -4882,6 +4976,34 @@ States: open, completed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## retrofit_commissioning_test
+
+States: booked, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| commissioning_tests_passed | int | yes |
+| commissioning_tests_required | int | yes |
+| due_on | date | yes |
+| test_engineer_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## retrofit_yield_uplift_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| yield_uplift_bp | bp | yes |
+| uplift_forecast_bp | bp | yes |
+| reviewed_on | date | yes |
+| extra_revenue_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## rma
 
 States: raised, approved, shipped, replaced, rejected, closed.
@@ -4983,6 +5105,20 @@ States: draft, checked, approved, superseded.
 | engineer | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## roof_rail_reinforcement
+
+States: open, reinforced, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rails_strengthened | int | yes |
+| rails_assessed | int | yes |
+| strengthened_on | date | yes |
+| rail_steel_cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## route_survey
 
@@ -5947,6 +6083,20 @@ States: open, completed, closed.
 | batteries_due | int | yes |
 | due_on | date | yes |
 | cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tracker_controller_retrofit
+
+States: planned, commissioned, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| controllers_replaced | int | yes |
+| controllers_surveyed | int | yes |
+| replaced_on | date | yes |
+| tracking_accuracy_bp | bp | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
