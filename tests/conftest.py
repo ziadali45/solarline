@@ -814,6 +814,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "roof_rail_reinforcement": ("site1", "420", "420", "2027-10-09", "27600.00"),
     "retrofit_commissioning_test": ("site1", "64", "64", "2027-10-22", "ENG-17"),
     "retrofit_yield_uplift_review": ("acme", "1120", "900", "2027-10-10", "58500.00"),
+    "islanding_test_record": ("site1", "380", "450", "2027-10-03", "ISL-1"),
+    "microgrid_dispatch_schedule": ("site1", "260", "320", "2027-10-04", "7400"),
+    "community_load_metering": ("acme", "1240", "1240", "2027-10-05", "96750.00"),
+    "grid_resynchronisation_test": ("site1", "42", "90", "2027-10-23", "REL-6"),
+    "diesel_displacement_account": ("site1", "18400", "22000", "2027-10-06", "23920.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1258,6 +1263,11 @@ _SEED_IDS = {
     "roof_rail_reinforcement": "r9retrofitops8",
     "retrofit_commissioning_test": "r9retrofitops9",
     "retrofit_yield_uplift_review": "r9retrofitops10",
+    "islanding_test_record": "r9microgridops1",
+    "microgrid_dispatch_schedule": "r9microgridops2",
+    "community_load_metering": "r9microgridops3",
+    "grid_resynchronisation_test": "r9microgridops4",
+    "diesel_displacement_account": "r9microgridops5",
 }
 
 
