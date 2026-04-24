@@ -56,6 +56,7 @@ from solarline import (
     catalog_logistics,
     catalog_maintenance,
     catalog_metering,
+    catalog_microgridops,
     catalog_mounting,
     catalog_obsolescence,
     catalog_offsetops,
@@ -198,6 +199,7 @@ AREAS = (
     catalog_recyclingops,
     catalog_decommissioningops,
     catalog_retrofitops,
+    catalog_microgridops,
 )
 
 
