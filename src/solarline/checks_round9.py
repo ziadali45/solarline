@@ -399,4 +399,21 @@ CHECKS_ROUND9: tuple[Check, ...] = field_checks(
     "passed,closed|<",
     "accepted_yield_uplift_short|Accepted yield uplift reviews met forecast uplift|"
     "retrofit_yield_uplift_review|uplift_forecast_bp|yield_uplift_bp|accepted,filed|<",
+    "passed_island_load_over|Passed islanding tests stayed inside island capacity|"
+    "islanding_test_record|island_capacity_kw|island_load_kw|passed,closed|>",
+    "dispatched_genset_over_available|"
+    "Dispatched microgrid schedules stayed inside genset availability|"
+    "microgrid_dispatch_schedule|genset_kw_available|genset_kw_scheduled|"
+    "dispatched,closed|>",
+    "reconciled_households_unmetered|"
+    "Reconciled community metering covered every connected household|"
+    "community_load_metering|households_connected|households_metered|reconciled,closed|<",
+    "synchronised_resync_too_slow|"
+    "Synchronised resynchronisation tests beat the time limit|"
+    "grid_resynchronisation_test|resync_limit_seconds|resync_seconds|synchronised,closed|"
+    ">",
+    "certified_diesel_over_baseline|"
+    "Certified diesel displacement stayed inside baseline litres|"
+    "diesel_displacement_account|diesel_litres_baseline|diesel_litres_displaced|"
+    "certified,filed|>",
 )
