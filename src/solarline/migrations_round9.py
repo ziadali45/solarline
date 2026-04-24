@@ -447,4 +447,19 @@ MIGRATIONS_ROUND9: list[Migration] = [
             "uplift_forecast_bp:i reviewed_on:t extra_revenue_cents:i",
         ),
     ),
+    (
+        96,
+        entity_tables(
+            "islanding_test_record site_id>site island_load_kw:i island_capacity_kw:i "
+            "tested_on:t islanding_switch_ref:t",
+            "microgrid_dispatch_schedule site_id>site genset_kw_scheduled:i "
+            "genset_kw_available:i scheduled_on:t battery_soc_bp:i",
+            "community_load_metering customer_id>customer households_metered:i "
+            "households_connected:i metered_on:t community_tariff_cents:i",
+            "grid_resynchronisation_test site_id>site resync_seconds:i resync_limit_seconds:i "
+            "due_on:t protection_relay_ref:t",
+            "diesel_displacement_account site_id>site diesel_litres_displaced:i "
+            "diesel_litres_baseline:i accounted_on:t diesel_saving_cents:i",
+        ),
+    ),
 ]
