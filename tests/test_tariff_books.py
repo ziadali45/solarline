@@ -89,4 +89,4 @@ def test_judged_without_measurement_drift(seeded_engine: Engine, store: Store) -
     seeded_engine.transition("savings_commitment", "save1", "measured", "boss")
     seeded_engine.transition("savings_commitment", "save1", "met", "boss")
     assert "commitment_judged_without_measurement" in _failing(store)
-    assert len(checks.CHECKS) == 407
+    assert len(checks.CHECKS) == 412
