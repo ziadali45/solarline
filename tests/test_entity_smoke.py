@@ -892,6 +892,27 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-retrofit_yield_uplift_review",
         seed_payload("retrofit_yield_uplift_review"),
     ),
+    ("islanding_test_record", "smoke-islanding_test_record", seed_payload("islanding_test_record")),
+    (
+        "microgrid_dispatch_schedule",
+        "smoke-microgrid_dispatch_schedule",
+        seed_payload("microgrid_dispatch_schedule"),
+    ),
+    (
+        "community_load_metering",
+        "smoke-community_load_metering",
+        seed_payload("community_load_metering"),
+    ),
+    (
+        "grid_resynchronisation_test",
+        "smoke-grid_resynchronisation_test",
+        seed_payload("grid_resynchronisation_test"),
+    ),
+    (
+        "diesel_displacement_account",
+        "smoke-diesel_displacement_account",
+        seed_payload("diesel_displacement_account"),
+    ),
 ]
 
 
