@@ -1772,3 +1772,21 @@ solarline --db $DB --actor boss report retrofitops --as-of 2027-12-31
 ```
 
 Retrofit batches, commissioning tests and yield reviews prove upgrades earned their cost.
+
+## 101. Microgrid operations
+
+```bash
+solarline --db $DB --actor boss islanding_test_record create r9microgridops1 --site-id site1 --island-load-kw 380 --island-capacity-kw 450 --tested-on 2027-10-03 --islanding-switch-ref ISL-1
+solarline --db $DB --actor boss pass-islanding-test-record r9microgridops1
+solarline --db $DB --actor boss microgrid_dispatch_schedule create r9microgridops2 --site-id site1 --genset-kw-scheduled 260 --genset-kw-available 320 --scheduled-on 2027-10-04 --battery-soc-bp 7400
+solarline --db $DB --actor boss dispatch-microgrid-dispatch-schedule r9microgridops2
+solarline --db $DB --actor boss community_load_metering create r9microgridops3 --customer-id acme --households-metered 1240 --households-connected 1240 --metered-on 2027-10-05 --community-tariff-cents 96750.00
+solarline --db $DB --actor boss reconcile-community-load-metering r9microgridops3
+solarline --db $DB --actor boss grid_resynchronisation_test create r9microgridops4 --site-id site1 --resync-seconds 42 --resync-limit-seconds 90 --due-on 2027-10-23 --protection-relay-ref REL-6
+solarline --db $DB --actor boss synchronise-grid-resynchronisation-test r9microgridops4
+solarline --db $DB --actor boss diesel_displacement_account create r9microgridops5 --site-id site1 --diesel-litres-displaced 18400 --diesel-litres-baseline 22000 --accounted-on 2027-10-06 --diesel-saving-cents 23920.00
+solarline --db $DB --actor boss certify-diesel-displacement-account r9microgridops5
+solarline --db $DB --actor boss report microgridops --as-of 2027-12-31
+```
+
+Islanding, dispatch and diesel displacement records keep microgrids provable.
