@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Microgrid operations (islanding test record, microgrid dispatch schedule, community load metering, grid resynchronisation test, diesel displacement account) with gated workflows, microgridops book and checks.
+
 - Retrofit operations (optimizer retrofit batch, inverter upgrade record, bifacial panel retrofit, tracker controller retrofit, monitoring gateway retrofit, battery storage retrofit, dc combiner rewiring, roof rail reinforcement, retrofit commissioning test, retrofit yield uplift review) with gated workflows, retrofitops book and checks.
 
 - Decommissioning operations (array disconnection record, module dismantling batch, inverter decommissioning record, mounting post extraction, buried cable recovery, land restoration survey, site handover inspection, decommissioning bond release, asbestos sheet clearance, grid disconnection certificate) with gated workflows, decommissioningops book and checks.
