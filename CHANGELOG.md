@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-26
+
 - Microgrid operations (islanding test record, microgrid dispatch schedule, community load metering, grid resynchronisation test, diesel displacement account) with gated workflows, microgridops book and checks.
 
 - Retrofit operations (optimizer retrofit batch, inverter upgrade record, bifacial panel retrofit, tracker controller retrofit, monitoring gateway retrofit, battery storage retrofit, dc combiner rewiring, roof rail reinforcement, retrofit commissioning test, retrofit yield uplift review) with gated workflows, retrofitops book and checks.
