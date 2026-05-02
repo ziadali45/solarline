@@ -18,6 +18,7 @@ from solarline.checks_round7b import CHECKS_ROUND7B
 from solarline.checks_round8 import CHECKS_ROUND8
 from solarline.checks_round8b import CHECKS_ROUND8B
 from solarline.checks_round8c import CHECKS_ROUND8C
+from solarline.checks_round9 import CHECKS_ROUND9
 from solarline.checkspec import Check, checks_from
 
 __all__ = ["CHECKS", "Check", "run_checks"]
@@ -381,6 +382,7 @@ CHECKS: tuple[Check, ...] = (
     + CHECKS_ROUND8
     + CHECKS_ROUND8B
     + CHECKS_ROUND8C
+    + CHECKS_ROUND9
 )
 
 

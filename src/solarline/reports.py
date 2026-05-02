@@ -13,42 +13,55 @@ from solarline import engine, errors, reports_diary, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.reports_academy import academy_book
 from solarline.reports_access import access_book
+from solarline.reports_ancillaryops import ancillaryops_book
 from solarline.reports_assetops import assetops_book
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
 from solarline.reports_audit import audit_book
 from solarline.reports_batteryops import batteryops_book
 from solarline.reports_billingops import billingops_book
+from solarline.reports_cableops import cableops_book
+from solarline.reports_capacityops import capacityops_book
 from solarline.reports_carbon import carbon_book
 from solarline.reports_care import care_book
 from solarline.reports_charging import charging_book, roaming_book
+from solarline.reports_cleaningops import cleaningops_book
 from solarline.reports_commercialops import commercialops_book
 from solarline.reports_community import allocation_book, community_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
 from solarline.reports_cyber import firmware_book, security_book
 from solarline.reports_dataops import dataops_book
+from solarline.reports_decommissioningops import decommissioningops_book
 from solarline.reports_design import design_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
 from solarline.reports_drone import drone_book
+from solarline.reports_earthingops import earthingops_book
 from solarline.reports_ecology import ecology_book
 from solarline.reports_engagement import engagement_book
 from solarline.reports_environment import environment_book
 from solarline.reports_eol import eol_book
 from solarline.reports_evops import evops_book
+from solarline.reports_exportops import exportops_book
 from solarline.reports_fieldops import fieldops_book
 from solarline.reports_fire import fire_book
 from solarline.reports_fleetops import fleetops_book
 from solarline.reports_flexibility import flexibility_book
+from solarline.reports_floodops import floodops_book
 from solarline.reports_gridcode import gridcode_book
 from solarline.reports_gridops import gridops_book
+from solarline.reports_hailops import hailops_book
+from solarline.reports_imageryops import imageryops_book
 from solarline.reports_insurance import claims_book, insurance_book
 from solarline.reports_inverterops import inverterops_book
 from solarline.reports_land import bond_book, easement_book, land_book
 from solarline.reports_landops import landops_book
 from solarline.reports_legal import legal_book
+from solarline.reports_lightningops import lightningops_book
 from solarline.reports_logistics import logistics_book
+from solarline.reports_microgridops import microgridops_book
 from solarline.reports_mounting import mounting_book
 from solarline.reports_obsolescence import obsolescence_book
+from solarline.reports_offsetops import offsetops_book
 from solarline.reports_ops import (
     ageing_book,
     alert_book,
@@ -80,18 +93,28 @@ from solarline.reports_panelops import panelops_book
 from solarline.reports_portal import portal_book
 from solarline.reports_protection import protection_book
 from solarline.reports_quality import calibration_book, quality_book
+from solarline.reports_recyclingops import recyclingops_book
 from solarline.reports_repowering import repowering_book
+from solarline.reports_reserveops import reserveops_book
+from solarline.reports_retrofitops import retrofitops_book
 from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_roofing import roofing_book
 from solarline.reports_safetyops import safetyops_book
+from solarline.reports_scadaops import scadaops_book
+from solarline.reports_seismicops import seismicops_book
+from solarline.reports_settlementops import settlementops_book
 from solarline.reports_storm import storm_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
 from solarline.reports_telemetryops import telemetryops_book
+from solarline.reports_thermalops import thermalops_book
+from solarline.reports_trackerops import trackerops_book
 from solarline.reports_trading import trading_book
 from solarline.reports_treasury import treasury_book
+from solarline.reports_vegetationops import vegetationops_book
 from solarline.reports_warehouse import warehouse_book
 from solarline.reports_water import water_book
 from solarline.reports_waterops import waterops_book
+from solarline.reports_windops import windops_book
 from solarline.reports_workforce import fleet_book, workforce_book
 from solarline.yield_math import performance_ratio_bp
 
@@ -374,6 +397,29 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("evops", evops_book),
     ("waterops", waterops_book),
     ("assetops", assetops_book),
+    ("thermalops", thermalops_book),
+    ("trackerops", trackerops_book),
+    ("cableops", cableops_book),
+    ("earthingops", earthingops_book),
+    ("lightningops", lightningops_book),
+    ("floodops", floodops_book),
+    ("seismicops", seismicops_book),
+    ("windops", windops_book),
+    ("hailops", hailops_book),
+    ("cleaningops", cleaningops_book),
+    ("vegetationops", vegetationops_book),
+    ("imageryops", imageryops_book),
+    ("scadaops", scadaops_book),
+    ("settlementops", settlementops_book),
+    ("exportops", exportops_book),
+    ("capacityops", capacityops_book),
+    ("reserveops", reserveops_book),
+    ("ancillaryops", ancillaryops_book),
+    ("offsetops", offsetops_book),
+    ("recyclingops", recyclingops_book),
+    ("decommissioningops", decommissioningops_book),
+    ("retrofitops", retrofitops_book),
+    ("microgridops", microgridops_book),
 )
 
 

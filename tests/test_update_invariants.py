@@ -4,7 +4,7 @@ from solarline.engine import Engine
 from tests.conftest import assert_refusal, make_quote
 
 
-def test_update_quote_line_quantity_without_total_refuses(seeded_engine: Engine) -> None:
+def _seed_quote_line(seeded_engine: Engine) -> None:
     make_quote(seeded_engine)
     seeded_engine.create(
         "quote_line",
@@ -19,26 +19,17 @@ def test_update_quote_line_quantity_without_total_refuses(seeded_engine: Engine)
         },
         "boss",
     )
+
+
+def test_update_quote_line_quantity_without_total_refuses(seeded_engine: Engine) -> None:
+    _seed_quote_line(seeded_engine)
     with assert_refusal("quote_line_total_mismatch"):
         seeded_engine.update("quote_line", "ql1", {"quantity": "3"}, "boss")
     assert seeded_engine.show("quote_line", "ql1", "boss")["quantity"] == 2
 
 
 def test_update_quote_line_unrelated_field_allowed(seeded_engine: Engine) -> None:
-    make_quote(seeded_engine)
-    seeded_engine.create(
-        "quote_line",
-        "ql1",
-        {
-            "quote_id": "q1",
-            "kind": "panel",
-            "description": "panel",
-            "quantity": "2",
-            "unit_price_cents": "120.00",
-            "line_total_cents": "240.00",
-        },
-        "boss",
-    )
+    _seed_quote_line(seeded_engine)
     row = seeded_engine.update("quote_line", "ql1", {"description": "panel array"}, "boss")
     assert row["description"] == "panel array"
     assert row["line_total_cents"] == 24000

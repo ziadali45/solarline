@@ -40,19 +40,23 @@ def issue_repowering_assessment(engine: engine.Engine, assessment_id: str, actor
         return engine.transition("repowering_assessment", assessment_id, "issued", actor)
 
 
+def _programme_in_progress(engine: engine.Engine, programme_id: str) -> store.Row:
+    return workflow.fetch_in_state(
+        engine,
+        "module_replacement_programme",
+        programme_id,
+        "in_progress",
+        "programme_not_in_progress",
+    )
+
+
 def record_modules_replaced(
     engine: engine.Engine, programme_id: str, modules_replaced: int, actor: str
 ) -> store.Row:
     """Record replacement progress, never beyond the planned count."""
     validation.require_non_negative("modules_replaced", modules_replaced)
     with workflow.guarded(engine, actor, "ops.write") as actor:
-        programme = workflow.fetch_in_state(
-            engine,
-            "module_replacement_programme",
-            programme_id,
-            "in_progress",
-            "programme_not_in_progress",
-        )
+        programme = _programme_in_progress(engine, programme_id)
         if modules_replaced > int(programme["modules_planned"]):
             raise errors.RefusalError(
                 "replaced_exceeds_planned",
@@ -75,13 +79,7 @@ def complete_replacement_programme(
 ) -> store.Row:
     """Complete a programme with every planned module replaced."""
     with workflow.guarded(engine, actor, "ops.manage") as actor:
-        programme = workflow.fetch_in_state(
-            engine,
-            "module_replacement_programme",
-            programme_id,
-            "in_progress",
-            "programme_not_in_progress",
-        )
+        programme = _programme_in_progress(engine, programme_id)
         if int(programme["modules_replaced"]) < int(programme["modules_planned"]):
             raise errors.RefusalError(
                 "programme_incomplete",

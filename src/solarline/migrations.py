@@ -13,6 +13,7 @@ from solarline.migrations_round7b import MIGRATIONS_ROUND7B
 from solarline.migrations_round8 import MIGRATIONS_ROUND8
 from solarline.migrations_round8b import MIGRATIONS_ROUND8B
 from solarline.migrations_round8c import MIGRATIONS_ROUND8C
+from solarline.migrations_round9 import MIGRATIONS_ROUND9
 
 __all__ = ["MIGRATIONS", "Migration"]
 
@@ -28,4 +29,5 @@ MIGRATIONS: list[Migration] = [
     *MIGRATIONS_ROUND8,
     *MIGRATIONS_ROUND8B,
     *MIGRATIONS_ROUND8C,
+    *MIGRATIONS_ROUND9,
 ]
