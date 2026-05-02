@@ -2,6 +2,54 @@
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-26
+
+- Microgrid operations (islanding test record, microgrid dispatch schedule, community load metering, grid resynchronisation test, diesel displacement account) with gated workflows, microgridops book and checks.
+
+- Retrofit operations (optimizer retrofit batch, inverter upgrade record, bifacial panel retrofit, tracker controller retrofit, monitoring gateway retrofit, battery storage retrofit, dc combiner rewiring, roof rail reinforcement, retrofit commissioning test, retrofit yield uplift review) with gated workflows, retrofitops book and checks.
+
+- Decommissioning operations (array disconnection record, module dismantling batch, inverter decommissioning record, mounting post extraction, buried cable recovery, land restoration survey, site handover inspection, decommissioning bond release, asbestos sheet clearance, grid disconnection certificate) with gated workflows, decommissioningops book and checks.
+
+- Recycling operations (module recycling batch, glass recovery yield, aluminium frame recovery, hazardous waste manifest, panel reuse grading, recycling contractor audit, battery recycling shipment, silicon recovery trial, end of life provision, decommissioning waste plan) with gated workflows, recyclingops book and checks.
+
+- Offset operations (carbon offset purchase, offset retirement certificate, renewable certificate sale, emissions offset audit, guarantee origin transfer, offset project diligence, biodiversity offset plan, carbon credit issuance, offset shortfall notice, net zero ledger entry) with gated workflows, offsetops book and checks.
+
+- Ancillary service operations (frequency response delivery, reactive power support, voltage control service, black start drill, inertia emulation setting, ancillary service offer, fast frequency reserve, power factor correction, ancillary revenue settlement, grid support dispatch) with gated workflows, ancillaryops book and checks.
+
+- Reserve operations (spare module reserve, inverter spare stock, battery reserve hold, contingency reserve fund, reserve capacity bid, genset fuel reserve, cleaning water reserve, crew reserve roster, reserve replacement schedule, insurance reserve estimate) with gated workflows, reserveops book and checks.
+
+- Capacity operations (nameplate capacity audit, export capacity test, availability capacity claim, curtailment capacity notice, capacity upgrade plan, inverter loading balance, capacity factor review, grid capacity reservation, peak capacity dispatch, capacity shortfall notice) with gated workflows, capacityops book and checks.
+
+- Export operations (export meter reading, curtailment instruction log, grid compliance certificate, reactive power dispatch, frequency response event, export limit breach review, connection agreement renewal, outage notification dispatch, ramp rate assessment, power quality survey) with gated workflows, exportops book and checks.
+
+- Settlement operations (metered generation settlement, imbalance charge review, ppa invoice run, curtailment compensation claim, availability payment calculation, deemed generation estimate, tariff rate application, settlement reconciliation, credit note issuance, payment run authorisation) with gated workflows, settlementops book and checks.
+
+- SCADA operations (scada alarm triage, historian data backfill, rtu polling audit, scada time sync check, tag mapping review, network latency probe, data completeness report, inverter control command, scada access review, alarm threshold tuning) with gated workflows, scadaops book and checks.
+
+- Imagery operations (drone survey flight, orthomosaic delivery, defect annotation batch, image georeferencing run, camera calibration record, flight permission grant, imagery archive transfer, panel defect classification, drone battery rotation, aerial shading capture) with gated workflows, imageryops book and checks.
+
+- Vegetation operations (array mowing round, sheep grazing rotation, herbicide application record, vegetation shading survey, firebreak clearance, invasive species treatment, hedgerow trimming, tree canopy assessment, ground cover sowing, erosion control works) with gated workflows, vegetationops book and checks.
+
+- Cleaning operations (wash cycle, soiling recovery check, cleaning water account, robot cleaner service, cleaning contract review) with gated workflows, cleaningops book and checks.
+
+- Hail operations (hail assessment, glass integrity check, hail protection review, cracked module swap, hail sensor check) with gated workflows, hailops book and checks.
+
+- Wind operations (anemometer check, uplift review, storm securing, wind damage survey, clamp replacement) with gated workflows, windops book and checks.
+
+- Seismic operations (anchorage check, racking seismic review, post event inspection, anchor retorque, foundation movement survey) with gated workflows, seismicops book and checks.
+
+- Flood operations (drainage check, bund inspection, flood plan review, culvert clearance, water level sensor check) with gated workflows, floodops book and checks.
+
+- Lightning operations (strike counter reading, surge device check, air terminal audit, surge replacement, lightning risk review) with gated workflows, lightningops book and checks.
+
+- Earthing operations (earth resistance test, electrode inspection, bonding audit, lightning down conductor check, earth grid extension) with gated workflows, earthingops book and checks.
+
+- Cable operations (insulation test, trench inspection, cable joint record, cable route survey, cable replacement) with gated workflows, cableops book and checks.
+
+- Tracker operations (tracker stow test, tracker drive check, backtracking review, tracker battery swap, tracker angle audit) with gated workflows, trackerops book and checks.
+
+- Thermal operations (thermal scan, cooling check, heat derating review, junction box inspection, thermal remediation) with gated workflows, thermalops book and checks.
+
 ## 0.8.0 - 2026-12-26
 
 - Asset operations (insurance valuation, spares audit, tool calibration, vehicle replacement) with gated workflows, assetops book and checks.

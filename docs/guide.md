@@ -1256,3 +1256,537 @@ solarline --db $DB --actor boss report assetops --as-of 2027-12-31
 ```
 
 Insurance valuations, spares audits, tool calibrations and vehicle replacements keep the asset base proven.
+
+## 79. Thermal operations
+
+```bash
+solarline --db $DB --actor boss thermal_scan create r9thermalops1 --site-id site1 --hotspots 3 --hotspot-limit 5 --scanned-on 2027-08-01 --camera-ref CAM-1
+solarline --db $DB --actor boss review-thermal-scan r9thermalops1
+solarline --db $DB --actor boss cooling_check create r9thermalops2 --site-id site1 --airflow-bp 9200 --minimum-airflow-bp 8500 --checked-on 2027-08-02 --method anemometer
+solarline --db $DB --actor boss verify-cooling-check r9thermalops2
+solarline --db $DB --actor boss heat_derating_review create r9thermalops3 --site-id site1 --derating-bp 640 --derating-limit-bp 900 --reviewed-on 2027-08-03 --ambient-c 38
+solarline --db $DB --actor boss accept-heat-derating-review r9thermalops3
+solarline --db $DB --actor boss junction_box_inspection create r9thermalops4 --site-id site1 --boxes-checked 240 --boxes-failed 2 --inspected-on 2027-08-04 --inspector Rivera
+solarline --db $DB --actor boss pass-junction-box-inspection r9thermalops4
+solarline --db $DB --actor boss thermal_remediation create r9thermalops5 --site-id site1 --actions-done 12 --actions-required 12 --due-on 2027-08-20 --cost-cents 4500.00
+solarline --db $DB --actor boss verify-thermal-remediation r9thermalops5
+solarline --db $DB --actor boss report thermalops --as-of 2027-12-31
+```
+
+Thermal scans, cooling checks and derating reviews keep heat losses visible.
+
+## 80. Tracker operations
+
+```bash
+solarline --db $DB --actor boss tracker_stow_test create r9trackerops1 --site-id site1 --stow-seconds 180 --stow-limit-seconds 300 --tested-on 2027-08-05 --wind-ref WIND-1
+solarline --db $DB --actor boss pass-tracker-stow-test r9trackerops1
+solarline --db $DB --actor boss tracker_drive_check create r9trackerops2 --site-id site1 --drives-checked 96 --drives-faulty 1 --checked-on 2027-08-06 --availability-bp 9900
+solarline --db $DB --actor boss verify-tracker-drive-check r9trackerops2
+solarline --db $DB --actor boss backtracking_review create r9trackerops3 --site-id site1 --shading-saved-bp 1250 --shading-target-bp 1000 --reviewed-on 2027-08-07 --rows 48
+solarline --db $DB --actor boss accept-backtracking-review r9trackerops3
+solarline --db $DB --actor boss tracker_battery_swap create r9trackerops4 --site-id site1 --batteries-swapped 24 --batteries-due 24 --due-on 2027-08-25 --cost-cents 2100.00
+solarline --db $DB --actor boss complete-tracker-battery-swap r9trackerops4
+solarline --db $DB --actor boss tracker_angle_audit create r9trackerops5 --site-id site1 --angle-error-mdeg 420 --angle-limit-mdeg 800 --audited-on 2027-08-08 --tool-ref INC-2
+solarline --db $DB --actor boss pass-tracker-angle-audit r9trackerops5
+solarline --db $DB --actor boss report trackerops --as-of 2027-12-31
+```
+
+Stow tests, drive checks and backtracking reviews keep trackers honest.
+
+## 81. Cable operations
+
+```bash
+solarline --db $DB --actor boss insulation_test create r9cableops1 --site-id site1 --resistance-mohm 850 --minimum-mohm 100 --tested-on 2027-08-09 --circuit-ref CKT-11
+solarline --db $DB --actor boss pass-insulation-test r9cableops1
+solarline --db $DB --actor boss trench_inspection create r9cableops2 --site-id site1 --depth-mm 750 --minimum-depth-mm 600 --inspected-on 2027-08-10 --route-ref TR-4
+solarline --db $DB --actor boss verify-trench-inspection r9cableops2
+solarline --db $DB --actor boss cable_joint_record create r9cableops3 --site-id site1 --joints-made 36 --joints-tested 36 --jointed-on 2027-08-11 --jointer Okafor
+solarline --db $DB --actor boss verify-cable-joint-record r9cableops3
+solarline --db $DB --actor boss cable_route_survey create r9cableops4 --site-id site1 --length-m 1240 --planned-length-m 1300 --surveyed-on 2027-08-12 --deviation-bp 180
+solarline --db $DB --actor boss accept-cable-route-survey r9cableops4
+solarline --db $DB --actor boss cable_replacement create r9cableops5 --site-id site1 --metres-replaced 320 --metres-required 320 --due-on 2027-08-28 --cost-cents 9800.00
+solarline --db $DB --actor boss complete-cable-replacement r9cableops5
+solarline --db $DB --actor boss report cableops --as-of 2027-12-31
+```
+
+Insulation tests, trench inspections and joint records keep cables proven.
+
+## 82. Earthing operations
+
+```bash
+solarline --db $DB --actor boss earth_resistance_test create r9earthingops1 --site-id site1 --resistance-milliohm 4200 --limit-milliohm 10000 --tested-on 2027-08-13 --electrode-ref EL-1
+solarline --db $DB --actor boss pass-earth-resistance-test r9earthingops1
+solarline --db $DB --actor boss electrode_inspection create r9earthingops2 --site-id site1 --electrodes-checked 64 --electrodes-failed 0 --inspected-on 2027-08-14 --inspector Novak
+solarline --db $DB --actor boss verify-electrode-inspection r9earthingops2
+solarline --db $DB --actor boss bonding_audit create r9earthingops3 --site-id site1 --bonds-checked 480 --bonds-missing 3 --audited-on 2027-08-15 --coverage-bp 9940
+solarline --db $DB --actor boss pass-bonding-audit r9earthingops3
+solarline --db $DB --actor boss lightning_down_conductor_check create r9earthingops4 --site-id site1 --conductors-checked 28 --conductors-damaged 1 --checked-on 2027-08-16 --route-ref DC-3
+solarline --db $DB --actor boss verify-lightning-down-conductor-check r9earthingops4
+solarline --db $DB --actor boss earth_grid_extension create r9earthingops5 --site-id site1 --metres-added 540 --metres-planned 540 --due-on 2027-08-31 --cost-cents 7200.00
+solarline --db $DB --actor boss complete-earth-grid-extension r9earthingops5
+solarline --db $DB --actor boss report earthingops --as-of 2027-12-31
+```
+
+Resistance tests, electrode checks and bonding audits keep earthing proven.
+
+## 83. Lightning operations
+
+```bash
+solarline --db $DB --actor boss strike_counter_reading create r9lightningops1 --site-id site1 --strikes 2 --strike-limit 5 --read-on 2027-09-01 --counter-ref SC-1
+solarline --db $DB --actor boss review-strike-counter-reading r9lightningops1
+solarline --db $DB --actor boss surge_device_check create r9lightningops2 --site-id site1 --devices-checked 140 --devices-failed 1 --checked-on 2027-09-02 --device-ref SPD-7
+solarline --db $DB --actor boss verify-surge-device-check r9lightningops2
+solarline --db $DB --actor boss air_terminal_audit create r9lightningops3 --site-id site1 --terminals-checked 36 --terminals-damaged 0 --audited-on 2027-09-03 --coverage-bp 10000
+solarline --db $DB --actor boss pass-air-terminal-audit r9lightningops3
+solarline --db $DB --actor boss surge_replacement create r9lightningops4 --site-id site1 --devices-replaced 18 --devices-due 18 --due-on 2027-09-20 --cost-cents 3600.00
+solarline --db $DB --actor boss complete-surge-replacement r9lightningops4
+solarline --db $DB --actor boss lightning_risk_review create r9lightningops5 --site-id site1 --risk-bp 420 --risk-limit-bp 800 --reviewed-on 2027-09-04 --standard-ref IEC-62305
+solarline --db $DB --actor boss accept-lightning-risk-review r9lightningops5
+solarline --db $DB --actor boss report lightningops --as-of 2027-12-31
+```
+
+Strike counters, surge checks and terminal audits keep lightning risk visible.
+
+## 84. Flood operations
+
+```bash
+solarline --db $DB --actor boss drainage_check create r9floodops1 --site-id site1 --channels-checked 22 --channels-blocked 1 --checked-on 2027-09-05 --route-ref DR-2
+solarline --db $DB --actor boss verify-drainage-check r9floodops1
+solarline --db $DB --actor boss bund_inspection create r9floodops2 --site-id site1 --bund-volume-l 12000 --required-volume-l 10000 --inspected-on 2027-09-06 --bund-ref BUND-1
+solarline --db $DB --actor boss pass-bund-inspection r9floodops2
+solarline --db $DB --actor boss flood_plan_review create r9floodops3 --site-id site1 --actions-done 9 --actions-required 9 --reviewed-on 2027-09-07 --plan-ref FP-3
+solarline --db $DB --actor boss accept-flood-plan-review r9floodops3
+solarline --db $DB --actor boss culvert_clearance create r9floodops4 --site-id site1 --culverts-cleared 14 --culverts-due 14 --due-on 2027-09-25 --cost-cents 2900.00
+solarline --db $DB --actor boss complete-culvert-clearance r9floodops4
+solarline --db $DB --actor boss water_level_sensor_check create r9floodops5 --site-id site1 --sensors-checked 16 --sensors-faulty 0 --checked-on 2027-09-08 --availability-bp 9950
+solarline --db $DB --actor boss verify-water-level-sensor-check r9floodops5
+solarline --db $DB --actor boss report floodops --as-of 2027-12-31
+```
+
+Drainage, bunds and flood plans keep water away from equipment.
+
+## 85. Seismic operations
+
+```bash
+solarline --db $DB --actor boss anchorage_check create r9seismicops1 --site-id site1 --anchors-checked 640 --anchors-loose 4 --checked-on 2027-09-09 --zone-ref ZN-A
+solarline --db $DB --actor boss verify-anchorage-check r9seismicops1
+solarline --db $DB --actor boss racking_seismic_review create r9seismicops2 --site-id site1 --capacity-bp 9800 --demand-bp 8200 --reviewed-on 2027-09-10 --standard-ref ASCE-7
+solarline --db $DB --actor boss accept-racking-seismic-review r9seismicops2
+solarline --db $DB --actor boss post_event_inspection create r9seismicops3 --site-id site1 --rows-inspected 48 --rows-damaged 1 --inspected-on 2027-09-11 --magnitude-milli 4200
+solarline --db $DB --actor boss pass-post-event-inspection r9seismicops3
+solarline --db $DB --actor boss anchor_retorque create r9seismicops4 --site-id site1 --anchors-torqued 320 --anchors-due 320 --due-on 2027-09-28 --cost-cents 4100.00
+solarline --db $DB --actor boss complete-anchor-retorque r9seismicops4
+solarline --db $DB --actor boss foundation_movement_survey create r9seismicops5 --site-id site1 --movement-mm 6 --movement-limit-mm 15 --surveyed-on 2027-09-12 --survey-ref SV-9
+solarline --db $DB --actor boss review-foundation-movement-survey r9seismicops5
+solarline --db $DB --actor boss report seismicops --as-of 2027-12-31
+```
+
+Anchorage, racking reviews and post-event inspections keep arrays secured.
+
+## 86. Wind operations
+
+```bash
+solarline --db $DB --actor boss anemometer_check create r9windops1 --site-id site1 --reading-error-bp 180 --error-limit-bp 400 --checked-on 2027-09-13 --sensor-ref AN-2
+solarline --db $DB --actor boss verify-anemometer-check r9windops1
+solarline --db $DB --actor boss uplift_review create r9windops2 --site-id site1 --resistance-bp 9800 --uplift-demand-bp 8400 --reviewed-on 2027-09-14 --zone-ref ZN-B
+solarline --db $DB --actor boss accept-uplift-review r9windops2
+solarline --db $DB --actor boss storm_securing create r9windops3 --site-id site1 --items-secured 86 --items-required 86 --due-on 2027-09-15 --storm-ref STM-1
+solarline --db $DB --actor boss verify-storm-securing r9windops3
+solarline --db $DB --actor boss wind_damage_survey create r9windops4 --site-id site1 --panels-checked 1200 --panels-damaged 3 --surveyed-on 2027-09-16 --gust-kmh 118
+solarline --db $DB --actor boss review-wind-damage-survey r9windops4
+solarline --db $DB --actor boss clamp_replacement create r9windops5 --site-id site1 --clamps-replaced 480 --clamps-due 480 --due-on 2027-09-30 --cost-cents 5300.00
+solarline --db $DB --actor boss complete-clamp-replacement r9windops5
+solarline --db $DB --actor boss report windops --as-of 2027-12-31
+```
+
+Anemometers, uplift reviews and storm securing keep wind ratings honest.
+
+## 87. Hail operations
+
+```bash
+solarline --db $DB --actor boss hail_assessment create r9hailops1 --site-id site1 --modules-checked 900 --modules-cracked 6 --assessed-on 2027-09-17 --stone-mm 32
+solarline --db $DB --actor boss review-hail-assessment r9hailops1
+solarline --db $DB --actor boss glass_integrity_check create r9hailops2 --site-id site1 --panels-tested 240 --panels-failed 2 --checked-on 2027-09-18 --method electroluminescence
+solarline --db $DB --actor boss verify-glass-integrity-check r9hailops2
+solarline --db $DB --actor boss hail_protection_review create r9hailops3 --site-id site1 --cover-bp 9200 --cover-target-bp 8500 --reviewed-on 2027-09-19 --insurer-ref INS-4
+solarline --db $DB --actor boss accept-hail-protection-review r9hailops3
+solarline --db $DB --actor boss cracked_module_swap create r9hailops4 --site-id site1 --modules-swapped 42 --modules-due 42 --due-on 2027-10-05 --cost-cents 12400.00
+solarline --db $DB --actor boss complete-cracked-module-swap r9hailops4
+solarline --db $DB --actor boss hail_sensor_check create r9hailops5 --site-id site1 --sensors-checked 8 --sensors-faulty 0 --checked-on 2027-09-20 --availability-bp 9980
+solarline --db $DB --actor boss verify-hail-sensor-check r9hailops5
+solarline --db $DB --actor boss report hailops --as-of 2027-12-31
+```
+
+Hail assessments and glass checks keep storm damage priced.
+
+## 88. Cleaning operations
+
+```bash
+solarline --db $DB --actor boss wash_cycle create r9cleaningops1 --site-id site1 --rows-washed 48 --rows-planned 48 --washed-on 2027-09-21 --water-litres 9600
+solarline --db $DB --actor boss complete-wash-cycle r9cleaningops1
+solarline --db $DB --actor boss soiling_recovery_check create r9cleaningops2 --site-id site1 --recovery-bp 860 --recovery-target-bp 700 --checked-on 2027-09-22 --method reference-cell
+solarline --db $DB --actor boss verify-soiling-recovery-check r9cleaningops2
+solarline --db $DB --actor boss cleaning_water_account create r9cleaningops3 --site-id site1 --litres-used 42000 --litres-budget 50000 --accounted-on 2027-09-23 --cost-cents 1800.00
+solarline --db $DB --actor boss accept-cleaning-water-account r9cleaningops3
+solarline --db $DB --actor boss robot_cleaner_service create r9cleaningops4 --site-id site1 --robots-serviced 12 --robots-due 12 --due-on 2027-10-10 --cost-cents 6700.00
+solarline --db $DB --actor boss complete-robot-cleaner-service r9cleaningops4
+solarline --db $DB --actor boss cleaning_contract_review create r9cleaningops5 --customer-id acme --saving-bp 1250 --saving-target-bp 900 --reviewed-on 2027-09-24 --value-cents 22000.00
+solarline --db $DB --actor boss accept-cleaning-contract-review r9cleaningops5
+solarline --db $DB --actor boss report cleaningops --as-of 2027-12-31
+```
+
+Wash cycles, water use and soiling recovery keep cleaning worthwhile.
+
+## 89. Vegetation operations
+
+```bash
+solarline --db $DB --actor boss array_mowing_round create r9vegetationops1 --site-id site1 --hectares-mown 42 --hectares-planned 42 --due-on 2027-10-03 --mowing-cost-cents 3800.00
+solarline --db $DB --actor boss complete-array-mowing-round r9vegetationops1
+solarline --db $DB --actor boss sheep_grazing_rotation create r9vegetationops2 --site-id site1 --ewes-grazing 320 --ewes-agreed 300 --rotation-on 2027-10-04 --paddock-ref PAD-6
+solarline --db $DB --actor boss confirm-sheep-grazing-rotation r9vegetationops2
+solarline --db $DB --actor boss herbicide_application_record create r9vegetationops3 --site-id site1 --litres-applied 85 --litres-permitted 120 --sprayed-on 2027-10-05 --chemical-ref CHEM-2
+solarline --db $DB --actor boss record-herbicide-application-record r9vegetationops3
+solarline --db $DB --actor boss vegetation_shading_survey create r9vegetationops4 --site-id site1 --shading-loss-bp 340 --shading-allowance-bp 600 --surveyed-on 2027-10-06 --rows-affected 14
+solarline --db $DB --actor boss review-vegetation-shading-survey r9vegetationops4
+solarline --db $DB --actor boss firebreak_clearance create r9vegetationops5 --site-id site1 --firebreak-metres 2400 --firebreak-required-m 2400 --cleared-on 2027-10-07 --clearance-cost-cents 2600.00
+solarline --db $DB --actor boss verify-firebreak-clearance r9vegetationops5
+solarline --db $DB --actor boss invasive_species_treatment create r9vegetationops6 --site-id site1 --plants-treated 140 --plants-found 140 --treated-on 2027-10-08 --species-ref KNOTWEED
+solarline --db $DB --actor boss eradicate-invasive-species-treatment r9vegetationops6
+solarline --db $DB --actor boss hedgerow_trimming create r9vegetationops7 --site-id site1 --hedge-metres-trimmed 850 --hedge-metres-due 850 --trim-due-on 2027-10-09 --trimming-cost-cents 1900.00
+solarline --db $DB --actor boss complete-hedgerow-trimming r9vegetationops7
+solarline --db $DB --actor boss tree_canopy_assessment create r9vegetationops8 --site-id site1 --canopy-height-cm 420 --canopy-limit-cm 600 --assessed-on 2027-10-10 --tree-ref TREE-9
+solarline --db $DB --actor boss pass-tree-canopy-assessment r9vegetationops8
+solarline --db $DB --actor boss ground_cover_sowing create r9vegetationops9 --site-id site1 --cover-established-bp 7800 --cover-target-bp 7000 --sown-on 2027-10-11 --seed-kg 260
+solarline --db $DB --actor boss accept-ground-cover-sowing r9vegetationops9
+solarline --db $DB --actor boss erosion_control_works create r9vegetationops10 --site-id site1 --gullies-repaired 26 --gullies-identified 26 --repair-due-on 2027-10-12 --erosion-cost-cents 5400.00
+solarline --db $DB --actor boss certify-erosion-control-works r9vegetationops10
+solarline --db $DB --actor boss report vegetationops --as-of 2027-12-31
+```
+
+Mowing rounds, grazing rotations and firebreaks keep vegetation managed.
+
+## 90. Imagery operations
+
+```bash
+solarline --db $DB --actor boss drone_survey_flight create r9imageryops1 --site-id site1 --flight-minutes 38 --flight-limit-minutes 45 --flown-on 2027-10-03 --pilot-ref PILOT-4
+solarline --db $DB --actor boss complete-drone-survey-flight r9imageryops1
+solarline --db $DB --actor boss orthomosaic_delivery create r9imageryops2 --site-id site1 --tiles-delivered 128 --tiles-expected 128 --due-on 2027-10-14 --processing-cost-cents 4700.00
+solarline --db $DB --actor boss deliver-orthomosaic-delivery r9imageryops2
+solarline --db $DB --actor boss defect_annotation_batch create r9imageryops3 --site-id site1 --defects-annotated 214 --defects-detected 214 --annotated-on 2027-10-05 --annotation-confidence-bp 9400
+solarline --db $DB --actor boss verify-defect-annotation-batch r9imageryops3
+solarline --db $DB --actor boss image_georeferencing_run create r9imageryops4 --site-id site1 --georef-error-cm 4 --georef-tolerance-cm 10 --processed-on 2027-10-06 --datum-ref WGS84
+solarline --db $DB --actor boss pass-image-georeferencing-run r9imageryops4
+solarline --db $DB --actor boss camera_calibration_record create r9imageryops5 --site-id site1 --lens-drift-units 3 --lens-drift-limit 8 --calibrated-on 2027-10-07 --lens-type rgb
+solarline --db $DB --actor boss record-camera-calibration-record r9imageryops5
+solarline --db $DB --actor boss flight_permission_grant create r9imageryops6 --site-id site1 --permissions-granted 6 --permissions-requested 6 --granted-on 2027-10-08 --authority-ref CAA-7
+solarline --db $DB --actor boss approve-flight-permission-grant r9imageryops6
+solarline --db $DB --actor boss imagery_archive_transfer create r9imageryops7 --site-id site1 --gigabytes-archived 840 --gigabytes-captured 840 --archived-on 2027-10-09 --storage-cost-cents 1100.00
+solarline --db $DB --actor boss confirm-imagery-archive-transfer r9imageryops7
+solarline --db $DB --actor boss panel_defect_classification create r9imageryops8 --site-id site1 --classification-accuracy-bp 9600 --accuracy-target-bp 9200 --classified-on 2027-10-10 --modules-classified 3200
+solarline --db $DB --actor boss accept-panel-defect-classification r9imageryops8
+solarline --db $DB --actor boss drone_battery_rotation create r9imageryops9 --site-id site1 --batteries-rotated 18 --batteries-available 24 --rotated-on 2027-10-11 --charger-ref CHG-3
+solarline --db $DB --actor boss dispatch-drone-battery-rotation r9imageryops9
+solarline --db $DB --actor boss aerial_shading_capture create r9imageryops10 --site-id site1 --shade-images-captured 96 --shade-images-planned 96 --capture-due-on 2027-10-12 --altitude-m 60
+solarline --db $DB --actor boss review-aerial-shading-capture r9imageryops10
+solarline --db $DB --actor boss report imageryops --as-of 2027-12-31
+```
+
+Drone surveys and annotated defects keep imagery evidence usable.
+
+## 91. SCADA operations
+
+```bash
+solarline --db $DB --actor boss scada_alarm_triage create r9scadaops1 --site-id site1 --alarms-triaged 57 --alarms-raised 57 --triaged-on 2027-10-03 --shift-ref SHIFT-A
+solarline --db $DB --actor boss complete-scada-alarm-triage r9scadaops1
+solarline --db $DB --actor boss historian_data_backfill create r9scadaops2 --site-id site1 --records-backfilled 18400 --records-missing 18400 --backfilled-on 2027-10-04 --backfill-completeness-bp 9990
+solarline --db $DB --actor boss verify-historian-data-backfill r9scadaops2
+solarline --db $DB --actor boss rtu_polling_audit create r9scadaops3 --site-id site1 --rtus-polled 44 --rtus-registered 44 --polled-on 2027-10-05 --failed-polls 1
+solarline --db $DB --actor boss pass-rtu-polling-audit r9scadaops3
+solarline --db $DB --actor boss scada_time_sync_check create r9scadaops4 --site-id site1 --clock-drift-ms 120 --drift-limit-ms 500 --synced-on 2027-10-06 --ntp-ref NTP-1
+solarline --db $DB --actor boss validate-scada-time-sync-check r9scadaops4
+solarline --db $DB --actor boss tag_mapping_review create r9scadaops5 --site-id site1 --mapping-errors 2 --mapping-error-limit 10 --reviewed-on 2027-10-07 --plant-ref PLANT-1
+solarline --db $DB --actor boss review-tag-mapping-review r9scadaops5
+solarline --db $DB --actor boss network_latency_probe create r9scadaops6 --site-id site1 --latency-ms 84 --latency-limit-ms 250 --probed-on 2027-10-08 --link-ref LINK-5
+solarline --db $DB --actor boss measure-network-latency-probe r9scadaops6
+solarline --db $DB --actor boss data_completeness_report create r9scadaops7 --site-id site1 --completeness-score-bp 9850 --completeness-target-bp 9700 --reported-on 2027-10-09 --tags-reported 1260
+solarline --db $DB --actor boss publish-data-completeness-report r9scadaops7
+solarline --db $DB --actor boss inverter_control_command create r9scadaops8 --site-id site1 --commands-acknowledged 12 --commands-issued 12 --commanded-on 2027-10-10 --command-type setpoint
+solarline --db $DB --actor boss dispatch-inverter-control-command r9scadaops8
+solarline --db $DB --actor boss scada_access_review create r9scadaops9 --site-id site1 --accounts-reviewed 38 --accounts-due-review 38 --due-on 2027-10-15 --access-audit-cost-cents 3200.00
+solarline --db $DB --actor boss approve-scada-access-review r9scadaops9
+solarline --db $DB --actor boss alarm_threshold_tuning create r9scadaops10 --site-id site1 --threshold-changes 9 --changes-approved 12 --tuned-on 2027-10-12 --engineer-ref ENG-8
+solarline --db $DB --actor boss authorise-alarm-threshold-tuning r9scadaops10
+solarline --db $DB --actor boss report scadaops --as-of 2027-12-31
+```
+
+Alarm triage, polling audits and time sync keep SCADA honest.
+
+## 92. Settlement operations
+
+```bash
+solarline --db $DB --actor boss metered_generation_settlement create r9settlementops1 --customer-id acme --megawatt-hours-settled 1840 --megawatt-hours-metered 1840 --settled-on 2027-10-07 --settlement-value-cents 92000.00
+solarline --db $DB --actor boss settle-metered-generation-settlement r9settlementops1
+solarline --db $DB --actor boss imbalance_charge_review create r9settlementops2 --customer-id acme --imbalance-kwh 4200 --imbalance-allowance-kwh 6000 --reviewed-on 2027-10-08 --imbalance-cost-cents 3100.00
+solarline --db $DB --actor boss review-imbalance-charge-review r9settlementops2
+solarline --db $DB --actor boss ppa_invoice_run create r9settlementops3 --customer-id acme --invoices-issued 24 --invoices-due 24 --due-on 2027-10-16 --invoiced-total-cents 148000.00
+solarline --db $DB --actor boss issue-ppa-invoice-run r9settlementops3
+solarline --db $DB --actor boss curtailment_compensation_claim create r9settlementops4 --customer-id acme --curtailed-mwh 310 --compensable-mwh 400 --claimed-on 2027-10-10 --compensation-cents 18600.00
+solarline --db $DB --actor boss approve-curtailment-compensation-claim r9settlementops4
+solarline --db $DB --actor boss availability_payment_calculation create r9settlementops5 --customer-id acme --availability-score-bp 9820 --availability-threshold-bp 9600 --calculated-on 2027-10-11 --availability-payment-cents 27400.00
+solarline --db $DB --actor boss certify-availability-payment-calculation r9settlementops5
+solarline --db $DB --actor boss deemed_generation_estimate create r9settlementops6 --site-id site1 --deemed-mwh 145 --deemed-cap-mwh 200 --estimated-on 2027-10-12 --method-ref PRORATA
+solarline --db $DB --actor boss accept-deemed-generation-estimate r9settlementops6
+solarline --db $DB --actor boss tariff_rate_application create r9settlementops7 --customer-id acme --tariff-uplift-bp 320 --uplift-cap-bp 500 --applied-on 2027-10-13 --tariff-revenue-cents 66300.00
+solarline --db $DB --actor boss apply-tariff-rate-application r9settlementops7
+solarline --db $DB --actor boss settlement_reconciliation create r9settlementops8 --customer-id acme --entries-reconciled 640 --entries-posted 640 --reconciled-on 2027-10-14 --variance-count 3
+solarline --db $DB --actor boss reconcile-settlement-reconciliation r9settlementops8
+solarline --db $DB --actor boss credit_note_issuance create r9settlementops9 --customer-id acme --credit-notes-issued 7 --credit-notes-approved 10 --issued-on 2027-10-15 --credit-total-cents 8400.00
+solarline --db $DB --actor boss release-credit-note-issuance r9settlementops9
+solarline --db $DB --actor boss payment_run_authorisation create r9settlementops10 --customer-id acme --payments-authorised 58 --payments-scheduled 58 --authorised-on 2027-10-17 --payment-total-cents 231000.00
+solarline --db $DB --actor boss confirm-payment-run-authorisation r9settlementops10
+solarline --db $DB --actor boss report settlementops --as-of 2027-12-31
+```
+
+Settlement runs, reconciliations and payment authorisations keep revenue clean.
+
+## 93. Export operations
+
+```bash
+solarline --db $DB --actor boss export_meter_reading create r9exportops1 --site-id site1 --export-kwh 48200 --export-capacity-kwh 60000 --read-on 2027-10-03 --meter-ref EXP-1
+solarline --db $DB --actor boss record-export-meter-reading r9exportops1
+solarline --db $DB --actor boss curtailment_instruction_log create r9exportops2 --site-id site1 --instructions-followed 9 --instructions-received 9 --instructed-on 2027-10-04 --curtailed-kw 850
+solarline --db $DB --actor boss acknowledge-curtailment-instruction-log r9exportops2
+solarline --db $DB --actor boss grid_compliance_certificate create r9exportops3 --site-id site1 --compliance-score-bp 9900 --compliance-minimum-bp 9500 --certified-on 2027-10-05 --standard-ref G99
+solarline --db $DB --actor boss certify-grid-compliance-certificate r9exportops3
+solarline --db $DB --actor boss reactive_power_dispatch create r9exportops4 --site-id site1 --reactive-kvar 1250 --reactive-limit-kvar 1800 --dispatched-on 2027-10-06 --power-mode lagging
+solarline --db $DB --actor boss dispatch-reactive-power-dispatch r9exportops4
+solarline --db $DB --actor boss frequency_response_event create r9exportops5 --site-id site1 --response-seconds 6 --response-deadline-seconds 10 --responded-on 2027-10-07 --frequency-millihertz 49800
+solarline --db $DB --actor boss review-frequency-response-event r9exportops5
+solarline --db $DB --actor boss export_limit_breach_review create r9exportops6 --site-id site1 --peak-export-kw 4200 --export-limit-kw 5000 --reviewed-on 2027-10-08 --feeder-ref FEEDER-2
+solarline --db $DB --actor boss investigate-export-limit-breach-review r9exportops6
+solarline --db $DB --actor boss connection_agreement_renewal create r9exportops7 --customer-id acme --clauses-agreed 34 --clauses-required 34 --due-on 2027-10-18 --legal-cost-cents 9800.00
+solarline --db $DB --actor boss approve-connection-agreement-renewal r9exportops7
+solarline --db $DB --actor boss outage_notification_dispatch create r9exportops8 --customer-id acme --notices-sent 120 --notices-required 120 --notified-on 2027-10-10 --channel-ref EMAIL
+solarline --db $DB --actor boss send-outage-notification-dispatch r9exportops8
+solarline --db $DB --actor boss ramp_rate_assessment create r9exportops9 --site-id site1 --ramp-kw-per-minute 180 --ramp-limit-kw-per-minute 300 --assessed-on 2027-10-11 --ramp-compliance-bp 9950
+solarline --db $DB --actor boss pass-ramp-rate-assessment r9exportops9
+solarline --db $DB --actor boss power_quality_survey create r9exportops10 --site-id site1 --harmonic-distortion-bp 240 --distortion-limit-bp 500 --measured-on 2027-10-12 --analyser-ref PQA-3
+solarline --db $DB --actor boss verify-power-quality-survey r9exportops10
+solarline --db $DB --actor boss report exportops --as-of 2027-12-31
+```
+
+Export limits, ramp rates and power quality keep grid export compliant.
+
+## 94. Capacity operations
+
+```bash
+solarline --db $DB --actor boss nameplate_capacity_audit create r9capacityops1 --site-id site1 --declared-kw 4950 --nameplate-kw 5000 --audited-on 2027-10-01 --plate-ref NP-7
+solarline --db $DB --actor boss verify-nameplate-capacity-audit r9capacityops1
+solarline --db $DB --actor boss export_capacity_test create r9capacityops2 --site-id site1 --export-kw 4800 --connection-kw 5000 --tested-on 2027-10-02 --headroom-bp 400
+solarline --db $DB --actor boss pass-export-capacity-test r9capacityops2
+solarline --db $DB --actor boss availability_capacity_claim create r9capacityops3 --customer-id acme --available-bp 9650 --contracted-bp 9500 --claimed-on 2027-10-03 --claim-cents 18400.00
+solarline --db $DB --actor boss accept-availability-capacity-claim r9capacityops3
+solarline --db $DB --actor boss curtailment_capacity_notice create r9capacityops4 --site-id site1 --curtailed-kw 1200 --instructed-kw 1200 --noticed-on 2027-10-04 --operator-ref TSO-3
+solarline --db $DB --actor boss acknowledge-curtailment-capacity-notice r9capacityops4
+solarline --db $DB --actor boss capacity_upgrade_plan create r9capacityops5 --site-id site1 --added-kw 800 --planned-kw 800 --due-on 2027-10-20 --upgrade-cents 96250.00
+solarline --db $DB --actor boss complete-capacity-upgrade-plan r9capacityops5
+solarline --db $DB --actor boss inverter_loading_balance create r9capacityops6 --site-id site1 --dc-kw 1320 --dc-limit-kw 1500 --balanced-on 2027-10-05 --string-count 96
+solarline --db $DB --actor boss accept-inverter-loading-balance r9capacityops6
+solarline --db $DB --actor boss capacity_factor_review create r9capacityops7 --site-id site1 --factor-bp 2410 --forecast-bp 2300 --reviewed-on 2027-10-06 --revenue-cents 512300.00
+solarline --db $DB --actor boss accept-capacity-factor-review r9capacityops7
+solarline --db $DB --actor boss grid_capacity_reservation create r9capacityops8 --site-id site1 --reserved-kw 4000 --offered-kw 4500 --reserved-on 2027-10-07 --reservation-cents 27000.00
+solarline --db $DB --actor boss confirm-grid-capacity-reservation r9capacityops8
+solarline --db $DB --actor boss peak_capacity_dispatch create r9capacityops9 --site-id site1 --dispatched-kw 3600 --committed-kw 3600 --dispatched-on 2027-10-08 --market-ref MKT-9
+solarline --db $DB --actor boss deliver-peak-capacity-dispatch r9capacityops9
+solarline --db $DB --actor boss capacity_shortfall_notice create r9capacityops10 --site-id site1 --shortfall-kw 140 --tolerance-kw 250 --notified-on 2027-10-09 --surcharge-bp 320
+solarline --db $DB --actor boss review-capacity-shortfall-notice r9capacityops10
+solarline --db $DB --actor boss report capacityops --as-of 2027-12-31
+```
+
+Capacity audits, export tests and shortfall notices keep declared output provable.
+
+## 95. Reserve operations
+
+```bash
+solarline --db $DB --actor boss spare_module_reserve create r9reserveops1 --site-id site1 --modules-held 320 --modules-required 300 --counted-on 2027-10-01 --store-ref STORE-A
+solarline --db $DB --actor boss verify-spare-module-reserve r9reserveops1
+solarline --db $DB --actor boss inverter_spare_stock create r9reserveops2 --site-id site1 --units-held 14 --units-minimum 12 --stocked-on 2027-10-02 --stock-cents 68400.00
+solarline --db $DB --actor boss verify-inverter-spare-stock r9reserveops2
+solarline --db $DB --actor boss battery_reserve_hold create r9reserveops3 --site-id site1 --charge-bp 7200 --reserve-floor-bp 6000 --held-on 2027-10-03 --mwh-held 18
+solarline --db $DB --actor boss hold-battery-reserve-hold r9reserveops3
+solarline --db $DB --actor boss contingency_reserve_fund create r9reserveops4 --site-id site1 --fund-cents 125000.00 --target-cents 120000.00 --funded-on 2027-10-04 --account-ref ACC-41
+solarline --db $DB --actor boss accept-contingency-reserve-fund r9reserveops4
+solarline --db $DB --actor boss reserve_capacity_bid create r9reserveops5 --site-id site1 --bid-kw 2000 --qualified-kw 2200 --bid-on 2027-10-05 --bid-cents 15600.00
+solarline --db $DB --actor boss submit-reserve-capacity-bid r9reserveops5
+solarline --db $DB --actor boss genset_fuel_reserve create r9reserveops6 --site-id site1 --litres-held 4200 --litres-minimum 3600 --gauged-on 2027-10-06 --tank-ref TANK-2
+solarline --db $DB --actor boss verify-genset-fuel-reserve r9reserveops6
+solarline --db $DB --actor boss cleaning_water_reserve create r9reserveops7 --site-id site1 --tank-litres 28000 --reserve-litres 24000 --measured-on 2027-10-07 --level-bp 8600
+solarline --db $DB --actor boss verify-cleaning-water-reserve r9reserveops7
+solarline --db $DB --actor boss crew_reserve_roster create r9reserveops8 --site-id site1 --technicians-on-call 9 --technicians-required 8 --rostered-on 2027-10-08 --region-ref REG-N
+solarline --db $DB --actor boss confirm-crew-reserve-roster r9reserveops8
+solarline --db $DB --actor boss reserve_replacement_schedule create r9reserveops9 --site-id site1 --units-scheduled 26 --units-due 26 --due-on 2027-10-21 --schedule-cents 43100.00
+solarline --db $DB --actor boss complete-reserve-replacement-schedule r9reserveops9
+solarline --db $DB --actor boss insurance_reserve_estimate create r9reserveops10 --site-id site1 --reserve-cents 88000.00 --exposure-cents 80000.00 --estimated-on 2027-10-09 --confidence-bp 9100
+solarline --db $DB --actor boss accept-insurance-reserve-estimate r9reserveops10
+solarline --db $DB --actor boss report reserveops --as-of 2027-12-31
+```
+
+Spare holdings, reserve floors and contingency funds keep outages covered.
+
+## 96. Ancillary service operations
+
+```bash
+solarline --db $DB --actor boss frequency_response_delivery create r9ancillaryops1 --site-id site1 --response-kw 1500 --contracted-kw 1500 --delivered-on 2027-10-01 --accuracy-bp 9750
+solarline --db $DB --actor boss deliver-frequency-response-delivery r9ancillaryops1
+solarline --db $DB --actor boss reactive_power_support create r9ancillaryops2 --site-id site1 --kvar-supplied 820 --kvar-required 800 --supplied-on 2027-10-02 --feeder-ref FDR-6
+solarline --db $DB --actor boss supply-reactive-power-support r9ancillaryops2
+solarline --db $DB --actor boss voltage_control_service create r9ancillaryops3 --site-id site1 --deviation-bp 240 --deviation-limit-bp 500 --controlled-on 2027-10-03 --tap-changes 11
+solarline --db $DB --actor boss verify-voltage-control-service r9ancillaryops3
+solarline --db $DB --actor boss black_start_drill create r9ancillaryops4 --site-id site1 --start-seconds 420 --start-limit-seconds 900 --drilled-on 2027-10-04 --genset-ref GEN-1
+solarline --db $DB --actor boss pass-black-start-drill r9ancillaryops4
+solarline --db $DB --actor boss inertia_emulation_setting create r9ancillaryops5 --site-id site1 --emulated-bp 6800 --required-bp 6500 --set-on 2027-10-05 --inverter-ref INV-12
+solarline --db $DB --actor boss apply-inertia-emulation-setting r9ancillaryops5
+solarline --db $DB --actor boss ancillary_service_offer create r9ancillaryops6 --site-id site1 --offered-mw 18 --cap-mw 20 --offered-on 2027-10-06 --offer-cents 9400.00
+solarline --db $DB --actor boss submit-ancillary-service-offer r9ancillaryops6
+solarline --db $DB --actor boss fast_frequency_reserve create r9ancillaryops7 --site-id site1 --deployed-kw 900 --instructed-kw 900 --deployed-on 2027-10-07 --response-seconds 8
+solarline --db $DB --actor boss deploy-fast-frequency-reserve r9ancillaryops7
+solarline --db $DB --actor boss power_factor_correction create r9ancillaryops8 --site-id site1 --power-factor-bp 9850 --minimum-factor-bp 9600 --corrected-on 2027-10-08 --capacitor-steps 6
+solarline --db $DB --actor boss verify-power-factor-correction r9ancillaryops8
+solarline --db $DB --actor boss ancillary_revenue_settlement create r9ancillaryops9 --customer-id acme --settled-cents 42750.00 --invoiced-cents 42750.00 --settled-on 2027-10-09 --statement-ref ST-88
+solarline --db $DB --actor boss accept-ancillary-revenue-settlement r9ancillaryops9
+solarline --db $DB --actor boss grid_support_dispatch create r9ancillaryops10 --site-id site1 --support-kw 1100 --requested-kw 1100 --due-on 2027-10-22 --dispatch-cents 7800.00
+solarline --db $DB --actor boss complete-grid-support-dispatch r9ancillaryops10
+solarline --db $DB --actor boss report ancillaryops --as-of 2027-12-31
+```
+
+Frequency response, reactive support and voltage control keep grid services provable.
+
+## 97. Offset operations
+
+```bash
+solarline --db $DB --actor boss carbon_offset_purchase create r9offsetops1 --site-id site1 --tonnes-bought 2400 --tonnes-pledged 2400 --bought-on 2027-10-01 --purchase-cents 38400.00
+solarline --db $DB --actor boss confirm-carbon-offset-purchase r9offsetops1
+solarline --db $DB --actor boss offset_retirement_certificate create r9offsetops2 --site-id site1 --certificates-retired 1800 --certificates-due 1800 --retired-on 2027-10-02 --registry-ref REG-UK
+solarline --db $DB --actor boss retire-offset-retirement-certificate r9offsetops2
+solarline --db $DB --actor boss renewable_certificate_sale create r9offsetops3 --customer-id acme --certificates-sold 3200 --certificates-held 3600 --sold-on 2027-10-03 --sale-cents 57600.00
+solarline --db $DB --actor boss confirm-renewable-certificate-sale r9offsetops3
+solarline --db $DB --actor boss emissions_offset_audit create r9offsetops4 --site-id site1 --emissions-tonnes 1950 --offsets-tonnes 2100 --verified-on 2027-10-04 --offset-coverage-bp 10000
+solarline --db $DB --actor boss verify-emissions-offset-audit r9offsetops4
+solarline --db $DB --actor boss guarantee_origin_transfer create r9offsetops5 --customer-id acme --mwh-transferred 8400 --mwh-generated 9100 --transferred-on 2027-10-05 --scheme-ref GO-EU
+solarline --db $DB --actor boss confirm-guarantee-origin-transfer r9offsetops5
+solarline --db $DB --actor boss offset_project_diligence create r9offsetops6 --site-id site1 --quality-bp 8600 --quality-floor-bp 7500 --assessed-on 2027-10-06 --project-ref PRJ-14
+solarline --db $DB --actor boss accept-offset-project-diligence r9offsetops6
+solarline --db $DB --actor boss biodiversity_offset_plan create r9offsetops7 --site-id site1 --hectares-restored 42 --hectares-required 42 --due-on 2027-10-23 --restoration-cents 51750.00
+solarline --db $DB --actor boss complete-biodiversity-offset-plan r9offsetops7
+solarline --db $DB --actor boss carbon_credit_issuance create r9offsetops8 --site-id site1 --credits-issued 1500 --credits-verified 1620 --issued-on 2027-10-07 --credit-cents 24750.00
+solarline --db $DB --actor boss issue-carbon-credit-issuance r9offsetops8
+solarline --db $DB --actor boss offset_shortfall_notice create r9offsetops9 --customer-id acme --shortfall-tonnes 60 --grace-tonnes 100 --served-on 2027-10-08 --offset-surcharge-bp 450
+solarline --db $DB --actor boss review-offset-shortfall-notice r9offsetops9
+solarline --db $DB --actor boss net_zero_ledger_entry create r9offsetops10 --site-id site1 --net-tonnes 120 --net-cap-tonnes 500 --booked-on 2027-10-09 --ledger-ref NZ-2027
+solarline --db $DB --actor boss accept-net-zero-ledger-entry r9offsetops10
+solarline --db $DB --actor boss report offsetops --as-of 2027-12-31
+```
+
+Offset purchases, retirements and origin transfers keep environmental claims backed.
+
+## 98. Recycling operations
+
+```bash
+solarline --db $DB --actor boss module_recycling_batch create r9recyclingops1 --site-id site1 --modules-recycled 640 --modules-received 680 --processed-on 2027-10-01 --gate-cents 19200.00
+solarline --db $DB --actor boss process-module-recycling-batch r9recyclingops1
+solarline --db $DB --actor boss glass_recovery_yield create r9recyclingops2 --site-id site1 --yield-bp 8800 --yield-floor-bp 8000 --assayed-on 2027-10-02 --tonnes-glass 54
+solarline --db $DB --actor boss verify-glass-recovery-yield r9recyclingops2
+solarline --db $DB --actor boss aluminium_frame_recovery create r9recyclingops3 --site-id site1 --frames-recovered 598 --frames-stripped 640 --stripped-on 2027-10-03 --kg-recovered 4784
+solarline --db $DB --actor boss complete-aluminium-frame-recovery r9recyclingops3
+solarline --db $DB --actor boss hazardous_waste_manifest create r9recyclingops4 --site-id site1 --drums-shipped 36 --drums-manifested 36 --shipped-on 2027-10-04 --manifest-ref MAN-51
+solarline --db $DB --actor boss verify-hazardous-waste-manifest r9recyclingops4
+solarline --db $DB --actor boss panel_reuse_grading create r9recyclingops5 --site-id site1 --panels-graded 420 --panels-passed 168 --graded-on 2027-10-05 --pass-rate-bp 4000
+solarline --db $DB --actor boss grade-panel-reuse-grading r9recyclingops5
+solarline --db $DB --actor boss recycling_contractor_audit create r9recyclingops6 --site-id site1 --diversion-bp 9400 --diversion-target-bp 9000 --inspected-on 2027-10-06 --contractor-ref CON-8
+solarline --db $DB --actor boss accept-recycling-contractor-audit r9recyclingops6
+solarline --db $DB --actor boss battery_recycling_shipment create r9recyclingops7 --site-id site1 --cells-shipped 2400 --cells-stored 2600 --consigned-on 2027-10-07 --route road
+solarline --db $DB --actor boss consign-battery-recycling-shipment r9recyclingops7
+solarline --db $DB --actor boss silicon_recovery_trial create r9recyclingops8 --site-id site1 --purity-bp 9650 --purity-floor-bp 9400 --trialled-on 2027-10-08 --lab-ref LAB-3
+solarline --db $DB --actor boss review-silicon-recovery-trial r9recyclingops8
+solarline --db $DB --actor boss end_of_life_provision create r9recyclingops9 --site-id site1 --provision-cents 210000.00 --estimated-cents 198000.00 --provided-on 2027-10-09 --discount-bp 340
+solarline --db $DB --actor boss accept-end-of-life-provision r9recyclingops9
+solarline --db $DB --actor boss decommissioning_waste_plan create r9recyclingops10 --site-id site1 --tonnes-removed 860 --tonnes-planned 860 --due-on 2027-10-24 --removal-cents 73400.00
+solarline --db $DB --actor boss complete-decommissioning-waste-plan r9recyclingops10
+solarline --db $DB --actor boss report recyclingops --as-of 2027-12-31
+```
+
+Recycling batches, recovery yields and waste manifests keep disposal accounted.
+
+## 99. Decommissioning operations
+
+```bash
+solarline --db $DB --actor boss array_disconnection_record create r9decommissioningops1 --site-id site1 --strings-isolated 96 --strings-connected 96 --isolated-on 2027-10-02 --isolation-permit-ref ISO-14
+solarline --db $DB --actor boss confirm-array-disconnection-record r9decommissioningops1
+solarline --db $DB --actor boss module_dismantling_batch create r9decommissioningops2 --site-id site1 --modules-dismantled 1840 --modules-scheduled 1840 --dismantled-on 2027-10-03 --dismantling-cost-cents 26500.00
+solarline --db $DB --actor boss complete-module-dismantling-batch r9decommissioningops2
+solarline --db $DB --actor boss inverter_decommissioning_record create r9decommissioningops3 --site-id site1 --inverters-deenergised 24 --inverters-registered 24 --deenergised-on 2027-10-04 --switchgear-ref SWG-8
+solarline --db $DB --actor boss verify-inverter-decommissioning-record r9decommissioningops3
+solarline --db $DB --actor boss mounting_post_extraction create r9decommissioningops4 --site-id site1 --posts-extracted 1260 --posts-installed 1260 --extracted-on 2027-10-05 --steel-tonnes-recovered 84
+solarline --db $DB --actor boss extract-mounting-post-extraction r9decommissioningops4
+solarline --db $DB --actor boss buried_cable_recovery create r9decommissioningops5 --site-id site1 --cable-metres-recovered 9400 --cable-metres-buried 9400 --recovered-on 2027-10-06 --copper-scrap-value-cents 18750.00
+solarline --db $DB --actor boss recover-buried-cable-recovery r9decommissioningops5
+solarline --db $DB --actor boss land_restoration_survey create r9decommissioningops6 --site-id site1 --topsoil-cover-bp 8800 --restoration-target-bp 8000 --surveyed-on 2027-10-07 --hectares-restored 42
+solarline --db $DB --actor boss accept-land-restoration-survey r9decommissioningops6
+solarline --db $DB --actor boss site_handover_inspection create r9decommissioningops7 --site-id site1 --defects-closed 37 --defects-raised 37 --due-on 2027-10-21 --holdback-cents 15000.00
+solarline --db $DB --actor boss close-site-handover-inspection r9decommissioningops7
+solarline --db $DB --actor boss decommissioning_bond_release create r9decommissioningops8 --customer-id acme --bond-released-cents 45000.00 --bond-held-cents 50000.00 --released-on 2027-10-08 --bank-guarantee-ref BG-31
+solarline --db $DB --actor boss release-decommissioning-bond-release r9decommissioningops8
+solarline --db $DB --actor boss asbestos_sheet_clearance create r9decommissioningops9 --site-id site1 --sheets-removed 148 --sheets-identified 148 --cleared-on 2027-10-09 --removal-contractor-ref ACR-5
+solarline --db $DB --actor boss certify-asbestos-sheet-clearance r9decommissioningops9
+solarline --db $DB --actor boss grid_disconnection_certificate create r9decommissioningops10 --site-id site1 --feeders-disconnected 6 --feeders-supplied 6 --certified-on 2027-10-10 --network-operator-ref DNO-2
+solarline --db $DB --actor boss approve-grid-disconnection-certificate r9decommissioningops10
+solarline --db $DB --actor boss report decommissioningops --as-of 2027-12-31
+```
+
+Disconnection records, dismantling batches and restoration surveys prove retired sites are cleared.
+
+## 100. Retrofit operations
+
+```bash
+solarline --db $DB --actor boss optimizer_retrofit_batch create r9retrofitops1 --site-id site1 --optimizers-fitted 720 --modules-targeted 720 --fitted-on 2027-10-02 --optimizer-cost-cents 38400.00
+solarline --db $DB --actor boss install-optimizer-retrofit-batch r9retrofitops1
+solarline --db $DB --actor boss inverter_upgrade_record create r9retrofitops2 --site-id site1 --upgraded-capacity-kw 1500 --legacy-capacity-kw 1320 --upgraded-on 2027-10-03 --inverter-model-ref INV-X9
+solarline --db $DB --actor boss verify-inverter-upgrade-record r9retrofitops2
+solarline --db $DB --actor boss bifacial_panel_retrofit create r9retrofitops3 --site-id site1 --bifacial-panels-fitted 960 --monofacial-panels-removed 960 --swapped-on 2027-10-04 --rear-gain-bp 780
+solarline --db $DB --actor boss complete-bifacial-panel-retrofit r9retrofitops3
+solarline --db $DB --actor boss tracker_controller_retrofit create r9retrofitops4 --site-id site1 --controllers-replaced 48 --controllers-surveyed 48 --replaced-on 2027-10-05 --tracking-accuracy-bp 9650
+solarline --db $DB --actor boss commission-tracker-controller-retrofit r9retrofitops4
+solarline --db $DB --actor boss monitoring_gateway_retrofit create r9retrofitops5 --site-id site1 --gateways-online 18 --gateways-installed 18 --validated-on 2027-10-06 --firmware-ref FW-4.2
+solarline --db $DB --actor boss validate-monitoring-gateway-retrofit r9retrofitops5
+solarline --db $DB --actor boss battery_storage_retrofit create r9retrofitops6 --site-id site1 --storage-kwh-added 2150 --storage-kwh-designed 2000 --energised-on 2027-10-07 --storage-retrofit-cost-cents 412000.00
+solarline --db $DB --actor boss energise-battery-storage-retrofit r9retrofitops6
+solarline --db $DB --actor boss dc_combiner_rewiring create r9retrofitops7 --site-id site1 --combiners-rewired 36 --combiners-surveyed 36 --rewired-on 2027-10-08 --strings-reterminated 864
+solarline --db $DB --actor boss rewire-dc-combiner-rewiring r9retrofitops7
+solarline --db $DB --actor boss roof_rail_reinforcement create r9retrofitops8 --site-id site1 --rails-strengthened 420 --rails-assessed 420 --strengthened-on 2027-10-09 --rail-steel-cost-cents 27600.00
+solarline --db $DB --actor boss reinforce-roof-rail-reinforcement r9retrofitops8
+solarline --db $DB --actor boss retrofit_commissioning_test create r9retrofitops9 --site-id site1 --commissioning-tests-passed 64 --commissioning-tests-required 64 --due-on 2027-10-22 --test-engineer-ref ENG-17
+solarline --db $DB --actor boss pass-retrofit-commissioning-test r9retrofitops9
+solarline --db $DB --actor boss retrofit_yield_uplift_review create r9retrofitops10 --customer-id acme --yield-uplift-bp 1120 --uplift-forecast-bp 900 --reviewed-on 2027-10-10 --extra-revenue-cents 58500.00
+solarline --db $DB --actor boss accept-retrofit-yield-uplift-review r9retrofitops10
+solarline --db $DB --actor boss report retrofitops --as-of 2027-12-31
+```
+
+Retrofit batches, commissioning tests and yield reviews prove upgrades earned their cost.
+
+## 101. Microgrid operations
+
+```bash
+solarline --db $DB --actor boss islanding_test_record create r9microgridops1 --site-id site1 --island-load-kw 380 --island-capacity-kw 450 --tested-on 2027-10-03 --islanding-switch-ref ISL-1
+solarline --db $DB --actor boss pass-islanding-test-record r9microgridops1
+solarline --db $DB --actor boss microgrid_dispatch_schedule create r9microgridops2 --site-id site1 --genset-kw-scheduled 260 --genset-kw-available 320 --scheduled-on 2027-10-04 --battery-soc-bp 7400
+solarline --db $DB --actor boss dispatch-microgrid-dispatch-schedule r9microgridops2
+solarline --db $DB --actor boss community_load_metering create r9microgridops3 --customer-id acme --households-metered 1240 --households-connected 1240 --metered-on 2027-10-05 --community-tariff-cents 96750.00
+solarline --db $DB --actor boss reconcile-community-load-metering r9microgridops3
+solarline --db $DB --actor boss grid_resynchronisation_test create r9microgridops4 --site-id site1 --resync-seconds 42 --resync-limit-seconds 90 --due-on 2027-10-23 --protection-relay-ref REL-6
+solarline --db $DB --actor boss synchronise-grid-resynchronisation-test r9microgridops4
+solarline --db $DB --actor boss diesel_displacement_account create r9microgridops5 --site-id site1 --diesel-litres-displaced 18400 --diesel-litres-baseline 22000 --accounted-on 2027-10-06 --diesel-saving-cents 23920.00
+solarline --db $DB --actor boss certify-diesel-displacement-account r9microgridops5
+solarline --db $DB --actor boss report microgridops --as-of 2027-12-31
+```
+
+Islanding, dispatch and diesel displacement records keep microgrids provable.

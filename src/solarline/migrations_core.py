@@ -33,6 +33,46 @@ def entity_table(name: str, columns: str) -> str:
     )
 
 
+def entity_tables(*specs: str) -> tuple[str, ...]:
+    """Entity tables from compact column specs, DDL byte-identical.
+
+    Each spec is ``table field:kind ...`` where kind is ``t`` (text) or
+    ``i`` (integer), NOT NULL unless suffixed ``?`` (nullable), or a
+    reference written ``field>table`` (``field>?table`` nullable). A
+    trailing ``~`` keeps the literal form whose column list ends at the
+    comma, preserving shipped DDL byte for byte.
+    The composed statements match the literal ``entity_table`` form
+    exactly, so converting an era changes no shipped schema text.
+    """
+    tables = []
+    for spec in specs:
+        name, _, columns = spec.partition(" ")
+        columns = columns.removesuffix(" ~")
+        rendered = []
+        for column in columns.split():
+            if ">?" in column:
+                field, _, target = column.partition(">?")
+                rendered.append(f"{field} TEXT REFERENCES {target}(id)")
+            elif ">" in column:
+                field, _, target = column.partition(">")
+                rendered.append(f"{field} TEXT NOT NULL REFERENCES {target}(id)")
+            elif column.endswith((":int", ":i")):
+                rendered.append(f"{column.rsplit(':', 1)[0]} INTEGER NOT NULL")
+            elif column.endswith((":text", ":t")):
+                rendered.append(f"{column.rsplit(':', 1)[0]} TEXT NOT NULL")
+            elif column.endswith(":i?"):
+                rendered.append(f"{column[:-3]} INTEGER")
+            elif column.endswith(":t?"):
+                rendered.append(f"{column[:-3]} TEXT")
+            else:
+                raise ValueError(f"unknown column spec {column!r} in {spec!r}")
+        trailing = ",\n        "
+        if spec.endswith(" ~"):
+            trailing = ","
+        tables.append(entity_table(name, ",\n        ".join(rendered) + trailing))
+    return tuple(tables)
+
+
 _AUDIT_DDL = (
     """
     CREATE TABLE audit_log (

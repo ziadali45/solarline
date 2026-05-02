@@ -16,7 +16,7 @@ def test_close_consultation_gate(seeded_engine: Engine) -> None:
     seeded_engine.transition("stakeholder_consultation", "r8engagement1bad", "open", "boss")
     with assert_refusal("consultation_terms_invalid"):
         services_engagement.close_consultation(seeded_engine, "r8engagement1bad", "boss")
-    make_stakeholder_consultation(seeded_engine, "r8engagement1", opened_on="2027-08-15")
+    make_stakeholder_consultation(seeded_engine, "r8engagement1", opened_on="2027-04-15")
     seeded_engine.transition("stakeholder_consultation", "r8engagement1", "open", "boss")
     done = services_engagement.close_consultation(seeded_engine, "r8engagement1", "boss")
     assert done["state"] == "closed"

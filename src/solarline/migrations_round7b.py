@@ -2,308 +2,105 @@
 
 Split from migrations_round7 at the module size guard.  Shipped
 DDL is never edited; a correction is a new migration appended
-after these.
-"""
+after these."""
 
 from __future__ import annotations
 
-from solarline.migrations_core import Migration, entity_table
+from solarline.migrations_core import Migration, entity_tables
 
 MIGRATIONS_ROUND7B: list[Migration] = [
     (
         38,
-        (
-            entity_table(
-                "drone_flight",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "pilot TEXT NOT NULL,\n        "
-                "airframe_serial TEXT NOT NULL,\n        "
-                "flown_on TEXT NOT NULL,\n        "
-                "duration_minutes INTEGER NOT NULL,\n        "
-                "wind_ms_x10 INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "thermography_survey",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "flight_id TEXT NOT NULL REFERENCES drone_flight(id),\n        "
-                "surveyed_on TEXT NOT NULL,\n        "
-                "coverage_bp INTEGER NOT NULL,\n        "
-                "modules_scanned INTEGER NOT NULL,\n        "
-                "hot_spots INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "defect_finding",
-                "survey_id TEXT NOT NULL REFERENCES thermography_survey(id),\n        "
-                "defect_kind TEXT NOT NULL,\n        "
-                "severity TEXT NOT NULL,\n        "
-                "module_count INTEGER NOT NULL,\n        "
-                "location_ref TEXT NOT NULL,",
-            ),
-            entity_table(
-                "imagery_delivery",
-                "survey_id TEXT NOT NULL REFERENCES thermography_survey(id),\n        "
-                "recipient TEXT NOT NULL,\n        "
-                "delivered_on TEXT NOT NULL,\n        "
-                "file_count INTEGER NOT NULL,\n        "
-                "checksum TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "drone_flight site_id>site pilot:t airframe_serial:t flown_on:t duration_minutes:i "
+            "wind_ms_x10:i ~",
+            "thermography_survey site_id>site flight_id>drone_flight surveyed_on:t "
+            "coverage_bp:i modules_scanned:i hot_spots:i ~",
+            "defect_finding survey_id>thermography_survey defect_kind:t severity:t "
+            "module_count:i location_ref:t ~",
+            "imagery_delivery survey_id>thermography_survey recipient:t delivered_on:t "
+            "file_count:i checksum:t ~",
         ),
     ),
     (
         39,
-        (
-            entity_table(
-                "obsolescence_notice",
-                "part_ref TEXT NOT NULL,\n        "
-                "manufacturer TEXT NOT NULL,\n        "
-                "notice_on TEXT NOT NULL,\n        "
-                "last_order_on TEXT NOT NULL,\n        "
-                "severity TEXT NOT NULL,",
-            ),
-            entity_table(
-                "last_time_buy",
-                "notice_id TEXT NOT NULL REFERENCES obsolescence_notice(id),\n        "
-                "quantity INTEGER NOT NULL,\n        "
-                "unit_cost_cents INTEGER NOT NULL,\n        "
-                "order_by_on TEXT NOT NULL,\n        "
-                "cover_years INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "spare_forecast",
-                "part_ref TEXT NOT NULL,\n        "
-                "installed_base INTEGER NOT NULL,\n        "
-                "annual_failure_bp INTEGER NOT NULL,\n        "
-                "stock_on_hand INTEGER NOT NULL,\n        "
-                "horizon_years INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "supersession",
-                "old_part_ref TEXT NOT NULL,\n        "
-                "new_part_ref TEXT NOT NULL,\n        "
-                "compatibility TEXT NOT NULL,\n        "
-                "effective_on TEXT NOT NULL,\n        "
-                "notes TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "obsolescence_notice part_ref:t manufacturer:t notice_on:t last_order_on:t "
+            "severity:t ~",
+            "last_time_buy notice_id>obsolescence_notice quantity:i unit_cost_cents:i "
+            "order_by_on:t cover_years:i ~",
+            "spare_forecast part_ref:t installed_base:i annual_failure_bp:i stock_on_hand:i "
+            "horizon_years:i ~",
+            "supersession old_part_ref:t new_part_ref:t compatibility:t effective_on:t notes:t ~",
         ),
     ),
     (
         40,
-        (
-            entity_table(
-                "access_track",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "name TEXT NOT NULL,\n        "
-                "length_m INTEGER NOT NULL,\n        "
-                "load_rating_kg INTEGER NOT NULL,\n        "
-                "surface TEXT NOT NULL,\n        "
-                "inspected_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "laydown_area",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "name TEXT NOT NULL,\n        "
-                "capacity_m2 INTEGER NOT NULL,\n        "
-                "used_m2 INTEGER NOT NULL,\n        "
-                "available_from TEXT NOT NULL,\n        "
-                "available_until TEXT NOT NULL,",
-            ),
-            entity_table(
-                "traffic_management_plan",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "max_movements_per_day INTEGER NOT NULL,\n        "
-                "max_vehicle_kg INTEGER NOT NULL,\n        "
-                "route_ref TEXT NOT NULL,\n        "
-                "approved_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "delivery_booking",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "supplier TEXT NOT NULL,\n        "
-                "booked_on TEXT NOT NULL,\n        "
-                "vehicle_kg INTEGER NOT NULL,\n        "
-                "load_ref TEXT NOT NULL,",
-            ),
-            entity_table(
-                "abnormal_load",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "load_ref TEXT NOT NULL,\n        "
-                "mass_kg INTEGER NOT NULL,\n        "
-                "length_m INTEGER NOT NULL,\n        "
-                "movement_on TEXT NOT NULL,\n        "
-                "escort_ref TEXT,",
-            ),
+        entity_tables(
+            "access_track site_id>site name:t length_m:i load_rating_kg:i surface:t "
+            "inspected_on:t ~",
+            "laydown_area site_id>site name:t capacity_m2:i used_m2:i available_from:t "
+            "available_until:t ~",
+            "traffic_management_plan site_id>site max_movements_per_day:i max_vehicle_kg:i "
+            "route_ref:t approved_on:t ~",
+            "delivery_booking site_id>site supplier:t booked_on:t vehicle_kg:i load_ref:t ~",
+            "abnormal_load site_id>site load_ref:t mass_kg:i length_m:i movement_on:t "
+            "escort_ref:t? ~",
         ),
     ),
     (
         41,
-        (
-            entity_table(
-                "flood_risk_assessment",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "assessed_on TEXT NOT NULL,\n        "
-                "design_event_years INTEGER NOT NULL,\n        "
-                "peak_depth_mm INTEGER NOT NULL,\n        "
-                "verdict TEXT NOT NULL,",
-            ),
-            entity_table(
-                "drainage_plan",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "impermeable_area_m2 INTEGER NOT NULL,\n        "
-                "design_rainfall_mm INTEGER NOT NULL,\n        "
-                "attenuation_m3 INTEGER NOT NULL,\n        "
-                "discharge_limit_lps INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "watercourse_consent",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "watercourse TEXT NOT NULL,\n        "
-                "consent_ref TEXT NOT NULL,\n        "
-                "granted_on TEXT NOT NULL,\n        "
-                "expires_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "silt_control",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "kind TEXT NOT NULL,\n        "
-                "location_ref TEXT NOT NULL,\n        "
-                "installed_on TEXT NOT NULL,\n        "
-                "inspection_due_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "water_quality_sample",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "sampled_on TEXT NOT NULL,\n        "
-                "turbidity_ntu_x10 INTEGER NOT NULL,\n        "
-                "ph_x100 INTEGER NOT NULL,\n        "
-                "verdict TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "flood_risk_assessment site_id>site assessed_on:t design_event_years:i "
+            "peak_depth_mm:i verdict:t ~",
+            "drainage_plan site_id>site impermeable_area_m2:i design_rainfall_mm:i "
+            "attenuation_m3:i discharge_limit_lps:i ~",
+            "watercourse_consent site_id>site watercourse:t consent_ref:t granted_on:t "
+            "expires_on:t ~",
+            "silt_control site_id>site kind:t location_ref:t installed_on:t inspection_due_on:t ~",
+            "water_quality_sample site_id>site sampled_on:t turbidity_ntu_x10:i ph_x100:i "
+            "verdict:t ~",
         ),
     ),
     (
         42,
-        (
-            entity_table(
-                "curtailment_instruction",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "instruction_ref TEXT NOT NULL,\n        "
-                "starts_on TEXT NOT NULL,\n        "
-                "ends_on TEXT NOT NULL,\n        "
-                "export_cap_w INTEGER NOT NULL,\n        "
-                "reason TEXT NOT NULL,",
-            ),
-            entity_table(
-                "flexibility_offer",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "market TEXT NOT NULL,\n        "
-                "delivery_on TEXT NOT NULL,\n        "
-                "capacity_w INTEGER NOT NULL,\n        "
-                "price_cents_per_mwh INTEGER NOT NULL,\n        "
-                "duration_minutes INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "balancing_action",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "action_on TEXT NOT NULL,\n        "
-                "direction TEXT NOT NULL,\n        "
-                "instructed_wh INTEGER NOT NULL,\n        "
-                "delivered_wh INTEGER NOT NULL,\n        "
-                "settlement_cents INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "export_limit",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "limit_w INTEGER NOT NULL,\n        "
-                "effective_from TEXT NOT NULL,\n        "
-                "effective_until TEXT NOT NULL,\n        "
-                "agreement_ref TEXT NOT NULL,",
-            ),
-            entity_table(
-                "ancillary_contract",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "service TEXT NOT NULL,\n        "
-                "capacity_w INTEGER NOT NULL,\n        "
-                "availability_cents_per_mw_month INTEGER NOT NULL,\n        "
-                "starts_on TEXT NOT NULL,\n        "
-                "ends_on TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "curtailment_instruction site_id>site instruction_ref:t starts_on:t ends_on:t "
+            "export_cap_w:i reason:t ~",
+            "flexibility_offer site_id>site market:t delivery_on:t capacity_w:i "
+            "price_cents_per_mwh:i duration_minutes:i ~",
+            "balancing_action site_id>site action_on:t direction:t instructed_wh:i "
+            "delivered_wh:i settlement_cents:i ~",
+            "export_limit site_id>site limit_w:i effective_from:t effective_until:t "
+            "agreement_ref:t ~",
+            "ancillary_contract site_id>site service:t capacity_w:i "
+            "availability_cents_per_mw_month:i starts_on:t ends_on:t ~",
         ),
     ),
     (
         43,
-        (
-            entity_table(
-                "repowering_assessment",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "assessed_on TEXT NOT NULL,\n        "
-                "current_capacity_w INTEGER NOT NULL,\n        "
-                "proposed_capacity_w INTEGER NOT NULL,\n        "
-                "current_yield_kwh INTEGER NOT NULL,\n        "
-                "projected_yield_kwh INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "module_replacement_programme",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "modules_planned INTEGER NOT NULL,\n        "
-                "modules_replaced INTEGER NOT NULL,\n        "
-                "starts_on TEXT NOT NULL,\n        "
-                "finishes_on TEXT NOT NULL,\n        "
-                "budget_cents INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "inverter_upgrade",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "old_model TEXT NOT NULL,\n        "
-                "new_model TEXT NOT NULL,\n        "
-                "old_capacity_w INTEGER NOT NULL,\n        "
-                "new_capacity_w INTEGER NOT NULL,\n        "
-                "upgraded_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "yield_uplift_record",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "measured_from TEXT NOT NULL,\n        "
-                "measured_until TEXT NOT NULL,\n        "
-                "baseline_kwh INTEGER NOT NULL,\n        "
-                "actual_kwh INTEGER NOT NULL,",
-            ),
+        entity_tables(
+            "repowering_assessment site_id>site assessed_on:t current_capacity_w:i "
+            "proposed_capacity_w:i current_yield_kwh:i projected_yield_kwh:i ~",
+            "module_replacement_programme site_id>site modules_planned:i modules_replaced:i "
+            "starts_on:t finishes_on:t budget_cents:i ~",
+            "inverter_upgrade site_id>site old_model:t new_model:t old_capacity_w:i "
+            "new_capacity_w:i upgraded_on:t ~",
+            "yield_uplift_record site_id>site measured_from:t measured_until:t baseline_kwh:i "
+            "actual_kwh:i ~",
         ),
     ),
     (
         44,
-        (
-            entity_table(
-                "lightning_protection",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "protection_class TEXT NOT NULL,\n        "
-                "air_terminal_count INTEGER NOT NULL,\n        "
-                "installed_on TEXT NOT NULL,\n        "
-                "inspection_due_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "earthing_test",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "tested_on TEXT NOT NULL,\n        "
-                "resistance_milliohm INTEGER NOT NULL,\n        "
-                "limit_milliohm INTEGER NOT NULL,\n        "
-                "verdict TEXT NOT NULL,",
-            ),
-            entity_table(
-                "surge_device",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "location_ref TEXT NOT NULL,\n        "
-                "device_type TEXT NOT NULL,\n        "
-                "rating_ka INTEGER NOT NULL,\n        "
-                "installed_on TEXT NOT NULL,\n        "
-                "replacement_due_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "arc_flash_study",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "studied_on TEXT NOT NULL,\n        "
-                "incident_energy_cal_x100 INTEGER NOT NULL,\n        "
-                "working_distance_mm INTEGER NOT NULL,\n        "
-                "ppe_category TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "lightning_protection site_id>site protection_class:t air_terminal_count:i "
+            "installed_on:t inspection_due_on:t ~",
+            "earthing_test site_id>site tested_on:t resistance_milliohm:i limit_milliohm:i "
+            "verdict:t ~",
+            "surge_device site_id>site location_ref:t device_type:t rating_ka:i installed_on:t "
+            "replacement_due_on:t ~",
+            "arc_flash_study site_id>site studied_on:t incident_energy_cal_x100:i "
+            "working_distance_mm:i ppe_category:t ~",
         ),
     ),
 ]
