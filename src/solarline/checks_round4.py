@@ -6,7 +6,7 @@ the same code path."""
 
 from __future__ import annotations
 
-from solarline.checkspec import Check, checks_from
+from solarline.checkspec import Check, checks_from, field_checks
 
 CHECKS_ROUND4: tuple[Check, ...] = checks_from(
     (

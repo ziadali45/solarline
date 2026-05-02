@@ -5,142 +5,59 @@ enables ``PRAGMA foreign_keys``, and round-three tables state their
 parents in DDL so the database itself refuses orphan rows.  Earlier
 eras keep engine-enforced references plus drift checks; rebuilding
 forty-seven shipped tables to add REFERENCES would risk live data
-for a guarantee the engine already proves on every write.
-"""
+for a guarantee the engine already proves on every write."""
 
 from __future__ import annotations
 
-from solarline.migrations_core import Migration, entity_table
+from solarline.migrations_core import Migration, entity_tables
 
 MIGRATIONS_ROUND3: list[Migration] = [
     (
         19,
-        (
-            entity_table(
-                "rma_shipment",
-                "rma_id TEXT NOT NULL REFERENCES rma(id),\n        "
-                "direction TEXT NOT NULL,\n        "
-                "carrier TEXT NOT NULL,\n        "
-                "tracking_reference TEXT NOT NULL,\n        "
-                "shipped_on TEXT NOT NULL,\n        "
-                "expected_on TEXT NOT NULL,\n        "
-                "freight_cents INTEGER NOT NULL,\n        "
-                "units INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "claim_assessment",
-                "warranty_id TEXT NOT NULL REFERENCES warranty(id),\n        "
-                "rma_id TEXT REFERENCES rma(id),\n        "
-                "assessor_id TEXT NOT NULL REFERENCES staff(id),\n        "
-                "assessed_on TEXT NOT NULL,\n        "
-                "decision TEXT NOT NULL,\n        "
-                "assessed_value_cents INTEGER NOT NULL,\n        "
-                "deductible_cents INTEGER NOT NULL,\n        "
-                "rationale TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "rma_shipment rma_id>rma direction:t carrier:t tracking_reference:t "
+            "shipped_on:t expected_on:t freight_cents:i units:i ~",
+            "claim_assessment warranty_id>warranty rma_id>?rma assessor_id>staff "
+            "assessed_on:t decision:t assessed_value_cents:i deductible_cents:i rationale:t "
+            "~",
         ),
     ),
     (
         20,
-        (
-            entity_table(
-                "dispatch_schedule",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "battery_model_id TEXT NOT NULL REFERENCES battery_model(id),\n        "
-                "valid_from TEXT NOT NULL,\n        "
-                "valid_until TEXT NOT NULL,\n        "
-                "strategy TEXT NOT NULL,\n        "
-                "charge_window_start_minute INTEGER NOT NULL,\n        "
-                "discharge_window_start_minute INTEGER NOT NULL,\n        "
-                "reserve_floor_bp INTEGER NOT NULL,\n        "
-                "max_cycles_per_day INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "dispatch_event",
-                "schedule_id TEXT NOT NULL REFERENCES dispatch_schedule(id),\n        "
-                "event_on TEXT NOT NULL,\n        "
-                "direction TEXT NOT NULL,\n        "
-                "energy_wh INTEGER NOT NULL,\n        "
-                "peak_power_w INTEGER NOT NULL,\n        "
-                "starting_soc_bp INTEGER NOT NULL,\n        "
-                "ending_soc_bp INTEGER NOT NULL,\n        "
-                "revenue_cents INTEGER NOT NULL,\n        "
-                "trigger TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "dispatch_schedule site_id>site battery_model_id>battery_model valid_from:t "
+            "valid_until:t strategy:t charge_window_start_minute:i "
+            "discharge_window_start_minute:i reserve_floor_bp:i max_cycles_per_day:i ~",
+            "dispatch_event schedule_id>dispatch_schedule event_on:t direction:t "
+            "energy_wh:i peak_power_w:i starting_soc_bp:i ending_soc_bp:i revenue_cents:i "
+            "trigger:t ~",
         ),
     ),
     (
         21,
-        (
-            entity_table(
-                "portal_access",
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "contact_email TEXT NOT NULL,\n        "
-                "scope TEXT NOT NULL,\n        "
-                "granted_on TEXT NOT NULL,\n        "
-                "expires_on TEXT NOT NULL,\n        "
-                "mfa_enrolled INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "portal_export",
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "site_id TEXT REFERENCES site(id),\n        "
-                "kind TEXT NOT NULL,\n        "
-                "period_start TEXT NOT NULL,\n        "
-                "period_end TEXT NOT NULL,\n        "
-                "row_count INTEGER NOT NULL,\n        "
-                "checksum TEXT NOT NULL,\n        "
-                "generated_on TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "portal_access customer_id>customer contact_email:t scope:t granted_on:t "
+            "expires_on:t mfa_enrolled:i ~",
+            "portal_export customer_id>customer site_id>?site kind:t period_start:t "
+            "period_end:t row_count:i checksum:t generated_on:t ~",
         ),
     ),
     (
         22,
-        (
-            entity_table(
-                "cleaning_visit",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "crew_id TEXT REFERENCES crew(id),\n        "
-                "scheduled_on TEXT NOT NULL,\n        "
-                "completed_on TEXT,\n        "
-                "method TEXT NOT NULL,\n        "
-                "water_litres INTEGER NOT NULL,\n        "
-                "soiling_before_bp INTEGER NOT NULL,\n        "
-                "soiling_after_bp INTEGER,\n        "
-                "cost_cents INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "vegetation_survey",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "surveyor_id TEXT NOT NULL REFERENCES staff(id),\n        "
-                "surveyed_on TEXT NOT NULL,\n        "
-                "max_height_mm INTEGER NOT NULL,\n        "
-                "shading_loss_bp INTEGER NOT NULL,\n        "
-                "action TEXT NOT NULL,\n        "
-                "next_survey_on TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "cleaning_visit site_id>site crew_id>?crew scheduled_on:t completed_on:t? "
+            "method:t water_litres:i soiling_before_bp:i soiling_after_bp:i? cost_cents:i ~",
+            "vegetation_survey site_id>site surveyor_id>staff surveyed_on:t max_height_mm:i "
+            "shading_loss_bp:i action:t next_survey_on:t ~",
         ),
     ),
     (
         23,
-        (
-            entity_table(
-                "import_run",
-                "entity_name TEXT NOT NULL,\n        "
-                "source TEXT NOT NULL,\n        "
-                "started_on TEXT NOT NULL,\n        "
-                "rows_received INTEGER NOT NULL,\n        "
-                "rows_imported INTEGER NOT NULL,\n        "
-                "rows_quarantined INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "quarantine_record",
-                "run_id TEXT NOT NULL REFERENCES import_run(id),\n        "
-                "entity_name TEXT NOT NULL,\n        "
-                "record_ref TEXT NOT NULL,\n        "
-                "error_code TEXT NOT NULL,\n        "
-                "detail TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "import_run entity_name:t source:t started_on:t rows_received:i rows_imported:i "
+            "rows_quarantined:i ~",
+            "quarantine_record run_id>import_run entity_name:t record_ref:t error_code:t "
+            "detail:t ~",
         ),
     ),
 ]

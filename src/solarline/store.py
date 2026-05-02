@@ -55,6 +55,11 @@ class Store:
     def close(self) -> None:
         self.conn.close()
 
+    def adopt(self, other: Store) -> None:
+        """Take over another store's live connection for this path."""
+        self.conn = other.conn
+        self._depth = 0
+
     @contextmanager
     def transaction(self) -> Iterator[None]:
         """Write transaction; nested calls join the outer boundary."""

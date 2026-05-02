@@ -2,93 +2,35 @@
 
 New tables carry real foreign-key references where they point at an
 entity.  Shipped DDL is never edited; a correction is a new
-migration appended after these.
-"""
+migration appended after these."""
 
 from __future__ import annotations
 
-from solarline.migrations_core import Migration, entity_table
+from solarline.migrations_core import Migration, entity_tables
 
 MIGRATIONS_ROUND5: list[Migration] = [
     (
         28,
-        (
-            entity_table(
-                "energy_community",
-                "name TEXT NOT NULL,\n        "
-                "region TEXT NOT NULL,\n        "
-                "legal_form TEXT NOT NULL,\n        "
-                "capacity_w INTEGER NOT NULL,\n        "
-                "share_price_cents INTEGER NOT NULL,\n        "
-                "founded_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "community_member",
-                "community_id TEXT NOT NULL REFERENCES energy_community(id),\n        "
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "shares INTEGER NOT NULL,\n        "
-                "allocation_bp INTEGER NOT NULL,\n        "
-                "joined_on TEXT NOT NULL,\n        "
-                "exited_on TEXT,",
-            ),
-            entity_table(
-                "allocation_period",
-                "community_id TEXT NOT NULL REFERENCES energy_community(id),\n        "
-                "period_start TEXT NOT NULL,\n        "
-                "period_end TEXT NOT NULL,\n        "
-                "generated_wh INTEGER NOT NULL,\n        "
-                "allocated_wh INTEGER NOT NULL,\n        "
-                "price_cents_per_kwh INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "member_bill",
-                "member_id TEXT NOT NULL REFERENCES community_member(id),\n        "
-                "period_id TEXT NOT NULL REFERENCES allocation_period(id),\n        "
-                "energy_wh INTEGER NOT NULL,\n        "
-                "amount_cents INTEGER NOT NULL,\n        "
-                "issued_on TEXT NOT NULL,\n        "
-                "due_on TEXT NOT NULL,\n        "
-                "paid_on TEXT,",
-            ),
+        entity_tables(
+            "energy_community name:t region:t legal_form:t capacity_w:i share_price_cents:i "
+            "founded_on:t ~",
+            "community_member community_id>energy_community customer_id>customer shares:i "
+            "allocation_bp:i joined_on:t exited_on:t? ~",
+            "allocation_period community_id>energy_community period_start:t period_end:t "
+            "generated_wh:i allocated_wh:i price_cents_per_kwh:i ~",
+            "member_bill member_id>community_member period_id>allocation_period energy_wh:i "
+            "amount_cents:i issued_on:t due_on:t paid_on:t? ~",
         ),
     ),
     (
         29,
-        (
-            entity_table(
-                "charge_point",
-                "site_id TEXT NOT NULL REFERENCES site(id),\n        "
-                "code TEXT NOT NULL,\n        "
-                "rated_w INTEGER NOT NULL,\n        "
-                "connector TEXT NOT NULL,\n        "
-                "installed_on TEXT NOT NULL,",
-            ),
-            entity_table(
-                "charging_session",
-                "charge_point_id TEXT NOT NULL REFERENCES charge_point(id),\n        "
-                "customer_id TEXT NOT NULL REFERENCES customer(id),\n        "
-                "started_on TEXT NOT NULL,\n        "
-                "energy_wh INTEGER NOT NULL,\n        "
-                "idle_minutes INTEGER NOT NULL,\n        "
-                "amount_cents INTEGER NOT NULL,",
-            ),
-            entity_table(
-                "roaming_partner",
-                "name TEXT NOT NULL,\n        "
-                "country_code TEXT NOT NULL,\n        "
-                "fee_bp INTEGER NOT NULL,\n        "
-                "joined_on TEXT NOT NULL,\n        "
-                "ended_on TEXT,",
-            ),
-            entity_table(
-                "charging_tariff",
-                "partner_id TEXT REFERENCES roaming_partner(id),\n        "
-                "name TEXT NOT NULL,\n        "
-                "price_cents_per_kwh INTEGER NOT NULL,\n        "
-                "idle_fee_cents_per_hour INTEGER NOT NULL,\n        "
-                "valid_from TEXT NOT NULL,\n        "
-                "valid_until TEXT NOT NULL,",
-            ),
+        entity_tables(
+            "charge_point site_id>site code:t rated_w:i connector:t installed_on:t ~",
+            "charging_session charge_point_id>charge_point customer_id>customer started_on:t "
+            "energy_wh:i idle_minutes:i amount_cents:i ~",
+            "roaming_partner name:t country_code:t fee_bp:i joined_on:t ended_on:t? ~",
+            "charging_tariff partner_id>?roaming_partner name:t price_cents_per_kwh:i "
+            "idle_fee_cents_per_hour:i valid_from:t valid_until:t ~",
         ),
     ),
 ]

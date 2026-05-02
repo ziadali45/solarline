@@ -213,6 +213,16 @@ def linear(
     )
 
 
+VALIDITY_STATES: tuple[str, ...] = ("draft", "active", "superseded", "expired")
+"""Lifecycle for validity-window records such as tariffs."""
+
+VALIDITY_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("active", "expired"),
+    "active": ("superseded", "expired"),
+    "superseded": (),
+    "expired": (),
+}
+
 SEATS: dict[str, tuple[str, str]] = {
     "ops": ("ops.write", "ops.manage"),
     "engineering": ("engineering.write", "engineering.manage"),
