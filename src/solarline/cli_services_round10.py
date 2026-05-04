@@ -1,0 +1,30 @@
+"""Round 10 service command declarations, merged by cli_services.
+
+Commands are derived from the gate functions each services module
+declares: the command name is the function name hyphenated, every
+gate takes one record id, and the parser label is the name spaced.
+"""
+
+from __future__ import annotations
+
+import importlib
+from typing import Any
+
+_NAMES: tuple[str, ...] = ()
+
+_MODULES = [importlib.import_module(f"solarline.{name}") for name in _NAMES]
+
+_GATES = {
+    name.replace("_", "-"): func
+    for module in _MODULES
+    for name, func in vars(module).items()
+    if callable(func) and getattr(func, "gate", False) is True
+}
+
+ROUND10_CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
+    command: (func, ("record_id",)) for command, func in _GATES.items()
+}
+
+ROUND10_PARSER_SPECS: dict[str, tuple[Any, ...]] = {
+    command: (command.replace("-", " "), ("record_id",), (), {}, ()) for command in _GATES
+}
