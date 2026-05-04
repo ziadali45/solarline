@@ -819,6 +819,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "community_load_metering": ("acme", "1240", "1240", "2027-10-05", "96750.00"),
     "grid_resynchronisation_test": ("site1", "42", "90", "2027-10-23", "REL-6"),
     "diesel_displacement_account": ("site1", "18400", "22000", "2027-10-06", "23920.00"),
+    "snow_load_review_record": ("site1", "42", "60", "2027-11-01", "probe_grid"),
+    "snow_clearing_round": ("site1", "64", "64", "2027-11-20", "3200.00"),
+    "ice_dam_inspection": ("site1", "1", "3", "2027-11-03", "Novak"),
+    "meltwater_drainage_check": ("site1", "18", "18", "2027-11-05", "MW-2"),
+    "winter_yield_review": ("site1", "7100", "6500", "2027-11-07", "12"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1268,6 +1273,11 @@ _SEED_IDS = {
     "community_load_metering": "r9microgridops3",
     "grid_resynchronisation_test": "r9microgridops4",
     "diesel_displacement_account": "r9microgridops5",
+    "snow_load_review_record": "r10snowops1",
+    "snow_clearing_round": "r10snowops2",
+    "ice_dam_inspection": "r10snowops3",
+    "meltwater_drainage_check": "r10snowops4",
+    "winter_yield_review": "r10snowops5",
 }
 
 
