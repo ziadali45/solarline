@@ -10,7 +10,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-_NAMES: tuple[str, ...] = ()
+_NAMES: tuple[str, ...] = ("services_snowops",)
 
 _MODULES = [importlib.import_module(f"solarline.{name}") for name in _NAMES]
 
