@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Snow operations (snow load review record, snow clearing round, ice dam inspection, meltwater drainage check, winter yield review) with gated workflows, snowops book and checks.
+
 ## 0.9.0 - 2026-12-26
 
 - Microgrid operations (islanding test record, microgrid dispatch schedule, community load metering, grid resynchronisation test, diesel displacement account) with gated workflows, microgridops book and checks.
