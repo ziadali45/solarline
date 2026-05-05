@@ -1790,3 +1790,21 @@ solarline --db $DB --actor boss report microgridops --as-of 2027-12-31
 ```
 
 Islanding, dispatch and diesel displacement records keep microgrids provable.
+
+## 102. Snow operations
+
+```bash
+solarline --db $DB --actor boss snow_load_review_record create r10snowops1 --site-id site1 --load-kg-m2 42 --load-limit-kg-m2 60 --assessed-on 2027-11-01 --method probe_grid
+solarline --db $DB --actor boss accept-snow-load-review-record r10snowops1
+solarline --db $DB --actor boss snow_clearing_round create r10snowops2 --site-id site1 --rows-cleared 64 --rows-planned 64 --due-on 2027-11-20 --cost-cents 3200.00
+solarline --db $DB --actor boss complete-snow-clearing-round r10snowops2
+solarline --db $DB --actor boss ice_dam_inspection create r10snowops3 --site-id site1 --dams-found 1 --dams-allowed 3 --inspected-on 2027-11-03 --inspector Novak
+solarline --db $DB --actor boss pass-ice-dam-inspection r10snowops3
+solarline --db $DB --actor boss meltwater_drainage_check create r10snowops4 --site-id site1 --channels-clear 18 --channels-total 18 --checked-on 2027-11-05 --route-ref MW-2
+solarline --db $DB --actor boss verify-meltwater-drainage-check r10snowops4
+solarline --db $DB --actor boss winter_yield_review create r10snowops5 --site-id site1 --yield-bp 7100 --yield-floor-bp 6500 --reviewed-on 2027-11-07 --snow-days 12
+solarline --db $DB --actor boss accept-winter-yield-review r10snowops5
+solarline --db $DB --actor boss report snowops --as-of 2027-12-31
+```
+
+Snow load, clearing and melt records keep winter losses visible.
