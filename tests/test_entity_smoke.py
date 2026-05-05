@@ -913,6 +913,19 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-diesel_displacement_account",
         seed_payload("diesel_displacement_account"),
     ),
+    (
+        "snow_load_review_record",
+        "smoke-snow_load_review_record",
+        seed_payload("snow_load_review_record"),
+    ),
+    ("snow_clearing_round", "smoke-snow_clearing_round", seed_payload("snow_clearing_round")),
+    ("ice_dam_inspection", "smoke-ice_dam_inspection", seed_payload("ice_dam_inspection")),
+    (
+        "meltwater_drainage_check",
+        "smoke-meltwater_drainage_check",
+        seed_payload("meltwater_drainage_check"),
+    ),
+    ("winter_yield_review", "smoke-winter_yield_review", seed_payload("winter_yield_review")),
 ]
 
 
