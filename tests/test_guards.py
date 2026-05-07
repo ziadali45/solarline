@@ -95,6 +95,9 @@ def test_sql_interpolation_sites_allowlisted() -> None:
         "diagnostics.py",
         "reports_common.py",
         "reports_diary.py",
+        # checkspec builds checks from literal declaration specs only;
+        # identifiers come from catalog declarations, operators validated
+        "checkspec.py",
     }
     pattern = re.compile(r'f"[^"]*(SELECT|INSERT|UPDATE|DELETE|CREATE)')
     for path in SRC.glob("*.py"):
