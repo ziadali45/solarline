@@ -824,6 +824,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "ice_dam_inspection": ("site1", "1", "3", "2027-11-03", "Novak"),
     "meltwater_drainage_check": ("site1", "18", "18", "2027-11-05", "MW-2"),
     "winter_yield_review": ("site1", "7100", "6500", "2027-11-07", "12"),
+    "coating_thickness_check": ("site1", "86", "70", "2027-11-02", "DFT-4"),
+    "rust_treatment_batch": ("site1", "140", "140", "2027-11-22", "5600.00"),
+    "galvanising_audit": ("site1", "24", "24", "2027-11-04", "LAB-9"),
+    "anode_replacement_record": ("site1", "36", "36", "2027-11-24", "2900.00"),
+    "corrosion_rate_review": ("site1", "18", "30", "2027-11-06", "CPN-3"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1278,6 +1283,11 @@ _SEED_IDS = {
     "ice_dam_inspection": "r10snowops3",
     "meltwater_drainage_check": "r10snowops4",
     "winter_yield_review": "r10snowops5",
+    "coating_thickness_check": "r10corrosionops1",
+    "rust_treatment_batch": "r10corrosionops2",
+    "galvanising_audit": "r10corrosionops3",
+    "anode_replacement_record": "r10corrosionops4",
+    "corrosion_rate_review": "r10corrosionops5",
 }
 
 
