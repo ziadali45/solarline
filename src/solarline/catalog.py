@@ -23,6 +23,7 @@ from solarline import (
     catalog_commissioning,
     catalog_community,
     catalog_contracts,
+    catalog_corrosionops,
     catalog_crm,
     catalog_cyber,
     catalog_dataops,
@@ -202,6 +203,7 @@ AREAS = (
     catalog_retrofitops,
     catalog_microgridops,
     catalog_snowops,
+    catalog_corrosionops,
 )
 
 
