@@ -25,4 +25,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "snow_days:i",
         ),
     ),
+    (
+        98,
+        entity_tables(
+            "coating_thickness_check site_id>site thickness_um:i minimum_um:i checked_on:t "
+            "gauge_ref:t",
+            "rust_treatment_batch site_id>site posts_treated:i posts_due:i due_on:t cost_cents:i",
+            "galvanising_audit site_id>site samples_passed:i samples_tested:i audited_on:t "
+            "lab_ref:t",
+            "anode_replacement_record site_id>site anodes_replaced:i anodes_due:i due_on:t "
+            "cost_cents:i",
+            "corrosion_rate_review site_id>site rate_um_year:i rate_limit_um_year:i "
+            "reviewed_on:t coupon_ref:t",
+        ),
+    ),
 ]
