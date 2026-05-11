@@ -17,4 +17,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "meltwater_drainage_check|channels_total|channels_clear|verified,closed|<",
     "accepted_winter_yield_low|Accepted winter yields met the floor|winter_yield_review|"
     "yield_floor_bp|yield_bp|accepted,filed|<",
+    "verified_coating_thin|Verified coatings met thickness minimum|"
+    "coating_thickness_check|minimum_um|thickness_um|verified,closed|<",
+    "completed_rust_treatment_short|Completed rust batches covered due posts|"
+    "rust_treatment_batch|posts_due|posts_treated|completed,closed|<",
+    "passed_galvanising_failed|Passed galvanising audits passed every sample|"
+    "galvanising_audit|samples_tested|samples_passed|passed,closed|<",
+    "completed_anode_short|Completed anode records covered due anodes|"
+    "anode_replacement_record|anodes_due|anodes_replaced|completed,closed|<",
+    "accepted_corrosion_rate_over|Accepted corrosion rates sat inside limit|"
+    "corrosion_rate_review|rate_limit_um_year|rate_um_year|accepted,filed|>",
 )
