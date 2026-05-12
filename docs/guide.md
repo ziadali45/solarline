@@ -1808,3 +1808,21 @@ solarline --db $DB --actor boss report snowops --as-of 2027-12-31
 ```
 
 Snow load, clearing and melt records keep winter losses visible.
+
+## 103. Corrosion operations
+
+```bash
+solarline --db $DB --actor boss coating_thickness_check create r10corrosionops1 --site-id site1 --thickness-um 86 --minimum-um 70 --checked-on 2027-11-02 --gauge-ref DFT-4
+solarline --db $DB --actor boss verify-coating-thickness-check r10corrosionops1
+solarline --db $DB --actor boss rust_treatment_batch create r10corrosionops2 --site-id site1 --posts-treated 140 --posts-due 140 --due-on 2027-11-22 --cost-cents 5600.00
+solarline --db $DB --actor boss complete-rust-treatment-batch r10corrosionops2
+solarline --db $DB --actor boss galvanising_audit create r10corrosionops3 --site-id site1 --samples-passed 24 --samples-tested 24 --audited-on 2027-11-04 --lab-ref LAB-9
+solarline --db $DB --actor boss pass-galvanising-audit r10corrosionops3
+solarline --db $DB --actor boss anode_replacement_record create r10corrosionops4 --site-id site1 --anodes-replaced 36 --anodes-due 36 --due-on 2027-11-24 --cost-cents 2900.00
+solarline --db $DB --actor boss complete-anode-replacement-record r10corrosionops4
+solarline --db $DB --actor boss corrosion_rate_review create r10corrosionops5 --site-id site1 --rate-um-year 18 --rate-limit-um-year 30 --reviewed-on 2027-11-06 --coupon-ref CPN-3
+solarline --db $DB --actor boss accept-corrosion-rate-review r10corrosionops5
+solarline --db $DB --actor boss report corrosionops --as-of 2027-12-31
+```
+
+Coating, galvanising and rust records keep steel condition provable.
