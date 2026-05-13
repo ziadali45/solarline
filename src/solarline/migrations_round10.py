@@ -39,4 +39,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "reviewed_on:t coupon_ref:t",
         ),
     ),
+    (
+        99,
+        entity_tables(
+            "bird_deterrent_install site_id>site units_installed:i units_planned:i due_on:t "
+            "cost_cents:i",
+            "nesting_survey site_id>site nests_found:i nests_allowed:i surveyed_on:t ecologist:t",
+            "rodent_control_visit site_id>site stations_checked:i stations_total:i visited_on:t "
+            "activity_signs:i",
+            "cable_gnaw_inspection site_id>site cables_checked:i cables_damaged:i "
+            "inspected_on:t inspector:t",
+            "pest_treatment_record site_id>site areas_treated:i areas_required:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
