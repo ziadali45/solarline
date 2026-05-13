@@ -65,6 +65,7 @@ from solarline import (
     catalog_panelops,
     catalog_people,
     catalog_permits,
+    catalog_pestops,
     catalog_portal,
     catalog_procurement,
     catalog_projects,
@@ -204,6 +205,7 @@ AREAS = (
     catalog_microgridops,
     catalog_snowops,
     catalog_corrosionops,
+    catalog_pestops,
 )
 
 

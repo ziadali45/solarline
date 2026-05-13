@@ -829,6 +829,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "galvanising_audit": ("site1", "24", "24", "2027-11-04", "LAB-9"),
     "anode_replacement_record": ("site1", "36", "36", "2027-11-24", "2900.00"),
     "corrosion_rate_review": ("site1", "18", "30", "2027-11-06", "CPN-3"),
+    "bird_deterrent_install": ("site1", "220", "220", "2027-11-25", "4100.00"),
+    "nesting_survey": ("site1", "2", "4", "2027-11-08", "Harper"),
+    "rodent_control_visit": ("site1", "48", "48", "2027-11-10", "3"),
+    "cable_gnaw_inspection": ("site1", "180", "1", "2027-11-12", "Rivera"),
+    "pest_treatment_record": ("site1", "16", "16", "2027-11-27", "1800.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1288,6 +1293,11 @@ _SEED_IDS = {
     "galvanising_audit": "r10corrosionops3",
     "anode_replacement_record": "r10corrosionops4",
     "corrosion_rate_review": "r10corrosionops5",
+    "bird_deterrent_install": "r10pestops1",
+    "nesting_survey": "r10pestops2",
+    "rodent_control_visit": "r10pestops3",
+    "cable_gnaw_inspection": "r10pestops4",
+    "pest_treatment_record": "r10pestops5",
 }
 
 
