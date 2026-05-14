@@ -91,6 +91,7 @@ from solarline.reports_ops import (
     training_book,
 )
 from solarline.reports_panelops import panelops_book
+from solarline.reports_pestops import pestops_book
 from solarline.reports_portal import portal_book
 from solarline.reports_protection import protection_book
 from solarline.reports_quality import calibration_book, quality_book
@@ -424,6 +425,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("microgridops", microgridops_book),
     ("snowops", snowops_book),
     ("corrosionops", corrosionops_book),
+    ("pestops", pestops_book),
 )
 
 
