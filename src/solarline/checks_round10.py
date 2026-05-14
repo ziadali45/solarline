@@ -27,4 +27,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "anode_replacement_record|anodes_due|anodes_replaced|completed,closed|<",
     "accepted_corrosion_rate_over|Accepted corrosion rates sat inside limit|"
     "corrosion_rate_review|rate_limit_um_year|rate_um_year|accepted,filed|>",
+    "completed_deterrent_short|Completed deterrent installs covered planned units|"
+    "bird_deterrent_install|units_planned|units_installed|completed,closed|<",
+    "reviewed_nests_over|Reviewed nesting surveys sat inside allowance|nesting_survey|"
+    "nests_allowed|nests_found|reviewed,closed|>",
+    "completed_rodent_visit_short|Completed rodent visits checked every station|"
+    "rodent_control_visit|stations_total|stations_checked|completed,closed|<",
+    "passed_gnaw_damage_over|Passed gnaw inspections damaged fewer than checked|"
+    "cable_gnaw_inspection|cables_checked|cables_damaged|passed,closed|>",
+    "verified_pest_treatment_short|Verified pest treatments covered required areas|"
+    "pest_treatment_record|areas_required|areas_treated|verified,closed|<",
 )
