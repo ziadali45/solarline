@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pest operations (bird deterrent install, nesting survey, rodent control visit, cable gnaw inspection, pest treatment record) with gated workflows, pestops book and checks.
+
 - Corrosion operations (coating thickness check, rust treatment batch, galvanising audit, anode replacement record, corrosion rate review) with gated workflows, corrosionops book and checks.
 
 - Snow operations (snow load review record, snow clearing round, ice dam inspection, meltwater drainage check, winter yield review) with gated workflows, snowops book and checks.

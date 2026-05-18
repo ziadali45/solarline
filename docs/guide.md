@@ -1826,3 +1826,21 @@ solarline --db $DB --actor boss report corrosionops --as-of 2027-12-31
 ```
 
 Coating, galvanising and rust records keep steel condition provable.
+
+## 104. Pest operations
+
+```bash
+solarline --db $DB --actor boss bird_deterrent_install create r10pestops1 --site-id site1 --units-installed 220 --units-planned 220 --due-on 2027-11-25 --cost-cents 4100.00
+solarline --db $DB --actor boss complete-bird-deterrent-install r10pestops1
+solarline --db $DB --actor boss nesting_survey create r10pestops2 --site-id site1 --nests-found 2 --nests-allowed 4 --surveyed-on 2027-11-08 --ecologist Harper
+solarline --db $DB --actor boss review-nesting-survey r10pestops2
+solarline --db $DB --actor boss rodent_control_visit create r10pestops3 --site-id site1 --stations-checked 48 --stations-total 48 --visited-on 2027-11-10 --activity-signs 3
+solarline --db $DB --actor boss complete-rodent-control-visit r10pestops3
+solarline --db $DB --actor boss cable_gnaw_inspection create r10pestops4 --site-id site1 --cables-checked 180 --cables-damaged 1 --inspected-on 2027-11-12 --inspector Rivera
+solarline --db $DB --actor boss pass-cable-gnaw-inspection r10pestops4
+solarline --db $DB --actor boss pest_treatment_record create r10pestops5 --site-id site1 --areas-treated 16 --areas-required 16 --due-on 2027-11-27 --cost-cents 1800.00
+solarline --db $DB --actor boss verify-pest-treatment-record r10pestops5
+solarline --db $DB --actor boss report pestops --as-of 2027-12-31
+```
+
+Deterrence, nesting and rodent records keep pest risk managed.
