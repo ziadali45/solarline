@@ -53,4 +53,17 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        100,
+        entity_tables(
+            "harmonic_survey site_id>site thd_bp:i thd_limit_bp:i surveyed_on:t analyser_ref:t",
+            "filter_tuning_record site_id>site filters_tuned:i filters_due:i due_on:t cost_cents:i",
+            "flicker_assessment site_id>site flicker_milli:i flicker_limit_milli:i "
+            "assessed_on:t meter_ref:t",
+            "capacitor_bank_check site_id>site cans_checked:i cans_failed:i checked_on:t "
+            "inspector:t",
+            "power_quality_report site_id>site events_recorded:i events_allowed:i reported_on:t "
+            "report_ref:t",
+        ),
+    ),
 ]
