@@ -939,6 +939,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("anode_replacement_record"),
     ),
     ("corrosion_rate_review", "smoke-corrosion_rate_review", seed_payload("corrosion_rate_review")),
+    (
+        "bird_deterrent_install",
+        "smoke-bird_deterrent_install",
+        seed_payload("bird_deterrent_install"),
+    ),
+    ("nesting_survey", "smoke-nesting_survey", seed_payload("nesting_survey")),
+    ("rodent_control_visit", "smoke-rodent_control_visit", seed_payload("rodent_control_visit")),
+    ("cable_gnaw_inspection", "smoke-cable_gnaw_inspection", seed_payload("cable_gnaw_inspection")),
+    ("pest_treatment_record", "smoke-pest_treatment_record", seed_payload("pest_treatment_record")),
 ]
 
 
