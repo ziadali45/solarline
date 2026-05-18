@@ -834,6 +834,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "rodent_control_visit": ("site1", "48", "48", "2027-11-10", "3"),
     "cable_gnaw_inspection": ("site1", "180", "1", "2027-11-12", "Rivera"),
     "pest_treatment_record": ("site1", "16", "16", "2027-11-27", "1800.00"),
+    "harmonic_survey": ("site1", "320", "500", "2027-11-09", "PQA-7"),
+    "filter_tuning_record": ("site1", "8", "8", "2027-11-28", "6400.00"),
+    "flicker_assessment": ("site1", "640", "1000", "2027-11-11", "FLK-2"),
+    "capacitor_bank_check": ("site1", "36", "0", "2027-11-13", "Novak"),
+    "power_quality_report": ("site1", "4", "10", "2027-11-15", "PQ-11"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1298,6 +1303,11 @@ _SEED_IDS = {
     "rodent_control_visit": "r10pestops3",
     "cable_gnaw_inspection": "r10pestops4",
     "pest_treatment_record": "r10pestops5",
+    "harmonic_survey": "r10harmonicsops1",
+    "filter_tuning_record": "r10harmonicsops2",
+    "flicker_assessment": "r10harmonicsops3",
+    "capacitor_bank_check": "r10harmonicsops4",
+    "power_quality_report": "r10harmonicsops5",
 }
 
 
