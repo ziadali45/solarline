@@ -37,4 +37,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "cable_gnaw_inspection|cables_checked|cables_damaged|passed,closed|>",
     "verified_pest_treatment_short|Verified pest treatments covered required areas|"
     "pest_treatment_record|areas_required|areas_treated|verified,closed|<",
+    "reviewed_thd_over|Reviewed harmonic surveys sat inside limit|harmonic_survey|"
+    "thd_limit_bp|thd_bp|reviewed,closed|>",
+    "completed_filter_tuning_short|Completed filter tuning covered due filters|"
+    "filter_tuning_record|filters_due|filters_tuned|completed,closed|<",
+    "accepted_flicker_over|Accepted flicker assessments sat inside limit|"
+    "flicker_assessment|flicker_limit_milli|flicker_milli|accepted,filed|>",
+    "passed_capacitor_failures_over|Passed capacitor checks failed fewer than checked|"
+    "capacitor_bank_check|cans_checked|cans_failed|passed,closed|>",
+    "accepted_pq_events_over|Accepted power quality reports sat inside allowance|"
+    "power_quality_report|events_allowed|events_recorded|accepted,filed|>",
 )
