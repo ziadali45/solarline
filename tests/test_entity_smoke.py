@@ -948,6 +948,11 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("rodent_control_visit", "smoke-rodent_control_visit", seed_payload("rodent_control_visit")),
     ("cable_gnaw_inspection", "smoke-cable_gnaw_inspection", seed_payload("cable_gnaw_inspection")),
     ("pest_treatment_record", "smoke-pest_treatment_record", seed_payload("pest_treatment_record")),
+    ("harmonic_survey", "smoke-harmonic_survey", seed_payload("harmonic_survey")),
+    ("filter_tuning_record", "smoke-filter_tuning_record", seed_payload("filter_tuning_record")),
+    ("flicker_assessment", "smoke-flicker_assessment", seed_payload("flicker_assessment")),
+    ("capacitor_bank_check", "smoke-capacitor_bank_check", seed_payload("capacitor_bank_check")),
+    ("power_quality_report", "smoke-power_quality_report", seed_payload("power_quality_report")),
 ]
 
 
