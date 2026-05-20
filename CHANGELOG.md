@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Harmonics operations (harmonic survey, filter tuning record, flicker assessment, capacitor bank check, power quality report) with gated workflows, harmonicsops book and checks.
+
 - Pest operations (bird deterrent install, nesting survey, rodent control visit, cable gnaw inspection, pest treatment record) with gated workflows, pestops book and checks.
 
 - Corrosion operations (coating thickness check, rust treatment batch, galvanising audit, anode replacement record, corrosion rate review) with gated workflows, corrosionops book and checks.
