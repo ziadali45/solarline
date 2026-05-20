@@ -1844,3 +1844,21 @@ solarline --db $DB --actor boss report pestops --as-of 2027-12-31
 ```
 
 Deterrence, nesting and rodent records keep pest risk managed.
+
+## 105. Harmonics operations
+
+```bash
+solarline --db $DB --actor boss harmonic_survey create r10harmonicsops1 --site-id site1 --thd-bp 320 --thd-limit-bp 500 --surveyed-on 2027-11-09 --analyser-ref PQA-7
+solarline --db $DB --actor boss review-harmonic-survey r10harmonicsops1
+solarline --db $DB --actor boss filter_tuning_record create r10harmonicsops2 --site-id site1 --filters-tuned 8 --filters-due 8 --due-on 2027-11-28 --cost-cents 6400.00
+solarline --db $DB --actor boss complete-filter-tuning-record r10harmonicsops2
+solarline --db $DB --actor boss flicker_assessment create r10harmonicsops3 --site-id site1 --flicker-milli 640 --flicker-limit-milli 1000 --assessed-on 2027-11-11 --meter-ref FLK-2
+solarline --db $DB --actor boss accept-flicker-assessment r10harmonicsops3
+solarline --db $DB --actor boss capacitor_bank_check create r10harmonicsops4 --site-id site1 --cans-checked 36 --cans-failed 0 --checked-on 2027-11-13 --inspector Novak
+solarline --db $DB --actor boss pass-capacitor-bank-check r10harmonicsops4
+solarline --db $DB --actor boss power_quality_report create r10harmonicsops5 --site-id site1 --events-recorded 4 --events-allowed 10 --reported-on 2027-11-15 --report-ref PQ-11
+solarline --db $DB --actor boss accept-power-quality-report r10harmonicsops5
+solarline --db $DB --actor boss report harmonicsops --as-of 2027-12-31
+```
+
+Harmonic surveys and filter records keep distortion inside limits.
