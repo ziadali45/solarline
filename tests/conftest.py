@@ -839,6 +839,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "flicker_assessment": ("site1", "640", "1000", "2027-11-11", "FLK-2"),
     "capacitor_bank_check": ("site1", "36", "0", "2027-11-13", "Novak"),
     "power_quality_report": ("site1", "4", "10", "2027-11-15", "PQ-11"),
+    "insulation_resistance_test": ("site1", "420", "100", "2027-11-14", "IR-5"),
+    "partial_discharge_survey": ("site1", "180", "500", "2027-11-16", "PD-8"),
+    "cable_ageing_review": ("site1", "3800", "6000", "2027-11-18", "9"),
+    "joint_replacement_record": ("site1", "22", "22", "2027-11-29", "8700.00"),
+    "sheath_integrity_check": ("site1", "54", "1", "2027-11-20", "Harper"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1308,6 +1313,11 @@ _SEED_IDS = {
     "flicker_assessment": "r10harmonicsops3",
     "capacitor_bank_check": "r10harmonicsops4",
     "power_quality_report": "r10harmonicsops5",
+    "insulation_resistance_test": "r10insulationops1",
+    "partial_discharge_survey": "r10insulationops2",
+    "cable_ageing_review": "r10insulationops3",
+    "joint_replacement_record": "r10insulationops4",
+    "sheath_integrity_check": "r10insulationops5",
 }
 
 

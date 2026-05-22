@@ -66,4 +66,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "report_ref:t",
         ),
     ),
+    (
+        101,
+        entity_tables(
+            "insulation_resistance_test site_id>site resistance_mohm:i minimum_mohm:i "
+            "tested_on:t tester_ref:t",
+            "partial_discharge_survey site_id>site discharge_pc:i discharge_limit_pc:i "
+            "surveyed_on:t detector_ref:t",
+            "cable_ageing_review site_id>site ageing_bp:i ageing_limit_bp:i reviewed_on:t "
+            "cable_years:i",
+            "joint_replacement_record site_id>site joints_replaced:i joints_due:i due_on:t "
+            "cost_cents:i",
+            "sheath_integrity_check site_id>site sections_checked:i sections_failed:i "
+            "checked_on:t inspector:t",
+        ),
+    ),
 ]
