@@ -953,6 +953,27 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("flicker_assessment", "smoke-flicker_assessment", seed_payload("flicker_assessment")),
     ("capacitor_bank_check", "smoke-capacitor_bank_check", seed_payload("capacitor_bank_check")),
     ("power_quality_report", "smoke-power_quality_report", seed_payload("power_quality_report")),
+    (
+        "insulation_resistance_test",
+        "smoke-insulation_resistance_test",
+        seed_payload("insulation_resistance_test"),
+    ),
+    (
+        "partial_discharge_survey",
+        "smoke-partial_discharge_survey",
+        seed_payload("partial_discharge_survey"),
+    ),
+    ("cable_ageing_review", "smoke-cable_ageing_review", seed_payload("cable_ageing_review")),
+    (
+        "joint_replacement_record",
+        "smoke-joint_replacement_record",
+        seed_payload("joint_replacement_record"),
+    ),
+    (
+        "sheath_integrity_check",
+        "smoke-sheath_integrity_check",
+        seed_payload("sheath_integrity_check"),
+    ),
 ]
 
 
