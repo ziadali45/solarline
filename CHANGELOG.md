@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Insulation operations (insulation resistance test, partial discharge survey, cable ageing review, joint replacement record, sheath integrity check) with gated workflows, insulationops book and checks.
+
 - Harmonics operations (harmonic survey, filter tuning record, flicker assessment, capacitor bank check, power quality report) with gated workflows, harmonicsops book and checks.
 
 - Pest operations (bird deterrent install, nesting survey, rodent control visit, cable gnaw inspection, pest treatment record) with gated workflows, pestops book and checks.

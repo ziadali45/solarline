@@ -1862,3 +1862,21 @@ solarline --db $DB --actor boss report harmonicsops --as-of 2027-12-31
 ```
 
 Harmonic surveys and filter records keep distortion inside limits.
+
+## 106. Insulation operations
+
+```bash
+solarline --db $DB --actor boss insulation_resistance_test create r10insulationops1 --site-id site1 --resistance-mohm 420 --minimum-mohm 100 --tested-on 2027-11-14 --tester-ref IR-5
+solarline --db $DB --actor boss pass-insulation-resistance-test r10insulationops1
+solarline --db $DB --actor boss partial_discharge_survey create r10insulationops2 --site-id site1 --discharge-pc 180 --discharge-limit-pc 500 --surveyed-on 2027-11-16 --detector-ref PD-8
+solarline --db $DB --actor boss review-partial-discharge-survey r10insulationops2
+solarline --db $DB --actor boss cable_ageing_review create r10insulationops3 --site-id site1 --ageing-bp 3800 --ageing-limit-bp 6000 --reviewed-on 2027-11-18 --cable-years 9
+solarline --db $DB --actor boss accept-cable-ageing-review r10insulationops3
+solarline --db $DB --actor boss joint_replacement_record create r10insulationops4 --site-id site1 --joints-replaced 22 --joints-due 22 --due-on 2027-11-29 --cost-cents 8700.00
+solarline --db $DB --actor boss complete-joint-replacement-record r10insulationops4
+solarline --db $DB --actor boss sheath_integrity_check create r10insulationops5 --site-id site1 --sections-checked 54 --sections-failed 1 --checked-on 2027-11-20 --inspector Harper
+solarline --db $DB --actor boss pass-sheath-integrity-check r10insulationops5
+solarline --db $DB --actor boss report insulationops --as-of 2027-12-31
+```
+
+Insulation tests and discharge surveys keep cable health provable.
