@@ -844,6 +844,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "cable_ageing_review": ("site1", "3800", "6000", "2027-11-18", "9"),
     "joint_replacement_record": ("site1", "22", "22", "2027-11-29", "8700.00"),
     "sheath_integrity_check": ("site1", "54", "1", "2027-11-20", "Harper"),
+    "connector_torque_check": ("site1", "640", "2", "2027-11-17", "Rivera"),
+    "mating_audit_record": ("site1", "320", "0", "2027-11-19", "MA-6"),
+    "connector_replacement_batch": ("site1", "180", "180", "2027-11-30", "4600.00"),
+    "contact_resistance_survey": ("site1", "240", "500", "2027-11-21", "CR-3"),
+    "crimp_quality_check": ("site1", "96", "1", "2027-11-23", "LAB-4"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1318,6 +1323,11 @@ _SEED_IDS = {
     "cable_ageing_review": "r10insulationops3",
     "joint_replacement_record": "r10insulationops4",
     "sheath_integrity_check": "r10insulationops5",
+    "connector_torque_check": "r10connectorops1",
+    "mating_audit_record": "r10connectorops2",
+    "connector_replacement_batch": "r10connectorops3",
+    "contact_resistance_survey": "r10connectorops4",
+    "crimp_quality_check": "r10connectorops5",
 }
 
 
