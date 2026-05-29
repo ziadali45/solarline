@@ -22,6 +22,7 @@ from solarline import (
     catalog_commercialops,
     catalog_commissioning,
     catalog_community,
+    catalog_connectorops,
     catalog_contracts,
     catalog_corrosionops,
     catalog_crm,
@@ -210,6 +211,7 @@ AREAS = (
     catalog_pestops,
     catalog_harmonicsops,
     catalog_insulationops,
+    catalog_connectorops,
 )
 
 

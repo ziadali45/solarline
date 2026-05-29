@@ -81,4 +81,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "checked_on:t inspector:t",
         ),
     ),
+    (
+        102,
+        entity_tables(
+            "connector_torque_check site_id>site connectors_checked:i connectors_loose:i "
+            "checked_on:t inspector:t",
+            "mating_audit_record site_id>site pairs_audited:i pairs_mismatched:i audited_on:t "
+            "audit_ref:t",
+            "connector_replacement_batch site_id>site connectors_replaced:i connectors_due:i "
+            "due_on:t cost_cents:i",
+            "contact_resistance_survey site_id>site resistance_uohm:i resistance_limit_uohm:i "
+            "surveyed_on:t meter_ref:t",
+            "crimp_quality_check site_id>site crimps_tested:i crimps_failed:i checked_on:t "
+            "lab_ref:t",
+        ),
+    ),
 ]
