@@ -974,6 +974,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-sheath_integrity_check",
         seed_payload("sheath_integrity_check"),
     ),
+    (
+        "connector_torque_check",
+        "smoke-connector_torque_check",
+        seed_payload("connector_torque_check"),
+    ),
+    ("mating_audit_record", "smoke-mating_audit_record", seed_payload("mating_audit_record")),
+    (
+        "connector_replacement_batch",
+        "smoke-connector_replacement_batch",
+        seed_payload("connector_replacement_batch"),
+    ),
+    (
+        "contact_resistance_survey",
+        "smoke-contact_resistance_survey",
+        seed_payload("contact_resistance_survey"),
+    ),
+    ("crimp_quality_check", "smoke-crimp_quality_check", seed_payload("crimp_quality_check")),
 ]
 
 
