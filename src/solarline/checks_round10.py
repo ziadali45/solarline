@@ -57,4 +57,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "joint_replacement_record|joints_due|joints_replaced|completed,closed|<",
     "passed_sheath_failures_over|Passed sheath checks failed fewer than checked|"
     "sheath_integrity_check|sections_checked|sections_failed|passed,closed|>",
+    "passed_loose_connectors_over|Passed torque checks loosened fewer than checked|"
+    "connector_torque_check|connectors_checked|connectors_loose|passed,closed|>",
+    "reviewed_mismatched_over|Reviewed mating audits mismatched fewer than audited|"
+    "mating_audit_record|pairs_audited|pairs_mismatched|reviewed,closed|>",
+    "completed_connector_short|Completed connector batches covered due connectors|"
+    "connector_replacement_batch|connectors_due|connectors_replaced|completed,closed|<",
+    "reviewed_contact_resistance_over|Reviewed contact surveys sat inside limit|"
+    "contact_resistance_survey|resistance_limit_uohm|resistance_uohm|reviewed,closed|>",
+    "passed_crimp_failures_over|Passed crimp checks failed fewer than tested|"
+    "crimp_quality_check|crimps_tested|crimps_failed|passed,closed|>",
 )
