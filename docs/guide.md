@@ -1880,3 +1880,21 @@ solarline --db $DB --actor boss report insulationops --as-of 2027-12-31
 ```
 
 Insulation tests and discharge surveys keep cable health provable.
+
+## 107. Connector operations
+
+```bash
+solarline --db $DB --actor boss connector_torque_check create r10connectorops1 --site-id site1 --connectors-checked 640 --connectors-loose 2 --checked-on 2027-11-17 --inspector Rivera
+solarline --db $DB --actor boss pass-connector-torque-check r10connectorops1
+solarline --db $DB --actor boss mating_audit_record create r10connectorops2 --site-id site1 --pairs-audited 320 --pairs-mismatched 0 --audited-on 2027-11-19 --audit-ref MA-6
+solarline --db $DB --actor boss review-mating-audit-record r10connectorops2
+solarline --db $DB --actor boss connector_replacement_batch create r10connectorops3 --site-id site1 --connectors-replaced 180 --connectors-due 180 --due-on 2027-11-30 --cost-cents 4600.00
+solarline --db $DB --actor boss complete-connector-replacement-batch r10connectorops3
+solarline --db $DB --actor boss contact_resistance_survey create r10connectorops4 --site-id site1 --resistance-uohm 240 --resistance-limit-uohm 500 --surveyed-on 2027-11-21 --meter-ref CR-3
+solarline --db $DB --actor boss review-contact-resistance-survey r10connectorops4
+solarline --db $DB --actor boss crimp_quality_check create r10connectorops5 --site-id site1 --crimps-tested 96 --crimps-failed 1 --checked-on 2027-11-23 --lab-ref LAB-4
+solarline --db $DB --actor boss pass-crimp-quality-check r10connectorops5
+solarline --db $DB --actor boss report connectorops --as-of 2027-12-31
+```
+
+Torque, mating and replacement records keep connectors reliable.
