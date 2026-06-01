@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Connector operations (connector torque check, mating audit record, connector replacement batch, contact resistance survey, crimp quality check) with gated workflows, connectorops book and checks.
+
 - Insulation operations (insulation resistance test, partial discharge survey, cable ageing review, joint replacement record, sheath integrity check) with gated workflows, insulationops book and checks.
 
 - Harmonics operations (harmonic survey, filter tuning record, flicker assessment, capacitor bank check, power quality report) with gated workflows, harmonicsops book and checks.
