@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops, connectorops.
 
 ## Service commands
 
@@ -173,6 +173,7 @@ Workflow commands beyond entity actions:
 - `complete-capacity-upgrade-plan`
 - `complete-clamp-replacement`
 - `complete-cleaning`
+- `complete-connector-replacement-batch`
 - `complete-cracked-module-swap`
 - `complete-culvert-clearance`
 - `complete-decommissioning`
@@ -288,6 +289,8 @@ Workflow commands beyond entity actions:
 - `pass-cable-gnaw-inspection`
 - `pass-capacitor-bank-check`
 - `pass-competency`
+- `pass-connector-torque-check`
+- `pass-crimp-quality-check`
 - `pass-dc-isolator`
 - `pass-earth-resistance-test`
 - `pass-export-capacity-test`
@@ -366,11 +369,13 @@ Workflow commands beyond entity actions:
 - `review-battery-cycles`
 - `review-capacity-shortfall-notice`
 - `review-charger-uptime`
+- `review-contact-resistance-survey`
 - `review-foundation-movement-survey`
 - `review-frequency-response-event`
 - `review-hail-assessment`
 - `review-harmonic-survey`
 - `review-imbalance-charge-review`
+- `review-mating-audit-record`
 - `review-nesting-survey`
 - `review-obligation`
 - `review-offset-shortfall-notice`
@@ -1833,6 +1838,48 @@ States: scheduled, inspected, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## connector_replacement_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| connectors_replaced | int | yes |
+| connectors_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## connector_torque_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| connectors_checked | int | yes |
+| connectors_loose | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## contact_resistance_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| resistance_uohm | int | yes |
+| resistance_limit_uohm | int | yes |
+| surveyed_on | date | yes |
+| meter_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## contingency_reserve_fund
 
 States: draft, accepted, filed.
@@ -1986,6 +2033,20 @@ States: draft, confirmed, closed.
 | region_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## crimp_quality_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| crimps_tested | int | yes |
+| crimps_failed | int | yes |
+| checked_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## culvert_clearance
 
@@ -4138,6 +4199,20 @@ States: recorded, invoiced, settled.
 | buyer | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## mating_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pairs_audited | int | yes |
+| pairs_mismatched | int | yes |
+| audited_on | date | yes |
+| audit_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## meltwater_drainage_check
 
