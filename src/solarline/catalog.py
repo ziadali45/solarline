@@ -90,6 +90,7 @@ from solarline import (
     catalog_stock,
     catalog_storm,
     catalog_survey,
+    catalog_switchgearops,
     catalog_tariff,
     catalog_telemetryops,
     catalog_thermalops,
@@ -212,6 +213,7 @@ AREAS = (
     catalog_harmonicsops,
     catalog_insulationops,
     catalog_connectorops,
+    catalog_switchgearops,
 )
 
 

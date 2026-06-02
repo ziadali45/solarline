@@ -849,6 +849,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "connector_replacement_batch": ("site1", "180", "180", "2027-11-30", "4600.00"),
     "contact_resistance_survey": ("site1", "240", "500", "2027-11-21", "CR-3"),
     "crimp_quality_check": ("site1", "96", "1", "2027-11-23", "LAB-4"),
+    "breaker_timing_test": ("site1", "42", "80", "2027-11-22", "BT-9"),
+    "busbar_inspection_record": ("site1", "88", "1", "2027-11-24", "Novak"),
+    "mechanism_service_visit": ("site1", "14", "14", "2027-12-01", "7200.00"),
+    "sf6_pressure_check": ("site1", "5600", "5000", "2027-11-26", "SF6-2"),
+    "switchgear_cleaning_record": ("site1", "26", "26", "2027-12-02", "3900.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1328,6 +1333,11 @@ _SEED_IDS = {
     "connector_replacement_batch": "r10connectorops3",
     "contact_resistance_survey": "r10connectorops4",
     "crimp_quality_check": "r10connectorops5",
+    "breaker_timing_test": "r10switchgearops1",
+    "busbar_inspection_record": "r10switchgearops2",
+    "mechanism_service_visit": "r10switchgearops3",
+    "sf6_pressure_check": "r10switchgearops4",
+    "switchgear_cleaning_record": "r10switchgearops5",
 }
 
 
