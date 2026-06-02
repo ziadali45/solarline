@@ -96,4 +96,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "lab_ref:t",
         ),
     ),
+    (
+        103,
+        entity_tables(
+            "breaker_timing_test site_id>site open_ms:i open_limit_ms:i tested_on:t tester_ref:t",
+            "busbar_inspection_record site_id>site joints_checked:i joints_hot:i inspected_on:t "
+            "inspector:t",
+            "mechanism_service_visit site_id>site mechanisms_serviced:i mechanisms_due:i "
+            "due_on:t cost_cents:i",
+            "sf6_pressure_check site_id>site pressure_mbar:i minimum_mbar:i checked_on:t "
+            "gauge_ref:t",
+            "switchgear_cleaning_record site_id>site cubicles_cleaned:i cubicles_planned:i "
+            "due_on:t cost_cents:i",
+        ),
+    ),
 ]
