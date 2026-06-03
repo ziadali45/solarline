@@ -67,4 +67,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "contact_resistance_survey|resistance_limit_uohm|resistance_uohm|reviewed,closed|>",
     "passed_crimp_failures_over|Passed crimp checks failed fewer than tested|"
     "crimp_quality_check|crimps_tested|crimps_failed|passed,closed|>",
+    "passed_breaker_slow|Passed breaker tests beat timing limit|breaker_timing_test|"
+    "open_limit_ms|open_ms|passed,closed|>",
+    "passed_hot_joints_over|Passed busbar inspections heated fewer than checked|"
+    "busbar_inspection_record|joints_checked|joints_hot|passed,closed|>",
+    "completed_mechanism_short|Completed mechanism visits covered due mechanisms|"
+    "mechanism_service_visit|mechanisms_due|mechanisms_serviced|completed,closed|<",
+    "verified_sf6_low|Verified sf6 checks met pressure minimum|sf6_pressure_check|"
+    "minimum_mbar|pressure_mbar|verified,closed|<",
+    "completed_cubicle_short|Completed cleaning records covered planned cubicles|"
+    "switchgear_cleaning_record|cubicles_planned|cubicles_cleaned|completed,closed|<",
 )
