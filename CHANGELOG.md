@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Switchgear operations (breaker timing test, busbar inspection record, mechanism service visit, sf6 pressure check, switchgear cleaning record) with gated workflows, switchgearops book and checks.
+
 - Connector operations (connector torque check, mating audit record, connector replacement batch, contact resistance survey, crimp quality check) with gated workflows, connectorops book and checks.
 
 - Insulation operations (insulation resistance test, partial discharge survey, cable ageing review, joint replacement record, sheath integrity check) with gated workflows, insulationops book and checks.
