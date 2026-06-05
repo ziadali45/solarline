@@ -1898,3 +1898,21 @@ solarline --db $DB --actor boss report connectorops --as-of 2027-12-31
 ```
 
 Torque, mating and replacement records keep connectors reliable.
+
+## 108. Switchgear operations
+
+```bash
+solarline --db $DB --actor boss breaker_timing_test create r10switchgearops1 --site-id site1 --open-ms 42 --open-limit-ms 80 --tested-on 2027-11-22 --tester-ref BT-9
+solarline --db $DB --actor boss pass-breaker-timing-test r10switchgearops1
+solarline --db $DB --actor boss busbar_inspection_record create r10switchgearops2 --site-id site1 --joints-checked 88 --joints-hot 1 --inspected-on 2027-11-24 --inspector Novak
+solarline --db $DB --actor boss pass-busbar-inspection-record r10switchgearops2
+solarline --db $DB --actor boss mechanism_service_visit create r10switchgearops3 --site-id site1 --mechanisms-serviced 14 --mechanisms-due 14 --due-on 2027-12-01 --cost-cents 7200.00
+solarline --db $DB --actor boss complete-mechanism-service-visit r10switchgearops3
+solarline --db $DB --actor boss sf6_pressure_check create r10switchgearops4 --site-id site1 --pressure-mbar 5600 --minimum-mbar 5000 --checked-on 2027-11-26 --gauge-ref SF6-2
+solarline --db $DB --actor boss verify-sf6-pressure-check r10switchgearops4
+solarline --db $DB --actor boss switchgear_cleaning_record create r10switchgearops5 --site-id site1 --cubicles-cleaned 26 --cubicles-planned 26 --due-on 2027-12-02 --cost-cents 3900.00
+solarline --db $DB --actor boss complete-switchgear-cleaning-record r10switchgearops5
+solarline --db $DB --actor boss report switchgearops --as-of 2027-12-31
+```
+
+Breaker, busbar and mechanism records keep switchgear dependable.
