@@ -854,6 +854,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "mechanism_service_visit": ("site1", "14", "14", "2027-12-01", "7200.00"),
     "sf6_pressure_check": ("site1", "5600", "5000", "2027-11-26", "SF6-2"),
     "switchgear_cleaning_record": ("site1", "26", "26", "2027-12-02", "3900.00"),
+    "oil_analysis_record": ("site1", "14", "25", "2027-11-25", "OIL-7"),
+    "cooling_fan_check": ("site1", "12", "12", "2027-11-27", "Harper"),
+    "tap_changer_service": ("site1", "480", "480", "2027-12-03", "9800.00"),
+    "winding_temperature_review": ("site1", "78", "105", "2027-11-29", "WT-5"),
+    "buchholz_relay_test": ("site1", "6", "0", "2027-12-01", "BR-3"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1338,6 +1343,11 @@ _SEED_IDS = {
     "mechanism_service_visit": "r10switchgearops3",
     "sf6_pressure_check": "r10switchgearops4",
     "switchgear_cleaning_record": "r10switchgearops5",
+    "oil_analysis_record": "r10transformerops1",
+    "cooling_fan_check": "r10transformerops2",
+    "tap_changer_service": "r10transformerops3",
+    "winding_temperature_review": "r10transformerops4",
+    "buchholz_relay_test": "r10transformerops5",
 }
 
 

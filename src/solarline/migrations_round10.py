@@ -110,4 +110,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "due_on:t cost_cents:i",
         ),
     ),
+    (
+        104,
+        entity_tables(
+            "oil_analysis_record site_id>site moisture_ppm:i moisture_limit_ppm:i sampled_on:t "
+            "lab_ref:t",
+            "cooling_fan_check site_id>site fans_running:i fans_total:i checked_on:t inspector:t",
+            "tap_changer_service site_id>site operations_done:i operations_due:i due_on:t "
+            "cost_cents:i",
+            "winding_temperature_review site_id>site temp_c:i temp_limit_c:i reviewed_on:t "
+            "sensor_ref:t",
+            "buchholz_relay_test site_id>site trips_tested:i trips_failed:i tested_on:t "
+            "tester_ref:t",
+        ),
+    ),
 ]
