@@ -77,4 +77,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "minimum_mbar|pressure_mbar|verified,closed|<",
     "completed_cubicle_short|Completed cleaning records covered planned cubicles|"
     "switchgear_cleaning_record|cubicles_planned|cubicles_cleaned|completed,closed|<",
+    "reviewed_oil_moisture_over|Reviewed oil analyses sat inside limit|"
+    "oil_analysis_record|moisture_limit_ppm|moisture_ppm|reviewed,closed|>",
+    "verified_cooling_fans_short|Verified fan checks ran every fan|cooling_fan_check|"
+    "fans_total|fans_running|verified,closed|<",
+    "completed_tap_changer_short|Completed tap services covered due operations|"
+    "tap_changer_service|operations_due|operations_done|completed,closed|<",
+    "accepted_winding_temp_over|Accepted winding reviews sat inside limit|"
+    "winding_temperature_review|temp_limit_c|temp_c|accepted,filed|>",
+    "passed_buchholz_failures_over|Passed buchholz tests failed fewer than tested|"
+    "buchholz_relay_test|trips_tested|trips_failed|passed,closed|>",
 )
