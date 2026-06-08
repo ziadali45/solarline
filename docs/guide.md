@@ -1916,3 +1916,21 @@ solarline --db $DB --actor boss report switchgearops --as-of 2027-12-31
 ```
 
 Breaker, busbar and mechanism records keep switchgear dependable.
+
+## 109. Transformer operations
+
+```bash
+solarline --db $DB --actor boss oil_analysis_record create r10transformerops1 --site-id site1 --moisture-ppm 14 --moisture-limit-ppm 25 --sampled-on 2027-11-25 --lab-ref OIL-7
+solarline --db $DB --actor boss review-oil-analysis-record r10transformerops1
+solarline --db $DB --actor boss cooling_fan_check create r10transformerops2 --site-id site1 --fans-running 12 --fans-total 12 --checked-on 2027-11-27 --inspector Harper
+solarline --db $DB --actor boss verify-cooling-fan-check r10transformerops2
+solarline --db $DB --actor boss tap_changer_service create r10transformerops3 --site-id site1 --operations-done 480 --operations-due 480 --due-on 2027-12-03 --cost-cents 9800.00
+solarline --db $DB --actor boss complete-tap-changer-service r10transformerops3
+solarline --db $DB --actor boss winding_temperature_review create r10transformerops4 --site-id site1 --temp-c 78 --temp-limit-c 105 --reviewed-on 2027-11-29 --sensor-ref WT-5
+solarline --db $DB --actor boss accept-winding-temperature-review r10transformerops4
+solarline --db $DB --actor boss buchholz_relay_test create r10transformerops5 --site-id site1 --trips-tested 6 --trips-failed 0 --tested-on 2027-12-01 --tester-ref BR-3
+solarline --db $DB --actor boss pass-buchholz-relay-test r10transformerops5
+solarline --db $DB --actor boss report transformerops --as-of 2027-12-31
+```
+
+Oil, cooling and tap changer records keep transformers provable.

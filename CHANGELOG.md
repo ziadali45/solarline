@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Transformer operations (oil analysis record, cooling fan check, tap changer service, winding temperature review, buchholz relay test) with gated workflows, transformerops book and checks.
+
 - Switchgear operations (breaker timing test, busbar inspection record, mechanism service visit, sf6 pressure check, switchgear cleaning record) with gated workflows, switchgearops book and checks.
 
 - Connector operations (connector torque check, mating audit record, connector replacement batch, contact resistance survey, crimp quality check) with gated workflows, connectorops book and checks.
