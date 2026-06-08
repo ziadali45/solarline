@@ -76,6 +76,7 @@ from solarline import (
     catalog_quality,
     catalog_quotes,
     catalog_recyclingops,
+    catalog_relayops,
     catalog_repowering,
     catalog_reserveops,
     catalog_retrofitops,
@@ -216,6 +217,7 @@ AREAS = (
     catalog_connectorops,
     catalog_switchgearops,
     catalog_transformerops,
+    catalog_relayops,
 )
 
 
