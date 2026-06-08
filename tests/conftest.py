@@ -859,6 +859,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "tap_changer_service": ("site1", "480", "480", "2027-12-03", "9800.00"),
     "winding_temperature_review": ("site1", "78", "105", "2027-11-29", "WT-5"),
     "buchholz_relay_test": ("site1", "6", "0", "2027-12-01", "BR-3"),
+    "relay_injection_test": ("site1", "42", "0", "2027-11-28", "RLY-6"),
+    "setting_audit_record": ("site1", "128", "0", "2027-11-30", "SA-8"),
+    "event_record_review": ("site1", "18", "18", "2027-12-02", "Novak"),
+    "battery_trip_test": ("site1", "118000", "105000", "2027-12-04", "TV-4"),
+    "relay_firmware_update": ("site1", "24", "24", "2027-12-04", "5100.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1348,6 +1353,11 @@ _SEED_IDS = {
     "tap_changer_service": "r10transformerops3",
     "winding_temperature_review": "r10transformerops4",
     "buchholz_relay_test": "r10transformerops5",
+    "relay_injection_test": "r10relayops1",
+    "setting_audit_record": "r10relayops2",
+    "event_record_review": "r10relayops3",
+    "battery_trip_test": "r10relayops4",
+    "relay_firmware_update": "r10relayops5",
 }
 
 

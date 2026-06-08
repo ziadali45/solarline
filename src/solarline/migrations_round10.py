@@ -124,4 +124,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "tester_ref:t",
         ),
     ),
+    (
+        105,
+        entity_tables(
+            "relay_injection_test site_id>site elements_tested:i elements_failed:i tested_on:t "
+            "tester_ref:t",
+            "setting_audit_record site_id>site settings_checked:i settings_wrong:i audited_on:t "
+            "audit_ref:t",
+            "event_record_review site_id>site events_reviewed:i events_total:i reviewed_on:t "
+            "reviewer:t",
+            "battery_trip_test site_id>site voltage_mv:i minimum_mv:i tested_on:t meter_ref:t",
+            "relay_firmware_update site_id>site relays_updated:i relays_due:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
