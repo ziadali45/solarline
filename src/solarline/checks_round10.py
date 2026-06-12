@@ -87,4 +87,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "winding_temperature_review|temp_limit_c|temp_c|accepted,filed|>",
     "passed_buchholz_failures_over|Passed buchholz tests failed fewer than tested|"
     "buchholz_relay_test|trips_tested|trips_failed|passed,closed|>",
+    "passed_relay_failures_over|Passed relay tests failed fewer than tested|"
+    "relay_injection_test|elements_tested|elements_failed|passed,closed|>",
+    "reviewed_wrong_settings_over|Reviewed setting audits wronged fewer than checked|"
+    "setting_audit_record|settings_checked|settings_wrong|reviewed,closed|>",
+    "accepted_event_review_short|Accepted event reviews covered every event|"
+    "event_record_review|events_total|events_reviewed|accepted,filed|<",
+    "passed_trip_voltage_low|Passed trip tests met voltage minimum|battery_trip_test|"
+    "minimum_mv|voltage_mv|passed,closed|<",
+    "completed_relay_update_short|Completed firmware updates covered due relays|"
+    "relay_firmware_update|relays_due|relays_updated|completed,closed|<",
 )
