@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Relay operations (relay injection test, setting audit record, event record review, battery trip test, relay firmware update) with gated workflows, relayops book and checks.
+
 - Transformer operations (oil analysis record, cooling fan check, tap changer service, winding temperature review, buchholz relay test) with gated workflows, transformerops book and checks.
 
 - Switchgear operations (breaker timing test, busbar inspection record, mechanism service visit, sf6 pressure check, switchgear cleaning record) with gated workflows, switchgearops book and checks.
