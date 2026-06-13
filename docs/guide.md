@@ -1934,3 +1934,21 @@ solarline --db $DB --actor boss report transformerops --as-of 2027-12-31
 ```
 
 Oil, cooling and tap changer records keep transformers provable.
+
+## 110. Relay operations
+
+```bash
+solarline --db $DB --actor boss relay_injection_test create r10relayops1 --site-id site1 --elements-tested 42 --elements-failed 0 --tested-on 2027-11-28 --tester-ref RLY-6
+solarline --db $DB --actor boss pass-relay-injection-test r10relayops1
+solarline --db $DB --actor boss setting_audit_record create r10relayops2 --site-id site1 --settings-checked 128 --settings-wrong 0 --audited-on 2027-11-30 --audit-ref SA-8
+solarline --db $DB --actor boss review-setting-audit-record r10relayops2
+solarline --db $DB --actor boss event_record_review create r10relayops3 --site-id site1 --events-reviewed 18 --events-total 18 --reviewed-on 2027-12-02 --reviewer Novak
+solarline --db $DB --actor boss accept-event-record-review r10relayops3
+solarline --db $DB --actor boss battery_trip_test create r10relayops4 --site-id site1 --voltage-mv 118000 --minimum-mv 105000 --tested-on 2027-12-04 --meter-ref TV-4
+solarline --db $DB --actor boss pass-battery-trip-test r10relayops4
+solarline --db $DB --actor boss relay_firmware_update create r10relayops5 --site-id site1 --relays-updated 24 --relays-due 24 --due-on 2027-12-04 --cost-cents 5100.00
+solarline --db $DB --actor boss complete-relay-firmware-update r10relayops5
+solarline --db $DB --actor boss report relayops --as-of 2027-12-31
+```
+
+Relay tests, settings and event records keep protection trustworthy.
