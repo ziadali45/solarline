@@ -864,6 +864,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "event_record_review": ("site1", "18", "18", "2027-12-02", "Novak"),
     "battery_trip_test": ("site1", "118000", "105000", "2027-12-04", "TV-4"),
     "relay_firmware_update": ("site1", "24", "24", "2027-12-04", "5100.00"),
+    "fibre_loss_test": ("site1", "1800", "3000", "2027-12-01", "OTDR-2"),
+    "radio_survey_record": ("site1", "68", "85", "2027-12-03", "RAD-7"),
+    "network_latency_review": ("site1", "46", "120", "2027-12-05", "PRB-9"),
+    "antenna_alignment_check": ("site1", "16", "0", "2027-12-07", "Harper"),
+    "comms_cabinet_service": ("site1", "9", "9", "2027-12-05", "2700.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1358,6 +1363,11 @@ _SEED_IDS = {
     "event_record_review": "r10relayops3",
     "battery_trip_test": "r10relayops4",
     "relay_firmware_update": "r10relayops5",
+    "fibre_loss_test": "r10commsops1",
+    "radio_survey_record": "r10commsops2",
+    "network_latency_review": "r10commsops3",
+    "antenna_alignment_check": "r10commsops4",
+    "comms_cabinet_service": "r10commsops5",
 }
 
 

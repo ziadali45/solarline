@@ -138,4 +138,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        106,
+        entity_tables(
+            "fibre_loss_test site_id>site loss_mdb:i loss_limit_mdb:i tested_on:t tester_ref:t",
+            "radio_survey_record site_id>site signal_loss_db:i loss_limit_db:i surveyed_on:t "
+            "radio_ref:t",
+            "network_latency_review site_id>site latency_ms:i latency_limit_ms:i reviewed_on:t "
+            "probe_ref:t",
+            "antenna_alignment_check site_id>site antennas_checked:i antennas_misaligned:i "
+            "checked_on:t inspector:t",
+            "comms_cabinet_service site_id>site cabinets_serviced:i cabinets_due:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
