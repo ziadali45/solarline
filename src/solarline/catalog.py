@@ -21,6 +21,7 @@ from solarline import (
     catalog_cleaningops,
     catalog_commercialops,
     catalog_commissioning,
+    catalog_commsops,
     catalog_community,
     catalog_connectorops,
     catalog_contracts,
@@ -218,6 +219,7 @@ AREAS = (
     catalog_switchgearops,
     catalog_transformerops,
     catalog_relayops,
+    catalog_commsops,
 )
 
 
