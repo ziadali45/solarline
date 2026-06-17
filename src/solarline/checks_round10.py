@@ -97,4 +97,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "minimum_mv|voltage_mv|passed,closed|<",
     "completed_relay_update_short|Completed firmware updates covered due relays|"
     "relay_firmware_update|relays_due|relays_updated|completed,closed|<",
+    "passed_fibre_loss_over|Passed fibre tests sat inside loss limit|fibre_loss_test|"
+    "loss_limit_mdb|loss_mdb|passed,closed|>",
+    "reviewed_radio_signal_low|Reviewed radio surveys sat inside loss limit|"
+    "radio_survey_record|loss_limit_db|signal_loss_db|reviewed,closed|>",
+    "accepted_latency_over|Accepted latency reviews sat inside limit|"
+    "network_latency_review|latency_limit_ms|latency_ms|accepted,filed|>",
+    "passed_misaligned_over|Passed alignment checks misaligned fewer than checked|"
+    "antenna_alignment_check|antennas_checked|antennas_misaligned|passed,closed|>",
+    "completed_cabinet_short|Completed cabinet services covered due cabinets|"
+    "comms_cabinet_service|cabinets_due|cabinets_serviced|completed,closed|<",
 )
