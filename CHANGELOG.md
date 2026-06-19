@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Communications operations (fibre loss test, radio survey record, network latency review, antenna alignment check, comms cabinet service) with gated workflows, commsops book and checks.
+
 - Relay operations (relay injection test, setting audit record, event record review, battery trip test, relay firmware update) with gated workflows, relayops book and checks.
 
 - Transformer operations (oil analysis record, cooling fan check, tap changer service, winding temperature review, buchholz relay test) with gated workflows, transformerops book and checks.

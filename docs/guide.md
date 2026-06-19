@@ -1952,3 +1952,21 @@ solarline --db $DB --actor boss report relayops --as-of 2027-12-31
 ```
 
 Relay tests, settings and event records keep protection trustworthy.
+
+## 111. Communications operations
+
+```bash
+solarline --db $DB --actor boss fibre_loss_test create r10commsops1 --site-id site1 --loss-mdb 1800 --loss-limit-mdb 3000 --tested-on 2027-12-01 --tester-ref OTDR-2
+solarline --db $DB --actor boss pass-fibre-loss-test r10commsops1
+solarline --db $DB --actor boss radio_survey_record create r10commsops2 --site-id site1 --signal-loss-db 68 --loss-limit-db 85 --surveyed-on 2027-12-03 --radio-ref RAD-7
+solarline --db $DB --actor boss review-radio-survey-record r10commsops2
+solarline --db $DB --actor boss network_latency_review create r10commsops3 --site-id site1 --latency-ms 46 --latency-limit-ms 120 --reviewed-on 2027-12-05 --probe-ref PRB-9
+solarline --db $DB --actor boss accept-network-latency-review r10commsops3
+solarline --db $DB --actor boss antenna_alignment_check create r10commsops4 --site-id site1 --antennas-checked 16 --antennas-misaligned 0 --checked-on 2027-12-07 --inspector Harper
+solarline --db $DB --actor boss pass-antenna-alignment-check r10commsops4
+solarline --db $DB --actor boss comms_cabinet_service create r10commsops5 --site-id site1 --cabinets-serviced 9 --cabinets-due 9 --due-on 2027-12-05 --cost-cents 2700.00
+solarline --db $DB --actor boss complete-comms-cabinet-service r10commsops5
+solarline --db $DB --actor boss report commsops --as-of 2027-12-31
+```
+
+Fibre, radio and latency records keep communications dependable.
