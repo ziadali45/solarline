@@ -1022,6 +1022,19 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ("event_record_review", "smoke-event_record_review", seed_payload("event_record_review")),
     ("battery_trip_test", "smoke-battery_trip_test", seed_payload("battery_trip_test")),
     ("relay_firmware_update", "smoke-relay_firmware_update", seed_payload("relay_firmware_update")),
+    ("fibre_loss_test", "smoke-fibre_loss_test", seed_payload("fibre_loss_test")),
+    ("radio_survey_record", "smoke-radio_survey_record", seed_payload("radio_survey_record")),
+    (
+        "network_latency_review",
+        "smoke-network_latency_review",
+        seed_payload("network_latency_review"),
+    ),
+    (
+        "antenna_alignment_check",
+        "smoke-antenna_alignment_check",
+        seed_payload("antenna_alignment_check"),
+    ),
+    ("comms_cabinet_service", "smoke-comms_cabinet_service", seed_payload("comms_cabinet_service")),
 ]
 
 
