@@ -869,6 +869,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "network_latency_review": ("site1", "46", "120", "2027-12-05", "PRB-9"),
     "antenna_alignment_check": ("site1", "16", "0", "2027-12-07", "Harper"),
     "comms_cabinet_service": ("site1", "9", "9", "2027-12-05", "2700.00"),
+    "pyranometer_calibration": ("site1", "140", "300", "2027-12-06", "CAL-8"),
+    "anemometer_check_record": ("site1", "38", "42", "2027-12-08", "Rivera"),
+    "temperature_sensor_audit": ("site1", "44", "1", "2027-12-10", "TSA-3"),
+    "soiling_sensor_cleaning": ("site1", "18", "18", "2027-12-06", "1500.00"),
+    "data_logger_service": ("site1", "11", "11", "2027-12-07", "2300.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1368,6 +1373,11 @@ _SEED_IDS = {
     "network_latency_review": "r10commsops3",
     "antenna_alignment_check": "r10commsops4",
     "comms_cabinet_service": "r10commsops5",
+    "pyranometer_calibration": "r10sensorops1",
+    "anemometer_check_record": "r10sensorops2",
+    "temperature_sensor_audit": "r10sensorops3",
+    "soiling_sensor_cleaning": "r10sensorops4",
+    "data_logger_service": "r10sensorops5",
 }
 
 
