@@ -152,4 +152,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        107,
+        entity_tables(
+            "pyranometer_calibration site_id>site drift_bp:i drift_limit_bp:i calibrated_on:t "
+            "lab_ref:t",
+            "anemometer_check_record site_id>site reading_kmh:i reference_kmh:i checked_on:t "
+            "inspector:t",
+            "temperature_sensor_audit site_id>site sensors_checked:i sensors_faulty:i "
+            "audited_on:t audit_ref:t",
+            "soiling_sensor_cleaning site_id>site sensors_cleaned:i sensors_due:i due_on:t "
+            "cost_cents:i",
+            "data_logger_service site_id>site loggers_serviced:i loggers_due:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
