@@ -87,6 +87,7 @@ from solarline import (
     catalog_safetyops,
     catalog_scadaops,
     catalog_seismicops,
+    catalog_sensorops,
     catalog_settlementops,
     catalog_snowops,
     catalog_stock,
@@ -220,6 +221,7 @@ AREAS = (
     catalog_transformerops,
     catalog_relayops,
     catalog_commsops,
+    catalog_sensorops,
 )
 
 
