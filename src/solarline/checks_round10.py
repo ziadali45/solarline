@@ -107,4 +107,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "antenna_alignment_check|antennas_checked|antennas_misaligned|passed,closed|>",
     "completed_cabinet_short|Completed cabinet services covered due cabinets|"
     "comms_cabinet_service|cabinets_due|cabinets_serviced|completed,closed|<",
+    "passed_sensor_drift_over|Passed calibrations sat inside drift limit|"
+    "pyranometer_calibration|drift_limit_bp|drift_bp|passed,closed|>",
+    "verified_anemometer_over|Verified anemometers read inside reference|"
+    "anemometer_check_record|reference_kmh|reading_kmh|verified,closed|>",
+    "reviewed_faulty_sensors_over|Reviewed sensor audits faulted fewer than checked|"
+    "temperature_sensor_audit|sensors_checked|sensors_faulty|reviewed,closed|>",
+    "completed_sensor_cleaning_short|Completed sensor cleaning covered due sensors|"
+    "soiling_sensor_cleaning|sensors_due|sensors_cleaned|completed,closed|<",
+    "completed_logger_short|Completed logger services covered due loggers|"
+    "data_logger_service|loggers_due|loggers_serviced|completed,closed|<",
 )
