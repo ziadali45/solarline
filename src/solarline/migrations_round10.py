@@ -167,4 +167,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        108,
+        entity_tables(
+            "iv_curve_trace site_id>site strings_traced:i strings_failed:i traced_on:t "
+            "tracer_ref:t",
+            "string_current_comparison site_id>site deviation_bp:i deviation_limit_bp:i "
+            "compared_on:t method:t",
+            "tracer_calibration_record site_id>site error_bp:i error_limit_bp:i calibrated_on:t "
+            "lab_ref:t",
+            "bypass_diode_test site_id>site diodes_tested:i diodes_failed:i tested_on:t "
+            "inspector:t",
+            "module_flash_test_batch site_id>site modules_tested:i modules_below:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
