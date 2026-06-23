@@ -874,6 +874,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "temperature_sensor_audit": ("site1", "44", "1", "2027-12-10", "TSA-3"),
     "soiling_sensor_cleaning": ("site1", "18", "18", "2027-12-06", "1500.00"),
     "data_logger_service": ("site1", "11", "11", "2027-12-07", "2300.00"),
+    "iv_curve_trace": ("site1", "96", "2", "2027-12-09", "IVT-5"),
+    "string_current_comparison": ("site1", "280", "600", "2027-12-11", "clamp_meter"),
+    "tracer_calibration_record": ("site1", "90", "200", "2027-12-13", "CAL-2"),
+    "bypass_diode_test": ("site1", "144", "1", "2027-12-15", "Novak"),
+    "module_flash_test_batch": ("site1", "60", "2", "2027-12-08", "7800.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1378,6 +1383,11 @@ _SEED_IDS = {
     "temperature_sensor_audit": "r10sensorops3",
     "soiling_sensor_cleaning": "r10sensorops4",
     "data_logger_service": "r10sensorops5",
+    "iv_curve_trace": "r10ivcurveops1",
+    "string_current_comparison": "r10ivcurveops2",
+    "tracer_calibration_record": "r10ivcurveops3",
+    "bypass_diode_test": "r10ivcurveops4",
+    "module_flash_test_batch": "r10ivcurveops5",
 }
 
 
