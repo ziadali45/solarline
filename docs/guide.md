@@ -1970,3 +1970,21 @@ solarline --db $DB --actor boss report commsops --as-of 2027-12-31
 ```
 
 Fibre, radio and latency records keep communications dependable.
+
+## 112. Sensor operations
+
+```bash
+solarline --db $DB --actor boss pyranometer_calibration create r10sensorops1 --site-id site1 --drift-bp 140 --drift-limit-bp 300 --calibrated-on 2027-12-06 --lab-ref CAL-8
+solarline --db $DB --actor boss pass-pyranometer-calibration r10sensorops1
+solarline --db $DB --actor boss anemometer_check_record create r10sensorops2 --site-id site1 --reading-kmh 38 --reference-kmh 42 --checked-on 2027-12-08 --inspector Rivera
+solarline --db $DB --actor boss verify-anemometer-check-record r10sensorops2
+solarline --db $DB --actor boss temperature_sensor_audit create r10sensorops3 --site-id site1 --sensors-checked 44 --sensors-faulty 1 --audited-on 2027-12-10 --audit-ref TSA-3
+solarline --db $DB --actor boss review-temperature-sensor-audit r10sensorops3
+solarline --db $DB --actor boss soiling_sensor_cleaning create r10sensorops4 --site-id site1 --sensors-cleaned 18 --sensors-due 18 --due-on 2027-12-06 --cost-cents 1500.00
+solarline --db $DB --actor boss complete-soiling-sensor-cleaning r10sensorops4
+solarline --db $DB --actor boss data_logger_service create r10sensorops5 --site-id site1 --loggers-serviced 11 --loggers-due 11 --due-on 2027-12-07 --cost-cents 2300.00
+solarline --db $DB --actor boss complete-data-logger-service r10sensorops5
+solarline --db $DB --actor boss report sensorops --as-of 2027-12-31
+```
+
+Calibration, wind and drift records keep sensor data trustworthy.

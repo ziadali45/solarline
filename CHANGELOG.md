@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sensor operations (pyranometer calibration, anemometer check record, temperature sensor audit, soiling sensor cleaning, data logger service) with gated workflows, sensorops book and checks.
+
 - Communications operations (fibre loss test, radio survey record, network latency review, antenna alignment check, comms cabinet service) with gated workflows, commsops book and checks.
 
 - Relay operations (relay injection test, setting audit record, event record review, battery trip test, relay firmware update) with gated workflows, relayops book and checks.
