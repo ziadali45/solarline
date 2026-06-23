@@ -150,6 +150,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("relay_firmware_update", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("comms_cabinet_service", "site_id", "due_on", "state IN ('scheduled', 'completed')"),
     ("soiling_sensor_cleaning", "site_id", "due_on", "state IN ('scheduled', 'completed')"),
+    ("module_flash_test_batch", "site_id", "due_on", "state IN ('open', 'completed')"),
 ]
 
 
