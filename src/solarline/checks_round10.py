@@ -117,4 +117,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "soiling_sensor_cleaning|sensors_due|sensors_cleaned|completed,closed|<",
     "completed_logger_short|Completed logger services covered due loggers|"
     "data_logger_service|loggers_due|loggers_serviced|completed,closed|<",
+    "passed_iv_failures_over|Passed IV traces failed fewer than traced|iv_curve_trace|"
+    "strings_traced|strings_failed|passed,closed|>",
+    "reviewed_string_deviation_over|Reviewed comparisons sat inside deviation limit|"
+    "string_current_comparison|deviation_limit_bp|deviation_bp|reviewed,closed|>",
+    "passed_tracer_error_over|Passed tracer calibrations sat inside error limit|"
+    "tracer_calibration_record|error_limit_bp|error_bp|passed,closed|>",
+    "passed_diode_failures_over|Passed diode tests failed fewer than tested|"
+    "bypass_diode_test|diodes_tested|diodes_failed|passed,closed|>",
+    "completed_flash_below_over|Completed flash batches below fewer than tested|"
+    "module_flash_test_batch|modules_tested|modules_below|completed,closed|>",
 )
