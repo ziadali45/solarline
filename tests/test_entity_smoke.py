@@ -1035,6 +1035,27 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("antenna_alignment_check"),
     ),
     ("comms_cabinet_service", "smoke-comms_cabinet_service", seed_payload("comms_cabinet_service")),
+    (
+        "pyranometer_calibration",
+        "smoke-pyranometer_calibration",
+        seed_payload("pyranometer_calibration"),
+    ),
+    (
+        "anemometer_check_record",
+        "smoke-anemometer_check_record",
+        seed_payload("anemometer_check_record"),
+    ),
+    (
+        "temperature_sensor_audit",
+        "smoke-temperature_sensor_audit",
+        seed_payload("temperature_sensor_audit"),
+    ),
+    (
+        "soiling_sensor_cleaning",
+        "smoke-soiling_sensor_cleaning",
+        seed_payload("soiling_sensor_cleaning"),
+    ),
+    ("data_logger_service", "smoke-data_logger_service", seed_payload("data_logger_service")),
 ]
 
 
