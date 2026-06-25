@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- IV curve operations (iv curve trace, string current comparison, tracer calibration record, bypass diode test, module flash test batch) with gated workflows, ivcurveops book and checks.
+
 - Sensor operations (pyranometer calibration, anemometer check record, temperature sensor audit, soiling sensor cleaning, data logger service) with gated workflows, sensorops book and checks.
 
 - Communications operations (fibre loss test, radio survey record, network latency review, antenna alignment check, comms cabinet service) with gated workflows, commsops book and checks.
