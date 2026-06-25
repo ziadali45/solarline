@@ -1988,3 +1988,21 @@ solarline --db $DB --actor boss report sensorops --as-of 2027-12-31
 ```
 
 Calibration, wind and drift records keep sensor data trustworthy.
+
+## 113. IV curve operations
+
+```bash
+solarline --db $DB --actor boss iv_curve_trace create r10ivcurveops1 --site-id site1 --strings-traced 96 --strings-failed 2 --traced-on 2027-12-09 --tracer-ref IVT-5
+solarline --db $DB --actor boss pass-iv-curve-trace r10ivcurveops1
+solarline --db $DB --actor boss string_current_comparison create r10ivcurveops2 --site-id site1 --deviation-bp 280 --deviation-limit-bp 600 --compared-on 2027-12-11 --method clamp_meter
+solarline --db $DB --actor boss review-string-current-comparison r10ivcurveops2
+solarline --db $DB --actor boss tracer_calibration_record create r10ivcurveops3 --site-id site1 --error-bp 90 --error-limit-bp 200 --calibrated-on 2027-12-13 --lab-ref CAL-2
+solarline --db $DB --actor boss pass-tracer-calibration-record r10ivcurveops3
+solarline --db $DB --actor boss bypass_diode_test create r10ivcurveops4 --site-id site1 --diodes-tested 144 --diodes-failed 1 --tested-on 2027-12-15 --inspector Novak
+solarline --db $DB --actor boss pass-bypass-diode-test r10ivcurveops4
+solarline --db $DB --actor boss module_flash_test_batch create r10ivcurveops5 --site-id site1 --modules-tested 60 --modules-below 2 --due-on 2027-12-08 --cost-cents 7800.00
+solarline --db $DB --actor boss complete-module-flash-test-batch r10ivcurveops5
+solarline --db $DB --actor boss report ivcurveops --as-of 2027-12-31
+```
+
+Traces, comparisons and calibration records keep string health provable.
