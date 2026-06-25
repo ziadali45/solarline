@@ -1056,6 +1056,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("soiling_sensor_cleaning"),
     ),
     ("data_logger_service", "smoke-data_logger_service", seed_payload("data_logger_service")),
+    ("iv_curve_trace", "smoke-iv_curve_trace", seed_payload("iv_curve_trace")),
+    (
+        "string_current_comparison",
+        "smoke-string_current_comparison",
+        seed_payload("string_current_comparison"),
+    ),
+    (
+        "tracer_calibration_record",
+        "smoke-tracer_calibration_record",
+        seed_payload("tracer_calibration_record"),
+    ),
+    ("bypass_diode_test", "smoke-bypass_diode_test", seed_payload("bypass_diode_test")),
+    (
+        "module_flash_test_batch",
+        "smoke-module_flash_test_batch",
+        seed_payload("module_flash_test_batch"),
+    ),
 ]
 
 
