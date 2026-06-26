@@ -304,3 +304,27 @@ def chain(
         summary_fields=summary_fields,
         unique_fields=unique_fields,
     )
+
+
+def site_chain(
+    seat: str,
+    name: str,
+    measures: tuple[str, str, str, str],
+    states: tuple[str, str, str],
+) -> Entity:
+    """Site-scoped measurement record: two measures, a day, a note.
+
+    The site reference leads the fields; the first measure is the
+    recorded actual and stays readonly, the day anchors the summary
+    and the one-record-per-site-per-day uniqueness rule.
+    """
+    names = tuple(spec.split(":")[1] for spec in measures)
+    return chain(
+        seat,
+        name=name,
+        fields=field_spec("ref:site_id:site", *measures),
+        states=states,
+        readonly_fields=("site_id", names[0]),
+        summary_fields=("site_id", names[0], names[1], names[2]),
+        unique_fields=("site_id", names[2]),
+    )
