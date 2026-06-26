@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-SNOW_LOAD_REVIEW_RECORD = declarations.chain(
+SNOW_LOAD_REVIEW_RECORD = declarations.site_chain(
     "engineering",
-    name="snow_load_review_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:load_kg_m2",
-        "int:load_limit_kg_m2",
-        "day:assessed_on",
-        "text:method",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "load_kg_m2"),
-    summary_fields=("site_id", "load_kg_m2", "load_limit_kg_m2", "assessed_on"),
-    unique_fields=("site_id", "assessed_on"),
+    "snow_load_review_record",
+    ("int:load_kg_m2", "int:load_limit_kg_m2", "day:assessed_on", "text:method"),
+    ("draft", "accepted", "filed"),
 )
 
-SNOW_CLEARING_ROUND = declarations.chain(
+SNOW_CLEARING_ROUND = declarations.site_chain(
     "ops",
-    name="snow_clearing_round",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:rows_cleared",
-        "int:rows_planned",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("scheduled", "completed", "closed"),
-    readonly_fields=("site_id", "rows_cleared"),
-    summary_fields=("site_id", "rows_cleared", "rows_planned", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "snow_clearing_round",
+    ("int:rows_cleared", "int:rows_planned", "day:due_on", "cents:cost_cents"),
+    ("scheduled", "completed", "closed"),
 )
 
-ICE_DAM_INSPECTION = declarations.chain(
+ICE_DAM_INSPECTION = declarations.site_chain(
     "ops",
-    name="ice_dam_inspection",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:dams_found",
-        "int:dams_allowed",
-        "day:inspected_on",
-        "text:inspector",
-    ),
-    states=("planned", "passed", "closed"),
-    readonly_fields=("site_id", "dams_found"),
-    summary_fields=("site_id", "dams_found", "dams_allowed", "inspected_on"),
-    unique_fields=("site_id", "inspected_on"),
+    "ice_dam_inspection",
+    ("int:dams_found", "int:dams_allowed", "day:inspected_on", "text:inspector"),
+    ("planned", "passed", "closed"),
 )
 
-MELTWATER_DRAINAGE_CHECK = declarations.chain(
+MELTWATER_DRAINAGE_CHECK = declarations.site_chain(
     "ops",
-    name="meltwater_drainage_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:channels_clear",
-        "int:channels_total",
-        "day:checked_on",
-        "text:route_ref",
-    ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "channels_clear"),
-    summary_fields=("site_id", "channels_clear", "channels_total", "checked_on"),
-    unique_fields=("site_id", "checked_on"),
+    "meltwater_drainage_check",
+    ("int:channels_clear", "int:channels_total", "day:checked_on", "text:route_ref"),
+    ("planned", "verified", "closed"),
 )
 
-WINTER_YIELD_REVIEW = declarations.chain(
+WINTER_YIELD_REVIEW = declarations.site_chain(
     "engineering",
-    name="winter_yield_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:yield_bp",
-        "bp:yield_floor_bp",
-        "day:reviewed_on",
-        "int:snow_days",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "yield_bp"),
-    summary_fields=("site_id", "yield_bp", "yield_floor_bp", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "winter_yield_review",
+    ("bp:yield_bp", "bp:yield_floor_bp", "day:reviewed_on", "int:snow_days"),
+    ("draft", "accepted", "filed"),
 )
 
 ENTITIES = (
