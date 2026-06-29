@@ -879,6 +879,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "tracer_calibration_record": ("site1", "90", "200", "2027-12-13", "CAL-2"),
     "bypass_diode_test": ("site1", "144", "1", "2027-12-15", "Novak"),
     "module_flash_test_batch": ("site1", "60", "2", "2027-12-08", "7800.00"),
+    "degradation_rate_review": ("site1", "52", "80", "2027-12-12", "7"),
+    "light_induced_loss_check": ("site1", "160", "300", "2027-12-14", "iv_trace"),
+    "potential_induced_review": ("site1", "210", "500", "2027-12-16", "PID-4"),
+    "output_warranty_claim": ("site1", "42000", "48000", "2027-12-09", "6300.00"),
+    "module_ageing_sample": ("site1", "36", "1", "2027-12-10", "5400.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1388,6 +1393,11 @@ _SEED_IDS = {
     "tracer_calibration_record": "r10ivcurveops3",
     "bypass_diode_test": "r10ivcurveops4",
     "module_flash_test_batch": "r10ivcurveops5",
+    "degradation_rate_review": "r10degradationops1",
+    "light_induced_loss_check": "r10degradationops2",
+    "potential_induced_review": "r10degradationops3",
+    "output_warranty_claim": "r10degradationops4",
+    "module_ageing_sample": "r10degradationops5",
 }
 
 
