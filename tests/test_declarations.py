@@ -54,3 +54,31 @@ def test_seated_linear_combines() -> None:
     assert entity.create_permission == "finance.write"
     assert entity.manage_permission == "finance.manage"
     assert entity.allowed_from("draft") == ("paid", "cancelled")
+
+
+def test_site_chain_derives_record_shape() -> None:
+    entity = d.site_chain(
+        "engineering",
+        "panel_inspection_record",
+        ("int:panels_checked", "int:panels_failed", "day:checked_on", "text:inspector"),
+        ("planned", "passed", "closed"),
+    )
+    assert [field.name for field in entity.fields] == [
+        "site_id",
+        "panels_checked",
+        "panels_failed",
+        "checked_on",
+        "inspector",
+    ]
+    assert entity.fields[0].ref == "site"
+    assert entity.readonly_fields == ("site_id", "panels_checked")
+    assert entity.summary_fields == (
+        "site_id",
+        "panels_checked",
+        "panels_failed",
+        "checked_on",
+    )
+    assert entity.unique_fields == ("site_id", "checked_on")
+    assert entity.allowed_from("planned") == ("passed",)
+    assert entity.allowed_from("closed") == ()
+    assert entity.create_permission == "engineering.write"
