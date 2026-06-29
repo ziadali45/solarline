@@ -182,4 +182,16 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        109,
+        entity_tables(
+            "degradation_rate_review site_id>site rate_bp:i rate_limit_bp:i reviewed_on:t "
+            "array_years:i",
+            "light_induced_loss_check site_id>site loss_bp:i loss_limit_bp:i checked_on:t method:t",
+            "potential_induced_review site_id>site pid_bp:i pid_limit_bp:i reviewed_on:t lab_ref:t",
+            "output_warranty_claim site_id>site claim_kwh:i shortfall_kwh:i due_on:t claim_cents:i",
+            "module_ageing_sample site_id>site samples_tested:i samples_failed:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
