@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-FIBRE_LOSS_TEST = declarations.chain(
+FIBRE_LOSS_TEST = declarations.site_chain(
     "engineering",
-    name="fibre_loss_test",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:loss_mdb",
-        "int:loss_limit_mdb",
-        "day:tested_on",
-        "text:tester_ref",
-    ),
-    states=("scheduled", "passed", "closed"),
-    readonly_fields=("site_id", "loss_mdb"),
-    summary_fields=("site_id", "loss_mdb", "loss_limit_mdb", "tested_on"),
-    unique_fields=("site_id", "tested_on"),
+    "fibre_loss_test",
+    ("int:loss_mdb", "int:loss_limit_mdb", "day:tested_on", "text:tester_ref"),
+    ("scheduled", "passed", "closed"),
 )
 
-RADIO_SURVEY_RECORD = declarations.chain(
+RADIO_SURVEY_RECORD = declarations.site_chain(
     "engineering",
-    name="radio_survey_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:signal_loss_db",
-        "int:loss_limit_db",
-        "day:surveyed_on",
-        "text:radio_ref",
-    ),
-    states=("booked", "reviewed", "closed"),
-    readonly_fields=("site_id", "signal_loss_db"),
-    summary_fields=("site_id", "signal_loss_db", "loss_limit_db", "surveyed_on"),
-    unique_fields=("site_id", "surveyed_on"),
+    "radio_survey_record",
+    ("int:signal_loss_db", "int:loss_limit_db", "day:surveyed_on", "text:radio_ref"),
+    ("booked", "reviewed", "closed"),
 )
 
-NETWORK_LATENCY_REVIEW = declarations.chain(
+NETWORK_LATENCY_REVIEW = declarations.site_chain(
     "engineering",
-    name="network_latency_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:latency_ms",
-        "int:latency_limit_ms",
-        "day:reviewed_on",
-        "text:probe_ref",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "latency_ms"),
-    summary_fields=("site_id", "latency_ms", "latency_limit_ms", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "network_latency_review",
+    ("int:latency_ms", "int:latency_limit_ms", "day:reviewed_on", "text:probe_ref"),
+    ("draft", "accepted", "filed"),
 )
 
-ANTENNA_ALIGNMENT_CHECK = declarations.chain(
+ANTENNA_ALIGNMENT_CHECK = declarations.site_chain(
     "ops",
-    name="antenna_alignment_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:antennas_checked",
-        "int:antennas_misaligned",
-        "day:checked_on",
-        "text:inspector",
-    ),
-    states=("planned", "passed", "closed"),
-    readonly_fields=("site_id", "antennas_checked"),
-    summary_fields=("site_id", "antennas_checked", "antennas_misaligned", "checked_on"),
-    unique_fields=("site_id", "checked_on"),
+    "antenna_alignment_check",
+    ("int:antennas_checked", "int:antennas_misaligned", "day:checked_on", "text:inspector"),
+    ("planned", "passed", "closed"),
 )
 
-COMMS_CABINET_SERVICE = declarations.chain(
+COMMS_CABINET_SERVICE = declarations.site_chain(
     "ops",
-    name="comms_cabinet_service",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:cabinets_serviced",
-        "int:cabinets_due",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("scheduled", "completed", "closed"),
-    readonly_fields=("site_id", "cabinets_serviced"),
-    summary_fields=("site_id", "cabinets_serviced", "cabinets_due", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "comms_cabinet_service",
+    ("int:cabinets_serviced", "int:cabinets_due", "day:due_on", "cents:cost_cents"),
+    ("scheduled", "completed", "closed"),
 )
 
 ENTITIES = (
