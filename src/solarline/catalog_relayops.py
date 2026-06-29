@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-RELAY_INJECTION_TEST = declarations.chain(
+RELAY_INJECTION_TEST = declarations.site_chain(
     "engineering",
-    name="relay_injection_test",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:elements_tested",
-        "int:elements_failed",
-        "day:tested_on",
-        "text:tester_ref",
-    ),
-    states=("scheduled", "passed", "closed"),
-    readonly_fields=("site_id", "elements_tested"),
-    summary_fields=("site_id", "elements_tested", "elements_failed", "tested_on"),
-    unique_fields=("site_id", "tested_on"),
+    "relay_injection_test",
+    ("int:elements_tested", "int:elements_failed", "day:tested_on", "text:tester_ref"),
+    ("scheduled", "passed", "closed"),
 )
 
-SETTING_AUDIT_RECORD = declarations.chain(
+SETTING_AUDIT_RECORD = declarations.site_chain(
     "engineering",
-    name="setting_audit_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:settings_checked",
-        "int:settings_wrong",
-        "day:audited_on",
-        "text:audit_ref",
-    ),
-    states=("booked", "reviewed", "closed"),
-    readonly_fields=("site_id", "settings_checked"),
-    summary_fields=("site_id", "settings_checked", "settings_wrong", "audited_on"),
-    unique_fields=("site_id", "audited_on"),
+    "setting_audit_record",
+    ("int:settings_checked", "int:settings_wrong", "day:audited_on", "text:audit_ref"),
+    ("booked", "reviewed", "closed"),
 )
 
-EVENT_RECORD_REVIEW = declarations.chain(
+EVENT_RECORD_REVIEW = declarations.site_chain(
     "engineering",
-    name="event_record_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:events_reviewed",
-        "int:events_total",
-        "day:reviewed_on",
-        "text:reviewer",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "events_reviewed"),
-    summary_fields=("site_id", "events_reviewed", "events_total", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "event_record_review",
+    ("int:events_reviewed", "int:events_total", "day:reviewed_on", "text:reviewer"),
+    ("draft", "accepted", "filed"),
 )
 
-BATTERY_TRIP_TEST = declarations.chain(
+BATTERY_TRIP_TEST = declarations.site_chain(
     "ops",
-    name="battery_trip_test",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:voltage_mv",
-        "int:minimum_mv",
-        "day:tested_on",
-        "text:meter_ref",
-    ),
-    states=("scheduled", "passed", "closed"),
-    readonly_fields=("site_id", "voltage_mv"),
-    summary_fields=("site_id", "voltage_mv", "minimum_mv", "tested_on"),
-    unique_fields=("site_id", "tested_on"),
+    "battery_trip_test",
+    ("int:voltage_mv", "int:minimum_mv", "day:tested_on", "text:meter_ref"),
+    ("scheduled", "passed", "closed"),
 )
 
-RELAY_FIRMWARE_UPDATE = declarations.chain(
+RELAY_FIRMWARE_UPDATE = declarations.site_chain(
     "ops",
-    name="relay_firmware_update",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:relays_updated",
-        "int:relays_due",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "relays_updated"),
-    summary_fields=("site_id", "relays_updated", "relays_due", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "relay_firmware_update",
+    ("int:relays_updated", "int:relays_due", "day:due_on", "cents:cost_cents"),
+    ("open", "completed", "closed"),
 )
 
 ENTITIES = (
