@@ -47,9 +47,9 @@ def test_catalog_areas_present() -> None:
 
 
 def test_reports_and_checks_declared() -> None:
-    assert len(reports.REPORTS) == 143
-    assert len(checks.CHECKS) == 472
-    assert len({check.name for check in checks.CHECKS}) == 472
+    assert len(reports.REPORTS) == 144
+    assert len(checks.CHECKS) == 477
+    assert len({check.name for check in checks.CHECKS}) == 477
 
 
 def test_every_entity_has_lifecycle_and_seats() -> None:
