@@ -127,4 +127,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "bypass_diode_test|diodes_tested|diodes_failed|passed,closed|>",
     "completed_flash_below_over|Completed flash batches below fewer than tested|"
     "module_flash_test_batch|modules_tested|modules_below|completed,closed|>",
+    "accepted_degradation_over|Accepted degradation rates sat inside limit|"
+    "degradation_rate_review|rate_limit_bp|rate_bp|accepted,filed|>",
+    "verified_lid_loss_over|Verified light loss sat inside limit|"
+    "light_induced_loss_check|loss_limit_bp|loss_bp|verified,closed|>",
+    "accepted_pid_over|Accepted potential reviews sat inside limit|"
+    "potential_induced_review|pid_limit_bp|pid_bp|accepted,filed|>",
+    "settled_claim_over_shortfall|Settled claims sat inside measured shortfall|"
+    "output_warranty_claim|shortfall_kwh|claim_kwh|settled,closed|>",
+    "completed_ageing_failed_over|Completed ageing samples failed fewer than tested|"
+    "module_ageing_sample|samples_tested|samples_failed|completed,closed|>",
 )
