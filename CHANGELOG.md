@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Degradation operations (degradation rate review, light induced loss check, potential induced review, output warranty claim, module ageing sample) with gated workflows, degradationops book and checks.
+
 - IV curve operations (iv curve trace, string current comparison, tracer calibration record, bypass diode test, module flash test batch) with gated workflows, ivcurveops book and checks.
 
 - Sensor operations (pyranometer calibration, anemometer check record, temperature sensor audit, soiling sensor cleaning, data logger service) with gated workflows, sensorops book and checks.

@@ -2006,3 +2006,21 @@ solarline --db $DB --actor boss report ivcurveops --as-of 2027-12-31
 ```
 
 Traces, comparisons and calibration records keep string health provable.
+
+## 114. Degradation operations
+
+```bash
+solarline --db $DB --actor boss degradation_rate_review create r10degradationops1 --site-id site1 --rate-bp 52 --rate-limit-bp 80 --reviewed-on 2027-12-12 --array-years 7
+solarline --db $DB --actor boss accept-degradation-rate-review r10degradationops1
+solarline --db $DB --actor boss light_induced_loss_check create r10degradationops2 --site-id site1 --loss-bp 160 --loss-limit-bp 300 --checked-on 2027-12-14 --method iv_trace
+solarline --db $DB --actor boss verify-light-induced-loss-check r10degradationops2
+solarline --db $DB --actor boss potential_induced_review create r10degradationops3 --site-id site1 --pid-bp 210 --pid-limit-bp 500 --reviewed-on 2027-12-16 --lab-ref PID-4
+solarline --db $DB --actor boss accept-potential-induced-review r10degradationops3
+solarline --db $DB --actor boss output_warranty_claim create r10degradationops4 --site-id site1 --claim-kwh 42000 --shortfall-kwh 48000 --due-on 2027-12-09 --claim-cents 6300.00
+solarline --db $DB --actor boss settle-output-warranty-claim r10degradationops4
+solarline --db $DB --actor boss module_ageing_sample create r10degradationops5 --site-id site1 --samples-tested 36 --samples-failed 1 --due-on 2027-12-10 --cost-cents 5400.00
+solarline --db $DB --actor boss complete-module-ageing-sample r10degradationops5
+solarline --db $DB --actor boss report degradationops --as-of 2027-12-31
+```
+
+Degradation, light loss and claim records keep output decline visible.
