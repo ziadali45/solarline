@@ -1073,6 +1073,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-module_flash_test_batch",
         seed_payload("module_flash_test_batch"),
     ),
+    (
+        "degradation_rate_review",
+        "smoke-degradation_rate_review",
+        seed_payload("degradation_rate_review"),
+    ),
+    (
+        "light_induced_loss_check",
+        "smoke-light_induced_loss_check",
+        seed_payload("light_induced_loss_check"),
+    ),
+    (
+        "potential_induced_review",
+        "smoke-potential_induced_review",
+        seed_payload("potential_induced_review"),
+    ),
+    ("output_warranty_claim", "smoke-output_warranty_claim", seed_payload("output_warranty_claim")),
+    ("module_ageing_sample", "smoke-module_ageing_sample", seed_payload("module_ageing_sample")),
 ]
 
 
