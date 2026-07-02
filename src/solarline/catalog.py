@@ -88,6 +88,7 @@ from solarline import (
     catalog_safety,
     catalog_safetyops,
     catalog_scadaops,
+    catalog_securityops,
     catalog_seismicops,
     catalog_sensorops,
     catalog_settlementops,
@@ -226,6 +227,7 @@ AREAS = (
     catalog_sensorops,
     catalog_ivcurveops,
     catalog_degradationops,
+    catalog_securityops,
 )
 
 

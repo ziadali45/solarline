@@ -884,6 +884,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "potential_induced_review": ("site1", "210", "500", "2027-12-16", "PID-4"),
     "output_warranty_claim": ("site1", "42000", "48000", "2027-12-09", "6300.00"),
     "module_ageing_sample": ("site1", "36", "1", "2027-12-10", "5400.00"),
+    "cctv_camera_check": ("site1", "28", "28", "2027-12-13", "Harper"),
+    "intruder_alarm_test": ("site1", "16", "0", "2027-12-15", "ALM-6"),
+    "patrol_round_record": ("site1", "22", "22", "2027-12-11", "1200.00"),
+    "gate_motor_service": ("site1", "6", "6", "2027-12-12", "2100.00"),
+    "security_lighting_audit": ("site1", "34", "34", "2027-12-17", "SLA-9"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1398,6 +1403,11 @@ _SEED_IDS = {
     "potential_induced_review": "r10degradationops3",
     "output_warranty_claim": "r10degradationops4",
     "module_ageing_sample": "r10degradationops5",
+    "cctv_camera_check": "r10securityops1",
+    "intruder_alarm_test": "r10securityops2",
+    "patrol_round_record": "r10securityops3",
+    "gate_motor_service": "r10securityops4",
+    "security_lighting_audit": "r10securityops5",
 }
 
 
