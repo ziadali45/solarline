@@ -194,4 +194,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        110,
+        entity_tables(
+            "cctv_camera_check site_id>site cameras_working:i cameras_total:i checked_on:t "
+            "inspector:t",
+            "intruder_alarm_test site_id>site zones_tested:i zones_failed:i tested_on:t "
+            "tester_ref:t",
+            "patrol_round_record site_id>site checkpoints_visited:i checkpoints_total:i "
+            "due_on:t cost_cents:i",
+            "gate_motor_service site_id>site gates_serviced:i gates_due:i due_on:t cost_cents:i",
+            "security_lighting_audit site_id>site lights_working:i lights_total:i audited_on:t "
+            "audit_ref:t",
+        ),
+    ),
 ]
