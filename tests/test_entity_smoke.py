@@ -1090,6 +1090,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("output_warranty_claim", "smoke-output_warranty_claim", seed_payload("output_warranty_claim")),
     ("module_ageing_sample", "smoke-module_ageing_sample", seed_payload("module_ageing_sample")),
+    ("cctv_camera_check", "smoke-cctv_camera_check", seed_payload("cctv_camera_check")),
+    ("intruder_alarm_test", "smoke-intruder_alarm_test", seed_payload("intruder_alarm_test")),
+    ("patrol_round_record", "smoke-patrol_round_record", seed_payload("patrol_round_record")),
+    ("gate_motor_service", "smoke-gate_motor_service", seed_payload("gate_motor_service")),
+    (
+        "security_lighting_audit",
+        "smoke-security_lighting_audit",
+        seed_payload("security_lighting_audit"),
+    ),
 ]
 
 
