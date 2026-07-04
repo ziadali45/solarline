@@ -2024,3 +2024,21 @@ solarline --db $DB --actor boss report degradationops --as-of 2027-12-31
 ```
 
 Degradation, light loss and claim records keep output decline visible.
+
+## 115. Site security operations
+
+```bash
+solarline --db $DB --actor boss cctv_camera_check create r10securityops1 --site-id site1 --cameras-working 28 --cameras-total 28 --checked-on 2027-12-13 --inspector Harper
+solarline --db $DB --actor boss verify-cctv-camera-check r10securityops1
+solarline --db $DB --actor boss intruder_alarm_test create r10securityops2 --site-id site1 --zones-tested 16 --zones-failed 0 --tested-on 2027-12-15 --tester-ref ALM-6
+solarline --db $DB --actor boss pass-intruder-alarm-test r10securityops2
+solarline --db $DB --actor boss patrol_round_record create r10securityops3 --site-id site1 --checkpoints-visited 22 --checkpoints-total 22 --due-on 2027-12-11 --cost-cents 1200.00
+solarline --db $DB --actor boss complete-patrol-round-record r10securityops3
+solarline --db $DB --actor boss gate_motor_service create r10securityops4 --site-id site1 --gates-serviced 6 --gates-due 6 --due-on 2027-12-12 --cost-cents 2100.00
+solarline --db $DB --actor boss complete-gate-motor-service r10securityops4
+solarline --db $DB --actor boss security_lighting_audit create r10securityops5 --site-id site1 --lights-working 34 --lights-total 34 --audited-on 2027-12-17 --audit-ref SLA-9
+solarline --db $DB --actor boss review-security-lighting-audit r10securityops5
+solarline --db $DB --actor boss report securityops --as-of 2027-12-31
+```
+
+Camera, alarm and patrol records keep site security provable.
