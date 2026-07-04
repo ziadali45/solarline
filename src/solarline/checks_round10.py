@@ -137,4 +137,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "output_warranty_claim|shortfall_kwh|claim_kwh|settled,closed|>",
     "completed_ageing_failed_over|Completed ageing samples failed fewer than tested|"
     "module_ageing_sample|samples_tested|samples_failed|completed,closed|>",
+    "verified_cameras_offline|Verified camera checks worked every camera|"
+    "cctv_camera_check|cameras_total|cameras_working|verified,closed|<",
+    "passed_alarm_failures_over|Passed alarm tests failed fewer than tested|"
+    "intruder_alarm_test|zones_tested|zones_failed|passed,closed|>",
+    "completed_patrol_short|Completed patrol rounds visited every checkpoint|"
+    "patrol_round_record|checkpoints_total|checkpoints_visited|completed,closed|<",
+    "completed_gate_short|Completed gate services covered due gates|gate_motor_service|"
+    "gates_due|gates_serviced|completed,closed|<",
+    "reviewed_security_lights_out|Reviewed lighting audits worked every light|"
+    "security_lighting_audit|lights_total|lights_working|reviewed,closed|<",
 )
