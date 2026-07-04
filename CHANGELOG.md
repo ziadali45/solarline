@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Site security operations (cctv camera check, intruder alarm test, patrol round record, gate motor service, security lighting audit) with gated workflows, securityops book and checks.
+
 - Degradation operations (degradation rate review, light induced loss check, potential induced review, output warranty claim, module ageing sample) with gated workflows, degradationops book and checks.
 
 - IV curve operations (iv curve trace, string current comparison, tracer calibration record, bypass diode test, module flash test batch) with gated workflows, ivcurveops book and checks.
