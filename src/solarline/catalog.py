@@ -42,6 +42,7 @@ from solarline import (
     catalog_equipment,
     catalog_evops,
     catalog_exportops,
+    catalog_fencingops,
     catalog_fieldops,
     catalog_fire,
     catalog_fleetops,
@@ -228,6 +229,7 @@ AREAS = (
     catalog_ivcurveops,
     catalog_degradationops,
     catalog_securityops,
+    catalog_fencingops,
 )
 
 
