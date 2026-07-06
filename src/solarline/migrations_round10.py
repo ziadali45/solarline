@@ -208,4 +208,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "audit_ref:t",
         ),
     ),
+    (
+        111,
+        entity_tables(
+            "fence_line_inspection site_id>site metres_checked:i metres_damaged:i "
+            "inspected_on:t inspector:t",
+            "mesh_repair_batch site_id>site panels_repaired:i panels_due:i due_on:t cost_cents:i",
+            "post_replacement_record site_id>site posts_replaced:i posts_due:i due_on:t "
+            "cost_cents:i",
+            "signage_audit_record site_id>site signs_present:i signs_required:i audited_on:t "
+            "audit_ref:t",
+            "barbed_wire_check site_id>site spans_checked:i spans_broken:i checked_on:t "
+            "inspector:t",
+        ),
+    ),
 ]

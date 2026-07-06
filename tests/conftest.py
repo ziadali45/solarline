@@ -889,6 +889,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "patrol_round_record": ("site1", "22", "22", "2027-12-11", "1200.00"),
     "gate_motor_service": ("site1", "6", "6", "2027-12-12", "2100.00"),
     "security_lighting_audit": ("site1", "34", "34", "2027-12-17", "SLA-9"),
+    "fence_line_inspection": ("site1", "2400", "18", "2027-12-14", "Rivera"),
+    "mesh_repair_batch": ("site1", "46", "46", "2027-12-13", "3800.00"),
+    "post_replacement_record": ("site1", "58", "58", "2027-12-14", "4400.00"),
+    "signage_audit_record": ("site1", "72", "72", "2027-12-18", "SGN-4"),
+    "barbed_wire_check": ("site1", "190", "2", "2027-12-20", "Novak"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1408,6 +1413,11 @@ _SEED_IDS = {
     "patrol_round_record": "r10securityops3",
     "gate_motor_service": "r10securityops4",
     "security_lighting_audit": "r10securityops5",
+    "fence_line_inspection": "r10fencingops1",
+    "mesh_repair_batch": "r10fencingops2",
+    "post_replacement_record": "r10fencingops3",
+    "signage_audit_record": "r10fencingops4",
+    "barbed_wire_check": "r10fencingops5",
 }
 
 
