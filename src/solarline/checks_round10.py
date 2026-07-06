@@ -147,4 +147,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "gates_due|gates_serviced|completed,closed|<",
     "reviewed_security_lights_out|Reviewed lighting audits worked every light|"
     "security_lighting_audit|lights_total|lights_working|reviewed,closed|<",
+    "passed_fence_damage_over|Passed fence inspections damaged fewer than checked|"
+    "fence_line_inspection|metres_checked|metres_damaged|passed,closed|>",
+    "completed_mesh_short|Completed mesh batches covered due panels|mesh_repair_batch|"
+    "panels_due|panels_repaired|completed,closed|<",
+    "completed_fence_post_short|Completed post records covered due posts|"
+    "post_replacement_record|posts_due|posts_replaced|completed,closed|<",
+    "reviewed_signage_missing|Reviewed signage audits presented every sign|"
+    "signage_audit_record|signs_required|signs_present|reviewed,closed|<",
+    "passed_broken_spans_over|Passed wire checks broke fewer than checked|"
+    "barbed_wire_check|spans_checked|spans_broken|passed,closed|>",
 )
