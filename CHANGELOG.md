@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fencing operations (fence line inspection, mesh repair batch, post replacement record, signage audit record, barbed wire check) with gated workflows, fencingops book and checks.
+
 - Site security operations (cctv camera check, intruder alarm test, patrol round record, gate motor service, security lighting audit) with gated workflows, securityops book and checks.
 
 - Degradation operations (degradation rate review, light induced loss check, potential induced review, output warranty claim, module ageing sample) with gated workflows, degradationops book and checks.
