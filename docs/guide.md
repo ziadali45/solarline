@@ -2042,3 +2042,21 @@ solarline --db $DB --actor boss report securityops --as-of 2027-12-31
 ```
 
 Camera, alarm and patrol records keep site security provable.
+
+## 116. Fencing operations
+
+```bash
+solarline --db $DB --actor boss fence_line_inspection create r10fencingops1 --site-id site1 --metres-checked 2400 --metres-damaged 18 --inspected-on 2027-12-14 --inspector Rivera
+solarline --db $DB --actor boss pass-fence-line-inspection r10fencingops1
+solarline --db $DB --actor boss mesh_repair_batch create r10fencingops2 --site-id site1 --panels-repaired 46 --panels-due 46 --due-on 2027-12-13 --cost-cents 3800.00
+solarline --db $DB --actor boss complete-mesh-repair-batch r10fencingops2
+solarline --db $DB --actor boss post_replacement_record create r10fencingops3 --site-id site1 --posts-replaced 58 --posts-due 58 --due-on 2027-12-14 --cost-cents 4400.00
+solarline --db $DB --actor boss complete-post-replacement-record r10fencingops3
+solarline --db $DB --actor boss signage_audit_record create r10fencingops4 --site-id site1 --signs-present 72 --signs-required 72 --audited-on 2027-12-18 --audit-ref SGN-4
+solarline --db $DB --actor boss review-signage-audit-record r10fencingops4
+solarline --db $DB --actor boss barbed_wire_check create r10fencingops5 --site-id site1 --spans-checked 190 --spans-broken 2 --checked-on 2027-12-20 --inspector Novak
+solarline --db $DB --actor boss pass-barbed-wire-check r10fencingops5
+solarline --db $DB --actor boss report fencingops --as-of 2027-12-31
+```
+
+Inspection, repair and signage records keep boundaries defensible.
