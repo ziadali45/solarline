@@ -222,4 +222,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "inspector:t",
         ),
     ),
+    (
+        112,
+        entity_tables(
+            "erosion_survey_record site_id>site gullies_found:i gullies_allowed:i surveyed_on:t "
+            "surveyor:t",
+            "gully_repair_batch site_id>site gullies_repaired:i gullies_due:i due_on:t "
+            "cost_cents:i",
+            "ground_cover_assessment site_id>site cover_bp:i cover_floor_bp:i assessed_on:t "
+            "method:t",
+            "sediment_fence_check site_id>site metres_checked:i metres_failed:i checked_on:t "
+            "inspector:t",
+            "topsoil_restoration_record site_id>site hectares_restored:i hectares_planned:i "
+            "due_on:t cost_cents:i",
+        ),
+    ),
 ]
