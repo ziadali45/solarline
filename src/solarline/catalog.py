@@ -40,6 +40,7 @@ from solarline import (
     catalog_environment,
     catalog_eol,
     catalog_equipment,
+    catalog_erosionops,
     catalog_evops,
     catalog_exportops,
     catalog_fencingops,
@@ -230,6 +231,7 @@ AREAS = (
     catalog_degradationops,
     catalog_securityops,
     catalog_fencingops,
+    catalog_erosionops,
 )
 
 

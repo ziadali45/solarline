@@ -894,6 +894,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "post_replacement_record": ("site1", "58", "58", "2027-12-14", "4400.00"),
     "signage_audit_record": ("site1", "72", "72", "2027-12-18", "SGN-4"),
     "barbed_wire_check": ("site1", "190", "2", "2027-12-20", "Novak"),
+    "erosion_survey_record": ("site1", "3", "6", "2027-12-15", "Harper"),
+    "gully_repair_batch": ("site1", "14", "14", "2027-12-15", "4700.00"),
+    "ground_cover_assessment": ("site1", "7600", "6500", "2027-12-17", "quadrat"),
+    "sediment_fence_check": ("site1", "850", "12", "2027-12-19", "Rivera"),
+    "topsoil_restoration_record": ("site1", "9", "9", "2027-12-16", "6200.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1418,6 +1423,11 @@ _SEED_IDS = {
     "post_replacement_record": "r10fencingops3",
     "signage_audit_record": "r10fencingops4",
     "barbed_wire_check": "r10fencingops5",
+    "erosion_survey_record": "r10erosionops1",
+    "gully_repair_batch": "r10erosionops2",
+    "ground_cover_assessment": "r10erosionops3",
+    "sediment_fence_check": "r10erosionops4",
+    "topsoil_restoration_record": "r10erosionops5",
 }
 
 
