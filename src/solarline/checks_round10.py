@@ -47,7 +47,7 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "capacitor_bank_check|cans_checked|cans_failed|passed,closed|>",
     "accepted_pq_events_over|Accepted power quality reports sat inside allowance|"
     "power_quality_report|events_allowed|events_recorded|accepted,filed|>",
-    "passed_insulation_low|Passed insulation tests met resistance minimum|"
+    "passed_insulation_below_minimum|Passed insulation tests met resistance minimum|"
     "insulation_resistance_test|minimum_mohm|resistance_mohm|passed,closed|<",
     "reviewed_discharge_over|Reviewed discharge surveys sat inside limit|"
     "partial_discharge_survey|discharge_limit_pc|discharge_pc|reviewed,closed|>",
