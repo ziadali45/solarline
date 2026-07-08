@@ -45,7 +45,7 @@ def test_insulationops_checks_clean_then_drift(seeded_engine: Engine, store: Sto
     assert_checks_clean(
         store,
         (
-            "passed_insulation_low",
+            "passed_insulation_below_minimum",
             "reviewed_discharge_over",
             "accepted_cable_ageing_over",
             "completed_joint_short",
@@ -55,7 +55,7 @@ def test_insulationops_checks_clean_then_drift(seeded_engine: Engine, store: Sto
     store.execute(
         "UPDATE insulation_resistance_test SET resistance_mohm = 38 WHERE id = 'r10insulationops1'"
     )
-    assert "passed_insulation_low" in failing_checks(store)
+    assert "passed_insulation_below_minimum" in failing_checks(store)
 
 
 def test_insulationops_duplicate_refused(seeded_engine: Engine) -> None:
