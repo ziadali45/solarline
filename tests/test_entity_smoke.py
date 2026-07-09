@@ -1108,6 +1108,19 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("signage_audit_record", "smoke-signage_audit_record", seed_payload("signage_audit_record")),
     ("barbed_wire_check", "smoke-barbed_wire_check", seed_payload("barbed_wire_check")),
+    ("erosion_survey_record", "smoke-erosion_survey_record", seed_payload("erosion_survey_record")),
+    ("gully_repair_batch", "smoke-gully_repair_batch", seed_payload("gully_repair_batch")),
+    (
+        "ground_cover_assessment",
+        "smoke-ground_cover_assessment",
+        seed_payload("ground_cover_assessment"),
+    ),
+    ("sediment_fence_check", "smoke-sediment_fence_check", seed_payload("sediment_fence_check")),
+    (
+        "topsoil_restoration_record",
+        "smoke-topsoil_restoration_record",
+        seed_payload("topsoil_restoration_record"),
+    ),
 ]
 
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Erosion operations (erosion survey record, gully repair batch, ground cover assessment, sediment fence check, topsoil restoration record) with gated workflows, erosionops book and checks.
+
 - Fencing operations (fence line inspection, mesh repair batch, post replacement record, signage audit record, barbed wire check) with gated workflows, fencingops book and checks.
 
 - Site security operations (cctv camera check, intruder alarm test, patrol round record, gate motor service, security lighting audit) with gated workflows, securityops book and checks.
