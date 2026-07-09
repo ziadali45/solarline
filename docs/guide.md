@@ -2060,3 +2060,21 @@ solarline --db $DB --actor boss report fencingops --as-of 2027-12-31
 ```
 
 Inspection, repair and signage records keep boundaries defensible.
+
+## 117. Erosion operations
+
+```bash
+solarline --db $DB --actor boss erosion_survey_record create r10erosionops1 --site-id site1 --gullies-found 3 --gullies-allowed 6 --surveyed-on 2027-12-15 --surveyor Harper
+solarline --db $DB --actor boss review-erosion-survey-record r10erosionops1
+solarline --db $DB --actor boss gully_repair_batch create r10erosionops2 --site-id site1 --gullies-repaired 14 --gullies-due 14 --due-on 2027-12-15 --cost-cents 4700.00
+solarline --db $DB --actor boss complete-gully-repair-batch r10erosionops2
+solarline --db $DB --actor boss ground_cover_assessment create r10erosionops3 --site-id site1 --cover-bp 7600 --cover-floor-bp 6500 --assessed-on 2027-12-17 --method quadrat
+solarline --db $DB --actor boss accept-ground-cover-assessment r10erosionops3
+solarline --db $DB --actor boss sediment_fence_check create r10erosionops4 --site-id site1 --metres-checked 850 --metres-failed 12 --checked-on 2027-12-19 --inspector Rivera
+solarline --db $DB --actor boss pass-sediment-fence-check r10erosionops4
+solarline --db $DB --actor boss topsoil_restoration_record create r10erosionops5 --site-id site1 --hectares-restored 9 --hectares-planned 9 --due-on 2027-12-16 --cost-cents 6200.00
+solarline --db $DB --actor boss complete-topsoil-restoration-record r10erosionops5
+solarline --db $DB --actor boss report erosionops --as-of 2027-12-31
+```
+
+Survey, repair and cover records keep erosion controlled.
