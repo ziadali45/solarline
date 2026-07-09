@@ -154,7 +154,17 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "completed_fence_post_short|Completed post records covered due posts|"
     "post_replacement_record|posts_due|posts_replaced|completed,closed|<",
     "reviewed_signage_missing|Reviewed signage audits presented every sign|"
-    "signage_audit_record|signs_required|signs_present|reviewed,closed|<",
+    "access_signage_audit|signs_required|signs_present|reviewed,closed|<",
     "passed_broken_spans_over|Passed wire checks broke fewer than checked|"
     "barbed_wire_check|spans_checked|spans_broken|passed,closed|>",
+    "reviewed_gullies_over|Reviewed erosion surveys sat inside allowance|"
+    "erosion_survey_record|gullies_allowed|gullies_found|reviewed,closed|>",
+    "completed_gully_short|Completed gully batches covered due gullies|"
+    "gully_repair_batch|gullies_due|gullies_repaired|completed,closed|<",
+    "accepted_ground_cover_low|Accepted cover assessments met the floor|"
+    "ground_cover_assessment|cover_floor_bp|cover_bp|accepted,filed|<",
+    "passed_sediment_failed_over|Passed sediment checks failed fewer than checked|"
+    "sediment_fence_check|metres_checked|metres_failed|passed,closed|>",
+    "completed_topsoil_short|Completed restoration covered planned hectares|"
+    "topsoil_restoration_record|hectares_planned|hectares_restored|completed,closed|<",
 )
