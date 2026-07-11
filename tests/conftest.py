@@ -899,6 +899,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "ground_cover_assessment": ("site1", "7600", "6500", "2027-12-17", "quadrat"),
     "sediment_fence_check": ("site1", "850", "12", "2027-12-19", "Rivera"),
     "topsoil_restoration_record": ("site1", "9", "9", "2027-12-16", "6200.00"),
+    "room_airflow_check": ("site1", "4200", "3500", "2027-12-16", "AF-7"),
+    "filter_change_record": ("site1", "24", "24", "2027-12-17", "1900.00"),
+    "room_temperature_review": ("site1", "31", "40", "2027-12-18", "RT-3"),
+    "louvre_inspection_record": ("site1", "40", "1", "2027-12-20", "Novak"),
+    "humidity_control_check": ("site1", "5200", "7000", "2027-12-22", "HU-5"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1428,6 +1433,11 @@ _SEED_IDS = {
     "ground_cover_assessment": "r10erosionops3",
     "sediment_fence_check": "r10erosionops4",
     "topsoil_restoration_record": "r10erosionops5",
+    "room_airflow_check": "r10ventilationops1",
+    "filter_change_record": "r10ventilationops2",
+    "room_temperature_review": "r10ventilationops3",
+    "louvre_inspection_record": "r10ventilationops4",
+    "humidity_control_check": "r10ventilationops5",
 }
 
 
