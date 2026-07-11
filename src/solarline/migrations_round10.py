@@ -237,4 +237,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "due_on:t cost_cents:i",
         ),
     ),
+    (
+        113,
+        entity_tables(
+            "room_airflow_check site_id>site airflow_m3h:i minimum_m3h:i checked_on:t meter_ref:t",
+            "filter_change_record site_id>site filters_changed:i filters_due:i due_on:t "
+            "cost_cents:i",
+            "room_temperature_review site_id>site temp_c:i temp_limit_c:i reviewed_on:t "
+            "sensor_ref:t",
+            "louvre_inspection_record site_id>site louvres_checked:i louvres_blocked:i "
+            "inspected_on:t inspector:t",
+            "humidity_control_check site_id>site humidity_bp:i humidity_limit_bp:i checked_on:t "
+            "sensor_ref:t",
+        ),
+    ),
 ]
