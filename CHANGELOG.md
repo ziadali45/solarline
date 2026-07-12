@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ventilation operations (room airflow check, filter change record, room temperature review, louvre inspection record, humidity control check) with gated workflows, ventilationops book and checks.
+
 - Erosion operations (erosion survey record, gully repair batch, ground cover assessment, sediment fence check, topsoil restoration record) with gated workflows, erosionops book and checks.
 
 - Fencing operations (fence line inspection, mesh repair batch, post replacement record, signage audit record, barbed wire check) with gated workflows, fencingops book and checks.
