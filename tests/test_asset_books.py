@@ -100,4 +100,4 @@ def test_component_on_removed_asset_drift(seeded_engine: Engine, store: Store) -
     _seed_asset(seeded_engine)
     seeded_engine.transition("installed_asset", "asset1", "removed", "boss")
     assert "component_on_removed_asset" in _failing(store)
-    assert len(checks.CHECKS) == 492
+    assert len(checks.CHECKS) == 497
