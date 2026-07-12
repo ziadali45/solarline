@@ -2078,3 +2078,21 @@ solarline --db $DB --actor boss report erosionops --as-of 2027-12-31
 ```
 
 Survey, repair and cover records keep erosion controlled.
+
+## 118. Ventilation operations
+
+```bash
+solarline --db $DB --actor boss room_airflow_check create r10ventilationops1 --site-id site1 --airflow-m3h 4200 --minimum-m3h 3500 --checked-on 2027-12-16 --meter-ref AF-7
+solarline --db $DB --actor boss verify-room-airflow-check r10ventilationops1
+solarline --db $DB --actor boss filter_change_record create r10ventilationops2 --site-id site1 --filters-changed 24 --filters-due 24 --due-on 2027-12-17 --cost-cents 1900.00
+solarline --db $DB --actor boss complete-filter-change-record r10ventilationops2
+solarline --db $DB --actor boss room_temperature_review create r10ventilationops3 --site-id site1 --temp-c 31 --temp-limit-c 40 --reviewed-on 2027-12-18 --sensor-ref RT-3
+solarline --db $DB --actor boss accept-room-temperature-review r10ventilationops3
+solarline --db $DB --actor boss louvre_inspection_record create r10ventilationops4 --site-id site1 --louvres-checked 40 --louvres-blocked 1 --inspected-on 2027-12-20 --inspector Novak
+solarline --db $DB --actor boss pass-louvre-inspection-record r10ventilationops4
+solarline --db $DB --actor boss humidity_control_check create r10ventilationops5 --site-id site1 --humidity-bp 5200 --humidity-limit-bp 7000 --checked-on 2027-12-22 --sensor-ref HU-5
+solarline --db $DB --actor boss verify-humidity-control-check r10ventilationops5
+solarline --db $DB --actor boss report ventilationops --as-of 2027-12-31
+```
+
+Airflow, filter and temperature records keep rooms within limits.
