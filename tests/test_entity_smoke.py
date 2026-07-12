@@ -1121,6 +1121,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-topsoil_restoration_record",
         seed_payload("topsoil_restoration_record"),
     ),
+    ("room_airflow_check", "smoke-room_airflow_check", seed_payload("room_airflow_check")),
+    ("filter_change_record", "smoke-filter_change_record", seed_payload("filter_change_record")),
+    (
+        "room_temperature_review",
+        "smoke-room_temperature_review",
+        seed_payload("room_temperature_review"),
+    ),
+    (
+        "louvre_inspection_record",
+        "smoke-louvre_inspection_record",
+        seed_payload("louvre_inspection_record"),
+    ),
+    (
+        "humidity_control_check",
+        "smoke-humidity_control_check",
+        seed_payload("humidity_control_check"),
+    ),
 ]
 
 
