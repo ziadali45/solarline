@@ -167,4 +167,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "sediment_fence_check|metres_checked|metres_failed|passed,closed|>",
     "completed_topsoil_short|Completed restoration covered planned hectares|"
     "topsoil_restoration_record|hectares_planned|hectares_restored|completed,closed|<",
+    "verified_room_airflow_low|Verified airflow checks met the minimum|"
+    "room_airflow_check|minimum_m3h|airflow_m3h|verified,closed|<",
+    "completed_filter_change_short|Completed filter changes covered due filters|"
+    "filter_change_record|filters_due|filters_changed|completed,closed|<",
+    "accepted_room_temp_over|Accepted temperature reviews sat inside limit|"
+    "room_temperature_review|temp_limit_c|temp_c|accepted,filed|>",
+    "passed_blocked_louvres_over|Passed louvre inspections blocked fewer than checked|"
+    "louvre_inspection_record|louvres_checked|louvres_blocked|passed,closed|>",
+    "verified_humidity_over|Verified humidity checks sat inside limit|"
+    "humidity_control_check|humidity_limit_bp|humidity_bp|verified,closed|>",
 )
