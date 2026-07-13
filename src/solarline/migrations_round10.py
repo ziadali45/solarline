@@ -264,4 +264,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        115,
+        entity_tables(
+            "lockout_audit_record site_id>site locks_checked:i locks_missing:i audited_on:t "
+            "auditor:t",
+            "isolation_verification site_id>site points_verified:i points_required:i "
+            "verified_on:t verifier:t",
+            "tag_station_check site_id>site stations_stocked:i stations_total:i checked_on:t "
+            "inspector:t",
+            "hasp_replacement_batch site_id>site hasps_replaced:i hasps_due:i due_on:t "
+            "cost_cents:i",
+            "stored_energy_review site_id>site sources_checked:i sources_live:i reviewed_on:t "
+            "reviewer:t",
+        ),
+    ),
 ]
