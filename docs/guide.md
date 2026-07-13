@@ -2096,3 +2096,21 @@ solarline --db $DB --actor boss report ventilationops --as-of 2027-12-31
 ```
 
 Airflow, filter and temperature records keep rooms within limits.
+
+## 119. Generator operations
+
+```bash
+solarline --db $DB --actor boss generator_start_test create r10generatorops1 --site-id site1 --starts-passed 4 --starts-tested 4 --tested-on 2027-12-17 --tester-ref GEN-2
+solarline --db $DB --actor boss pass-generator-start-test r10generatorops1
+solarline --db $DB --actor boss fuel_quality_check create r10generatorops2 --site-id site1 --water-ppm 120 --water-limit-ppm 200 --checked-on 2027-12-19 --lab-ref FUEL-6
+solarline --db $DB --actor boss verify-fuel-quality-check r10generatorops2
+solarline --db $DB --actor boss load_bank_run_record create r10generatorops3 --site-id site1 --load-kw 180 --rated-kw 220 --due-on 2027-12-18 --cost-cents 8400.00
+solarline --db $DB --actor boss complete-load-bank-run-record r10generatorops3
+solarline --db $DB --actor boss fuel_tank_inspection create r10generatorops4 --site-id site1 --litres-stored 3200 --litres-capacity 5000 --inspected-on 2027-12-21 --inspector Harper
+solarline --db $DB --actor boss pass-fuel-tank-inspection r10generatorops4
+solarline --db $DB --actor boss generator_service_visit create r10generatorops5 --site-id site1 --items-serviced 18 --items-due 18 --due-on 2027-12-19 --cost-cents 5600.00
+solarline --db $DB --actor boss complete-generator-service-visit r10generatorops5
+solarline --db $DB --actor boss report generatorops --as-of 2027-12-31
+```
+
+Generator tests, fuel and load records keep standby provable.

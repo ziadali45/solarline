@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Generator operations (generator start test, fuel quality check, load bank run record, fuel tank inspection, generator service visit) with gated workflows, generatorops book and checks.
+
 - Ventilation operations (room airflow check, filter change record, room temperature review, louvre inspection record, humidity control check) with gated workflows, ventilationops book and checks.
 
 - Erosion operations (erosion survey record, gully repair batch, ground cover assessment, sediment fence check, topsoil restoration record) with gated workflows, erosionops book and checks.
