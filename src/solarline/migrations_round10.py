@@ -251,4 +251,17 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "sensor_ref:t",
         ),
     ),
+    (
+        114,
+        entity_tables(
+            "generator_start_test site_id>site starts_passed:i starts_tested:i tested_on:t "
+            "tester_ref:t",
+            "fuel_quality_check site_id>site water_ppm:i water_limit_ppm:i checked_on:t lab_ref:t",
+            "load_bank_run_record site_id>site load_kw:i rated_kw:i due_on:t cost_cents:i",
+            "fuel_tank_inspection site_id>site litres_stored:i litres_capacity:i inspected_on:t "
+            "inspector:t",
+            "generator_service_visit site_id>site items_serviced:i items_due:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
