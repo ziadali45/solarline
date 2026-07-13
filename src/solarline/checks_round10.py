@@ -177,4 +177,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "louvre_inspection_record|louvres_checked|louvres_blocked|passed,closed|>",
     "verified_humidity_over|Verified humidity checks sat inside limit|"
     "humidity_control_check|humidity_limit_bp|humidity_bp|verified,closed|>",
+    "passed_generator_starts_failed|Passed start tests passed every start|"
+    "generator_start_test|starts_tested|starts_passed|passed,closed|<",
+    "verified_fuel_water_over|Verified fuel checks sat inside water limit|"
+    "fuel_quality_check|water_limit_ppm|water_ppm|verified,closed|>",
+    "completed_load_bank_over|Completed load runs sat inside rating|load_bank_run_record|"
+    "rated_kw|load_kw|completed,closed|>",
+    "passed_fuel_over_capacity|Passed tank inspections sat inside capacity|"
+    "fuel_tank_inspection|litres_capacity|litres_stored|passed,closed|>",
+    "completed_generator_short|Completed generator visits covered due items|"
+    "generator_service_visit|items_due|items_serviced|completed,closed|<",
 )
