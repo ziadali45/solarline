@@ -904,6 +904,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "room_temperature_review": ("site1", "31", "40", "2027-12-18", "RT-3"),
     "louvre_inspection_record": ("site1", "40", "1", "2027-12-20", "Novak"),
     "humidity_control_check": ("site1", "5200", "7000", "2027-12-22", "HU-5"),
+    "generator_start_test": ("site1", "4", "4", "2027-12-17", "GEN-2"),
+    "fuel_quality_check": ("site1", "120", "200", "2027-12-19", "FUEL-6"),
+    "load_bank_run_record": ("site1", "180", "220", "2027-12-18", "8400.00"),
+    "fuel_tank_inspection": ("site1", "3200", "5000", "2027-12-21", "Harper"),
+    "generator_service_visit": ("site1", "18", "18", "2027-12-19", "5600.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1438,6 +1443,11 @@ _SEED_IDS = {
     "room_temperature_review": "r10ventilationops3",
     "louvre_inspection_record": "r10ventilationops4",
     "humidity_control_check": "r10ventilationops5",
+    "generator_start_test": "r10generatorops1",
+    "fuel_quality_check": "r10generatorops2",
+    "load_bank_run_record": "r10generatorops3",
+    "fuel_tank_inspection": "r10generatorops4",
+    "generator_service_visit": "r10generatorops5",
 }
 
 
