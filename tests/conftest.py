@@ -909,6 +909,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "load_bank_run_record": ("site1", "180", "220", "2027-12-18", "8400.00"),
     "fuel_tank_inspection": ("site1", "3200", "5000", "2027-12-21", "Harper"),
     "generator_service_visit": ("site1", "18", "18", "2027-12-19", "5600.00"),
+    "lockout_audit_record": ("site1", "64", "0", "2027-12-18", "Novak"),
+    "isolation_verification": ("site1", "12", "12", "2027-12-20", "Rivera"),
+    "tag_station_check": ("site1", "10", "10", "2027-12-22", "Harper"),
+    "hasp_replacement_batch": ("site1", "40", "40", "2027-12-20", "1600.00"),
+    "stored_energy_review": ("site1", "26", "0", "2027-12-24", "Novak"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1448,6 +1453,11 @@ _SEED_IDS = {
     "load_bank_run_record": "r10generatorops3",
     "fuel_tank_inspection": "r10generatorops4",
     "generator_service_visit": "r10generatorops5",
+    "lockout_audit_record": "r10lockoutops1",
+    "isolation_verification": "r10lockoutops2",
+    "tag_station_check": "r10lockoutops3",
+    "hasp_replacement_batch": "r10lockoutops4",
+    "stored_energy_review": "r10lockoutops5",
 }
 
 
