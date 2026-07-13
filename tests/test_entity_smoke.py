@@ -1138,6 +1138,15 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-humidity_control_check",
         seed_payload("humidity_control_check"),
     ),
+    ("generator_start_test", "smoke-generator_start_test", seed_payload("generator_start_test")),
+    ("fuel_quality_check", "smoke-fuel_quality_check", seed_payload("fuel_quality_check")),
+    ("load_bank_run_record", "smoke-load_bank_run_record", seed_payload("load_bank_run_record")),
+    ("fuel_tank_inspection", "smoke-fuel_tank_inspection", seed_payload("fuel_tank_inspection")),
+    (
+        "generator_service_visit",
+        "smoke-generator_service_visit",
+        seed_payload("generator_service_visit"),
+    ),
 ]
 
 
