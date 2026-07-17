@@ -1147,6 +1147,19 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-generator_service_visit",
         seed_payload("generator_service_visit"),
     ),
+    ("lockout_audit_record", "smoke-lockout_audit_record", seed_payload("lockout_audit_record")),
+    (
+        "isolation_verification",
+        "smoke-isolation_verification",
+        seed_payload("isolation_verification"),
+    ),
+    ("tag_station_check", "smoke-tag_station_check", seed_payload("tag_station_check")),
+    (
+        "hasp_replacement_batch",
+        "smoke-hasp_replacement_batch",
+        seed_payload("hasp_replacement_batch"),
+    ),
+    ("stored_energy_review", "smoke-stored_energy_review", seed_payload("stored_energy_review")),
 ]
 
 
