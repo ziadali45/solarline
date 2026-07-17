@@ -7,164 +7,104 @@ from __future__ import annotations
 
 from solarline import declarations
 
-DRONE_SURVEY_FLIGHT = declarations.chain(
+DRONE_SURVEY_FLIGHT = declarations.site_chain(
     "ops",
-    name="drone_survey_flight",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:flight_minutes",
-        "int:flight_limit_minutes",
-        "day:flown_on",
-        "text:pilot_ref",
-    ),
-    states=("scheduled", "completed", "closed"),
-    readonly_fields=("site_id", "flight_minutes"),
-    summary_fields=("site_id", "flight_minutes", "flight_limit_minutes", "flown_on"),
-    unique_fields=("site_id", "flown_on"),
+    "drone_survey_flight",
+    ("int:flight_minutes", "int:flight_limit_minutes", "day:flown_on", "text:pilot_ref"),
+    ("scheduled", "completed", "closed"),
 )
 
-ORTHOMOSAIC_DELIVERY = declarations.chain(
+ORTHOMOSAIC_DELIVERY = declarations.site_chain(
     "engineering",
-    name="orthomosaic_delivery",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:tiles_delivered",
-        "int:tiles_expected",
-        "day:due_on",
-        "cents:processing_cost_cents",
-    ),
-    states=("open", "delivered", "closed"),
-    readonly_fields=("site_id", "tiles_delivered"),
-    summary_fields=("site_id", "tiles_delivered", "tiles_expected", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "orthomosaic_delivery",
+    ("int:tiles_delivered", "int:tiles_expected", "day:due_on", "cents:processing_cost_cents"),
+    ("open", "delivered", "closed"),
 )
 
-DEFECT_ANNOTATION_BATCH = declarations.chain(
+DEFECT_ANNOTATION_BATCH = declarations.site_chain(
     "engineering",
-    name="defect_annotation_batch",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "defect_annotation_batch",
+    (
         "int:defects_annotated",
         "int:defects_detected",
         "day:annotated_on",
         "bp:annotation_confidence_bp",
     ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "defects_annotated"),
-    summary_fields=("site_id", "defects_annotated", "defects_detected", "annotated_on"),
-    unique_fields=("site_id", "annotated_on"),
+    ("planned", "verified", "closed"),
 )
 
-IMAGE_GEOREFERENCING_RUN = declarations.chain(
+IMAGE_GEOREFERENCING_RUN = declarations.site_chain(
     "engineering",
-    name="image_georeferencing_run",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:georef_error_cm",
-        "int:georef_tolerance_cm",
-        "day:processed_on",
-        "text:datum_ref",
-    ),
-    states=("booked", "passed", "filed"),
-    readonly_fields=("site_id", "georef_error_cm"),
-    summary_fields=("site_id", "georef_error_cm", "georef_tolerance_cm", "processed_on"),
-    unique_fields=("site_id", "processed_on"),
+    "image_georeferencing_run",
+    ("int:georef_error_cm", "int:georef_tolerance_cm", "day:processed_on", "text:datum_ref"),
+    ("booked", "passed", "filed"),
 )
 
-CAMERA_CALIBRATION_RECORD = declarations.chain(
+CAMERA_CALIBRATION_RECORD = declarations.site_chain(
     "engineering",
-    name="camera_calibration_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "camera_calibration_record",
+    (
         "int:lens_drift_units",
         "int:lens_drift_limit",
         "day:calibrated_on",
         "enum:lens_type:wide|thermal|rgb",
     ),
-    states=("drafted", "recorded", "filed"),
-    readonly_fields=("site_id", "lens_drift_units"),
-    summary_fields=("site_id", "lens_drift_units", "lens_drift_limit", "calibrated_on"),
-    unique_fields=("site_id", "calibrated_on"),
+    ("drafted", "recorded", "filed"),
 )
 
-FLIGHT_PERMISSION_GRANT = declarations.chain(
+FLIGHT_PERMISSION_GRANT = declarations.site_chain(
     "commercial",
-    name="flight_permission_grant",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "flight_permission_grant",
+    (
         "int:permissions_granted",
         "int:permissions_requested",
         "day:granted_on",
         "text:authority_ref",
     ),
-    states=("pending", "approved", "filed"),
-    readonly_fields=("site_id", "permissions_granted"),
-    summary_fields=("site_id", "permissions_granted", "permissions_requested", "granted_on"),
-    unique_fields=("site_id", "granted_on"),
+    ("pending", "approved", "filed"),
 )
 
-IMAGERY_ARCHIVE_TRANSFER = declarations.chain(
+IMAGERY_ARCHIVE_TRANSFER = declarations.site_chain(
     "ops",
-    name="imagery_archive_transfer",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "imagery_archive_transfer",
+    (
         "int:gigabytes_archived",
         "int:gigabytes_captured",
         "day:archived_on",
         "cents:storage_cost_cents",
     ),
-    states=("open", "confirmed", "closed"),
-    readonly_fields=("site_id", "gigabytes_archived"),
-    summary_fields=("site_id", "gigabytes_archived", "gigabytes_captured", "archived_on"),
-    unique_fields=("site_id", "archived_on"),
+    ("open", "confirmed", "closed"),
 )
 
-PANEL_DEFECT_CLASSIFICATION = declarations.chain(
+PANEL_DEFECT_CLASSIFICATION = declarations.site_chain(
     "engineering",
-    name="panel_defect_classification",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "panel_defect_classification",
+    (
         "bp:classification_accuracy_bp",
         "bp:accuracy_target_bp",
         "day:classified_on",
         "int:modules_classified",
     ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "classification_accuracy_bp"),
-    summary_fields=("site_id", "classification_accuracy_bp", "accuracy_target_bp", "classified_on"),
-    unique_fields=("site_id", "classified_on"),
+    ("draft", "accepted", "filed"),
 )
 
-DRONE_BATTERY_ROTATION = declarations.chain(
+DRONE_BATTERY_ROTATION = declarations.site_chain(
     "ops",
-    name="drone_battery_rotation",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:batteries_rotated",
-        "int:batteries_available",
-        "day:rotated_on",
-        "text:charger_ref",
-    ),
-    states=("planned", "dispatched", "closed"),
-    readonly_fields=("site_id", "batteries_rotated"),
-    summary_fields=("site_id", "batteries_rotated", "batteries_available", "rotated_on"),
-    unique_fields=("site_id", "rotated_on"),
+    "drone_battery_rotation",
+    ("int:batteries_rotated", "int:batteries_available", "day:rotated_on", "text:charger_ref"),
+    ("planned", "dispatched", "closed"),
 )
 
-AERIAL_SHADING_CAPTURE = declarations.chain(
+AERIAL_SHADING_CAPTURE = declarations.site_chain(
     "engineering",
-    name="aerial_shading_capture",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "aerial_shading_capture",
+    (
         "int:shade_images_captured",
         "int:shade_images_planned",
         "day:capture_due_on",
         "int:altitude_m",
     ),
-    states=("booked", "reviewed", "closed"),
-    readonly_fields=("site_id", "shade_images_captured"),
-    summary_fields=("site_id", "shade_images_captured", "shade_images_planned", "capture_due_on"),
-    unique_fields=("site_id", "capture_due_on"),
+    ("booked", "reviewed", "closed"),
 )
 
 ENTITIES = (
