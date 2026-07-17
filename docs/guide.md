@@ -2114,3 +2114,21 @@ solarline --db $DB --actor boss report generatorops --as-of 2027-12-31
 ```
 
 Generator tests, fuel and load records keep standby provable.
+
+## 120. Lockout operations
+
+```bash
+solarline --db $DB --actor boss lockout_audit_record create r10lockoutops1 --site-id site1 --locks-checked 64 --locks-missing 0 --audited-on 2027-12-18 --auditor Novak
+solarline --db $DB --actor boss review-lockout-audit-record r10lockoutops1
+solarline --db $DB --actor boss isolation_verification create r10lockoutops2 --site-id site1 --points-verified 12 --points-required 12 --verified-on 2027-12-20 --verifier Rivera
+solarline --db $DB --actor boss accept-isolation-verification r10lockoutops2
+solarline --db $DB --actor boss tag_station_check create r10lockoutops3 --site-id site1 --stations-stocked 10 --stations-total 10 --checked-on 2027-12-22 --inspector Harper
+solarline --db $DB --actor boss verify-tag-station-check r10lockoutops3
+solarline --db $DB --actor boss hasp_replacement_batch create r10lockoutops4 --site-id site1 --hasps-replaced 40 --hasps-due 40 --due-on 2027-12-20 --cost-cents 1600.00
+solarline --db $DB --actor boss complete-hasp-replacement-batch r10lockoutops4
+solarline --db $DB --actor boss stored_energy_review create r10lockoutops5 --site-id site1 --sources-checked 26 --sources-live 0 --reviewed-on 2027-12-24 --reviewer Novak
+solarline --db $DB --actor boss accept-stored-energy-review r10lockoutops5
+solarline --db $DB --actor boss report lockoutops --as-of 2027-12-31
+```
+
+Lockout, tag and isolation records keep safety provable.
