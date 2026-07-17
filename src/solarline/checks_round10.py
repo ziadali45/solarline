@@ -187,4 +187,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "fuel_tank_inspection|litres_capacity|litres_stored|passed,closed|>",
     "completed_generator_short|Completed generator visits covered due items|"
     "generator_service_visit|items_due|items_serviced|completed,closed|<",
+    "reviewed_missing_locks_over|Reviewed lockout audits missed fewer than checked|"
+    "lockout_audit_record|locks_checked|locks_missing|reviewed,closed|>",
+    "accepted_isolation_short|Accepted isolations verified every point|"
+    "isolation_verification|points_required|points_verified|accepted,filed|<",
+    "verified_tag_stations_empty|Verified tag stations stocked every station|"
+    "tag_station_check|stations_total|stations_stocked|verified,closed|<",
+    "completed_hasp_short|Completed hasp batches covered due hasps|"
+    "hasp_replacement_batch|hasps_due|hasps_replaced|completed,closed|<",
+    "accepted_live_sources_over|Accepted energy reviews lived fewer than checked|"
+    "stored_energy_review|sources_checked|sources_live|accepted,filed|>",
 )
