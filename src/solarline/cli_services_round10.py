@@ -30,6 +30,7 @@ _NAMES: tuple[str, ...] = (
     "services_ventilationops",
     "services_generatorops",
     "services_lockoutops",
+    "services_snaggingops",
 )
 
 _MODULES = [importlib.import_module(f"solarline.{name}") for name in _NAMES]
