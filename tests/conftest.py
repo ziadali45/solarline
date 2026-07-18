@@ -914,6 +914,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "tag_station_check": ("site1", "10", "10", "2027-12-22", "Harper"),
     "hasp_replacement_batch": ("site1", "40", "40", "2027-12-20", "1600.00"),
     "stored_energy_review": ("site1", "26", "0", "2027-12-24", "Novak"),
+    "snag_list_record": ("site1", "14", "96", "2027-12-19", "Novak"),
+    "defect_closure_batch": ("site1", "58", "58", "2027-12-21", "4900.00"),
+    "handover_walk_record": ("site1", "12", "12", "2027-12-21", "Harper"),
+    "punch_item_review": ("site1", "74", "74", "2027-12-23", "Rivera"),
+    "completion_certificate_check": ("site1", "9", "9", "2027-12-22", "25000.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1458,6 +1463,11 @@ _SEED_IDS = {
     "tag_station_check": "r10lockoutops3",
     "hasp_replacement_batch": "r10lockoutops4",
     "stored_energy_review": "r10lockoutops5",
+    "snag_list_record": "r10snaggingops1",
+    "defect_closure_batch": "r10snaggingops2",
+    "handover_walk_record": "r10snaggingops3",
+    "punch_item_review": "r10snaggingops4",
+    "completion_certificate_check": "r10snaggingops5",
 }
 
 

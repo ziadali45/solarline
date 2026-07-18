@@ -279,4 +279,17 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "reviewer:t",
         ),
     ),
+    (
+        116,
+        entity_tables(
+            "snag_list_record site_id>site snags_open:i snags_total:i listed_on:t inspector:t",
+            "defect_closure_batch site_id>site defects_closed:i defects_due:i due_on:t "
+            "cost_cents:i",
+            "handover_walk_record site_id>site areas_walked:i areas_total:i walked_on:t lead:t",
+            "punch_item_review site_id>site items_reviewed:i items_total:i reviewed_on:t "
+            "reviewer:t",
+            "completion_certificate_check site_id>site conditions_met:i conditions_total:i "
+            "due_on:t retention_cents:i",
+        ),
+    ),
 ]
