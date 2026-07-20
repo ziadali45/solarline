@@ -158,6 +158,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("filter_change_record", "site_id", "due_on", "state IN ('scheduled', 'completed')"),
     ("generator_service_visit", "site_id", "due_on", "state IN ('scheduled', 'completed')"),
     ("isolation_verification", "site_id", "verified_on", "state IN ('draft', 'accepted')"),
+    ("defect_closure_batch", "site_id", "due_on", "state IN ('open', 'completed')"),
 ]
 
 
