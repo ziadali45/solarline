@@ -2132,3 +2132,21 @@ solarline --db $DB --actor boss report lockoutops --as-of 2027-12-31
 ```
 
 Lockout, tag and isolation records keep safety provable.
+
+## 121. Snagging operations
+
+```bash
+solarline --db $DB --actor boss snag_list_record create r10snaggingops1 --site-id site1 --snags-open 14 --snags-total 96 --listed-on 2027-12-19 --inspector Novak
+solarline --db $DB --actor boss accept-snag-list-record r10snaggingops1
+solarline --db $DB --actor boss defect_closure_batch create r10snaggingops2 --site-id site1 --defects-closed 58 --defects-due 58 --due-on 2027-12-21 --cost-cents 4900.00
+solarline --db $DB --actor boss complete-defect-closure-batch r10snaggingops2
+solarline --db $DB --actor boss handover_walk_record create r10snaggingops3 --site-id site1 --areas-walked 12 --areas-total 12 --walked-on 2027-12-21 --lead Harper
+solarline --db $DB --actor boss complete-handover-walk-record r10snaggingops3
+solarline --db $DB --actor boss punch_item_review create r10snaggingops4 --site-id site1 --items-reviewed 74 --items-total 74 --reviewed-on 2027-12-23 --reviewer Rivera
+solarline --db $DB --actor boss accept-punch-item-review r10snaggingops4
+solarline --db $DB --actor boss completion_certificate_check create r10snaggingops5 --site-id site1 --conditions-met 9 --conditions-total 9 --due-on 2027-12-22 --retention-cents 25000.00
+solarline --db $DB --actor boss verify-completion-certificate-check r10snaggingops5
+solarline --db $DB --actor boss report snaggingops --as-of 2027-12-31
+```
+
+Snag, defect and handover records keep completion provable.
