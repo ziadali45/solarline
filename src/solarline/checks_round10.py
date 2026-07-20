@@ -197,4 +197,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "hasp_replacement_batch|hasps_due|hasps_replaced|completed,closed|<",
     "accepted_live_sources_over|Accepted energy reviews lived fewer than checked|"
     "stored_energy_review|sources_checked|sources_live|accepted,filed|>",
+    "accepted_open_snags_over|Accepted snag lists opened fewer than total|"
+    "snag_list_record|snags_total|snags_open|accepted,filed|>",
+    "completed_defect_short|Completed closure batches covered due defects|"
+    "defect_closure_batch|defects_due|defects_closed|completed,closed|<",
+    "completed_handover_short|Completed handover walks covered every area|"
+    "handover_walk_record|areas_total|areas_walked|completed,closed|<",
+    "accepted_punch_review_short|Accepted punch reviews covered every item|"
+    "punch_item_review|items_total|items_reviewed|accepted,filed|<",
+    "verified_completion_short|Verified certificates met every condition|"
+    "completion_certificate_check|conditions_total|conditions_met|verified,closed|<",
 )
