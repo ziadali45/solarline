@@ -919,6 +919,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "handover_walk_record": ("site1", "12", "12", "2027-12-21", "Harper"),
     "punch_item_review": ("site1", "74", "74", "2027-12-23", "Rivera"),
     "completion_certificate_check": ("site1", "9", "9", "2027-12-22", "25000.00"),
+    "data_subject_request": ("acme", "3", "3", "2027-12-23", "Harper"),
+    "retention_review_record": ("site1", "420", "420", "2027-12-24", "Novak"),
+    "access_audit_record": ("site1", "86", "2", "2027-12-26", "Rivera"),
+    "consent_record_audit": ("acme", "240", "0", "2027-12-28", "Harper"),
+    "breach_drill_record": ("site1", "16", "16", "2027-12-24", "3300.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1468,6 +1473,11 @@ _SEED_IDS = {
     "handover_walk_record": "r10snaggingops3",
     "punch_item_review": "r10snaggingops4",
     "completion_certificate_check": "r10snaggingops5",
+    "data_subject_request": "r10privacyops1",
+    "retention_review_record": "r10privacyops2",
+    "access_audit_record": "r10privacyops3",
+    "consent_record_audit": "r10privacyops4",
+    "breach_drill_record": "r10privacyops5",
 }
 
 

@@ -77,6 +77,7 @@ from solarline import (
     catalog_permits,
     catalog_pestops,
     catalog_portal,
+    catalog_privacyops,
     catalog_procurement,
     catalog_projects,
     catalog_protection,
@@ -240,6 +241,7 @@ AREAS = (
     catalog_generatorops,
     catalog_lockoutops,
     catalog_snaggingops,
+    catalog_privacyops,
 )
 
 
