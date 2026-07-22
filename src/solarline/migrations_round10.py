@@ -292,4 +292,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "due_on:t retention_cents:i",
         ),
     ),
+    (
+        117,
+        entity_tables(
+            "data_subject_request customer_id>customer requests_done:i requests_due:i due_on:t "
+            "handler:t",
+            "retention_review_record site_id>site records_reviewed:i records_due:i "
+            "reviewed_on:t reviewer:t",
+            "access_audit_record site_id>site accounts_checked:i accounts_stale:i audited_on:t "
+            "auditor:t",
+            "consent_record_audit customer_id>customer consents_checked:i consents_missing:i "
+            "audited_on:t auditor:t",
+            "breach_drill_record site_id>site actions_done:i actions_required:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]
