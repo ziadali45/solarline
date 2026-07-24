@@ -207,4 +207,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "punch_item_review|items_total|items_reviewed|accepted,filed|<",
     "verified_completion_short|Verified certificates met every condition|"
     "completion_certificate_check|conditions_total|conditions_met|verified,closed|<",
+    "completed_subject_request_short|Completed subject requests covered due requests|"
+    "data_subject_request|requests_due|requests_done|completed,closed|<",
+    "accepted_retention_short|Accepted retention reviews covered due records|"
+    "retention_review_record|records_due|records_reviewed|accepted,filed|<",
+    "reviewed_stale_accounts_over|Reviewed access audits staled fewer than checked|"
+    "access_audit_record|accounts_checked|accounts_stale|reviewed,closed|>",
+    "reviewed_missing_consents_over|Reviewed consent audits missed fewer than checked|"
+    "consent_record_audit|consents_checked|consents_missing|reviewed,closed|>",
+    "completed_breach_drill_short|Completed breach drills covered required actions|"
+    "breach_drill_record|actions_required|actions_done|completed,closed|<",
 )
