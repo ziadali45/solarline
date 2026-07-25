@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Privacy operations (data subject request, retention review record, access audit record, consent record audit, breach drill record) with gated workflows, privacyops book and checks.
+
 - Snagging operations (snag list record, defect closure batch, handover walk record, punch item review, completion certificate check) with gated workflows, snaggingops book and checks.
 
 - Lockout operations (lockout audit record, isolation verification, tag station check, hasp replacement batch, stored energy review) with gated workflows, lockoutops book and checks.

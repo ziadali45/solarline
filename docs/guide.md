@@ -2150,3 +2150,21 @@ solarline --db $DB --actor boss report snaggingops --as-of 2027-12-31
 ```
 
 Snag, defect and handover records keep completion provable.
+
+## 122. Privacy operations
+
+```bash
+solarline --db $DB --actor boss data_subject_request create r10privacyops1 --customer-id acme --requests-done 3 --requests-due 3 --due-on 2027-12-23 --handler Harper
+solarline --db $DB --actor boss complete-data-subject-request r10privacyops1
+solarline --db $DB --actor boss retention_review_record create r10privacyops2 --site-id site1 --records-reviewed 420 --records-due 420 --reviewed-on 2027-12-24 --reviewer Novak
+solarline --db $DB --actor boss accept-retention-review-record r10privacyops2
+solarline --db $DB --actor boss access_audit_record create r10privacyops3 --site-id site1 --accounts-checked 86 --accounts-stale 2 --audited-on 2027-12-26 --auditor Rivera
+solarline --db $DB --actor boss review-access-audit-record r10privacyops3
+solarline --db $DB --actor boss consent_record_audit create r10privacyops4 --customer-id acme --consents-checked 240 --consents-missing 0 --audited-on 2027-12-28 --auditor Harper
+solarline --db $DB --actor boss review-consent-record-audit r10privacyops4
+solarline --db $DB --actor boss breach_drill_record create r10privacyops5 --site-id site1 --actions-done 16 --actions-required 16 --due-on 2027-12-24 --cost-cents 3300.00
+solarline --db $DB --actor boss complete-breach-drill-record r10privacyops5
+solarline --db $DB --actor boss report privacyops --as-of 2027-12-31
+```
+
+Request, retention and access records keep privacy defensible.
