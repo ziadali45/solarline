@@ -307,4 +307,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        118,
+        entity_tables(
+            "import_declaration_record site_id>site lines_declared:i lines_total:i "
+            "declared_on:t broker_ref:t",
+            "duty_payment_record site_id>site duty_paid_cents:i duty_due_cents:i due_on:t "
+            "receipt_ref:t",
+            "origin_certificate_check site_id>site certificates_checked:i "
+            "certificates_missing:i checked_on:t inspector:t",
+            "bonded_warehouse_record site_id>site pallets_stored:i pallets_capacity:i due_on:t "
+            "cost_cents:i",
+            "tariff_classification_review site_id>site lines_reviewed:i lines_total:i "
+            "reviewed_on:t reviewer:t",
+        ),
+    ),
 ]

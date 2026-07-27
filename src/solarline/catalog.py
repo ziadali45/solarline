@@ -27,6 +27,7 @@ from solarline import (
     catalog_contracts,
     catalog_corrosionops,
     catalog_crm,
+    catalog_customsops,
     catalog_cyber,
     catalog_dataops,
     catalog_decommissioningops,
@@ -242,6 +243,7 @@ AREAS = (
     catalog_lockoutops,
     catalog_snaggingops,
     catalog_privacyops,
+    catalog_customsops,
 )
 
 
