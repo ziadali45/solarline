@@ -217,4 +217,15 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "consent_record_audit|consents_checked|consents_missing|reviewed,closed|>",
     "completed_breach_drill_short|Completed breach drills covered required actions|"
     "breach_drill_record|actions_required|actions_done|completed,closed|<",
+    "accepted_declaration_short|Accepted declarations covered every line|"
+    "import_declaration_record|lines_total|lines_declared|accepted,filed|<",
+    "settled_duty_short|Settled duty payments covered duty due|duty_payment_record|"
+    "duty_due_cents|duty_paid_cents|settled,closed|<",
+    "verified_missing_certificates_over|Verified origin checks missed fewer than checked|"
+    "origin_certificate_check|certificates_checked|certificates_missing|verified,closed|"
+    ">",
+    "completed_pallets_over_capacity|Completed warehouse records sat inside capacity|"
+    "bonded_warehouse_record|pallets_capacity|pallets_stored|completed,closed|>",
+    "accepted_classification_short|Accepted classification reviews covered every line|"
+    "tariff_classification_review|lines_total|lines_reviewed|accepted,filed|<",
 )

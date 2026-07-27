@@ -160,6 +160,7 @@ _ROWS: list[tuple[str, str, str, str]] = [
     ("isolation_verification", "site_id", "verified_on", "state IN ('draft', 'accepted')"),
     ("defect_closure_batch", "site_id", "due_on", "state IN ('open', 'completed')"),
     ("data_subject_request", "customer_id", "due_on", "state IN ('open', 'completed')"),
+    ("duty_payment_record", "site_id", "due_on", "state IN ('open', 'settled')"),
 ]
 
 
