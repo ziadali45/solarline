@@ -924,6 +924,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "access_audit_record": ("site1", "86", "2", "2027-12-26", "Rivera"),
     "consent_record_audit": ("acme", "240", "0", "2027-12-28", "Harper"),
     "breach_drill_record": ("site1", "16", "16", "2027-12-24", "3300.00"),
+    "import_declaration_record": ("site1", "48", "48", "2027-12-25", "BRK-7"),
+    "duty_payment_record": ("site1", "18400.00", "18400.00", "2027-12-25", "DUT-3"),
+    "origin_certificate_check": ("site1", "36", "0", "2027-12-27", "Novak"),
+    "bonded_warehouse_record": ("site1", "140", "220", "2027-12-26", "6100.00"),
+    "tariff_classification_review": ("site1", "64", "64", "2027-12-29", "Harper"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1478,6 +1483,11 @@ _SEED_IDS = {
     "access_audit_record": "r10privacyops3",
     "consent_record_audit": "r10privacyops4",
     "breach_drill_record": "r10privacyops5",
+    "import_declaration_record": "r10customsops1",
+    "duty_payment_record": "r10customsops2",
+    "origin_certificate_check": "r10customsops3",
+    "bonded_warehouse_record": "r10customsops4",
+    "tariff_classification_review": "r10customsops5",
 }
 
 
