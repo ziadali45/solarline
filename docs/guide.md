@@ -2168,3 +2168,21 @@ solarline --db $DB --actor boss report privacyops --as-of 2027-12-31
 ```
 
 Request, retention and access records keep privacy defensible.
+
+## 123. Customs operations
+
+```bash
+solarline --db $DB --actor boss import_declaration_record create r10customsops1 --site-id site1 --lines-declared 48 --lines-total 48 --declared-on 2027-12-25 --broker-ref BRK-7
+solarline --db $DB --actor boss accept-import-declaration-record r10customsops1
+solarline --db $DB --actor boss duty_payment_record create r10customsops2 --site-id site1 --duty-paid-cents 18400.00 --duty-due-cents 18400.00 --due-on 2027-12-25 --receipt-ref DUT-3
+solarline --db $DB --actor boss settle-duty-payment-record r10customsops2
+solarline --db $DB --actor boss origin_certificate_check create r10customsops3 --site-id site1 --certificates-checked 36 --certificates-missing 0 --checked-on 2027-12-27 --inspector Novak
+solarline --db $DB --actor boss verify-origin-certificate-check r10customsops3
+solarline --db $DB --actor boss bonded_warehouse_record create r10customsops4 --site-id site1 --pallets-stored 140 --pallets-capacity 220 --due-on 2027-12-26 --cost-cents 6100.00
+solarline --db $DB --actor boss complete-bonded-warehouse-record r10customsops4
+solarline --db $DB --actor boss tariff_classification_review create r10customsops5 --site-id site1 --lines-reviewed 64 --lines-total 64 --reviewed-on 2027-12-29 --reviewer Harper
+solarline --db $DB --actor boss accept-tariff-classification-review r10customsops5
+solarline --db $DB --actor boss report customsops --as-of 2027-12-31
+```
+
+Declaration, duty and origin records keep imports compliant.

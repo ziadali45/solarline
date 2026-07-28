@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops, connectorops, switchgearops, transformerops, relayops, commsops, sensorops, ivcurveops, degradationops, securityops, fencingops, erosionops, ventilationops, generatorops, lockoutops, snaggingops, privacyops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops, connectorops, switchgearops, transformerops, relayops, commsops, sensorops, ivcurveops, degradationops, securityops, fencingops, erosionops, ventilationops, generatorops, lockoutops, snaggingops, privacyops, customsops.
 
 ## Service commands
 
@@ -39,6 +39,7 @@ Workflow commands beyond entity actions:
 - `accept-hail-protection-review`
 - `accept-health-test`
 - `accept-heat-derating-review`
+- `accept-import-declaration-record`
 - `accept-insurance-reserve-estimate`
 - `accept-inverter-loading-balance`
 - `accept-isolation-verification`
@@ -62,6 +63,7 @@ Workflow commands beyond entity actions:
 - `accept-snow-load-review-record`
 - `accept-stored-energy-review`
 - `accept-string-balance`
+- `accept-tariff-classification-review`
 - `accept-telemetry-gap`
 - `accept-uplift-review`
 - `accept-voltage-dip`
@@ -180,6 +182,7 @@ Workflow commands beyond entity actions:
 - `complete-biodiversity`
 - `complete-biodiversity-offset-plan`
 - `complete-bird-deterrent-install`
+- `complete-bonded-warehouse-record`
 - `complete-breach-drill-record`
 - `complete-cable-replacement`
 - `complete-campaign`
@@ -462,6 +465,7 @@ Workflow commands beyond entity actions:
 - `settle-assessment`
 - `settle-balancing-action`
 - `settle-dispute`
+- `settle-duty-payment-record`
 - `settle-fx-hedge`
 - `settle-imbalance`
 - `settle-material-recovery`
@@ -521,6 +525,7 @@ Workflow commands beyond entity actions:
 - `verify-lightning-down-conductor-check`
 - `verify-meltwater-drainage-check`
 - `verify-nameplate-capacity-audit`
+- `verify-origin-certificate-check`
 - `verify-pest-treatment-record`
 - `verify-power-factor-correction`
 - `verify-power-quality-survey`
@@ -1307,6 +1312,20 @@ States: scheduled, passed, closed.
 | start_limit_seconds | int | yes |
 | drilled_on | date | yes |
 | genset_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## bonded_warehouse_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pallets_stored | int | yes |
+| pallets_capacity | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -2849,6 +2868,20 @@ States: scheduled, completed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## duty_payment_record
+
+States: open, settled, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| duty_paid_cents | cents | yes |
+| duty_due_cents | cents | yes |
+| due_on | date | yes |
+| receipt_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
 ## earth_grid_extension
 
 States: open, completed, closed.
@@ -4163,6 +4196,20 @@ States: open, calculated, settled, disputed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## import_declaration_record
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lines_declared | int | yes |
+| lines_total | int | yes |
+| declared_on | date | yes |
+| broker_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## import_run
 
 States: running, completed, partial, failed, cancelled.
@@ -5362,6 +5409,20 @@ States: scheduled, installed, closed.
 | optimizer_cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## origin_certificate_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| certificates_checked | int | yes |
+| certificates_missing | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## orthomosaic_delivery
 
@@ -7421,6 +7482,20 @@ States: open, completed, closed.
 | cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tariff_classification_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lines_reviewed | int | yes |
+| lines_total | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## tariff_period
 

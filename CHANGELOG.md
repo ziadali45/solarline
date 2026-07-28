@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Customs operations (import declaration record, duty payment record, origin certificate check, bonded warehouse record, tariff classification review) with gated workflows, customsops book and checks.
+
 - Privacy operations (data subject request, retention review record, access audit record, consent record audit, breach drill record) with gated workflows, privacyops book and checks.
 
 - Snagging operations (snag list record, defect closure batch, handover walk record, punch item review, completion certificate check) with gated workflows, snaggingops book and checks.
