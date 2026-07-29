@@ -101,6 +101,7 @@ from solarline import (
     catalog_snaggingops,
     catalog_snowops,
     catalog_stock,
+    catalog_stocktakeops,
     catalog_storm,
     catalog_survey,
     catalog_switchgearops,
@@ -244,6 +245,7 @@ AREAS = (
     catalog_snaggingops,
     catalog_privacyops,
     catalog_customsops,
+    catalog_stocktakeops,
 )
 
 

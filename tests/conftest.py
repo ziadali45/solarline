@@ -929,6 +929,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "origin_certificate_check": ("site1", "36", "0", "2027-12-27", "Novak"),
     "bonded_warehouse_record": ("site1", "140", "220", "2027-12-26", "6100.00"),
     "tariff_classification_review": ("site1", "64", "64", "2027-12-29", "Harper"),
+    "cycle_count_record": ("site1", "320", "320", "2027-12-26", "Rivera"),
+    "variance_review_record": ("site1", "6", "20", "2027-12-28", "Novak"),
+    "obsolescence_check_record": ("site1", "210", "8", "2027-12-30", "7400.00"),
+    "bin_location_audit": ("site1", "180", "3", "2028-01-01", "Harper"),
+    "stock_adjustment_record": ("site1", "24", "24", "2027-12-27", "2900.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1488,6 +1493,11 @@ _SEED_IDS = {
     "origin_certificate_check": "r10customsops3",
     "bonded_warehouse_record": "r10customsops4",
     "tariff_classification_review": "r10customsops5",
+    "cycle_count_record": "r10stocktakeops1",
+    "variance_review_record": "r10stocktakeops2",
+    "obsolescence_check_record": "r10stocktakeops3",
+    "bin_location_audit": "r10stocktakeops4",
+    "stock_adjustment_record": "r10stocktakeops5",
 }
 
 
