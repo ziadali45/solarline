@@ -322,4 +322,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "reviewed_on:t reviewer:t",
         ),
     ),
+    (
+        119,
+        entity_tables(
+            "cycle_count_record site_id>site lines_counted:i lines_planned:i counted_on:t "
+            "counter:t",
+            "variance_review_record site_id>site variance_units:i variance_limit:i "
+            "reviewed_on:t reviewer:t",
+            "obsolescence_check_record site_id>site lines_checked:i lines_obsolete:i "
+            "checked_on:t provision_cents:i",
+            "bin_location_audit site_id>site bins_checked:i bins_wrong:i audited_on:t auditor:t",
+            "stock_adjustment_record site_id>site adjustments_done:i adjustments_due:i due_on:t "
+            "value_cents:i",
+        ),
+    ),
 ]
