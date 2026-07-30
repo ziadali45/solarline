@@ -228,4 +228,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "bonded_warehouse_record|pallets_capacity|pallets_stored|completed,closed|>",
     "accepted_classification_short|Accepted classification reviews covered every line|"
     "tariff_classification_review|lines_total|lines_reviewed|accepted,filed|<",
+    "completed_cycle_count_short|Completed cycle counts covered planned lines|"
+    "cycle_count_record|lines_planned|lines_counted|completed,closed|<",
+    "accepted_variance_over|Accepted variance reviews sat inside limit|"
+    "variance_review_record|variance_limit|variance_units|accepted,filed|>",
+    "verified_obsolete_over|Verified obsolescence checks obsoleted fewer than checked|"
+    "obsolescence_check_record|lines_checked|lines_obsolete|verified,closed|>",
+    "reviewed_wrong_bins_over|Reviewed bin audits wronged fewer than checked|"
+    "bin_location_audit|bins_checked|bins_wrong|reviewed,closed|>",
+    "completed_adjustment_short|Completed adjustments covered due adjustments|"
+    "stock_adjustment_record|adjustments_due|adjustments_done|completed,closed|<",
 )
