@@ -7,116 +7,78 @@ from __future__ import annotations
 
 from solarline import declarations
 
-ARRAY_DISCONNECTION_RECORD = declarations.chain(
+ARRAY_DISCONNECTION_RECORD = declarations.site_chain(
     "ops",
-    name="array_disconnection_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "array_disconnection_record",
+    (
         "int:strings_isolated",
         "int:strings_connected",
         "day:isolated_on",
         "text:isolation_permit_ref",
     ),
-    states=("planned", "confirmed", "closed"),
-    readonly_fields=("site_id", "strings_isolated"),
-    summary_fields=("site_id", "strings_isolated", "strings_connected", "isolated_on"),
-    unique_fields=("site_id", "isolated_on"),
+    ("planned", "confirmed", "closed"),
 )
 
-MODULE_DISMANTLING_BATCH = declarations.chain(
+MODULE_DISMANTLING_BATCH = declarations.site_chain(
     "ops",
-    name="module_dismantling_batch",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "module_dismantling_batch",
+    (
         "int:modules_dismantled",
         "int:modules_scheduled",
         "day:dismantled_on",
         "cents:dismantling_cost_cents",
     ),
-    states=("scheduled", "completed", "closed"),
-    readonly_fields=("site_id", "modules_dismantled"),
-    summary_fields=("site_id", "modules_dismantled", "modules_scheduled", "dismantled_on"),
-    unique_fields=("site_id", "dismantled_on"),
+    ("scheduled", "completed", "closed"),
 )
 
-INVERTER_DECOMMISSIONING_RECORD = declarations.chain(
+INVERTER_DECOMMISSIONING_RECORD = declarations.site_chain(
     "engineering",
-    name="inverter_decommissioning_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "inverter_decommissioning_record",
+    (
         "int:inverters_deenergised",
         "int:inverters_registered",
         "day:deenergised_on",
         "text:switchgear_ref",
     ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "inverters_deenergised"),
-    summary_fields=("site_id", "inverters_deenergised", "inverters_registered", "deenergised_on"),
-    unique_fields=("site_id", "deenergised_on"),
+    ("planned", "verified", "closed"),
 )
 
-MOUNTING_POST_EXTRACTION = declarations.chain(
+MOUNTING_POST_EXTRACTION = declarations.site_chain(
     "ops",
-    name="mounting_post_extraction",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "mounting_post_extraction",
+    (
         "int:posts_extracted",
         "int:posts_installed",
         "day:extracted_on",
         "int:steel_tonnes_recovered",
     ),
-    states=("open", "extracted", "closed"),
-    readonly_fields=("site_id", "posts_extracted"),
-    summary_fields=("site_id", "posts_extracted", "posts_installed", "extracted_on"),
-    unique_fields=("site_id", "extracted_on"),
+    ("open", "extracted", "closed"),
 )
 
-BURIED_CABLE_RECOVERY = declarations.chain(
+BURIED_CABLE_RECOVERY = declarations.site_chain(
     "commercial",
-    name="buried_cable_recovery",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "buried_cable_recovery",
+    (
         "int:cable_metres_recovered",
         "int:cable_metres_buried",
         "day:recovered_on",
         "cents:copper_scrap_value_cents",
     ),
-    states=("open", "recovered", "closed"),
-    readonly_fields=("site_id", "cable_metres_recovered"),
-    summary_fields=("site_id", "cable_metres_recovered", "cable_metres_buried", "recovered_on"),
-    unique_fields=("site_id", "recovered_on"),
+    ("open", "recovered", "closed"),
 )
 
-LAND_RESTORATION_SURVEY = declarations.chain(
+LAND_RESTORATION_SURVEY = declarations.site_chain(
     "engineering",
-    name="land_restoration_survey",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:topsoil_cover_bp",
-        "bp:restoration_target_bp",
-        "day:surveyed_on",
-        "int:hectares_restored",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "topsoil_cover_bp"),
-    summary_fields=("site_id", "topsoil_cover_bp", "restoration_target_bp", "surveyed_on"),
-    unique_fields=("site_id", "surveyed_on"),
+    "land_restoration_survey",
+    ("bp:topsoil_cover_bp", "bp:restoration_target_bp", "day:surveyed_on", "int:hectares_restored"),
+    ("draft", "accepted", "filed"),
 )
 
-SITE_HANDOVER_INSPECTION = declarations.chain(
+SITE_HANDOVER_INSPECTION = declarations.site_chain(
     "ops",
-    name="site_handover_inspection",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:defects_closed",
-        "int:defects_raised",
-        "day:due_on",
-        "cents:holdback_cents",
-    ),
-    states=("open", "closed", "archived"),
-    readonly_fields=("site_id", "defects_closed"),
-    summary_fields=("site_id", "defects_closed", "defects_raised", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "site_handover_inspection",
+    ("int:defects_closed", "int:defects_raised", "day:due_on", "cents:holdback_cents"),
+    ("open", "closed", "archived"),
 )
 
 DECOMMISSIONING_BOND_RELEASE = declarations.chain(
@@ -135,36 +97,28 @@ DECOMMISSIONING_BOND_RELEASE = declarations.chain(
     unique_fields=("customer_id", "released_on"),
 )
 
-ASBESTOS_SHEET_CLEARANCE = declarations.chain(
+ASBESTOS_SHEET_CLEARANCE = declarations.site_chain(
     "engineering",
-    name="asbestos_sheet_clearance",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "asbestos_sheet_clearance",
+    (
         "int:sheets_removed",
         "int:sheets_identified",
         "day:cleared_on",
         "text:removal_contractor_ref",
     ),
-    states=("planned", "certified", "closed"),
-    readonly_fields=("site_id", "sheets_removed"),
-    summary_fields=("site_id", "sheets_removed", "sheets_identified", "cleared_on"),
-    unique_fields=("site_id", "cleared_on"),
+    ("planned", "certified", "closed"),
 )
 
-GRID_DISCONNECTION_CERTIFICATE = declarations.chain(
+GRID_DISCONNECTION_CERTIFICATE = declarations.site_chain(
     "commercial",
-    name="grid_disconnection_certificate",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "grid_disconnection_certificate",
+    (
         "int:feeders_disconnected",
         "int:feeders_supplied",
         "day:certified_on",
         "text:network_operator_ref",
     ),
-    states=("pending", "approved", "filed"),
-    readonly_fields=("site_id", "feeders_disconnected"),
-    summary_fields=("site_id", "feeders_disconnected", "feeders_supplied", "certified_on"),
-    unique_fields=("site_id", "certified_on"),
+    ("pending", "approved", "filed"),
 )
 
 ENTITIES = (
