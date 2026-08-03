@@ -2186,3 +2186,21 @@ solarline --db $DB --actor boss report customsops --as-of 2027-12-31
 ```
 
 Declaration, duty and origin records keep imports compliant.
+
+## 124. Stocktake operations
+
+```bash
+solarline --db $DB --actor boss cycle_count_record create r10stocktakeops1 --site-id site1 --lines-counted 320 --lines-planned 320 --counted-on 2027-12-26 --counter Rivera
+solarline --db $DB --actor boss complete-cycle-count-record r10stocktakeops1
+solarline --db $DB --actor boss variance_review_record create r10stocktakeops2 --site-id site1 --variance-units 6 --variance-limit 20 --reviewed-on 2027-12-28 --reviewer Novak
+solarline --db $DB --actor boss accept-variance-review-record r10stocktakeops2
+solarline --db $DB --actor boss obsolescence_check_record create r10stocktakeops3 --site-id site1 --lines-checked 210 --lines-obsolete 8 --checked-on 2027-12-30 --provision-cents 7400.00
+solarline --db $DB --actor boss verify-obsolescence-check-record r10stocktakeops3
+solarline --db $DB --actor boss bin_location_audit create r10stocktakeops4 --site-id site1 --bins-checked 180 --bins-wrong 3 --audited-on 2028-01-01 --auditor Harper
+solarline --db $DB --actor boss review-bin-location-audit r10stocktakeops4
+solarline --db $DB --actor boss stock_adjustment_record create r10stocktakeops5 --site-id site1 --adjustments-done 24 --adjustments-due 24 --due-on 2027-12-27 --value-cents 2900.00
+solarline --db $DB --actor boss complete-stock-adjustment-record r10stocktakeops5
+solarline --db $DB --actor boss report stocktakeops --as-of 2027-12-31
+```
+
+Count, variance and obsolescence records keep inventory honest.
