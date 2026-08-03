@@ -336,4 +336,17 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "value_cents:i",
         ),
     ),
+    (
+        120,
+        entity_tables(
+            "neighbour_notice_record site_id>site notices_sent:i notices_required:i due_on:t "
+            "method:t",
+            "community_meeting_record site_id>site attendees:i invited:i held_on:t chair:t",
+            "complaint_handling_record site_id>site complaints_closed:i complaints_due:i "
+            "due_on:t cost_cents:i",
+            "stakeholder_visit_record site_id>site visits_done:i visits_planned:i due_on:t host:t",
+            "consent_condition_review site_id>site conditions_met:i conditions_total:i "
+            "reviewed_on:t reviewer:t",
+        ),
+    ),
 ]
