@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-INSULATION_TEST = declarations.chain(
+INSULATION_TEST = declarations.site_chain(
     "engineering",
-    name="insulation_test",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:resistance_mohm",
-        "int:minimum_mohm",
-        "day:tested_on",
-        "text:circuit_ref",
-    ),
-    states=("booked", "passed", "closed"),
-    readonly_fields=("site_id", "resistance_mohm"),
-    summary_fields=("site_id", "resistance_mohm", "minimum_mohm", "tested_on"),
-    unique_fields=("site_id", "tested_on"),
+    "insulation_test",
+    ("int:resistance_mohm", "int:minimum_mohm", "day:tested_on", "text:circuit_ref"),
+    ("booked", "passed", "closed"),
 )
 
-TRENCH_INSPECTION = declarations.chain(
+TRENCH_INSPECTION = declarations.site_chain(
     "ops",
-    name="trench_inspection",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:depth_mm",
-        "int:minimum_depth_mm",
-        "day:inspected_on",
-        "text:route_ref",
-    ),
-    states=("planned", "verified", "backfilled"),
-    readonly_fields=("site_id", "depth_mm"),
-    summary_fields=("site_id", "depth_mm", "minimum_depth_mm", "inspected_on"),
-    unique_fields=("site_id", "inspected_on"),
+    "trench_inspection",
+    ("int:depth_mm", "int:minimum_depth_mm", "day:inspected_on", "text:route_ref"),
+    ("planned", "verified", "backfilled"),
 )
 
-CABLE_JOINT_RECORD = declarations.chain(
+CABLE_JOINT_RECORD = declarations.site_chain(
     "engineering",
-    name="cable_joint_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:joints_made",
-        "int:joints_tested",
-        "day:jointed_on",
-        "text:jointer",
-    ),
-    states=("recorded", "verified", "closed"),
-    readonly_fields=("site_id", "joints_made"),
-    summary_fields=("site_id", "joints_made", "joints_tested", "jointed_on"),
-    unique_fields=("site_id", "jointed_on"),
+    "cable_joint_record",
+    ("int:joints_made", "int:joints_tested", "day:jointed_on", "text:jointer"),
+    ("recorded", "verified", "closed"),
 )
 
-CABLE_ROUTE_SURVEY = declarations.chain(
+CABLE_ROUTE_SURVEY = declarations.site_chain(
     "engineering",
-    name="cable_route_survey",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:length_m",
-        "int:planned_length_m",
-        "day:surveyed_on",
-        "bp:deviation_bp",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "length_m"),
-    summary_fields=("site_id", "length_m", "planned_length_m", "surveyed_on"),
-    unique_fields=("site_id", "surveyed_on"),
+    "cable_route_survey",
+    ("int:length_m", "int:planned_length_m", "day:surveyed_on", "bp:deviation_bp"),
+    ("draft", "accepted", "filed"),
 )
 
-CABLE_REPLACEMENT = declarations.chain(
+CABLE_REPLACEMENT = declarations.site_chain(
     "ops",
-    name="cable_replacement",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:metres_replaced",
-        "int:metres_required",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "metres_replaced"),
-    summary_fields=("site_id", "metres_replaced", "metres_required", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "cable_replacement",
+    ("int:metres_replaced", "int:metres_required", "day:due_on", "cents:cost_cents"),
+    ("open", "completed", "closed"),
 )
 
 ENTITIES = (
