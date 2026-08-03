@@ -934,6 +934,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "obsolescence_check_record": ("site1", "210", "8", "2027-12-30", "7400.00"),
     "bin_location_audit": ("site1", "180", "3", "2028-01-01", "Harper"),
     "stock_adjustment_record": ("site1", "24", "24", "2027-12-27", "2900.00"),
+    "neighbour_notice_record": ("site1", "86", "86", "2027-12-28", "letter"),
+    "community_meeting_record": ("site1", "42", "120", "2027-12-29", "Harper"),
+    "complaint_handling_record": ("site1", "11", "11", "2027-12-29", "1700.00"),
+    "stakeholder_visit_record": ("site1", "8", "8", "2027-12-30", "Novak"),
+    "consent_condition_review": ("site1", "17", "17", "2027-12-31", "Rivera"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1498,6 +1503,11 @@ _SEED_IDS = {
     "obsolescence_check_record": "r10stocktakeops3",
     "bin_location_audit": "r10stocktakeops4",
     "stock_adjustment_record": "r10stocktakeops5",
+    "neighbour_notice_record": "r10liaisonops1",
+    "community_meeting_record": "r10liaisonops2",
+    "complaint_handling_record": "r10liaisonops3",
+    "stakeholder_visit_record": "r10liaisonops4",
+    "consent_condition_review": "r10liaisonops5",
 }
 
 
