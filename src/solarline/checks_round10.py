@@ -238,4 +238,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "bin_location_audit|bins_checked|bins_wrong|reviewed,closed|>",
     "completed_adjustment_short|Completed adjustments covered due adjustments|"
     "stock_adjustment_record|adjustments_due|adjustments_done|completed,closed|<",
+    "completed_notice_short|Completed notice rounds covered required notices|"
+    "neighbour_notice_record|notices_required|notices_sent|completed,closed|<",
+    "completed_attendees_over|Completed meetings attended fewer than invited|"
+    "community_meeting_record|invited|attendees|completed,closed|>",
+    "completed_complaint_short|Completed complaint handling covered due complaints|"
+    "complaint_handling_record|complaints_due|complaints_closed|completed,closed|<",
+    "completed_visit_short|Completed stakeholder visits covered planned visits|"
+    "stakeholder_visit_record|visits_planned|visits_done|completed,closed|<",
+    "accepted_consent_short|Accepted consent reviews met every condition|"
+    "consent_condition_review|conditions_total|conditions_met|accepted,filed|<",
 )
