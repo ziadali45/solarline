@@ -2204,3 +2204,21 @@ solarline --db $DB --actor boss report stocktakeops --as-of 2027-12-31
 ```
 
 Count, variance and obsolescence records keep inventory honest.
+
+## 125. Liaison operations
+
+```bash
+solarline --db $DB --actor boss neighbour_notice_record create r10liaisonops1 --site-id site1 --notices-sent 86 --notices-required 86 --due-on 2027-12-28 --method letter
+solarline --db $DB --actor boss complete-neighbour-notice-record r10liaisonops1
+solarline --db $DB --actor boss community_meeting_record create r10liaisonops2 --site-id site1 --attendees 42 --invited 120 --held-on 2027-12-29 --chair Harper
+solarline --db $DB --actor boss complete-community-meeting-record r10liaisonops2
+solarline --db $DB --actor boss complaint_handling_record create r10liaisonops3 --site-id site1 --complaints-closed 11 --complaints-due 11 --due-on 2027-12-29 --cost-cents 1700.00
+solarline --db $DB --actor boss complete-complaint-handling-record r10liaisonops3
+solarline --db $DB --actor boss stakeholder_visit_record create r10liaisonops4 --site-id site1 --visits-done 8 --visits-planned 8 --due-on 2027-12-30 --host Novak
+solarline --db $DB --actor boss complete-stakeholder-visit-record r10liaisonops4
+solarline --db $DB --actor boss consent_condition_review create r10liaisonops5 --site-id site1 --conditions-met 17 --conditions-total 17 --reviewed-on 2027-12-31 --reviewer Rivera
+solarline --db $DB --actor boss accept-consent-condition-review r10liaisonops5
+solarline --db $DB --actor boss report liaisonops --as-of 2027-12-31
+```
+
+Notice, meeting and complaint records keep liaison provable.
