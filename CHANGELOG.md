@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Liaison operations (neighbour notice record, community meeting record, complaint handling record, stakeholder visit record, consent condition review) with gated workflows, liaisonops book and checks.
+
 - Stocktake operations (cycle count record, variance review record, obsolescence check record, bin location audit, stock adjustment record) with gated workflows, stocktakeops book and checks.
 
 - Customs operations (import declaration record, duty payment record, origin certificate check, bonded warehouse record, tariff classification review) with gated workflows, customsops book and checks.
