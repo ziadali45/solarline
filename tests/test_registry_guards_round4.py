@@ -9,7 +9,7 @@ def test_entity_names_unique() -> None:
     catalog = build_catalog()
     names = [entity.name for entity in catalog.entities()]
     assert len(names) == len(set(names))
-    assert len(names) == 546
+    assert len(names) == 551
 
 
 def test_every_entity_has_summary_fields() -> None:
@@ -25,5 +25,5 @@ def test_service_commands_unique_shape() -> None:
 
 
 def test_books_and_checks_counts() -> None:
-    assert len(reports.REPORTS) == 154
-    assert len(checks.CHECKS) == 527
+    assert len(reports.REPORTS) == 155
+    assert len(checks.CHECKS) == 532
