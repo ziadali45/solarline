@@ -248,4 +248,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "stakeholder_visit_record|visits_planned|visits_done|completed,closed|<",
     "accepted_consent_short|Accepted consent reviews met every condition|"
     "consent_condition_review|conditions_total|conditions_met|accepted,filed|<",
+    "completed_panel_recycling_short|Completed recycling batches covered due panels|"
+    "panel_recycling_batch|panels_due|panels_recycled|completed,closed|<",
+    "reviewed_diverted_over|Reviewed waste records diverted within total|"
+    "packaging_waste_record|kg_total|kg_diverted|reviewed,closed|>",
+    "completed_consignment_short|Completed consignments covered due drums|"
+    "hazardous_consignment_record|drums_due|drums_shipped|completed,closed|<",
+    "completed_spill_drill_short|Completed spill drills covered required actions|"
+    "spill_response_drill|actions_required|actions_done|completed,closed|<",
+    "reviewed_transfer_notes_over|Reviewed transfer audits missed fewer than checked|"
+    "waste_transfer_audit|notes_checked|notes_missing|reviewed,closed|>",
 )
