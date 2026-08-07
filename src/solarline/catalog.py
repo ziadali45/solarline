@@ -117,6 +117,7 @@ from solarline import (
     catalog_ventilationops,
     catalog_warehouse,
     catalog_warranty,
+    catalog_wasteops,
     catalog_water,
     catalog_waterops,
     catalog_windops,
@@ -248,6 +249,7 @@ AREAS = (
     catalog_customsops,
     catalog_stocktakeops,
     catalog_liaisonops,
+    catalog_wasteops,
 )
 
 
