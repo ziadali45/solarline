@@ -349,4 +349,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "reviewed_on:t reviewer:t",
         ),
     ),
+    (
+        121,
+        entity_tables(
+            "panel_recycling_batch site_id>site panels_recycled:i panels_due:i due_on:t "
+            "cost_cents:i",
+            "packaging_waste_record site_id>site kg_diverted:i kg_total:i weighed_on:t "
+            "contractor:t",
+            "hazardous_consignment_record site_id>site drums_shipped:i drums_due:i due_on:t "
+            "carrier_ref:t",
+            "spill_response_drill site_id>site actions_done:i actions_required:i due_on:t lead:t",
+            "waste_transfer_audit site_id>site notes_checked:i notes_missing:i audited_on:t "
+            "auditor:t",
+        ),
+    ),
 ]

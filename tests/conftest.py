@@ -939,6 +939,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "complaint_handling_record": ("site1", "11", "11", "2027-12-29", "1700.00"),
     "stakeholder_visit_record": ("site1", "8", "8", "2027-12-30", "Novak"),
     "consent_condition_review": ("site1", "17", "17", "2027-12-31", "Rivera"),
+    "panel_recycling_batch": ("site1", "340", "340", "2027-12-28", "9200.00"),
+    "packaging_waste_record": ("site1", "820", "1100", "2027-12-29", "Novak"),
+    "hazardous_consignment_record": ("site1", "26", "26", "2027-12-30", "HAZ-4"),
+    "spill_response_drill": ("site1", "14", "14", "2027-12-31", "Rivera"),
+    "waste_transfer_audit": ("site1", "96", "1", "2028-01-02", "Harper"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1508,6 +1513,11 @@ _SEED_IDS = {
     "complaint_handling_record": "r10liaisonops3",
     "stakeholder_visit_record": "r10liaisonops4",
     "consent_condition_review": "r10liaisonops5",
+    "panel_recycling_batch": "r10wasteops1",
+    "packaging_waste_record": "r10wasteops2",
+    "hazardous_consignment_record": "r10wasteops3",
+    "spill_response_drill": "r10wasteops4",
+    "waste_transfer_audit": "r10wasteops5",
 }
 
 
