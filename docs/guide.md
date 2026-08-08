@@ -2222,3 +2222,21 @@ solarline --db $DB --actor boss report liaisonops --as-of 2027-12-31
 ```
 
 Notice, meeting and complaint records keep liaison provable.
+
+## 126. Waste operations
+
+```bash
+solarline --db $DB --actor boss panel_recycling_batch create r10wasteops1 --site-id site1 --panels-recycled 340 --panels-due 340 --due-on 2027-12-28 --cost-cents 9200.00
+solarline --db $DB --actor boss complete-panel-recycling-batch r10wasteops1
+solarline --db $DB --actor boss packaging_waste_record create r10wasteops2 --site-id site1 --kg-diverted 820 --kg-total 1100 --weighed-on 2027-12-29 --contractor Novak
+solarline --db $DB --actor boss review-packaging-waste-record r10wasteops2
+solarline --db $DB --actor boss hazardous_consignment_record create r10wasteops3 --site-id site1 --drums-shipped 26 --drums-due 26 --due-on 2027-12-30 --carrier-ref HAZ-4
+solarline --db $DB --actor boss complete-hazardous-consignment-record r10wasteops3
+solarline --db $DB --actor boss spill_response_drill create r10wasteops4 --site-id site1 --actions-done 14 --actions-required 14 --due-on 2027-12-31 --lead Rivera
+solarline --db $DB --actor boss complete-spill-response-drill r10wasteops4
+solarline --db $DB --actor boss waste_transfer_audit create r10wasteops5 --site-id site1 --notes-checked 96 --notes-missing 1 --audited-on 2028-01-02 --auditor Harper
+solarline --db $DB --actor boss review-waste-transfer-audit r10wasteops5
+solarline --db $DB --actor boss report wasteops --as-of 2027-12-31
+```
+
+Recycling, consignment and spill records keep waste auditable.
