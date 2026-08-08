@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops, connectorops, switchgearops, transformerops, relayops, commsops, sensorops, ivcurveops, degradationops, securityops, fencingops, erosionops, ventilationops, generatorops, lockoutops, snaggingops, privacyops, customsops, stocktakeops, liaisonops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops, connectorops, switchgearops, transformerops, relayops, commsops, sensorops, ivcurveops, degradationops, securityops, fencingops, erosionops, ventilationops, generatorops, lockoutops, snaggingops, privacyops, customsops, stocktakeops, liaisonops, wasteops.
 
 ## Service commands
 
@@ -213,6 +213,7 @@ Workflow commands beyond entity actions:
 - `complete-gully-repair-batch`
 - `complete-handover-walk-record`
 - `complete-hasp-replacement-batch`
+- `complete-hazardous-consignment-record`
 - `complete-hedgerow-trimming`
 - `complete-joint-replacement-record`
 - `complete-licence-check`
@@ -223,6 +224,7 @@ Workflow commands beyond entity actions:
 - `complete-module-dismantling-batch`
 - `complete-module-flash-test-batch`
 - `complete-neighbour-notice-record`
+- `complete-panel-recycling-batch`
 - `complete-patrol-round-record`
 - `complete-post-replacement-record`
 - `complete-relay-firmware-update`
@@ -236,6 +238,7 @@ Workflow commands beyond entity actions:
 - `complete-session`
 - `complete-snow-clearing-round`
 - `complete-soiling-sensor-cleaning`
+- `complete-spill-response-drill`
 - `complete-stakeholder-visit-record`
 - `complete-stock-adjustment-record`
 - `complete-surge-replacement`
@@ -449,6 +452,7 @@ Workflow commands beyond entity actions:
 - `review-obligation`
 - `review-offset-shortfall-notice`
 - `review-oil-analysis-record`
+- `review-packaging-waste-record`
 - `review-partial-discharge-survey`
 - `review-radio-survey-record`
 - `review-security-lighting-audit`
@@ -462,6 +466,7 @@ Workflow commands beyond entity actions:
 - `review-temperature-sensor-audit`
 - `review-thermal-scan`
 - `review-vegetation-shading-survey`
+- `review-waste-transfer-audit`
 - `review-wind-damage-survey`
 - `rewire-dc-combiner-rewiring`
 - `schedule-visits`
@@ -4080,6 +4085,20 @@ States: open, completed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## hazardous_consignment_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drums_shipped | int | yes |
+| drums_due | int | yes |
+| due_on | date | yes |
+| carrier_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## hazardous_waste_manifest
 
 States: draft, verified, closed.
@@ -5588,6 +5607,20 @@ States: open, settled, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## packaging_waste_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| kg_diverted | int | yes |
+| kg_total | int | yes |
+| weighed_on | date | yes |
+| contractor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## pallet_record
 
 States: stored, picked, shipped, returned.
@@ -5633,6 +5666,20 @@ States: listed, preferred, discontinued, cancelled.
 | warranty_years | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## panel_recycling_batch
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| panels_recycled | int | yes |
+| panels_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## panel_reuse_grading
 
@@ -7248,6 +7295,20 @@ States: scheduled, counted, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## spill_response_drill
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| actions_done | int | yes |
+| actions_required | int | yes |
+| due_on | date | yes |
+| lead | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## staff
 
 States: active, suspended, left.
@@ -8246,6 +8307,20 @@ States: recorded, verified, closed.
 | modules | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## waste_transfer_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| notes_checked | int | yes |
+| notes_missing | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## waste_transfer_note
 
