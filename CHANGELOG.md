@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Waste operations (panel recycling batch, packaging waste record, hazardous consignment record, spill response drill, waste transfer audit) with gated workflows, wasteops book and checks.
+
 - Liaison operations (neighbour notice record, community meeting record, complaint handling record, stakeholder visit record, consent condition review) with gated workflows, liaisonops book and checks.
 
 - Stocktake operations (cycle count record, variance review record, obsolescence check record, bin location audit, stock adjustment record) with gated workflows, stocktakeops book and checks.
