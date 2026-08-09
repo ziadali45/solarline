@@ -363,4 +363,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "auditor:t",
         ),
     ),
+    (
+        122,
+        entity_tables(
+            "authorisation_renewal_record site_id>site renewals_done:i renewals_due:i due_on:t "
+            "assessor:t",
+            "refresher_training_batch site_id>site staff_trained:i staff_due:i due_on:t "
+            "cost_cents:i",
+            "competency_assessment_record site_id>site assessed:i passed:i assessed_on:t "
+            "assessor:t",
+            "permit_holder_audit site_id>site holders_checked:i holders_expired:i audited_on:t "
+            "auditor:t",
+            "induction_completion_record site_id>site inductions_done:i inductions_due:i "
+            "due_on:t trainer:t",
+        ),
+    ),
 ]
