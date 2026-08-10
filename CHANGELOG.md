@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Competency operations (authorisation renewal record, refresher training batch, competency assessment record, permit holder audit, induction completion record) with gated workflows, competencyops book and checks.
+
 - Waste operations (panel recycling batch, packaging waste record, hazardous consignment record, spill response drill, waste transfer audit) with gated workflows, wasteops book and checks.
 
 - Liaison operations (neighbour notice record, community meeting record, complaint handling record, stakeholder visit record, consent condition review) with gated workflows, liaisonops book and checks.

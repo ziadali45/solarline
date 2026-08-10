@@ -2240,3 +2240,21 @@ solarline --db $DB --actor boss report wasteops --as-of 2027-12-31
 ```
 
 Recycling, consignment and spill records keep waste auditable.
+
+## 127. Competency operations
+
+```bash
+solarline --db $DB --actor boss authorisation_renewal_record create r10competencyops1 --site-id site1 --renewals-done 18 --renewals-due 18 --due-on 2027-12-28 --assessor Novak
+solarline --db $DB --actor boss complete-authorisation-renewal-record r10competencyops1
+solarline --db $DB --actor boss refresher_training_batch create r10competencyops2 --site-id site1 --staff-trained 42 --staff-due 42 --due-on 2027-12-29 --cost-cents 3800.00
+solarline --db $DB --actor boss complete-refresher-training-batch r10competencyops2
+solarline --db $DB --actor boss competency_assessment_record create r10competencyops3 --site-id site1 --assessed 24 --passed 21 --assessed-on 2027-12-30 --assessor Rivera
+solarline --db $DB --actor boss review-competency-assessment-record r10competencyops3
+solarline --db $DB --actor boss permit_holder_audit create r10competencyops4 --site-id site1 --holders-checked 36 --holders-expired 0 --audited-on 2028-01-03 --auditor Harper
+solarline --db $DB --actor boss review-permit-holder-audit r10competencyops4
+solarline --db $DB --actor boss induction_completion_record create r10competencyops5 --site-id site1 --inductions-done 27 --inductions-due 27 --due-on 2027-12-31 --trainer Novak
+solarline --db $DB --actor boss complete-induction-completion-record r10competencyops5
+solarline --db $DB --actor boss report competencyops --as-of 2027-12-31
+```
+
+Authorisation, training and assessment records keep competency current.
