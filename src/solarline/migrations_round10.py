@@ -378,4 +378,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "due_on:t trainer:t",
         ),
     ),
+    (
+        123,
+        entity_tables(
+            "drawing_register_review site_id>site drawings_checked:i drawings_stale:i "
+            "reviewed_on:t reviewer:t",
+            "retention_disposal_record site_id>site boxes_disposed:i boxes_due:i due_on:t "
+            "cost_cents:i",
+            "retrieval_audit_record site_id>site retrievals_done:i retrievals_due:i due_on:t "
+            "auditor:t",
+            "scan_quality_check site_id>site pages_checked:i pages_illegible:i checked_on:t "
+            "inspector:t",
+            "handover_pack_audit site_id>site sections_checked:i sections_missing:i "
+            "audited_on:t auditor:t",
+        ),
+    ),
 ]
