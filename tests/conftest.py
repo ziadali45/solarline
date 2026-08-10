@@ -949,6 +949,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "competency_assessment_record": ("site1", "24", "21", "2027-12-30", "Rivera"),
     "permit_holder_audit": ("site1", "36", "0", "2028-01-03", "Harper"),
     "induction_completion_record": ("site1", "27", "27", "2027-12-31", "Novak"),
+    "drawing_register_review": ("site1", "220", "4", "2027-12-28", "Rivera"),
+    "retention_disposal_record": ("site1", "64", "64", "2027-12-29", "2100.00"),
+    "retrieval_audit_record": ("site1", "31", "31", "2027-12-30", "Harper"),
+    "scan_quality_check": ("site1", "480", "6", "2028-01-04", "Novak"),
+    "handover_pack_audit": ("site1", "58", "1", "2028-01-05", "Rivera"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1528,6 +1533,11 @@ _SEED_IDS = {
     "competency_assessment_record": "r10competencyops3",
     "permit_holder_audit": "r10competencyops4",
     "induction_completion_record": "r10competencyops5",
+    "drawing_register_review": "r10archiveops1",
+    "retention_disposal_record": "r10archiveops2",
+    "retrieval_audit_record": "r10archiveops3",
+    "scan_quality_check": "r10archiveops4",
+    "handover_pack_audit": "r10archiveops5",
 }
 
 
