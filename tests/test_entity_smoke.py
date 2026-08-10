@@ -1254,6 +1254,27 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("spill_response_drill", "smoke-spill_response_drill", seed_payload("spill_response_drill")),
     ("waste_transfer_audit", "smoke-waste_transfer_audit", seed_payload("waste_transfer_audit")),
+    (
+        "authorisation_renewal_record",
+        "smoke-authorisation_renewal_record",
+        seed_payload("authorisation_renewal_record"),
+    ),
+    (
+        "refresher_training_batch",
+        "smoke-refresher_training_batch",
+        seed_payload("refresher_training_batch"),
+    ),
+    (
+        "competency_assessment_record",
+        "smoke-competency_assessment_record",
+        seed_payload("competency_assessment_record"),
+    ),
+    ("permit_holder_audit", "smoke-permit_holder_audit", seed_payload("permit_holder_audit")),
+    (
+        "induction_completion_record",
+        "smoke-induction_completion_record",
+        seed_payload("induction_completion_record"),
+    ),
 ]
 
 
