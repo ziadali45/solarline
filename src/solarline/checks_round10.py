@@ -258,4 +258,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "spill_response_drill|actions_required|actions_done|completed,closed|<",
     "reviewed_transfer_notes_over|Reviewed transfer audits missed fewer than checked|"
     "waste_transfer_audit|notes_checked|notes_missing|reviewed,closed|>",
+    "completed_renewal_short|Completed renewals covered due authorisations|"
+    "authorisation_renewal_record|renewals_due|renewals_done|completed,closed|<",
+    "completed_refresher_short|Completed refresher batches covered due staff|"
+    "refresher_training_batch|staff_due|staff_trained|completed,closed|<",
+    "reviewed_passed_over|Reviewed assessments passed within assessed|"
+    "competency_assessment_record|assessed|passed|reviewed,closed|>",
+    "reviewed_expired_over|Reviewed permit audits expired fewer than checked|"
+    "permit_holder_audit|holders_checked|holders_expired|reviewed,closed|>",
+    "completed_induction_short|Completed inductions covered due starters|"
+    "induction_completion_record|inductions_due|inductions_done|completed,closed|<",
 )
