@@ -268,4 +268,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "permit_holder_audit|holders_checked|holders_expired|reviewed,closed|>",
     "completed_induction_short|Completed inductions covered due starters|"
     "induction_completion_record|inductions_due|inductions_done|completed,closed|<",
+    "accepted_stale_drawings_over|Accepted register reviews staled fewer than checked|"
+    "drawing_register_review|drawings_checked|drawings_stale|accepted,filed|>",
+    "completed_disposal_short|Completed disposals covered due boxes|"
+    "retention_disposal_record|boxes_due|boxes_disposed|completed,closed|<",
+    "completed_retrieval_short|Completed retrievals covered due requests|"
+    "retrieval_audit_record|retrievals_due|retrievals_done|completed,closed|<",
+    "verified_illegible_over|Verified scan checks illegible fewer than checked|"
+    "scan_quality_check|pages_checked|pages_illegible|verified,closed|>",
+    "reviewed_pack_sections_over|Reviewed handover packs missed fewer than checked|"
+    "handover_pack_audit|sections_checked|sections_missing|reviewed,closed|>",
 )
