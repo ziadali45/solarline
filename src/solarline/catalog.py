@@ -6,6 +6,7 @@ from solarline import (
     catalog_academy,
     catalog_access,
     catalog_ancillaryops,
+    catalog_archiveops,
     catalog_asset_registry,
     catalog_assetops,
     catalog_assets,
@@ -252,6 +253,7 @@ AREAS = (
     catalog_liaisonops,
     catalog_wasteops,
     catalog_competencyops,
+    catalog_archiveops,
 )
 
 
