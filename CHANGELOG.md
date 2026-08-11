@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Archive operations (drawing register review, retention disposal record, retrieval audit record, scan quality check, handover pack audit) with gated workflows, archiveops book and checks.
+
 - Competency operations (authorisation renewal record, refresher training batch, competency assessment record, permit holder audit, induction completion record) with gated workflows, competencyops book and checks.
 
 - Waste operations (panel recycling batch, packaging waste record, hazardous consignment record, spill response drill, waste transfer audit) with gated workflows, wasteops book and checks.
