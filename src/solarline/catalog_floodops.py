@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-DRAINAGE_CHECK = declarations.chain(
+DRAINAGE_CHECK = declarations.site_chain(
     "ops",
-    name="drainage_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:channels_checked",
-        "int:channels_blocked",
-        "day:checked_on",
-        "text:route_ref",
-    ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "channels_checked"),
-    summary_fields=("site_id", "channels_checked", "channels_blocked", "checked_on"),
-    unique_fields=("site_id", "checked_on"),
+    "drainage_check",
+    ("int:channels_checked", "int:channels_blocked", "day:checked_on", "text:route_ref"),
+    ("planned", "verified", "closed"),
 )
 
-BUND_INSPECTION = declarations.chain(
+BUND_INSPECTION = declarations.site_chain(
     "engineering",
-    name="bund_inspection",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:bund_volume_l",
-        "int:required_volume_l",
-        "day:inspected_on",
-        "text:bund_ref",
-    ),
-    states=("scheduled", "passed", "closed"),
-    readonly_fields=("site_id", "bund_volume_l"),
-    summary_fields=("site_id", "bund_volume_l", "required_volume_l", "inspected_on"),
-    unique_fields=("site_id", "inspected_on"),
+    "bund_inspection",
+    ("int:bund_volume_l", "int:required_volume_l", "day:inspected_on", "text:bund_ref"),
+    ("scheduled", "passed", "closed"),
 )
 
-FLOOD_PLAN_REVIEW = declarations.chain(
+FLOOD_PLAN_REVIEW = declarations.site_chain(
     "ops",
-    name="flood_plan_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:actions_done",
-        "int:actions_required",
-        "day:reviewed_on",
-        "text:plan_ref",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "actions_done"),
-    summary_fields=("site_id", "actions_done", "actions_required", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "flood_plan_review",
+    ("int:actions_done", "int:actions_required", "day:reviewed_on", "text:plan_ref"),
+    ("draft", "accepted", "filed"),
 )
 
-CULVERT_CLEARANCE = declarations.chain(
+CULVERT_CLEARANCE = declarations.site_chain(
     "ops",
-    name="culvert_clearance",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:culverts_cleared",
-        "int:culverts_due",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "culverts_cleared"),
-    summary_fields=("site_id", "culverts_cleared", "culverts_due", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "culvert_clearance",
+    ("int:culverts_cleared", "int:culverts_due", "day:due_on", "cents:cost_cents"),
+    ("open", "completed", "closed"),
 )
 
-WATER_LEVEL_SENSOR_CHECK = declarations.chain(
+WATER_LEVEL_SENSOR_CHECK = declarations.site_chain(
     "engineering",
-    name="water_level_sensor_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:sensors_checked",
-        "int:sensors_faulty",
-        "day:checked_on",
-        "bp:availability_bp",
-    ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "sensors_checked"),
-    summary_fields=("site_id", "sensors_checked", "sensors_faulty", "checked_on"),
-    unique_fields=("site_id", "checked_on"),
+    "water_level_sensor_check",
+    ("int:sensors_checked", "int:sensors_faulty", "day:checked_on", "bp:availability_bp"),
+    ("planned", "verified", "closed"),
 )
 
 ENTITIES = (
