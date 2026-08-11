@@ -2258,3 +2258,21 @@ solarline --db $DB --actor boss report competencyops --as-of 2027-12-31
 ```
 
 Authorisation, training and assessment records keep competency current.
+
+## 128. Archive operations
+
+```bash
+solarline --db $DB --actor boss drawing_register_review create r10archiveops1 --site-id site1 --drawings-checked 220 --drawings-stale 4 --reviewed-on 2027-12-28 --reviewer Rivera
+solarline --db $DB --actor boss accept-drawing-register-review r10archiveops1
+solarline --db $DB --actor boss retention_disposal_record create r10archiveops2 --site-id site1 --boxes-disposed 64 --boxes-due 64 --due-on 2027-12-29 --cost-cents 2100.00
+solarline --db $DB --actor boss complete-retention-disposal-record r10archiveops2
+solarline --db $DB --actor boss retrieval_audit_record create r10archiveops3 --site-id site1 --retrievals-done 31 --retrievals-due 31 --due-on 2027-12-30 --auditor Harper
+solarline --db $DB --actor boss complete-retrieval-audit-record r10archiveops3
+solarline --db $DB --actor boss scan_quality_check create r10archiveops4 --site-id site1 --pages-checked 480 --pages-illegible 6 --checked-on 2028-01-04 --inspector Novak
+solarline --db $DB --actor boss verify-scan-quality-check r10archiveops4
+solarline --db $DB --actor boss handover_pack_audit create r10archiveops5 --site-id site1 --sections-checked 58 --sections-missing 1 --audited-on 2028-01-05 --auditor Rivera
+solarline --db $DB --actor boss review-handover-pack-audit r10archiveops5
+solarline --db $DB --actor boss report archiveops --as-of 2027-12-31
+```
+
+Register, disposal and retrieval records keep archives trustworthy.
