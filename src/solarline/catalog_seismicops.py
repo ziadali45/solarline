@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-ANCHORAGE_CHECK = declarations.chain(
+ANCHORAGE_CHECK = declarations.site_chain(
     "engineering",
-    name="anchorage_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:anchors_checked",
-        "int:anchors_loose",
-        "day:checked_on",
-        "text:zone_ref",
-    ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "anchors_checked"),
-    summary_fields=("site_id", "anchors_checked", "anchors_loose", "checked_on"),
-    unique_fields=("site_id", "checked_on"),
+    "anchorage_check",
+    ("int:anchors_checked", "int:anchors_loose", "day:checked_on", "text:zone_ref"),
+    ("planned", "verified", "closed"),
 )
 
-RACKING_SEISMIC_REVIEW = declarations.chain(
+RACKING_SEISMIC_REVIEW = declarations.site_chain(
     "engineering",
-    name="racking_seismic_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:capacity_bp",
-        "bp:demand_bp",
-        "day:reviewed_on",
-        "text:standard_ref",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "capacity_bp"),
-    summary_fields=("site_id", "capacity_bp", "demand_bp", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "racking_seismic_review",
+    ("bp:capacity_bp", "bp:demand_bp", "day:reviewed_on", "text:standard_ref"),
+    ("draft", "accepted", "filed"),
 )
 
-POST_EVENT_INSPECTION = declarations.chain(
+POST_EVENT_INSPECTION = declarations.site_chain(
     "ops",
-    name="post_event_inspection",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:rows_inspected",
-        "int:rows_damaged",
-        "day:inspected_on",
-        "int:magnitude_milli",
-    ),
-    states=("booked", "passed", "closed"),
-    readonly_fields=("site_id", "rows_inspected"),
-    summary_fields=("site_id", "rows_inspected", "rows_damaged", "inspected_on"),
-    unique_fields=("site_id", "inspected_on"),
+    "post_event_inspection",
+    ("int:rows_inspected", "int:rows_damaged", "day:inspected_on", "int:magnitude_milli"),
+    ("booked", "passed", "closed"),
 )
 
-ANCHOR_RETORQUE = declarations.chain(
+ANCHOR_RETORQUE = declarations.site_chain(
     "ops",
-    name="anchor_retorque",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:anchors_torqued",
-        "int:anchors_due",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "anchors_torqued"),
-    summary_fields=("site_id", "anchors_torqued", "anchors_due", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "anchor_retorque",
+    ("int:anchors_torqued", "int:anchors_due", "day:due_on", "cents:cost_cents"),
+    ("open", "completed", "closed"),
 )
 
-FOUNDATION_MOVEMENT_SURVEY = declarations.chain(
+FOUNDATION_MOVEMENT_SURVEY = declarations.site_chain(
     "engineering",
-    name="foundation_movement_survey",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:movement_mm",
-        "int:movement_limit_mm",
-        "day:surveyed_on",
-        "text:survey_ref",
-    ),
-    states=("booked", "reviewed", "closed"),
-    readonly_fields=("site_id", "movement_mm"),
-    summary_fields=("site_id", "movement_mm", "movement_limit_mm", "surveyed_on"),
-    unique_fields=("site_id", "surveyed_on"),
+    "foundation_movement_survey",
+    ("int:movement_mm", "int:movement_limit_mm", "day:surveyed_on", "text:survey_ref"),
+    ("booked", "reviewed", "closed"),
 )
 
 ENTITIES = (
