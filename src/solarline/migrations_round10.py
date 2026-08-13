@@ -393,4 +393,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "audited_on:t auditor:t",
         ),
     ),
+    (
+        124,
+        entity_tables(
+            "lease_obligation_review site_id>site obligations_met:i obligations_total:i "
+            "reviewed_on:t reviewer:t",
+            "boundary_inspection_record site_id>site markers_checked:i markers_missing:i "
+            "inspected_on:t inspector:t",
+            "rent_review_record site_id>site rent_agreed_cents:i rent_due_cents:i due_on:t "
+            "agent_ref:t",
+            "wayleave_audit_record site_id>site agreements_checked:i agreements_expired:i "
+            "audited_on:t auditor:t",
+            "land_restoration_check site_id>site hectares_restored:i hectares_due:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]

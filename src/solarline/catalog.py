@@ -64,6 +64,7 @@ from solarline import (
     catalog_ivcurveops,
     catalog_land,
     catalog_landops,
+    catalog_leaseops,
     catalog_legal,
     catalog_liaisonops,
     catalog_lightningops,
@@ -254,6 +255,7 @@ AREAS = (
     catalog_wasteops,
     catalog_competencyops,
     catalog_archiveops,
+    catalog_leaseops,
 )
 
 
