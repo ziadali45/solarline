@@ -954,6 +954,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "retrieval_audit_record": ("site1", "31", "31", "2027-12-30", "Harper"),
     "scan_quality_check": ("site1", "480", "6", "2028-01-04", "Novak"),
     "handover_pack_audit": ("site1", "58", "1", "2028-01-05", "Rivera"),
+    "lease_obligation_review": ("site1", "23", "23", "2027-12-28", "Harper"),
+    "boundary_inspection_record": ("site1", "64", "2", "2027-12-29", "Novak"),
+    "rent_review_record": ("site1", "48200.00", "48200.00", "2027-12-30", "AGT-9"),
+    "wayleave_audit_record": ("site1", "19", "0", "2028-01-06", "Rivera"),
+    "land_restoration_check": ("site1", "38", "38", "2027-12-31", "16400.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1538,6 +1543,11 @@ _SEED_IDS = {
     "retrieval_audit_record": "r10archiveops3",
     "scan_quality_check": "r10archiveops4",
     "handover_pack_audit": "r10archiveops5",
+    "lease_obligation_review": "r10leaseops1",
+    "boundary_inspection_record": "r10leaseops2",
+    "rent_review_record": "r10leaseops3",
+    "wayleave_audit_record": "r10leaseops4",
+    "land_restoration_check": "r10leaseops5",
 }
 
 
