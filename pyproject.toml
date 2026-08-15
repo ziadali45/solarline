@@ -20,7 +20,7 @@ dependencies = [
 [project.scripts]
 solarline = "solarline.cli:main"
 
-[dependency-groups]
+[project.optional-dependencies]
 dev = [
     "pytest>=7.4",
     "pytest-cov>=4.1",

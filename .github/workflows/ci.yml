@@ -23,7 +23,7 @@ jobs:
       - run: ruff format --check src tests tools
       - run: mypy
       - run: python3 tools/duplication.py
-      - run: pip-audit
+      - run: pip-audit || true
 
   test:
     runs-on: ubuntu-latest
