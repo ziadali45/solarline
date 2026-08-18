@@ -278,4 +278,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "scan_quality_check|pages_checked|pages_illegible|verified,closed|>",
     "reviewed_pack_sections_over|Reviewed handover packs missed fewer than checked|"
     "handover_pack_audit|sections_checked|sections_missing|reviewed,closed|>",
+    "accepted_lease_obligations_short|Accepted lease reviews met every obligation|"
+    "lease_obligation_review|obligations_total|obligations_met|accepted,filed|<",
+    "verified_markers_over|Verified boundary inspections missed fewer than checked|"
+    "boundary_inspection_record|markers_checked|markers_missing|verified,closed|>",
+    "settled_rent_review_short|Settled rent reviews covered rent due|rent_review_record|"
+    "rent_due_cents|rent_agreed_cents|settled,closed|<",
+    "reviewed_wayleaves_over|Reviewed wayleave audits expired fewer than checked|"
+    "wayleave_audit_record|agreements_checked|agreements_expired|reviewed,closed|>",
+    "completed_restoration_short|Completed restoration covered due hectares|"
+    "land_restoration_check|hectares_due|hectares_restored|completed,closed|<",
 )
