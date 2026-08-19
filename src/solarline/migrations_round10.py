@@ -408,4 +408,17 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        125,
+        entity_tables(
+            "drainage_inspection_record site_id>site drains_checked:i drains_blocked:i "
+            "inspected_on:t inspector:t",
+            "abstraction_meter_reading site_id>site kilolitres_used:i kilolitres_licensed:i "
+            "read_on:t meter_ref:t",
+            "flood_defence_check site_id>site defences_checked:i defences_failed:i checked_on:t "
+            "inspector:t",
+            "silt_trap_service site_id>site traps_serviced:i traps_due:i due_on:t cost_cents:i",
+            "water_sampling_round site_id>site samples_taken:i samples_due:i due_on:t lab_ref:t",
+        ),
+    ),
 ]
