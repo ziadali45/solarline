@@ -2276,3 +2276,21 @@ solarline --db $DB --actor boss report archiveops --as-of 2027-12-31
 ```
 
 Register, disposal and retrieval records keep archives trustworthy.
+
+## 129. Lease operations
+
+```bash
+solarline --db $DB --actor boss lease_obligation_review create r10leaseops1 --site-id site1 --obligations-met 23 --obligations-total 23 --reviewed-on 2027-12-28 --reviewer Harper
+solarline --db $DB --actor boss accept-lease-obligation-review r10leaseops1
+solarline --db $DB --actor boss boundary_inspection_record create r10leaseops2 --site-id site1 --markers-checked 64 --markers-missing 2 --inspected-on 2027-12-29 --inspector Novak
+solarline --db $DB --actor boss verify-boundary-inspection-record r10leaseops2
+solarline --db $DB --actor boss rent_review_record create r10leaseops3 --site-id site1 --rent-agreed-cents 48200.00 --rent-due-cents 48200.00 --due-on 2027-12-30 --agent-ref AGT-9
+solarline --db $DB --actor boss settle-rent-review-record r10leaseops3
+solarline --db $DB --actor boss wayleave_audit_record create r10leaseops4 --site-id site1 --agreements-checked 19 --agreements-expired 0 --audited-on 2028-01-06 --auditor Rivera
+solarline --db $DB --actor boss review-wayleave-audit-record r10leaseops4
+solarline --db $DB --actor boss land_restoration_check create r10leaseops5 --site-id site1 --hectares-restored 38 --hectares-due 38 --due-on 2027-12-31 --cost-cents 16400.00
+solarline --db $DB --actor boss complete-land-restoration-check r10leaseops5
+solarline --db $DB --actor boss report leaseops --as-of 2027-12-31
+```
+
+Lease, boundary and rent records keep land management provable.

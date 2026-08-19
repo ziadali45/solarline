@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Lease operations (lease obligation review, boundary inspection record, rent review record, wayleave audit record, land restoration check) with gated workflows, leaseops book and checks.
+
 - Archive operations (drawing register review, retention disposal record, retrieval audit record, scan quality check, handover pack audit) with gated workflows, archiveops book and checks.
 
 - Competency operations (authorisation renewal record, refresher training batch, competency assessment record, permit holder audit, induction completion record) with gated workflows, competencyops book and checks.
