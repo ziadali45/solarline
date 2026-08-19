@@ -959,6 +959,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "rent_review_record": ("site1", "48200.00", "48200.00", "2027-12-30", "AGT-9"),
     "wayleave_audit_record": ("site1", "19", "0", "2028-01-06", "Rivera"),
     "land_restoration_check": ("site1", "38", "38", "2027-12-31", "16400.00"),
+    "drainage_inspection_record": ("site1", "86", "3", "2027-12-28", "Novak"),
+    "abstraction_meter_reading": ("site1", "420", "600", "2027-12-29", "WM-3"),
+    "flood_defence_check": ("site1", "24", "0", "2027-12-30", "Rivera"),
+    "silt_trap_service": ("site1", "16", "16", "2027-12-31", "3400.00"),
+    "water_sampling_round": ("site1", "28", "28", "2028-01-07", "LAB-8"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1548,6 +1553,11 @@ _SEED_IDS = {
     "rent_review_record": "r10leaseops3",
     "wayleave_audit_record": "r10leaseops4",
     "land_restoration_check": "r10leaseops5",
+    "drainage_inspection_record": "r10drainageops1",
+    "abstraction_meter_reading": "r10drainageops2",
+    "flood_defence_check": "r10drainageops3",
+    "silt_trap_service": "r10drainageops4",
+    "water_sampling_round": "r10drainageops5",
 }
 
 
