@@ -288,4 +288,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "wayleave_audit_record|agreements_checked|agreements_expired|reviewed,closed|>",
     "completed_restoration_short|Completed restoration covered due hectares|"
     "land_restoration_check|hectares_due|hectares_restored|completed,closed|<",
+    "verified_drains_over|Verified drainage inspections blocked fewer than checked|"
+    "drainage_inspection_record|drains_checked|drains_blocked|verified,closed|>",
+    "reviewed_abstraction_over|Reviewed abstraction readings stayed inside licence|"
+    "abstraction_meter_reading|kilolitres_licensed|kilolitres_used|reviewed,closed|>",
+    "passed_flood_defences_over|Passed flood checks failed fewer than checked|"
+    "flood_defence_check|defences_checked|defences_failed|passed,closed|>",
+    "completed_silt_trap_short|Completed silt trap rounds covered due traps|"
+    "silt_trap_service|traps_due|traps_serviced|completed,closed|<",
+    "completed_water_sample_short|Completed sampling rounds covered due samples|"
+    "water_sampling_round|samples_due|samples_taken|completed,closed|<",
 )
