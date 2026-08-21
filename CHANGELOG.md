@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Drainage operations (drainage inspection record, abstraction meter reading, flood defence check, silt trap service, water sampling round) with gated workflows, drainageops book and checks.
+
 - Lease operations (lease obligation review, boundary inspection record, rent review record, wayleave audit record, land restoration check) with gated workflows, leaseops book and checks.
 
 - Archive operations (drawing register review, retention disposal record, retrieval audit record, scan quality check, handover pack audit) with gated workflows, archiveops book and checks.
