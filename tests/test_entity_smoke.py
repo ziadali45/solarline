@@ -1309,6 +1309,19 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-land_restoration_check",
         seed_payload("land_restoration_check"),
     ),
+    (
+        "drainage_inspection_record",
+        "smoke-drainage_inspection_record",
+        seed_payload("drainage_inspection_record"),
+    ),
+    (
+        "abstraction_meter_reading",
+        "smoke-abstraction_meter_reading",
+        seed_payload("abstraction_meter_reading"),
+    ),
+    ("flood_defence_check", "smoke-flood_defence_check", seed_payload("flood_defence_check")),
+    ("silt_trap_service", "smoke-silt_trap_service", seed_payload("silt_trap_service")),
+    ("water_sampling_round", "smoke-water_sampling_round", seed_payload("water_sampling_round")),
 ]
 
 

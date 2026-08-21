@@ -2294,3 +2294,21 @@ solarline --db $DB --actor boss report leaseops --as-of 2027-12-31
 ```
 
 Lease, boundary and rent records keep land management provable.
+
+## 130. Drainage operations
+
+```bash
+solarline --db $DB --actor boss drainage_inspection_record create r10drainageops1 --site-id site1 --drains-checked 86 --drains-blocked 3 --inspected-on 2027-12-28 --inspector Novak
+solarline --db $DB --actor boss verify-drainage-inspection-record r10drainageops1
+solarline --db $DB --actor boss abstraction_meter_reading create r10drainageops2 --site-id site1 --kilolitres-used 420 --kilolitres-licensed 600 --read-on 2027-12-29 --meter-ref WM-3
+solarline --db $DB --actor boss review-abstraction-meter-reading r10drainageops2
+solarline --db $DB --actor boss flood_defence_check create r10drainageops3 --site-id site1 --defences-checked 24 --defences-failed 0 --checked-on 2027-12-30 --inspector Rivera
+solarline --db $DB --actor boss pass-flood-defence-check r10drainageops3
+solarline --db $DB --actor boss silt_trap_service create r10drainageops4 --site-id site1 --traps-serviced 16 --traps-due 16 --due-on 2027-12-31 --cost-cents 3400.00
+solarline --db $DB --actor boss complete-silt-trap-service r10drainageops4
+solarline --db $DB --actor boss water_sampling_round create r10drainageops5 --site-id site1 --samples-taken 28 --samples-due 28 --due-on 2028-01-07 --lab-ref LAB-8
+solarline --db $DB --actor boss complete-water-sampling-round r10drainageops5
+solarline --db $DB --actor boss report drainageops --as-of 2027-12-31
+```
+
+Drainage, metering and flood records keep water compliance provable.
