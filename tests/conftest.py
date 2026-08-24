@@ -964,6 +964,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "flood_defence_check": ("site1", "24", "0", "2027-12-30", "Rivera"),
     "silt_trap_service": ("site1", "16", "16", "2027-12-31", "3400.00"),
     "water_sampling_round": ("site1", "28", "28", "2028-01-07", "LAB-8"),
+    "track_repair_record": ("site1", "640", "640", "2027-12-28", "12800.00"),
+    "gate_maintenance_record": ("site1", "22", "22", "2027-12-29", "Novak"),
+    "bridge_inspection_record": ("site1", "7", "0", "2027-12-30", "Rivera"),
+    "wayfinding_sign_audit": ("site1", "118", "4", "2028-01-08", "Harper"),
+    "winter_gritting_round": ("site1", "12", "12", "2027-12-31", "1900.00"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1558,6 +1563,11 @@ _SEED_IDS = {
     "flood_defence_check": "r10drainageops3",
     "silt_trap_service": "r10drainageops4",
     "water_sampling_round": "r10drainageops5",
+    "track_repair_record": "r10accessops1",
+    "gate_maintenance_record": "r10accessops2",
+    "bridge_inspection_record": "r10accessops3",
+    "wayfinding_sign_audit": "r10accessops4",
+    "winter_gritting_round": "r10accessops5",
 }
 
 
