@@ -421,4 +421,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "water_sampling_round site_id>site samples_taken:i samples_due:i due_on:t lab_ref:t",
         ),
     ),
+    (
+        126,
+        entity_tables(
+            "track_repair_record site_id>site metres_repaired:i metres_due:i due_on:t cost_cents:i",
+            "gate_maintenance_record site_id>site gates_serviced:i gates_due:i due_on:t "
+            "contractor:t",
+            "bridge_inspection_record site_id>site bridges_checked:i bridges_failed:i "
+            "inspected_on:t inspector:t",
+            "wayfinding_sign_audit site_id>site signs_checked:i signs_missing:i audited_on:t "
+            "auditor:t",
+            "winter_gritting_round site_id>site routes_gritted:i routes_due:i due_on:t "
+            "cost_cents:i",
+        ),
+    ),
 ]

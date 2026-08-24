@@ -12,8 +12,8 @@ from tests.conftest import assert_input_error, assert_refusal, create
 def test_catalog_registers_77_entities() -> None:
     catalog = build_catalog()
     names = [entity.name for entity in catalog.entities()]
-    assert len(names) == 576
-    assert len(set(names)) == 576
+    assert len(names) == 581
+    assert len(set(names)) == 581
 
 
 def test_duplicate_registration_refused() -> None:
