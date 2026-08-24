@@ -298,4 +298,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "silt_trap_service|traps_due|traps_serviced|completed,closed|<",
     "completed_water_sample_short|Completed sampling rounds covered due samples|"
     "water_sampling_round|samples_due|samples_taken|completed,closed|<",
+    "completed_track_repair_short|Completed track repairs covered due metres|"
+    "track_repair_record|metres_due|metres_repaired|completed,closed|<",
+    "completed_gate_maintenance_short|Completed gate rounds covered due gates|"
+    "gate_maintenance_record|gates_due|gates_serviced|completed,closed|<",
+    "passed_bridge_failures_over|Passed bridge inspections failed fewer than checked|"
+    "bridge_inspection_record|bridges_checked|bridges_failed|passed,closed|>",
+    "reviewed_signs_over|Reviewed signage audits missed fewer than checked|"
+    "wayfinding_sign_audit|signs_checked|signs_missing|reviewed,closed|>",
+    "completed_gritting_short|Completed gritting rounds covered due routes|"
+    "winter_gritting_round|routes_due|routes_gritted|completed,closed|<",
 )

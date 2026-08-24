@@ -13,6 +13,7 @@ from solarline import engine, errors, reports_diary, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.reports_academy import academy_book
 from solarline.reports_access import access_book
+from solarline.reports_accessops import accessops_book
 from solarline.reports_ancillaryops import ancillaryops_book
 from solarline.reports_archiveops import archiveops_book
 from solarline.reports_assetops import assetops_book
@@ -478,6 +479,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("archiveops", archiveops_book),
     ("leaseops", leaseops_book),
     ("drainageops", drainageops_book),
+    ("accessops", accessops_book),
 )
 
 
