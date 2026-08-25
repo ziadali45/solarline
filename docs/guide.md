@@ -2312,3 +2312,21 @@ solarline --db $DB --actor boss report drainageops --as-of 2027-12-31
 ```
 
 Drainage, metering and flood records keep water compliance provable.
+
+## 131. Access operations
+
+```bash
+solarline --db $DB --actor boss track_repair_record create r10accessops1 --site-id site1 --metres-repaired 640 --metres-due 640 --due-on 2027-12-28 --cost-cents 12800.00
+solarline --db $DB --actor boss complete-track-repair-record r10accessops1
+solarline --db $DB --actor boss gate_maintenance_record create r10accessops2 --site-id site1 --gates-serviced 22 --gates-due 22 --due-on 2027-12-29 --contractor Novak
+solarline --db $DB --actor boss complete-gate-maintenance-record r10accessops2
+solarline --db $DB --actor boss bridge_inspection_record create r10accessops3 --site-id site1 --bridges-checked 7 --bridges-failed 0 --inspected-on 2027-12-30 --inspector Rivera
+solarline --db $DB --actor boss pass-bridge-inspection-record r10accessops3
+solarline --db $DB --actor boss wayfinding_sign_audit create r10accessops4 --site-id site1 --signs-checked 118 --signs-missing 4 --audited-on 2028-01-08 --auditor Harper
+solarline --db $DB --actor boss review-wayfinding-sign-audit r10accessops4
+solarline --db $DB --actor boss winter_gritting_round create r10accessops5 --site-id site1 --routes-gritted 12 --routes-due 12 --due-on 2027-12-31 --cost-cents 1900.00
+solarline --db $DB --actor boss complete-winter-gritting-round r10accessops5
+solarline --db $DB --actor boss report accessops --as-of 2027-12-31
+```
+
+Track, gate and bridge records keep site access provable.
