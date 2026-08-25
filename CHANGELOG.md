@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Access operations (track repair record, gate maintenance record, bridge inspection record, wayfinding sign audit, winter gritting round) with gated workflows, accessops book and checks.
+
 - Drainage operations (drainage inspection record, abstraction meter reading, flood defence check, silt trap service, water sampling round) with gated workflows, drainageops book and checks.
 
 - Lease operations (lease obligation review, boundary inspection record, rent review record, wayleave audit record, land restoration check) with gated workflows, leaseops book and checks.
