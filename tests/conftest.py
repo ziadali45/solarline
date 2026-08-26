@@ -969,6 +969,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "bridge_inspection_record": ("site1", "7", "0", "2027-12-30", "Rivera"),
     "wayfinding_sign_audit": ("site1", "118", "4", "2028-01-08", "Harper"),
     "winter_gritting_round": ("site1", "12", "12", "2027-12-31", "1900.00"),
+    "watching_brief_record": ("site1", "18", "18", "2027-12-28", "Rivera"),
+    "listed_structure_check": ("site1", "9", "0", "2027-12-29", "Harper"),
+    "finds_processing_record": ("site1", "146", "146", "2027-12-30", "5600.00"),
+    "heritage_condition_survey": ("site1", "34", "2", "2028-01-09", "Novak"),
+    "exclusion_zone_audit": ("site1", "13", "0", "2028-01-10", "Rivera"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1568,6 +1573,11 @@ _SEED_IDS = {
     "bridge_inspection_record": "r10accessops3",
     "wayfinding_sign_audit": "r10accessops4",
     "winter_gritting_round": "r10accessops5",
+    "watching_brief_record": "r10heritageops1",
+    "listed_structure_check": "r10heritageops2",
+    "finds_processing_record": "r10heritageops3",
+    "heritage_condition_survey": "r10heritageops4",
+    "exclusion_zone_audit": "r10heritageops5",
 }
 
 

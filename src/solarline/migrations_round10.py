@@ -435,4 +435,19 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "cost_cents:i",
         ),
     ),
+    (
+        127,
+        entity_tables(
+            "watching_brief_record site_id>site days_covered:i days_required:i due_on:t "
+            "archaeologist:t",
+            "listed_structure_check site_id>site structures_checked:i structures_damaged:i "
+            "checked_on:t inspector:t",
+            "finds_processing_record site_id>site finds_processed:i finds_due:i due_on:t "
+            "cost_cents:i",
+            "heritage_condition_survey site_id>site features_surveyed:i features_at_risk:i "
+            "surveyed_on:t surveyor:t",
+            "exclusion_zone_audit site_id>site zones_checked:i zones_breached:i audited_on:t "
+            "auditor:t",
+        ),
+    ),
 ]
