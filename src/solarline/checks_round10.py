@@ -308,4 +308,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "wayfinding_sign_audit|signs_checked|signs_missing|reviewed,closed|>",
     "completed_gritting_short|Completed gritting rounds covered due routes|"
     "winter_gritting_round|routes_due|routes_gritted|completed,closed|<",
+    "completed_watching_brief_short|Completed watching briefs covered required days|"
+    "watching_brief_record|days_required|days_covered|completed,closed|<",
+    "verified_structures_over|Verified structure checks damaged fewer than checked|"
+    "listed_structure_check|structures_checked|structures_damaged|verified,closed|>",
+    "completed_finds_short|Completed finds processing covered due finds|"
+    "finds_processing_record|finds_due|finds_processed|completed,closed|<",
+    "reviewed_heritage_over|Reviewed heritage surveys risked fewer than surveyed|"
+    "heritage_condition_survey|features_surveyed|features_at_risk|reviewed,closed|>",
+    "reviewed_zones_over|Reviewed exclusion audits breached fewer than checked|"
+    "exclusion_zone_audit|zones_checked|zones_breached|reviewed,closed|>",
 )
