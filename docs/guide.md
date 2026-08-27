@@ -2330,3 +2330,21 @@ solarline --db $DB --actor boss report accessops --as-of 2027-12-31
 ```
 
 Track, gate and bridge records keep site access provable.
+
+## 132. Heritage operations
+
+```bash
+solarline --db $DB --actor boss watching_brief_record create r10heritageops1 --site-id site1 --days-covered 18 --days-required 18 --due-on 2027-12-28 --archaeologist Rivera
+solarline --db $DB --actor boss complete-watching-brief-record r10heritageops1
+solarline --db $DB --actor boss listed_structure_check create r10heritageops2 --site-id site1 --structures-checked 9 --structures-damaged 0 --checked-on 2027-12-29 --inspector Harper
+solarline --db $DB --actor boss verify-listed-structure-check r10heritageops2
+solarline --db $DB --actor boss finds_processing_record create r10heritageops3 --site-id site1 --finds-processed 146 --finds-due 146 --due-on 2027-12-30 --cost-cents 5600.00
+solarline --db $DB --actor boss complete-finds-processing-record r10heritageops3
+solarline --db $DB --actor boss heritage_condition_survey create r10heritageops4 --site-id site1 --features-surveyed 34 --features-at-risk 2 --surveyed-on 2028-01-09 --surveyor Novak
+solarline --db $DB --actor boss review-heritage-condition-survey r10heritageops4
+solarline --db $DB --actor boss exclusion_zone_audit create r10heritageops5 --site-id site1 --zones-checked 13 --zones-breached 0 --audited-on 2028-01-10 --auditor Rivera
+solarline --db $DB --actor boss review-exclusion-zone-audit r10heritageops5
+solarline --db $DB --actor boss report heritageops --as-of 2027-12-31
+```
+
+Watching brief, structure and finds records keep heritage compliance provable.
