@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Heritage operations (watching brief record, listed structure check, finds processing record, heritage condition survey, exclusion zone audit) with gated workflows, heritageops book and checks.
+
 - Access operations (track repair record, gate maintenance record, bridge inspection record, wayfinding sign audit, winter gritting round) with gated workflows, accessops book and checks.
 
 - Drainage operations (drainage inspection record, abstraction meter reading, flood defence check, silt trap service, water sampling round) with gated workflows, drainageops book and checks.

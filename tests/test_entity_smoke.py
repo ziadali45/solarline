@@ -1335,6 +1335,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
     ),
     ("wayfinding_sign_audit", "smoke-wayfinding_sign_audit", seed_payload("wayfinding_sign_audit")),
     ("winter_gritting_round", "smoke-winter_gritting_round", seed_payload("winter_gritting_round")),
+    ("watching_brief_record", "smoke-watching_brief_record", seed_payload("watching_brief_record")),
+    (
+        "listed_structure_check",
+        "smoke-listed_structure_check",
+        seed_payload("listed_structure_check"),
+    ),
+    (
+        "finds_processing_record",
+        "smoke-finds_processing_record",
+        seed_payload("finds_processing_record"),
+    ),
+    (
+        "heritage_condition_survey",
+        "smoke-heritage_condition_survey",
+        seed_payload("heritage_condition_survey"),
+    ),
+    ("exclusion_zone_audit", "smoke-exclusion_zone_audit", seed_payload("exclusion_zone_audit")),
 ]
 
 
