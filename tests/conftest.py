@@ -974,6 +974,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "finds_processing_record": ("site1", "146", "146", "2027-12-30", "5600.00"),
     "heritage_condition_survey": ("site1", "34", "2", "2028-01-09", "Novak"),
     "exclusion_zone_audit": ("site1", "13", "0", "2028-01-10", "Rivera"),
+    "acoustic_survey_record": ("site1", "38", "45", "2027-12-28", "Rivera"),
+    "noise_complaint_investigation": ("site1", "9", "9", "2027-12-29", "2600.00"),
+    "acoustic_barrier_check": ("site1", "84", "3", "2027-12-30", "Novak"),
+    "inverter_hum_audit": ("site1", "36", "1", "2028-01-11", "Harper"),
+    "night_noise_monitoring": ("site1", "14", "14", "2027-12-31", "logger"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1578,6 +1583,11 @@ _SEED_IDS = {
     "finds_processing_record": "r10heritageops3",
     "heritage_condition_survey": "r10heritageops4",
     "exclusion_zone_audit": "r10heritageops5",
+    "acoustic_survey_record": "r10noiseops1",
+    "noise_complaint_investigation": "r10noiseops2",
+    "acoustic_barrier_check": "r10noiseops3",
+    "inverter_hum_audit": "r10noiseops4",
+    "night_noise_monitoring": "r10noiseops5",
 }
 
 

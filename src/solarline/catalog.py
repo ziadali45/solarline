@@ -77,6 +77,7 @@ from solarline import (
     catalog_metering,
     catalog_microgridops,
     catalog_mounting,
+    catalog_noiseops,
     catalog_obsolescence,
     catalog_offsetops,
     catalog_ops,
@@ -262,6 +263,7 @@ AREAS = (
     catalog_drainageops,
     catalog_accessops,
     catalog_heritageops,
+    catalog_noiseops,
 )
 
 

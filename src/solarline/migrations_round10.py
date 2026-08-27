@@ -450,4 +450,17 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "auditor:t",
         ),
     ),
+    (
+        128,
+        entity_tables(
+            "acoustic_survey_record site_id>site decibels_measured:i decibels_limit:i "
+            "surveyed_on:t consultant:t",
+            "noise_complaint_investigation site_id>site complaints_investigated:i "
+            "complaints_due:i due_on:t cost_cents:i",
+            "acoustic_barrier_check site_id>site panels_checked:i panels_damaged:i checked_on:t "
+            "inspector:t",
+            "inverter_hum_audit site_id>site units_checked:i units_noisy:i audited_on:t auditor:t",
+            "night_noise_monitoring site_id>site nights_monitored:i nights_due:i due_on:t method:t",
+        ),
+    ),
 ]
