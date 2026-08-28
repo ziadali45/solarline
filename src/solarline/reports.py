@@ -79,6 +79,7 @@ from solarline.reports_lockoutops import lockoutops_book
 from solarline.reports_logistics import logistics_book
 from solarline.reports_microgridops import microgridops_book
 from solarline.reports_mounting import mounting_book
+from solarline.reports_noiseops import noiseops_book
 from solarline.reports_obsolescence import obsolescence_book
 from solarline.reports_offsetops import offsetops_book
 from solarline.reports_ops import (
@@ -482,6 +483,7 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("drainageops", drainageops_book),
     ("accessops", accessops_book),
     ("heritageops", heritageops_book),
+    ("noiseops", noiseops_book),
 )
 
 
