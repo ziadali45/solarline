@@ -318,4 +318,15 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "heritage_condition_survey|features_surveyed|features_at_risk|reviewed,closed|>",
     "reviewed_zones_over|Reviewed exclusion audits breached fewer than checked|"
     "exclusion_zone_audit|zones_checked|zones_breached|reviewed,closed|>",
+    "reviewed_noise_over|Reviewed acoustic surveys stayed inside limit|"
+    "acoustic_survey_record|decibels_limit|decibels_measured|reviewed,closed|>",
+    "completed_noise_complaint_short|Completed investigations covered due complaints|"
+    "noise_complaint_investigation|complaints_due|complaints_investigated|"
+    "completed,closed|<",
+    "verified_barrier_over|Verified barrier checks damaged fewer than checked|"
+    "acoustic_barrier_check|panels_checked|panels_damaged|verified,closed|>",
+    "reviewed_hum_over|Reviewed hum audits noised fewer than checked|inverter_hum_audit|"
+    "units_checked|units_noisy|reviewed,closed|>",
+    "completed_night_noise_short|Completed monitoring covered due nights|"
+    "night_noise_monitoring|nights_due|nights_monitored|completed,closed|<",
 )
