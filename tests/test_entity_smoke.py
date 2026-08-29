@@ -1352,6 +1352,27 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         seed_payload("heritage_condition_survey"),
     ),
     ("exclusion_zone_audit", "smoke-exclusion_zone_audit", seed_payload("exclusion_zone_audit")),
+    (
+        "acoustic_survey_record",
+        "smoke-acoustic_survey_record",
+        seed_payload("acoustic_survey_record"),
+    ),
+    (
+        "noise_complaint_investigation",
+        "smoke-noise_complaint_investigation",
+        seed_payload("noise_complaint_investigation"),
+    ),
+    (
+        "acoustic_barrier_check",
+        "smoke-acoustic_barrier_check",
+        seed_payload("acoustic_barrier_check"),
+    ),
+    ("inverter_hum_audit", "smoke-inverter_hum_audit", seed_payload("inverter_hum_audit")),
+    (
+        "night_noise_monitoring",
+        "smoke-night_noise_monitoring",
+        seed_payload("night_noise_monitoring"),
+    ),
 ]
 
 

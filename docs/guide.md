@@ -2348,3 +2348,21 @@ solarline --db $DB --actor boss report heritageops --as-of 2027-12-31
 ```
 
 Watching brief, structure and finds records keep heritage compliance provable.
+
+## 133. Noise operations
+
+```bash
+solarline --db $DB --actor boss acoustic_survey_record create r10noiseops1 --site-id site1 --decibels-measured 38 --decibels-limit 45 --surveyed-on 2027-12-28 --consultant Rivera
+solarline --db $DB --actor boss review-acoustic-survey-record r10noiseops1
+solarline --db $DB --actor boss noise_complaint_investigation create r10noiseops2 --site-id site1 --complaints-investigated 9 --complaints-due 9 --due-on 2027-12-29 --cost-cents 2600.00
+solarline --db $DB --actor boss complete-noise-complaint-investigation r10noiseops2
+solarline --db $DB --actor boss acoustic_barrier_check create r10noiseops3 --site-id site1 --panels-checked 84 --panels-damaged 3 --checked-on 2027-12-30 --inspector Novak
+solarline --db $DB --actor boss verify-acoustic-barrier-check r10noiseops3
+solarline --db $DB --actor boss inverter_hum_audit create r10noiseops4 --site-id site1 --units-checked 36 --units-noisy 1 --audited-on 2028-01-11 --auditor Harper
+solarline --db $DB --actor boss review-inverter-hum-audit r10noiseops4
+solarline --db $DB --actor boss night_noise_monitoring create r10noiseops5 --site-id site1 --nights-monitored 14 --nights-due 14 --due-on 2027-12-31 --method logger
+solarline --db $DB --actor boss complete-night-noise-monitoring r10noiseops5
+solarline --db $DB --actor boss report noiseops --as-of 2027-12-31
+```
+
+Survey, investigation and barrier records keep noise compliance provable.
