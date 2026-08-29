@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Noise operations (acoustic survey record, noise complaint investigation, acoustic barrier check, inverter hum audit, night noise monitoring) with gated workflows, noiseops book and checks.
+
 - Heritage operations (watching brief record, listed structure check, finds processing record, heritage condition survey, exclusion zone audit) with gated workflows, heritageops book and checks.
 
 - Access operations (track repair record, gate maintenance record, bridge inspection record, wayfinding sign audit, winter gritting round) with gated workflows, accessops book and checks.
