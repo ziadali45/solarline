@@ -55,6 +55,7 @@ from solarline import (
     catalog_flexibility,
     catalog_floodops,
     catalog_generatorops,
+    catalog_glareops,
     catalog_gridcode,
     catalog_gridops,
     catalog_hailops,
@@ -264,6 +265,7 @@ AREAS = (
     catalog_accessops,
     catalog_heritageops,
     catalog_noiseops,
+    catalog_glareops,
 )
 
 
