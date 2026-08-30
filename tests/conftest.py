@@ -979,6 +979,11 @@ _SEED_ROWS: dict[str, tuple[str | None, ...]] = {
     "acoustic_barrier_check": ("site1", "84", "3", "2027-12-30", "Novak"),
     "inverter_hum_audit": ("site1", "36", "1", "2028-01-11", "Harper"),
     "night_noise_monitoring": ("site1", "14", "14", "2027-12-31", "logger"),
+    "glint_assessment_record": ("site1", "26", "1", "2027-12-28", "Rivera"),
+    "screening_planting_round": ("site1", "480", "480", "2027-12-29", "8900.00"),
+    "receptor_complaint_review": ("site1", "7", "7", "2027-12-30", "Harper"),
+    "screening_fence_check": ("site1", "96", "4", "2027-12-31", "Novak"),
+    "aviation_glare_notice": ("site1", "12", "12", "2028-01-12", "letter"),
 }
 
 SEED_DEFAULTS: dict[str, dict[str, str]] = {
@@ -1588,6 +1593,11 @@ _SEED_IDS = {
     "acoustic_barrier_check": "r10noiseops3",
     "inverter_hum_audit": "r10noiseops4",
     "night_noise_monitoring": "r10noiseops5",
+    "glint_assessment_record": "r10glareops1",
+    "screening_planting_round": "r10glareops2",
+    "receptor_complaint_review": "r10glareops3",
+    "screening_fence_check": "r10glareops4",
+    "aviation_glare_notice": "r10glareops5",
 }
 
 

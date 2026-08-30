@@ -463,4 +463,18 @@ MIGRATIONS_ROUND10: list[Migration] = [
             "night_noise_monitoring site_id>site nights_monitored:i nights_due:i due_on:t method:t",
         ),
     ),
+    (
+        129,
+        entity_tables(
+            "glint_assessment_record site_id>site receptors_assessed:i receptors_affected:i "
+            "assessed_on:t consultant:t",
+            "screening_planting_round site_id>site plants_set:i plants_due:i due_on:t cost_cents:i",
+            "receptor_complaint_review site_id>site complaints_reviewed:i complaints_due:i "
+            "due_on:t handler:t",
+            "screening_fence_check site_id>site panels_checked:i panels_damaged:i checked_on:t "
+            "inspector:t",
+            "aviation_glare_notice site_id>site notices_sent:i notices_required:i due_on:t "
+            "method:t",
+        ),
+    ),
 ]
