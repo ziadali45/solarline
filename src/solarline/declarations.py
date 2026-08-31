@@ -292,7 +292,9 @@ def chain(
     Unlike ``linear`` no cancelled state is added: the declared
     states are the whole lifecycle, each moving only to the next.
     """
-    transitions = {current: (following,) for current, following in pairwise(states)}
+    transitions: dict[str, tuple[str, ...]] = {
+        current: (following,) for current, following in pairwise(states)
+    }
     transitions[states[-1]] = ()
     return seated(
         seat,

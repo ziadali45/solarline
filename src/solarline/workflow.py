@@ -9,7 +9,8 @@ its own rules instead of the ceremony around them.
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Iterator
+import operator
+from collections.abc import Callable, Iterator
 
 from solarline import audit, engine, errors, permissions, store
 
@@ -93,13 +94,13 @@ def gate(
     return run
 
 
-_FIELD_OPS = {
-    "<": lambda actual, expected: actual < expected,
-    "<=": lambda actual, expected: actual <= expected,
-    ">": lambda actual, expected: actual > expected,
-    ">=": lambda actual, expected: actual >= expected,
-    "==": lambda actual, expected: actual == expected,
-    "!=": lambda actual, expected: actual != expected,
+_FIELD_OPS: dict[str, Callable[[int, int], bool]] = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+    "==": operator.eq,
+    "!=": operator.ne,
 }
 
 

@@ -18,7 +18,7 @@ try:
     import hvac
     import hvac.exceptions
 except ImportError:  # optional dependency, only needed with Vault
-    hvac = None  # type: ignore[assignment]
+    hvac = None
 
 from solarline import errors
 
