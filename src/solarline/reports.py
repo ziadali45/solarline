@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import engine, errors, reports_diary, store, validation
+from solarline import engine, errors, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.reports_academy import academy_book
 from solarline.reports_access import access_book
@@ -78,6 +78,7 @@ from solarline.reports_liaisonops import liaisonops_book
 from solarline.reports_lightningops import lightningops_book
 from solarline.reports_lockoutops import lockoutops_book
 from solarline.reports_logistics import logistics_book
+from solarline.reports_lookup import diary, search
 from solarline.reports_microgridops import microgridops_book
 from solarline.reports_mounting import mounting_book
 from solarline.reports_noiseops import noiseops_book
@@ -152,6 +153,8 @@ from solarline.reports_workforce import fleet_book, workforce_book
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
+
+__all__ = ["REPORTS", "Book", "diary", "run_report", "search"]
 
 
 def pipeline(store: store.Store, catalog: engine.Catalog) -> Book:
@@ -287,38 +290,6 @@ def invoice_book(store: store.Store, as_of: str) -> Book:
         "by_state": rows,
         "received_cents": validation.int_or_zero(paid, "received_cents"),
     }
-
-
-def diary(store: store.Store, as_of: str) -> Book:
-    """Everything due on or before the date, across operational areas."""
-    day = validation.parse_date("as_of", as_of)
-    sources = reports_diary.DIARY_SOURCES
-    items: list[dict[str, Any]] = []
-    for entity, sql in sources:
-        for row in store.query(sql, (day,)):
-            items.append({"entity": entity, **row})
-    items.sort(key=lambda r: (str(r["due_on"]), str(r["entity"]), str(r["id"])))
-    return {"as_of": day, "items": items}
-
-
-def search(store: store.Store, catalog: engine.Catalog, text: str, limit: int = 20) -> Book:
-    """Literal substring search over summary fields, one query per entity."""
-    if not text.strip():
-        raise errors.InputError("bad_value", "search text must not be blank")
-    pattern = f"%{validation.escape_like(text.strip())}%"
-    hits: list[dict[str, Any]] = []
-    for entity in catalog.entities():
-        if len(hits) >= limit:
-            break
-        fields = entity.summary_fields or ("id",)
-        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
-        rows = store.query(
-            f"SELECT id, state FROM {entity.table} WHERE {clauses} ORDER BY id LIMIT ?",
-            (*[pattern for _ in fields], limit - len(hits)),
-        )
-        for row in rows:
-            hits.append({"entity": entity.name, **row})
-    return {"query": text, "hits": hits}
 
 
 _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
