@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-26
+
 - Glare operations (glint assessment record, screening planting round, receptor complaint review, screening fence check, aviation glare notice) with gated workflows, glareops book and checks.
 
 - Noise operations (acoustic survey record, noise complaint investigation, acoustic barrier check, inverter hum audit, night noise monitoring) with gated workflows, noiseops book and checks.
