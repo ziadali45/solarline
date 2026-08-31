@@ -1373,6 +1373,23 @@ SAMPLES: list[tuple[str, str, dict[str, str]]] = [
         "smoke-night_noise_monitoring",
         seed_payload("night_noise_monitoring"),
     ),
+    (
+        "glint_assessment_record",
+        "smoke-glint_assessment_record",
+        seed_payload("glint_assessment_record"),
+    ),
+    (
+        "screening_planting_round",
+        "smoke-screening_planting_round",
+        seed_payload("screening_planting_round"),
+    ),
+    (
+        "receptor_complaint_review",
+        "smoke-receptor_complaint_review",
+        seed_payload("receptor_complaint_review"),
+    ),
+    ("screening_fence_check", "smoke-screening_fence_check", seed_payload("screening_fence_check")),
+    ("aviation_glare_notice", "smoke-aviation_glare_notice", seed_payload("aviation_glare_notice")),
 ]
 
 
