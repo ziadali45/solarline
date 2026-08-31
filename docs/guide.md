@@ -2366,3 +2366,21 @@ solarline --db $DB --actor boss report noiseops --as-of 2027-12-31
 ```
 
 Survey, investigation and barrier records keep noise compliance provable.
+
+## 134. Glare operations
+
+```bash
+solarline --db $DB --actor boss glint_assessment_record create r10glareops1 --site-id site1 --receptors-assessed 26 --receptors-affected 1 --assessed-on 2027-12-28 --consultant Rivera
+solarline --db $DB --actor boss review-glint-assessment-record r10glareops1
+solarline --db $DB --actor boss screening_planting_round create r10glareops2 --site-id site1 --plants-set 480 --plants-due 480 --due-on 2027-12-29 --cost-cents 8900.00
+solarline --db $DB --actor boss complete-screening-planting-round r10glareops2
+solarline --db $DB --actor boss receptor_complaint_review create r10glareops3 --site-id site1 --complaints-reviewed 7 --complaints-due 7 --due-on 2027-12-30 --handler Harper
+solarline --db $DB --actor boss complete-receptor-complaint-review r10glareops3
+solarline --db $DB --actor boss screening_fence_check create r10glareops4 --site-id site1 --panels-checked 96 --panels-damaged 4 --checked-on 2027-12-31 --inspector Novak
+solarline --db $DB --actor boss verify-screening-fence-check r10glareops4
+solarline --db $DB --actor boss aviation_glare_notice create r10glareops5 --site-id site1 --notices-sent 12 --notices-required 12 --due-on 2028-01-12 --method letter
+solarline --db $DB --actor boss complete-aviation-glare-notice r10glareops5
+solarline --db $DB --actor boss report glareops --as-of 2027-12-31
+```
+
+Assessment, receptor and screening records keep glare compliance provable.
