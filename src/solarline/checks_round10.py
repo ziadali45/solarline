@@ -329,4 +329,14 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "units_checked|units_noisy|reviewed,closed|>",
     "completed_night_noise_short|Completed monitoring covered due nights|"
     "night_noise_monitoring|nights_due|nights_monitored|completed,closed|<",
+    "reviewed_glare_over|Reviewed glint assessments affected fewer than assessed|"
+    "glint_assessment_record|receptors_assessed|receptors_affected|reviewed,closed|>",
+    "completed_screening_short|Completed planting rounds covered due plants|"
+    "screening_planting_round|plants_due|plants_set|completed,closed|<",
+    "completed_glare_complaint_short|Completed complaint reviews covered due complaints|"
+    "receptor_complaint_review|complaints_due|complaints_reviewed|completed,closed|<",
+    "verified_screening_over|Verified screening checks damaged fewer than checked|"
+    "screening_fence_check|panels_checked|panels_damaged|verified,closed|>",
+    "completed_aviation_notice_short|Completed notice rounds covered required notices|"
+    "aviation_glare_notice|notices_required|notices_sent|completed,closed|<",
 )
