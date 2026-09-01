@@ -154,7 +154,7 @@ CHECKS_ROUND10: tuple[Check, ...] = field_checks(
     "completed_fence_post_short|Completed post records covered due posts|"
     "post_replacement_record|posts_due|posts_replaced|completed,closed|<",
     "reviewed_signage_missing|Reviewed signage audits presented every sign|"
-    "access_signage_audit|signs_required|signs_present|reviewed,closed|<",
+    "signage_audit_record|signs_required|signs_present|reviewed,closed|<",
     "passed_broken_spans_over|Passed wire checks broke fewer than checked|"
     "barbed_wire_check|spans_checked|spans_broken|passed,closed|>",
     "reviewed_gullies_over|Reviewed erosion surveys sat inside allowance|"
