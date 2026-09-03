@@ -95,6 +95,12 @@ def test_sql_interpolation_sites_allowlisted() -> None:
         "diagnostics.py",
         "reports_common.py",
         "reports_diary.py",
+        # reports_lookup holds the diary/search queries moved out of
+        # reports.py; same closed-shape tables, bounded loops
+        "reports_lookup.py",
+        # checkspec builds checks from literal declaration specs only;
+        # identifiers come from catalog declarations, operators validated
+        "checkspec.py",
     }
     pattern = re.compile(r'f"[^"]*(SELECT|INSERT|UPDATE|DELETE|CREATE)')
     for path in SRC.glob("*.py"):
@@ -115,6 +121,7 @@ def test_no_query_calls_inside_loops() -> None:
         "engine.py",
         "checks.py",
         "diagnostics.py",
+        "reports_lookup.py",
     }
     query_names = {"query", "query_one", "fetch", "execute", "aggregate"}
     for path in SRC.glob("*.py"):

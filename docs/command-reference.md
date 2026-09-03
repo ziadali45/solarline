@@ -8,7 +8,7 @@ System commands: `init`, `health`, `healthcheck`, `metrics`, `audit`, `report <n
 `search <text>`, `backup <path>`, `restore <path>`,
 `export <entity> <path>`, `import <entity> <path>`.
 
-Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops.
+Reports: pipeline, quote-conversion, capacity, performance, faults, warranties, stock, invoices, diary, ageing, export, maintenance, assets, contracts, procurement, safety, crews, projects, billing, metering, quotes, maintenance-due, fault-age, suppliers, contract-expiry, training, incidents, alerts, documents, tasks, permits, customers, staff, catalog, surveys, grid, returns, rma-logistics, claim-decisions, dispatch, portal, fieldops, dataops, crm-pipeline, lead-funnel, campaigns, sales-activities, components, asset-transfers, retirements, valuations, tariffs, optimisation, commitments, communities, allocations, charging, roaming, land, easements, bonds, insurance, claims, firmware, security, workforce, fleet, calibration, quality, environment, eol, audit, drone, obsolescence, access, water, flexibility, repowering, protection, gridcode, roofing, fire, trading, carbon, care, fleetops, warehouse, design, storm, academy, legal, treasury, logistics, telemetryops, engagement, mounting, inverterops, ecology, billingops, landops, gridops, panelops, safetyops, commercialops, batteryops, evops, waterops, assetops, thermalops, trackerops, cableops, earthingops, lightningops, floodops, seismicops, windops, hailops, cleaningops, vegetationops, imageryops, scadaops, settlementops, exportops, capacityops, reserveops, ancillaryops, offsetops, recyclingops, decommissioningops, retrofitops, microgridops, snowops, corrosionops, pestops, harmonicsops, insulationops, connectorops, switchgearops, transformerops, relayops, commsops, sensorops, ivcurveops, degradationops, securityops, fencingops, erosionops, ventilationops, generatorops, lockoutops, snaggingops, privacyops, customsops, stocktakeops, liaisonops, wasteops, competencyops, archiveops, leaseops, drainageops, accessops, heritageops, noiseops, glareops.
 
 ## Service commands
 
@@ -18,37 +18,61 @@ Workflow commands beyond entity actions:
 - `accept-availability-capacity-claim`
 - `accept-backtracking-review`
 - `accept-ballast`
+- `accept-cable-ageing-review`
 - `accept-cable-route-survey`
 - `accept-capacitor-bank`
 - `accept-capacity-factor-review`
 - `accept-cleaning-contract-review`
 - `accept-cleaning-water-account`
+- `accept-consent-condition-review`
 - `accept-contingency-reserve-fund`
+- `accept-corrosion-rate-review`
 - `accept-deemed-generation-estimate`
+- `accept-degradation-rate-review`
+- `accept-drawing-register-review`
 - `accept-embodied-carbon`
 - `accept-end-of-life-provision`
+- `accept-event-record-review`
+- `accept-flicker-assessment`
 - `accept-flood-plan-review`
 - `accept-frequency-response`
+- `accept-ground-cover-assessment`
 - `accept-ground-cover-sowing`
 - `accept-hail-protection-review`
 - `accept-health-test`
 - `accept-heat-derating-review`
+- `accept-import-declaration-record`
 - `accept-insurance-reserve-estimate`
 - `accept-inverter-loading-balance`
+- `accept-isolation-verification`
 - `accept-land-restoration-survey`
+- `accept-lease-obligation-review`
 - `accept-lightning-risk-review`
 - `accept-net-zero-ledger-entry`
+- `accept-network-latency-review`
 - `accept-offset-project-diligence`
 - `accept-panel-defect-classification`
+- `accept-potential-induced-review`
+- `accept-power-quality-report`
+- `accept-punch-item-review`
 - `accept-quote`
 - `accept-racking-seismic-review`
 - `accept-recycling-contractor-audit`
 - `accept-renewal`
+- `accept-retention-review-record`
 - `accept-retrofit-yield-uplift-review`
+- `accept-room-temperature-review`
+- `accept-snag-list-record`
+- `accept-snow-load-review-record`
+- `accept-stored-energy-review`
 - `accept-string-balance`
+- `accept-tariff-classification-review`
 - `accept-telemetry-gap`
 - `accept-uplift-review`
+- `accept-variance-review-record`
 - `accept-voltage-dip`
+- `accept-winding-temperature-review`
+- `accept-winter-yield-review`
 - `acknowledge-claim`
 - `acknowledge-curtailment-capacity-notice`
 - `acknowledge-curtailment-instruction-log`
@@ -154,38 +178,97 @@ Workflow commands beyond entity actions:
 - `complete-activity`
 - `complete-aluminium-frame-recovery`
 - `complete-anchor-retorque`
+- `complete-anode-replacement-record`
 - `complete-apprenticeship`
 - `complete-array-mowing-round`
 - `complete-audit-programme`
+- `complete-authorisation-renewal-record`
+- `complete-aviation-glare-notice`
 - `complete-bifacial-panel-retrofit`
 - `complete-biodiversity`
 - `complete-biodiversity-offset-plan`
+- `complete-bird-deterrent-install`
+- `complete-bonded-warehouse-record`
+- `complete-breach-drill-record`
 - `complete-cable-replacement`
 - `complete-campaign`
 - `complete-capacity-upgrade-plan`
 - `complete-clamp-replacement`
 - `complete-cleaning`
+- `complete-comms-cabinet-service`
+- `complete-community-meeting-record`
+- `complete-complaint-handling-record`
+- `complete-connector-replacement-batch`
 - `complete-cracked-module-swap`
 - `complete-culvert-clearance`
+- `complete-cycle-count-record`
+- `complete-data-logger-service`
+- `complete-data-subject-request`
 - `complete-decommissioning`
 - `complete-decommissioning-waste-plan`
+- `complete-defect-closure-batch`
 - `complete-drone-survey-flight`
 - `complete-earth-grid-extension`
+- `complete-filter-change-record`
+- `complete-filter-tuning-record`
+- `complete-finds-processing-record`
+- `complete-gate-maintenance-record`
+- `complete-gate-motor-service`
+- `complete-generator-service-visit`
 - `complete-grid-support-dispatch`
+- `complete-gully-repair-batch`
+- `complete-handover-walk-record`
+- `complete-hasp-replacement-batch`
+- `complete-hazardous-consignment-record`
 - `complete-hedgerow-trimming`
+- `complete-induction-completion-record`
+- `complete-joint-replacement-record`
+- `complete-land-restoration-check`
 - `complete-licence-check`
+- `complete-load-bank-run-record`
+- `complete-mechanism-service-visit`
+- `complete-mesh-repair-batch`
+- `complete-module-ageing-sample`
 - `complete-module-dismantling-batch`
+- `complete-module-flash-test-batch`
+- `complete-neighbour-notice-record`
+- `complete-night-noise-monitoring`
+- `complete-noise-complaint-investigation`
+- `complete-panel-recycling-batch`
+- `complete-patrol-round-record`
+- `complete-post-replacement-record`
+- `complete-receptor-complaint-review`
+- `complete-refresher-training-batch`
+- `complete-relay-firmware-update`
 - `complete-replacement-programme`
 - `complete-reserve-replacement-schedule`
+- `complete-retention-disposal-record`
 - `complete-retirement`
+- `complete-retrieval-audit-record`
 - `complete-robot-cleaner-service`
+- `complete-rodent-control-visit`
+- `complete-rust-treatment-batch`
 - `complete-scada-alarm-triage`
+- `complete-screening-planting-round`
 - `complete-session`
+- `complete-silt-trap-service`
+- `complete-snow-clearing-round`
+- `complete-soiling-sensor-cleaning`
+- `complete-spill-response-drill`
+- `complete-stakeholder-visit-record`
+- `complete-stock-adjustment-record`
 - `complete-surge-replacement`
+- `complete-switchgear-cleaning-record`
+- `complete-tap-changer-service`
 - `complete-tool-calibration`
+- `complete-topsoil-restoration-record`
+- `complete-track-repair-record`
 - `complete-tracker-battery-swap`
 - `complete-transfer`
 - `complete-wash-cycle`
+- `complete-watching-brief-record`
+- `complete-water-sampling-round`
+- `complete-winter-gritting-round`
 - `comply-curtailment`
 - `confirm-array-disconnection-record`
 - `confirm-carbon-offset-purchase`
@@ -269,21 +352,49 @@ Workflow commands beyond entity actions:
 - `overdue-invoices`
 - `overdue-member-bills`
 - `pass-air-terminal-audit`
+- `pass-antenna-alignment-check`
+- `pass-barbed-wire-check`
+- `pass-battery-trip-test`
 - `pass-black-start-drill`
 - `pass-bonding-audit`
+- `pass-breaker-timing-test`
+- `pass-bridge-inspection-record`
+- `pass-buchholz-relay-test`
 - `pass-bund-inspection`
+- `pass-busbar-inspection-record`
+- `pass-bypass-diode-test`
+- `pass-cable-gnaw-inspection`
+- `pass-capacitor-bank-check`
 - `pass-competency`
+- `pass-connector-torque-check`
+- `pass-crimp-quality-check`
 - `pass-dc-isolator`
 - `pass-earth-resistance-test`
 - `pass-export-capacity-test`
+- `pass-fence-line-inspection`
+- `pass-fibre-loss-test`
+- `pass-flood-defence-check`
+- `pass-fuel-tank-inspection`
+- `pass-galvanising-audit`
+- `pass-generator-start-test`
+- `pass-ice-dam-inspection`
 - `pass-image-georeferencing-run`
+- `pass-insulation-resistance-test`
 - `pass-insulation-test`
+- `pass-intruder-alarm-test`
 - `pass-islanding-test-record`
+- `pass-iv-curve-trace`
 - `pass-junction-box-inspection`
+- `pass-louvre-inspection-record`
 - `pass-post-event-inspection`
+- `pass-pyranometer-calibration`
 - `pass-ramp-rate-assessment`
+- `pass-relay-injection-test`
 - `pass-retrofit-commissioning-test`
 - `pass-rtu-polling-audit`
+- `pass-sediment-fence-check`
+- `pass-sheath-integrity-check`
+- `pass-tracer-calibration-record`
 - `pass-tracker-angle-audit`
 - `pass-tracker-stow-test`
 - `pass-tree-canopy-assessment`
@@ -343,22 +454,52 @@ Workflow commands beyond entity actions:
 - `return-tool`
 - `return-vehicle`
 - `reverse-payment`
+- `review-abstraction-meter-reading`
+- `review-access-audit-record`
+- `review-acoustic-survey-record`
 - `review-aerial-shading-capture`
 - `review-battery-cycles`
+- `review-bin-location-audit`
 - `review-capacity-shortfall-notice`
 - `review-charger-uptime`
+- `review-competency-assessment-record`
+- `review-consent-record-audit`
+- `review-contact-resistance-survey`
+- `review-erosion-survey-record`
+- `review-exclusion-zone-audit`
 - `review-foundation-movement-survey`
 - `review-frequency-response-event`
+- `review-glint-assessment-record`
 - `review-hail-assessment`
+- `review-handover-pack-audit`
+- `review-harmonic-survey`
+- `review-heritage-condition-survey`
 - `review-imbalance-charge-review`
+- `review-inverter-hum-audit`
+- `review-lockout-audit-record`
+- `review-mating-audit-record`
+- `review-nesting-survey`
 - `review-obligation`
 - `review-offset-shortfall-notice`
+- `review-oil-analysis-record`
+- `review-packaging-waste-record`
+- `review-partial-discharge-survey`
+- `review-permit-holder-audit`
+- `review-radio-survey-record`
+- `review-security-lighting-audit`
+- `review-setting-audit-record`
+- `review-signage-audit-record`
 - `review-silicon-recovery-trial`
 - `review-strike-counter-reading`
+- `review-string-current-comparison`
 - `review-tag-mapping-review`
 - `review-tank-level`
+- `review-temperature-sensor-audit`
 - `review-thermal-scan`
 - `review-vegetation-shading-survey`
+- `review-waste-transfer-audit`
+- `review-wayfinding-sign-audit`
+- `review-wayleave-audit-record`
 - `review-wind-damage-survey`
 - `rewire-dc-combiner-rewiring`
 - `schedule-visits`
@@ -371,11 +512,14 @@ Workflow commands beyond entity actions:
 - `settle-assessment`
 - `settle-balancing-action`
 - `settle-dispute`
+- `settle-duty-payment-record`
 - `settle-fx-hedge`
 - `settle-imbalance`
 - `settle-material-recovery`
 - `settle-metered-generation-settlement`
+- `settle-output-warranty-claim`
 - `settle-period`
+- `settle-rent-review-record`
 - `ship-rma`
 - `sign-settlement`
 - `start-campaign`
@@ -390,23 +534,32 @@ Workflow commands beyond entity actions:
 - `synchronise-grid-resynchronisation-test`
 - `validate-monitoring-gateway-retrofit`
 - `validate-scada-time-sync-check`
+- `verify-acoustic-barrier-check`
 - `verify-anchorage-check`
 - `verify-anemometer-check`
+- `verify-anemometer-check-record`
+- `verify-boundary-inspection-record`
 - `verify-cable-joint-record`
 - `verify-carbon-inventory`
+- `verify-cctv-camera-check`
 - `verify-clamp-torque`
 - `verify-cleaning-water-reserve`
+- `verify-coating-thickness-check`
+- `verify-completion-certificate-check`
 - `verify-cooling-check`
+- `verify-cooling-fan-check`
 - `verify-corrective-action`
 - `verify-defect-annotation-batch`
 - `verify-ditch-clearance`
 - `verify-drainage-check`
+- `verify-drainage-inspection-record`
 - `verify-earthing-test`
 - `verify-electrode-inspection`
 - `verify-emissions-offset-audit`
 - `verify-fan-replacement`
 - `verify-firebreak-clearance`
 - `verify-firmware-config`
+- `verify-fuel-quality-check`
 - `verify-genset-fuel-reserve`
 - `verify-glass-integrity-check`
 - `verify-glass-recovery-yield`
@@ -414,18 +567,30 @@ Workflow commands beyond entity actions:
 - `verify-hail-sensor-check`
 - `verify-hazardous-waste-manifest`
 - `verify-historian-data-backfill`
+- `verify-humidity-control-check`
 - `verify-incident-action`
 - `verify-inverter-decommissioning-record`
 - `verify-inverter-spare-stock`
 - `verify-inverter-upgrade-record`
+- `verify-light-induced-loss-check`
 - `verify-lightning-down-conductor-check`
+- `verify-listed-structure-check`
+- `verify-meltwater-drainage-check`
 - `verify-nameplate-capacity-audit`
+- `verify-obsolescence-check-record`
+- `verify-origin-certificate-check`
+- `verify-pest-treatment-record`
 - `verify-power-factor-correction`
 - `verify-power-quality-survey`
+- `verify-room-airflow-check`
+- `verify-scan-quality-check`
+- `verify-screening-fence-check`
+- `verify-sf6-pressure-check`
 - `verify-soiling-recovery-check`
 - `verify-spare-module-reserve`
 - `verify-storm-securing`
 - `verify-surge-device-check`
+- `verify-tag-station-check`
 - `verify-thermal-remediation`
 - `verify-tracker-drive-check`
 - `verify-trench-inspection`
@@ -450,6 +615,34 @@ States: notified, approved, moved, cancelled.
 | escort_ref | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## abstraction_meter_reading
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| kilolitres_used | int | yes |
+| kilolitres_licensed | int | yes |
+| read_on | date | yes |
+| meter_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## access_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| accounts_checked | int | yes |
+| accounts_stale | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## access_review
 
@@ -493,6 +686,34 @@ States: scheduled, inspected, closed.
 | verdict | enum:pass/repair/close | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## acoustic_barrier_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| panels_checked | int | yes |
+| panels_damaged | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## acoustic_survey_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| decibels_measured | int | yes |
+| decibels_limit | int | yes |
+| surveyed_on | date | yes |
+| consultant | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## aerial_shading_capture
 
@@ -663,6 +884,48 @@ States: planned, verified, closed.
 | sensor_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## anemometer_check_record
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| reading_kmh | int | yes |
+| reference_kmh | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## anode_replacement_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| anodes_replaced | int | yes |
+| anodes_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## antenna_alignment_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| antennas_checked | int | yes |
+| antennas_misaligned | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## apprenticeship_record
 
@@ -836,6 +1099,20 @@ States: planned, in_progress, completed, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## authorisation_renewal_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| renewals_done | int | yes |
+| renewals_due | int | yes |
+| due_on | date | yes |
+| assessor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## availability_capacity_claim
 
 States: draft, accepted, filed.
@@ -863,6 +1140,20 @@ States: draft, certified, paid.
 | availability_payment_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## aviation_glare_notice
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| notices_sent | int | yes |
+| notices_required | int | yes |
+| due_on | date | yes |
+| method | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## avoided_emissions_statement
 
@@ -934,6 +1225,20 @@ States: draft, active, revoked.
 | review_due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## barbed_wire_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| spans_checked | int | yes |
+| spans_broken | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## bat_box
 
@@ -1051,6 +1356,20 @@ States: scheduled, checked, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## battery_trip_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| voltage_mv | int | yes |
+| minimum_mv | int | yes |
+| tested_on | date | yes |
+| meter_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## bifacial_panel_retrofit
 
 States: scheduled, completed, closed.
@@ -1062,6 +1381,20 @@ States: scheduled, completed, closed.
 | monofacial_panels_removed | int | yes |
 | swapped_on | date | yes |
 | rear_gain_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## bin_location_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| bins_checked | int | yes |
+| bins_wrong | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -1093,6 +1426,20 @@ States: open, completed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## bird_deterrent_install
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| units_installed | int | yes |
+| units_planned | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## black_start_drill
 
 States: scheduled, passed, closed.
@@ -1104,6 +1451,20 @@ States: scheduled, passed, closed.
 | start_limit_seconds | int | yes |
 | drilled_on | date | yes |
 | genset_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## bonded_warehouse_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pallets_stored | int | yes |
+| pallets_capacity | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -1135,6 +1496,76 @@ States: recorded, reported, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## boundary_inspection_record
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| markers_checked | int | yes |
+| markers_missing | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## breach_drill_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| actions_done | int | yes |
+| actions_required | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## breaker_timing_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| open_ms | int | yes |
+| open_limit_ms | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## bridge_inspection_record
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| bridges_checked | int | yes |
+| bridges_failed | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## buchholz_relay_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| trips_tested | int | yes |
+| trips_failed | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## bund_inspection
 
 States: scheduled, passed, closed.
@@ -1162,6 +1593,62 @@ States: open, recovered, closed.
 | copper_scrap_value_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## busbar_inspection_record
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| joints_checked | int | yes |
+| joints_hot | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## bypass_diode_test
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| diodes_tested | int | yes |
+| diodes_failed | int | yes |
+| tested_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## cable_ageing_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| ageing_bp | bp | yes |
+| ageing_limit_bp | bp | yes |
+| reviewed_on | date | yes |
+| cable_years | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## cable_gnaw_inspection
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cables_checked | int | yes |
+| cables_damaged | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## cable_joint_record
 
@@ -1279,6 +1766,20 @@ States: installed, tested, accepted, replaced.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## capacitor_bank_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cans_checked | int | yes |
+| cans_failed | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## capacity_bid
 
 States: draft, submitted, accepted, rejected.
@@ -1376,6 +1877,20 @@ States: draft, confirmed, closed.
 | purchase_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## cctv_camera_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cameras_working | int | yes |
+| cameras_total | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## certification_renewal
 
@@ -1581,6 +2096,20 @@ States: recorded, verified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## coating_thickness_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| thickness_um | int | yes |
+| minimum_um | int | yes |
+| checked_on | date | yes |
+| gauge_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## commissioning_test
 
 States: recorded, passed, failed, retest.
@@ -1596,6 +2125,20 @@ States: recorded, passed, failed, retest.
 | tested_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## comms_cabinet_service
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cabinets_serviced | int | yes |
+| cabinets_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## community_benefit_fund
 
@@ -1622,6 +2165,20 @@ States: open, reconciled, closed.
 | households_connected | int | yes |
 | metered_on | date | yes |
 | community_tariff_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## community_meeting_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| attendees | int | yes |
+| invited | int | yes |
+| held_on | date | yes |
+| chair | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
@@ -1654,6 +2211,20 @@ States: booked, assessed, passed, failed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## competency_assessment_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| assessed | int | yes |
+| passed | int | yes |
+| assessed_on | date | yes |
+| assessor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## complaint_case
 
 States: open, investigating, resolved, closed.
@@ -1665,6 +2236,34 @@ States: open, investigating, resolved, closed.
 | category | enum:billing/performance/damage/delay/other | yes |
 | severity | enum:low/medium/high | yes |
 | due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## complaint_handling_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| complaints_closed | int | yes |
+| complaints_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## completion_certificate_check
+
+States: open, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| conditions_met | int | yes |
+| conditions_total | int | yes |
+| due_on | date | yes |
+| retention_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
@@ -1724,6 +2323,76 @@ States: scheduled, inspected, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## connector_replacement_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| connectors_replaced | int | yes |
+| connectors_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## connector_torque_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| connectors_checked | int | yes |
+| connectors_loose | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## consent_condition_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| conditions_met | int | yes |
+| conditions_total | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## consent_record_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| consents_checked | int | yes |
+| consents_missing | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## contact_resistance_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| resistance_uohm | int | yes |
+| resistance_limit_uohm | int | yes |
+| surveyed_on | date | yes |
+| meter_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## contingency_reserve_fund
 
 States: draft, accepted, filed.
@@ -1781,6 +2450,20 @@ States: scheduled, verified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## cooling_fan_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| fans_running | int | yes |
+| fans_total | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## corrective_action
 
 States: agreed, in_progress, done, verified.
@@ -1794,6 +2477,20 @@ States: agreed, in_progress, done, verified.
 | evidence_ref | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## corrosion_rate_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rate_um_year | int | yes |
+| rate_limit_um_year | int | yes |
+| reviewed_on | date | yes |
+| coupon_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## cracked_module_swap
 
@@ -1863,6 +2560,20 @@ States: draft, confirmed, closed.
 | region_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## crimp_quality_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| crimps_tested | int | yes |
+| crimps_failed | int | yes |
+| checked_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## culvert_clearance
 
@@ -1977,6 +2688,20 @@ States: planned, counted, reconciled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## cycle_count_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lines_counted | int | yes |
+| lines_planned | int | yes |
+| counted_on | date | yes |
+| counter | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## data_completeness_report
 
 States: draft, published, archived.
@@ -2004,6 +2729,34 @@ States: installed, active, faulted, retired.
 | installed_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## data_logger_service
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| loggers_serviced | int | yes |
+| loggers_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## data_subject_request
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| customer_id | ref:customer | yes |
+| requests_done | int | yes |
+| requests_due | int | yes |
+| due_on | date | yes |
+| handler | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## dc_combiner_rewiring
 
@@ -2105,6 +2858,20 @@ States: planned, verified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## defect_closure_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| defects_closed | int | yes |
+| defects_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## defect_finding
 
 States: open, action_agreed, resolved.
@@ -2116,6 +2883,20 @@ States: open, action_agreed, resolved.
 | severity | enum:critical/major/minor | yes |
 | module_count | int | yes |
 | location_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## degradation_rate_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rate_bp | bp | yes |
+| rate_limit_bp | bp | yes |
+| reviewed_on | date | yes |
+| array_years | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -2253,6 +3034,20 @@ States: planned, cleared, verified.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## drainage_inspection_record
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drains_checked | int | yes |
+| drains_blocked | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## drainage_plan
 
 States: draft, approved, built, superseded.
@@ -2264,6 +3059,20 @@ States: draft, approved, built, superseded.
 | design_rainfall_mm | int | yes |
 | attenuation_m3 | int | yes |
 | discharge_limit_lps | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## drawing_register_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drawings_checked | int | yes |
+| drawings_stale | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -2323,6 +3132,20 @@ States: scheduled, completed, closed.
 | pilot_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## duty_payment_record
+
+States: open, settled, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| duty_paid_cents | cents | yes |
+| duty_due_cents | cents | yes |
+| due_on | date | yes |
+| receipt_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## earth_grid_extension
 
@@ -2494,6 +3317,20 @@ States: open, certified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## erosion_survey_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| gullies_found | int | yes |
+| gullies_allowed | int | yes |
+| surveyed_on | date | yes |
+| surveyor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## escalation_record
 
 States: open, in_progress, closed.
@@ -2507,6 +3344,34 @@ States: open, in_progress, closed.
 | due_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## event_record_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| events_reviewed | int | yes |
+| events_total | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## exclusion_zone_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| zones_checked | int | yes |
+| zones_breached | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## expense_claim
 
@@ -2637,6 +3502,76 @@ States: scheduled, inspected, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## fence_line_inspection
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| metres_checked | int | yes |
+| metres_damaged | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## fibre_loss_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| loss_mdb | int | yes |
+| loss_limit_mdb | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## filter_change_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| filters_changed | int | yes |
+| filters_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## filter_tuning_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| filters_tuned | int | yes |
+| filters_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## finds_processing_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| finds_processed | int | yes |
+| finds_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## fire_break_inspection
 
 States: scheduled, inspected, closed.
@@ -2723,6 +3658,20 @@ States: draft, submitted, accepted, rejected, delivered.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## flicker_assessment
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| flicker_milli | int | yes |
+| flicker_limit_milli | int | yes |
+| assessed_on | date | yes |
+| meter_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## flight_permission_grant
 
 States: pending, approved, filed.
@@ -2736,6 +3685,20 @@ States: pending, approved, filed.
 | authority_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## flood_defence_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| defences_checked | int | yes |
+| defences_failed | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## flood_plan_review
 
@@ -2864,6 +3827,34 @@ States: recorded, checked, posted.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## fuel_quality_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| water_ppm | int | yes |
+| water_limit_ppm | int | yes |
+| checked_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## fuel_tank_inspection
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| litres_stored | int | yes |
+| litres_capacity | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## fx_hedge
 
 States: open, settled, cancelled.
@@ -2877,6 +3868,76 @@ States: open, settled, cancelled.
 | rate_x10000 | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## galvanising_audit
+
+States: booked, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| samples_passed | int | yes |
+| samples_tested | int | yes |
+| audited_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## gate_maintenance_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| gates_serviced | int | yes |
+| gates_due | int | yes |
+| due_on | date | yes |
+| contractor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## gate_motor_service
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| gates_serviced | int | yes |
+| gates_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## generator_service_visit
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| items_serviced | int | yes |
+| items_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## generator_start_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| starts_passed | int | yes |
+| starts_tested | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## genset_fuel_reserve
 
@@ -2931,6 +3992,20 @@ States: recorded, verified, closed.
 | yield_floor_bp | bp | yes |
 | assayed_on | date | yes |
 | tonnes_glass | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## glint_assessment_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| receptors_assessed | int | yes |
+| receptors_affected | int | yes |
+| assessed_on | date | yes |
+| consultant | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3063,6 +4138,20 @@ States: open, completed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## ground_cover_assessment
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cover_bp | bp | yes |
+| cover_floor_bp | bp | yes |
+| assessed_on | date | yes |
+| method | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## ground_cover_sowing
 
 States: draft, accepted, filed.
@@ -3104,6 +4193,20 @@ States: draft, confirmed, closed.
 | scheme_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## gully_repair_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| gullies_repaired | int | yes |
+| gullies_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## habitat_survey
 
@@ -3175,6 +4278,34 @@ States: planned, verified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## handover_pack_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sections_checked | int | yes |
+| sections_missing | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## handover_walk_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| areas_walked | int | yes |
+| areas_total | int | yes |
+| walked_on | date | yes |
+| lead | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## harmonic_assessment
 
 States: draft, issued, superseded.
@@ -3189,6 +4320,48 @@ States: draft, issued, superseded.
 | mitigation | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## harmonic_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| thd_bp | bp | yes |
+| thd_limit_bp | bp | yes |
+| surveyed_on | date | yes |
+| analyser_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## hasp_replacement_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| hasps_replaced | int | yes |
+| hasps_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## hazardous_consignment_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drums_shipped | int | yes |
+| drums_due | int | yes |
+| due_on | date | yes |
+| carrier_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## hazardous_waste_manifest
 
@@ -3260,6 +4433,20 @@ States: drafted, recorded, filed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## heritage_condition_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| features_surveyed | int | yes |
+| features_at_risk | int | yes |
+| surveyed_on | date | yes |
+| surveyor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## historian_data_backfill
 
 States: planned, verified, closed.
@@ -3287,6 +4474,34 @@ States: planned, scanned, closed.
 | replaced | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## humidity_control_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| humidity_bp | bp | yes |
+| humidity_limit_bp | bp | yes |
+| checked_on | date | yes |
+| sensor_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## ice_dam_inspection
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| dams_found | int | yes |
+| dams_allowed | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## image_georeferencing_run
 
@@ -3358,6 +4573,20 @@ States: open, calculated, settled, disputed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## import_declaration_record
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lines_declared | int | yes |
+| lines_total | int | yes |
+| declared_on | date | yes |
+| broker_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## import_run
 
 States: running, completed, partial, failed, cancelled.
@@ -3400,6 +4629,20 @@ States: reported, investigating, actions_open, closed, cancelled.
 | severity | enum:minor/major/critical | yes |
 | summary | text | yes |
 | lost_days | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## induction_completion_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| inductions_done | int | yes |
+| inductions_due | int | yes |
+| due_on | date | yes |
+| trainer | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -3446,6 +4689,20 @@ States: installed, faulty, replaced, removed.
 | installed_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## insulation_resistance_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| resistance_mohm | int | yes |
+| minimum_mohm | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## insulation_test
 
@@ -3507,6 +4764,20 @@ States: draft, agreed, filed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## intruder_alarm_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| zones_tested | int | yes |
+| zones_failed | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## invasive_species_treatment
 
 States: open, eradicated, closed.
@@ -3546,6 +4817,20 @@ States: planned, verified, closed.
 | inverters_registered | int | yes |
 | deenergised_on | date | yes |
 | switchgear_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## inverter_hum_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| units_checked | int | yes |
+| units_noisy | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3655,6 +4940,48 @@ States: booked, passed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## isolation_verification
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| points_verified | int | yes |
+| points_required | int | yes |
+| verified_on | date | yes |
+| verifier | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## iv_curve_trace
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| strings_traced | int | yes |
+| strings_failed | int | yes |
+| traced_on | date | yes |
+| tracer_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## joint_replacement_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| joints_replaced | int | yes |
+| joints_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## junction_box_inspection
 
 States: planned, passed, closed.
@@ -3701,6 +5028,20 @@ States: draft, active, break_served, expired, terminated.
 | break_on | date | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## land_restoration_check
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| hectares_restored | int | yes |
+| hectares_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## land_restoration_survey
 
@@ -3777,6 +5118,20 @@ States: new, qualified, nurture, converted, disqualified.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## lease_obligation_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| obligations_met | int | yes |
+| obligations_total | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## legal_notice
 
 States: draft, served, cured, escalated.
@@ -3802,6 +5157,20 @@ States: draft, approved, completed.
 | load_kg | int | yes |
 | crane_capacity_kg | int | yes |
 | lift_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## light_induced_loss_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| loss_bp | bp | yes |
+| loss_limit_bp | bp | yes |
+| checked_on | date | yes |
+| method | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -3861,6 +5230,34 @@ States: tracked, protected, expired.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## listed_structure_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| structures_checked | int | yes |
+| structures_damaged | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## load_bank_run_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| load_kw | int | yes |
+| rated_kw | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## load_management_event
 
 States: planned, active, completed.
@@ -3872,6 +5269,34 @@ States: planned, active, completed.
 | capped_kw | int | yes |
 | limit_kw | int | yes |
 | sessions | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## lockout_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| locks_checked | int | yes |
+| locks_missing | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## louvre_inspection_record
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| louvres_checked | int | yes |
+| louvres_blocked | int | yes |
+| inspected_on | date | yes |
+| inspector | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -3918,6 +5343,48 @@ States: recorded, invoiced, settled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## mating_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pairs_audited | int | yes |
+| pairs_mismatched | int | yes |
+| audited_on | date | yes |
+| audit_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## mechanism_service_visit
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| mechanisms_serviced | int | yes |
+| mechanisms_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## meltwater_drainage_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| channels_clear | int | yes |
+| channels_total | int | yes |
+| checked_on | date | yes |
+| route_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## member_bill
 
 States: issued, paid, overdue, written_off.
@@ -3945,6 +5412,20 @@ States: scheduled, inspected, closed.
 | blister_count | int | yes |
 | seam_failures | int | yes |
 | next_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## mesh_repair_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| panels_repaired | int | yes |
+| panels_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -4019,6 +5500,20 @@ States: pending, reached, invoiced, paid, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## module_ageing_sample
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| samples_tested | int | yes |
+| samples_failed | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## module_dismantling_batch
 
 States: scheduled, completed, closed.
@@ -4032,6 +5527,20 @@ States: scheduled, completed, closed.
 | dismantling_cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## module_flash_test_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| modules_tested | int | yes |
+| modules_below | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## module_recycling_batch
 
@@ -4132,6 +5641,20 @@ States: booked, verified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## neighbour_notice_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| notices_sent | int | yes |
+| notices_required | int | yes |
+| due_on | date | yes |
+| method | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## neighbour_notification
 
 States: draft, sent, acknowledged.
@@ -4145,6 +5668,20 @@ States: draft, sent, acknowledged.
 | method | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## nesting_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| nests_found | int | yes |
+| nests_allowed | int | yes |
+| surveyed_on | date | yes |
+| ecologist | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## net_zero_ledger_entry
 
@@ -4174,6 +5711,34 @@ States: booked, measured, filed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## network_latency_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| latency_ms | int | yes |
+| latency_limit_ms | int | yes |
+| reviewed_on | date | yes |
+| probe_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## night_noise_monitoring
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| nights_monitored | int | yes |
+| nights_due | int | yes |
+| due_on | date | yes |
+| method | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## noise_assessment
 
 States: commissioned, reported.
@@ -4188,6 +5753,34 @@ States: commissioned, reported.
 | verdict | enum:pass/marginal/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## noise_complaint_investigation
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| complaints_investigated | int | yes |
+| complaints_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## obsolescence_check_record
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lines_checked | int | yes |
+| lines_obsolete | int | yes |
+| checked_on | date | yes |
+| provision_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## obsolescence_notice
 
@@ -4259,6 +5852,20 @@ States: issued, reviewed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## oil_analysis_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| moisture_ppm | int | yes |
+| moisture_limit_ppm | int | yes |
+| sampled_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## opportunity
 
 States: open, proposal, negotiation, won, lost.
@@ -4306,6 +5913,20 @@ States: scheduled, installed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## origin_certificate_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| certificates_checked | int | yes |
+| certificates_missing | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## orthomosaic_delivery
 
 States: open, delivered, closed.
@@ -4345,6 +5966,34 @@ States: drafted, sent, closed.
 | notices_required | int | yes |
 | notified_on | date | yes |
 | channel_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## output_warranty_claim
+
+States: open, settled, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| claim_kwh | int | yes |
+| shortfall_kwh | int | yes |
+| due_on | date | yes |
+| claim_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## packaging_waste_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| kg_diverted | int | yes |
+| kg_total | int | yes |
+| weighed_on | date | yes |
+| contractor | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -4394,6 +6043,20 @@ States: listed, preferred, discontinued, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## panel_recycling_batch
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| panels_recycled | int | yes |
+| panels_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## panel_reuse_grading
 
 States: booked, graded, closed.
@@ -4405,6 +6068,20 @@ States: booked, graded, closed.
 | panels_passed | int | yes |
 | graded_on | date | yes |
 | pass_rate_bp | bp | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## partial_discharge_survey
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| discharge_pc | int | yes |
+| discharge_limit_pc | int | yes |
+| surveyed_on | date | yes |
+| detector_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -4422,6 +6099,20 @@ States: planned, running, completed, failed, cancelled.
 | devices_patched | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## patrol_round_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| checkpoints_visited | int | yes |
+| checkpoints_total | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## payment
 
@@ -4538,6 +6229,34 @@ States: scheduled, audited, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## permit_holder_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| holders_checked | int | yes |
+| holders_expired | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## pest_treatment_record
+
+States: open, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| areas_treated | int | yes |
+| areas_required | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## planning_objection
 
 States: received, responded, withdrawn, upheld.
@@ -4627,6 +6346,34 @@ States: booked, passed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## post_replacement_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| posts_replaced | int | yes |
+| posts_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## potential_induced_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pid_bp | bp | yes |
+| pid_limit_bp | bp | yes |
+| reviewed_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## power_factor_correction
 
 States: scheduled, verified, closed.
@@ -4668,6 +6415,20 @@ States: taken, analysed, reported.
 | flicker_x100 | int | yes |
 | unbalance_bp | int | yes |
 | verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## power_quality_report
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| events_recorded | int | yes |
+| events_allowed | int | yes |
+| reported_on | date | yes |
+| report_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -4773,6 +6534,20 @@ States: proposed, applied, superseded.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## punch_item_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| items_reviewed | int | yes |
+| items_total | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## purchase_line
 
 States: ordered, part_received, received, cancelled.
@@ -4804,6 +6579,20 @@ States: draft, sent, acknowledged, part_received, received, cancelled.
 | terms | enum:prepaid/net_14/net_30/net_60 | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## pyranometer_calibration
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| drift_bp | bp | yes |
+| drift_limit_bp | bp | yes |
+| calibrated_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## quarantine_record
 
@@ -4867,6 +6656,20 @@ States: draft, accepted, filed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## radio_survey_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| signal_loss_db | int | yes |
+| loss_limit_db | int | yes |
+| surveyed_on | date | yes |
+| radio_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## ramp_rate_assessment
 
 States: booked, passed, filed.
@@ -4923,6 +6726,20 @@ States: draft, submitted, paid.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## receptor_complaint_review
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| complaints_reviewed | int | yes |
+| complaints_due | int | yes |
+| due_on | date | yes |
+| handler | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## recycling_batch
 
 States: prepared, in_transit, processed, rejected.
@@ -4952,6 +6769,20 @@ States: scheduled, accepted, filed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## refresher_training_batch
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| staff_trained | int | yes |
+| staff_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## refund_record
 
 States: requested, approved, paid, rejected.
@@ -4980,6 +6811,34 @@ States: arranged, active, called, released, expired.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## relay_firmware_update
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| relays_updated | int | yes |
+| relays_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## relay_injection_test
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| elements_tested | int | yes |
+| elements_failed | int | yes |
+| tested_on | date | yes |
+| tester_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## renewable_certificate_sale
 
 States: draft, confirmed, closed.
@@ -5005,6 +6864,20 @@ States: scheduled, proposed, agreed, applied, rejected.
 | current_rent_cents | cents | yes |
 | proposed_rent_cents | cents | yes |
 | agreed_rent_cents | cents | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## rent_review_record
+
+States: open, settled, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rent_agreed_cents | cents | yes |
+| rent_due_cents | cents | yes |
+| due_on | date | yes |
+| agent_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
@@ -5050,6 +6923,48 @@ States: open, completed, closed.
 | schedule_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## retention_disposal_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| boxes_disposed | int | yes |
+| boxes_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## retention_review_record
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| records_reviewed | int | yes |
+| records_due | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
+## retrieval_audit_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| retrievals_done | int | yes |
+| retrievals_due | int | yes |
+| due_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## retrofit_commissioning_test
 
@@ -5152,6 +7067,20 @@ States: open, completed, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## rodent_control_visit
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| stations_checked | int | yes |
+| stations_total | int | yes |
+| visited_on | date | yes |
+| activity_signs | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## roof_condition_survey
 
 States: commissioned, surveyed, issued.
@@ -5195,6 +7124,34 @@ States: open, reinforced, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## room_airflow_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| airflow_m3h | int | yes |
+| minimum_m3h | int | yes |
+| checked_on | date | yes |
+| meter_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## room_temperature_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| temp_c | int | yes |
+| temp_limit_c | int | yes |
+| reviewed_on | date | yes |
+| sensor_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## route_survey
 
 States: commissioned, surveyed, approved.
@@ -5236,6 +7193,20 @@ States: taken, analysed, reported.
 | verdict | enum:pass/fail | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## rust_treatment_batch
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| posts_treated | int | yes |
+| posts_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## safety_drill
 
@@ -5369,6 +7340,76 @@ States: planned, validated, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## scan_quality_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pages_checked | int | yes |
+| pages_illegible | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## screening_fence_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| panels_checked | int | yes |
+| panels_damaged | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## screening_planting_round
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| plants_set | int | yes |
+| plants_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## security_lighting_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lights_working | int | yes |
+| lights_total | int | yes |
+| audited_on | date | yes |
+| audit_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## sediment_fence_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| metres_checked | int | yes |
+| metres_failed | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## service_contract
 
 States: draft, active, suspended, expired, terminated, cancelled.
@@ -5416,6 +7457,20 @@ States: open, resolved, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## setting_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| settings_checked | int | yes |
+| settings_wrong | int | yes |
+| audited_on | date | yes |
+| audit_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## settlement_agreement
 
 States: draft, signed, performed, breached.
@@ -5443,6 +7498,34 @@ States: open, reconciled, closed.
 | variance_count | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
+
+## sf6_pressure_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| pressure_mbar | int | yes |
+| minimum_mbar | int | yes |
+| checked_on | date | yes |
+| gauge_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## sheath_integrity_check
+
+States: planned, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sections_checked | int | yes |
+| sections_failed | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## sheep_grazing_rotation
 
@@ -5472,6 +7555,20 @@ States: planned, booked, shipped, delivered.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## signage_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| signs_present | int | yes |
+| signs_required | int | yes |
+| audited_on | date | yes |
+| audit_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## silicon_recovery_trial
 
 States: booked, reviewed, closed.
@@ -5497,6 +7594,20 @@ States: installed, inspected, failed, removed.
 | location_ref | text | yes |
 | installed_on | date | yes |
 | inspection_due_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## silt_trap_service
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| traps_serviced | int | yes |
+| traps_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -5546,6 +7657,34 @@ States: raised, approved, applied, rejected, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
+## snag_list_record
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| snags_open | int | yes |
+| snags_total | int | yes |
+| listed_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## snow_clearing_round
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| rows_cleared | int | yes |
+| rows_planned | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## snow_load_assessment
 
 States: draft, issued, superseded.
@@ -5557,6 +7696,20 @@ States: draft, issued, superseded.
 | module_rating_kg_m2 | int | yes |
 | drift_factor_bp | int | yes |
 | assessed_on | date | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## snow_load_review_record
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| load_kg_m2 | int | yes |
+| load_limit_kg_m2 | int | yes |
+| assessed_on | date | yes |
+| method | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -5587,6 +7740,20 @@ States: booked, verified, closed.
 | method | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## soiling_sensor_cleaning
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sensors_cleaned | int | yes |
+| sensors_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
 ## spare_forecast
 
@@ -5644,6 +7811,20 @@ States: scheduled, counted, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## spill_response_drill
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| actions_done | int | yes |
+| actions_required | int | yes |
+| due_on | date | yes |
+| lead | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
 ## staff
 
 States: active, suspended, left.
@@ -5670,6 +7851,20 @@ States: planned, open, closed, reported.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
+## stakeholder_visit_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| visits_done | int | yes |
+| visits_planned | int | yes |
+| due_on | date | yes |
+| host | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## state_of_health_test
 
 States: planned, tested, accepted.
@@ -5683,6 +7878,20 @@ States: planned, tested, accepted.
 | capacity_kwh | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## stock_adjustment_record
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| adjustments_done | int | yes |
+| adjustments_due | int | yes |
+| due_on | date | yes |
+| value_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## stock_movement
 
@@ -5698,6 +7907,20 @@ States: recorded, verified, reversed.
 | reference | text | no |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## stored_energy_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sources_checked | int | yes |
+| sources_live | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## storm_damage_inspection
 
@@ -5752,6 +7975,20 @@ States: planned, tested, accepted.
 | spread_bp | bp | yes |
 | limit_bp | bp | yes |
 | strings | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## string_current_comparison
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| deviation_bp | bp | yes |
+| deviation_limit_bp | bp | yes |
+| compared_on | date | yes |
+| method | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -5889,6 +8126,20 @@ States: draft, complete, approved, superseded, cancelled.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
+## switchgear_cleaning_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| cubicles_cleaned | int | yes |
+| cubicles_planned | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
 ## switching_order
 
 States: draft, approved, executed.
@@ -5916,6 +8167,48 @@ States: draft, reviewed, filed.
 | plant_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## tag_station_check
+
+States: planned, verified, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| stations_stocked | int | yes |
+| stations_total | int | yes |
+| checked_on | date | yes |
+| inspector | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tap_changer_service
+
+States: open, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| operations_done | int | yes |
+| operations_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tariff_classification_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| lines_reviewed | int | yes |
+| lines_total | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## tariff_period
 
@@ -6002,6 +8295,20 @@ States: received, validated, applied, rejected.
 | rows_received | int | yes |
 | rows_accepted | int | yes |
 | checksum | text | no |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## temperature_sensor_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| sensors_checked | int | yes |
+| sensors_faulty | int | yes |
+| audited_on | date | yes |
+| audit_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -6130,6 +8437,48 @@ States: planned, held, cancelled.
 | topic | text | yes |
 | attendees | int | yes |
 | signoff_complete | bool | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## topsoil_restoration_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| hectares_restored | int | yes |
+| hectares_planned | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## tracer_calibration_record
+
+States: scheduled, passed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| error_bp | bp | yes |
+| error_limit_bp | bp | yes |
+| calibrated_on | date | yes |
+| lab_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## track_repair_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| metres_repaired | int | yes |
+| metres_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
@@ -6288,6 +8637,20 @@ States: draft, accepted, filed.
 | zone_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## variance_review_record
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| variance_units | int | yes |
+| variance_limit | int | yes |
+| reviewed_on | date | yes |
+| reviewer | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `finance.write`, update seat `finance.write`, transition seat `finance.manage`.
 
 ## vegetation_shading_survey
 
@@ -6475,6 +8838,20 @@ States: recorded, verified, closed.
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
 
+## waste_transfer_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| notes_checked | int | yes |
+| notes_missing | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
+
 ## waste_transfer_note
 
 States: issued, collected, received.
@@ -6489,6 +8866,20 @@ States: issued, collected, received.
 | collected_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## watching_brief_record
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| days_covered | int | yes |
+| days_required | int | yes |
+| due_on | date | yes |
+| archaeologist | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
 ## water_level_sensor_check
 
@@ -6515,6 +8906,20 @@ States: taken, analysed, reported.
 | turbidity_ntu_x10 | int | yes |
 | ph_x100 | int | yes |
 | verdict | enum:pass/marginal/fail | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## water_sampling_round
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| samples_taken | int | yes |
+| samples_due | int | yes |
+| due_on | date | yes |
+| lab_ref | text | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 
@@ -6545,6 +8950,34 @@ States: applied, granted, expired, refused.
 | expires_on | date | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## wayfinding_sign_audit
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| signs_checked | int | yes |
+| signs_missing | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## wayleave_audit_record
+
+States: booked, reviewed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| agreements_checked | int | yes |
+| agreements_expired | int | yes |
+| audited_on | date | yes |
+| auditor | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `commercial.write`, update seat `commercial.write`, transition seat `commercial.manage`.
 
 ## wildflower_strip
 
@@ -6585,6 +9018,48 @@ States: planned, performed, passed, failed.
 | applied_pa | int | yes |
 | design_pa | int | yes |
 | clamp_failures | int | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## winding_temperature_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| temp_c | int | yes |
+| temp_limit_c | int | yes |
+| reviewed_on | date | yes |
+| sensor_ref | text | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
+
+## winter_gritting_round
+
+States: scheduled, completed, closed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| routes_gritted | int | yes |
+| routes_due | int | yes |
+| due_on | date | yes |
+| cost_cents | cents | yes |
+
+Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `ops.write`, update seat `ops.write`, transition seat `ops.manage`.
+
+## winter_yield_review
+
+States: draft, accepted, filed.
+
+| Field | Kind | Required |
+|---|---|---|
+| site_id | ref:site | yes |
+| yield_bp | bp | yes |
+| yield_floor_bp | bp | yes |
+| reviewed_on | date | yes |
+| snow_days | int | yes |
 
 Actions: `create`, `list`, `show`, `update`, `transition`. Create seat `engineering.write`, update seat `engineering.write`, transition seat `engineering.manage`.
 

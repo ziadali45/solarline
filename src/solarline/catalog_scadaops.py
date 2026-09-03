@@ -7,164 +7,94 @@ from __future__ import annotations
 
 from solarline import declarations
 
-SCADA_ALARM_TRIAGE = declarations.chain(
+SCADA_ALARM_TRIAGE = declarations.site_chain(
     "ops",
-    name="scada_alarm_triage",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:alarms_triaged",
-        "int:alarms_raised",
-        "day:triaged_on",
-        "text:shift_ref",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "alarms_triaged"),
-    summary_fields=("site_id", "alarms_triaged", "alarms_raised", "triaged_on"),
-    unique_fields=("site_id", "triaged_on"),
+    "scada_alarm_triage",
+    ("int:alarms_triaged", "int:alarms_raised", "day:triaged_on", "text:shift_ref"),
+    ("open", "completed", "closed"),
 )
 
-HISTORIAN_DATA_BACKFILL = declarations.chain(
+HISTORIAN_DATA_BACKFILL = declarations.site_chain(
     "engineering",
-    name="historian_data_backfill",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "historian_data_backfill",
+    (
         "int:records_backfilled",
         "int:records_missing",
         "day:backfilled_on",
         "bp:backfill_completeness_bp",
     ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "records_backfilled"),
-    summary_fields=("site_id", "records_backfilled", "records_missing", "backfilled_on"),
-    unique_fields=("site_id", "backfilled_on"),
+    ("planned", "verified", "closed"),
 )
 
-RTU_POLLING_AUDIT = declarations.chain(
+RTU_POLLING_AUDIT = declarations.site_chain(
     "engineering",
-    name="rtu_polling_audit",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:rtus_polled",
-        "int:rtus_registered",
-        "day:polled_on",
-        "int:failed_polls",
-    ),
-    states=("scheduled", "passed", "closed"),
-    readonly_fields=("site_id", "rtus_polled"),
-    summary_fields=("site_id", "rtus_polled", "rtus_registered", "polled_on"),
-    unique_fields=("site_id", "polled_on"),
+    "rtu_polling_audit",
+    ("int:rtus_polled", "int:rtus_registered", "day:polled_on", "int:failed_polls"),
+    ("scheduled", "passed", "closed"),
 )
 
-SCADA_TIME_SYNC_CHECK = declarations.chain(
+SCADA_TIME_SYNC_CHECK = declarations.site_chain(
     "engineering",
-    name="scada_time_sync_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:clock_drift_ms",
-        "int:drift_limit_ms",
-        "day:synced_on",
-        "text:ntp_ref",
-    ),
-    states=("planned", "validated", "closed"),
-    readonly_fields=("site_id", "clock_drift_ms"),
-    summary_fields=("site_id", "clock_drift_ms", "drift_limit_ms", "synced_on"),
-    unique_fields=("site_id", "synced_on"),
+    "scada_time_sync_check",
+    ("int:clock_drift_ms", "int:drift_limit_ms", "day:synced_on", "text:ntp_ref"),
+    ("planned", "validated", "closed"),
 )
 
-TAG_MAPPING_REVIEW = declarations.chain(
+TAG_MAPPING_REVIEW = declarations.site_chain(
     "engineering",
-    name="tag_mapping_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:mapping_errors",
-        "int:mapping_error_limit",
-        "day:reviewed_on",
-        "text:plant_ref",
-    ),
-    states=("draft", "reviewed", "filed"),
-    readonly_fields=("site_id", "mapping_errors"),
-    summary_fields=("site_id", "mapping_errors", "mapping_error_limit", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "tag_mapping_review",
+    ("int:mapping_errors", "int:mapping_error_limit", "day:reviewed_on", "text:plant_ref"),
+    ("draft", "reviewed", "filed"),
 )
 
-NETWORK_LATENCY_PROBE = declarations.chain(
+NETWORK_LATENCY_PROBE = declarations.site_chain(
     "engineering",
-    name="network_latency_probe",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:latency_ms",
-        "int:latency_limit_ms",
-        "day:probed_on",
-        "text:link_ref",
-    ),
-    states=("booked", "measured", "filed"),
-    readonly_fields=("site_id", "latency_ms"),
-    summary_fields=("site_id", "latency_ms", "latency_limit_ms", "probed_on"),
-    unique_fields=("site_id", "probed_on"),
+    "network_latency_probe",
+    ("int:latency_ms", "int:latency_limit_ms", "day:probed_on", "text:link_ref"),
+    ("booked", "measured", "filed"),
 )
 
-DATA_COMPLETENESS_REPORT = declarations.chain(
+DATA_COMPLETENESS_REPORT = declarations.site_chain(
     "ops",
-    name="data_completeness_report",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "data_completeness_report",
+    (
         "bp:completeness_score_bp",
         "bp:completeness_target_bp",
         "day:reported_on",
         "int:tags_reported",
     ),
-    states=("draft", "published", "archived"),
-    readonly_fields=("site_id", "completeness_score_bp"),
-    summary_fields=("site_id", "completeness_score_bp", "completeness_target_bp", "reported_on"),
-    unique_fields=("site_id", "reported_on"),
+    ("draft", "published", "archived"),
 )
 
-INVERTER_CONTROL_COMMAND = declarations.chain(
+INVERTER_CONTROL_COMMAND = declarations.site_chain(
     "ops",
-    name="inverter_control_command",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "inverter_control_command",
+    (
         "int:commands_acknowledged",
         "int:commands_issued",
         "day:commanded_on",
         "enum:command_type:curtail|restart|setpoint",
     ),
-    states=("pending", "dispatched", "closed"),
-    readonly_fields=("site_id", "commands_acknowledged"),
-    summary_fields=("site_id", "commands_acknowledged", "commands_issued", "commanded_on"),
-    unique_fields=("site_id", "commanded_on"),
+    ("pending", "dispatched", "closed"),
 )
 
-SCADA_ACCESS_REVIEW = declarations.chain(
+SCADA_ACCESS_REVIEW = declarations.site_chain(
     "commercial",
-    name="scada_access_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "scada_access_review",
+    (
         "int:accounts_reviewed",
         "int:accounts_due_review",
         "day:due_on",
         "cents:access_audit_cost_cents",
     ),
-    states=("open", "approved", "closed"),
-    readonly_fields=("site_id", "accounts_reviewed"),
-    summary_fields=("site_id", "accounts_reviewed", "accounts_due_review", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    ("open", "approved", "closed"),
 )
 
-ALARM_THRESHOLD_TUNING = declarations.chain(
+ALARM_THRESHOLD_TUNING = declarations.site_chain(
     "engineering",
-    name="alarm_threshold_tuning",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:threshold_changes",
-        "int:changes_approved",
-        "day:tuned_on",
-        "text:engineer_ref",
-    ),
-    states=("draft", "authorised", "applied"),
-    readonly_fields=("site_id", "threshold_changes"),
-    summary_fields=("site_id", "threshold_changes", "changes_approved", "tuned_on"),
-    unique_fields=("site_id", "tuned_on"),
+    "alarm_threshold_tuning",
+    ("int:threshold_changes", "int:changes_approved", "day:tuned_on", "text:engineer_ref"),
+    ("draft", "authorised", "applied"),
 )
 
 ENTITIES = (

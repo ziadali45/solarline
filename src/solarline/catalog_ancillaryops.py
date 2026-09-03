@@ -7,132 +7,60 @@ from __future__ import annotations
 
 from solarline import declarations
 
-FREQUENCY_RESPONSE_DELIVERY = declarations.chain(
+FREQUENCY_RESPONSE_DELIVERY = declarations.site_chain(
     "ops",
-    name="frequency_response_delivery",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:response_kw",
-        "int:contracted_kw",
-        "day:delivered_on",
-        "bp:accuracy_bp",
-    ),
-    states=("scheduled", "delivered", "closed"),
-    readonly_fields=("site_id", "response_kw"),
-    summary_fields=("site_id", "response_kw", "contracted_kw", "delivered_on"),
-    unique_fields=("site_id", "delivered_on"),
+    "frequency_response_delivery",
+    ("int:response_kw", "int:contracted_kw", "day:delivered_on", "bp:accuracy_bp"),
+    ("scheduled", "delivered", "closed"),
 )
 
-REACTIVE_POWER_SUPPORT = declarations.chain(
+REACTIVE_POWER_SUPPORT = declarations.site_chain(
     "engineering",
-    name="reactive_power_support",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:kvar_supplied",
-        "int:kvar_required",
-        "day:supplied_on",
-        "text:feeder_ref",
-    ),
-    states=("requested", "supplied", "closed"),
-    readonly_fields=("site_id", "kvar_supplied"),
-    summary_fields=("site_id", "kvar_supplied", "kvar_required", "supplied_on"),
-    unique_fields=("site_id", "supplied_on"),
+    "reactive_power_support",
+    ("int:kvar_supplied", "int:kvar_required", "day:supplied_on", "text:feeder_ref"),
+    ("requested", "supplied", "closed"),
 )
 
-VOLTAGE_CONTROL_SERVICE = declarations.chain(
+VOLTAGE_CONTROL_SERVICE = declarations.site_chain(
     "engineering",
-    name="voltage_control_service",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:deviation_bp",
-        "bp:deviation_limit_bp",
-        "day:controlled_on",
-        "int:tap_changes",
-    ),
-    states=("scheduled", "verified", "closed"),
-    readonly_fields=("site_id", "deviation_bp"),
-    summary_fields=("site_id", "deviation_bp", "deviation_limit_bp", "controlled_on"),
-    unique_fields=("site_id", "controlled_on"),
+    "voltage_control_service",
+    ("bp:deviation_bp", "bp:deviation_limit_bp", "day:controlled_on", "int:tap_changes"),
+    ("scheduled", "verified", "closed"),
 )
 
-BLACK_START_DRILL = declarations.chain(
+BLACK_START_DRILL = declarations.site_chain(
     "ops",
-    name="black_start_drill",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:start_seconds",
-        "int:start_limit_seconds",
-        "day:drilled_on",
-        "text:genset_ref",
-    ),
-    states=("scheduled", "passed", "closed"),
-    readonly_fields=("site_id", "start_seconds"),
-    summary_fields=("site_id", "start_seconds", "start_limit_seconds", "drilled_on"),
-    unique_fields=("site_id", "drilled_on"),
+    "black_start_drill",
+    ("int:start_seconds", "int:start_limit_seconds", "day:drilled_on", "text:genset_ref"),
+    ("scheduled", "passed", "closed"),
 )
 
-INERTIA_EMULATION_SETTING = declarations.chain(
+INERTIA_EMULATION_SETTING = declarations.site_chain(
     "engineering",
-    name="inertia_emulation_setting",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:emulated_bp",
-        "bp:required_bp",
-        "day:set_on",
-        "text:inverter_ref",
-    ),
-    states=("draft", "applied", "closed"),
-    readonly_fields=("site_id", "emulated_bp"),
-    summary_fields=("site_id", "emulated_bp", "required_bp", "set_on"),
-    unique_fields=("site_id", "set_on"),
+    "inertia_emulation_setting",
+    ("bp:emulated_bp", "bp:required_bp", "day:set_on", "text:inverter_ref"),
+    ("draft", "applied", "closed"),
 )
 
-ANCILLARY_SERVICE_OFFER = declarations.chain(
+ANCILLARY_SERVICE_OFFER = declarations.site_chain(
     "commercial",
-    name="ancillary_service_offer",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:offered_mw",
-        "int:cap_mw",
-        "day:offered_on",
-        "cents:offer_cents",
-    ),
-    states=("draft", "submitted", "closed"),
-    readonly_fields=("site_id", "offered_mw"),
-    summary_fields=("site_id", "offered_mw", "cap_mw", "offered_on"),
-    unique_fields=("site_id", "offered_on"),
+    "ancillary_service_offer",
+    ("int:offered_mw", "int:cap_mw", "day:offered_on", "cents:offer_cents"),
+    ("draft", "submitted", "closed"),
 )
 
-FAST_FREQUENCY_RESERVE = declarations.chain(
+FAST_FREQUENCY_RESERVE = declarations.site_chain(
     "ops",
-    name="fast_frequency_reserve",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:deployed_kw",
-        "int:instructed_kw",
-        "day:deployed_on",
-        "int:response_seconds",
-    ),
-    states=("armed", "deployed", "closed"),
-    readonly_fields=("site_id", "deployed_kw"),
-    summary_fields=("site_id", "deployed_kw", "instructed_kw", "deployed_on"),
-    unique_fields=("site_id", "deployed_on"),
+    "fast_frequency_reserve",
+    ("int:deployed_kw", "int:instructed_kw", "day:deployed_on", "int:response_seconds"),
+    ("armed", "deployed", "closed"),
 )
 
-POWER_FACTOR_CORRECTION = declarations.chain(
+POWER_FACTOR_CORRECTION = declarations.site_chain(
     "engineering",
-    name="power_factor_correction",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:power_factor_bp",
-        "bp:minimum_factor_bp",
-        "day:corrected_on",
-        "int:capacitor_steps",
-    ),
-    states=("scheduled", "verified", "closed"),
-    readonly_fields=("site_id", "power_factor_bp"),
-    summary_fields=("site_id", "power_factor_bp", "minimum_factor_bp", "corrected_on"),
-    unique_fields=("site_id", "corrected_on"),
+    "power_factor_correction",
+    ("bp:power_factor_bp", "bp:minimum_factor_bp", "day:corrected_on", "int:capacitor_steps"),
+    ("scheduled", "verified", "closed"),
 )
 
 ANCILLARY_REVENUE_SETTLEMENT = declarations.chain(
@@ -151,20 +79,11 @@ ANCILLARY_REVENUE_SETTLEMENT = declarations.chain(
     unique_fields=("customer_id", "settled_on"),
 )
 
-GRID_SUPPORT_DISPATCH = declarations.chain(
+GRID_SUPPORT_DISPATCH = declarations.site_chain(
     "ops",
-    name="grid_support_dispatch",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:support_kw",
-        "int:requested_kw",
-        "day:due_on",
-        "cents:dispatch_cents",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "support_kw"),
-    summary_fields=("site_id", "support_kw", "requested_kw", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "grid_support_dispatch",
+    ("int:support_kw", "int:requested_kw", "day:due_on", "cents:dispatch_cents"),
+    ("open", "completed", "closed"),
 )
 
 ENTITIES = (

@@ -2,6 +2,74 @@
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-26
+
+- Glare operations (glint assessment record, screening planting round, receptor complaint review, screening fence check, aviation glare notice) with gated workflows, glareops book and checks.
+
+- Noise operations (acoustic survey record, noise complaint investigation, acoustic barrier check, inverter hum audit, night noise monitoring) with gated workflows, noiseops book and checks.
+
+- Heritage operations (watching brief record, listed structure check, finds processing record, heritage condition survey, exclusion zone audit) with gated workflows, heritageops book and checks.
+
+- Access operations (track repair record, gate maintenance record, bridge inspection record, wayfinding sign audit, winter gritting round) with gated workflows, accessops book and checks.
+
+- Drainage operations (drainage inspection record, abstraction meter reading, flood defence check, silt trap service, water sampling round) with gated workflows, drainageops book and checks.
+
+- Lease operations (lease obligation review, boundary inspection record, rent review record, wayleave audit record, land restoration check) with gated workflows, leaseops book and checks.
+
+- Archive operations (drawing register review, retention disposal record, retrieval audit record, scan quality check, handover pack audit) with gated workflows, archiveops book and checks.
+
+- Competency operations (authorisation renewal record, refresher training batch, competency assessment record, permit holder audit, induction completion record) with gated workflows, competencyops book and checks.
+
+- Waste operations (panel recycling batch, packaging waste record, hazardous consignment record, spill response drill, waste transfer audit) with gated workflows, wasteops book and checks.
+
+- Liaison operations (neighbour notice record, community meeting record, complaint handling record, stakeholder visit record, consent condition review) with gated workflows, liaisonops book and checks.
+
+- Stocktake operations (cycle count record, variance review record, obsolescence check record, bin location audit, stock adjustment record) with gated workflows, stocktakeops book and checks.
+
+- Customs operations (import declaration record, duty payment record, origin certificate check, bonded warehouse record, tariff classification review) with gated workflows, customsops book and checks.
+
+- Privacy operations (data subject request, retention review record, access audit record, consent record audit, breach drill record) with gated workflows, privacyops book and checks.
+
+- Snagging operations (snag list record, defect closure batch, handover walk record, punch item review, completion certificate check) with gated workflows, snaggingops book and checks.
+
+- Lockout operations (lockout audit record, isolation verification, tag station check, hasp replacement batch, stored energy review) with gated workflows, lockoutops book and checks.
+
+- Generator operations (generator start test, fuel quality check, load bank run record, fuel tank inspection, generator service visit) with gated workflows, generatorops book and checks.
+
+- Ventilation operations (room airflow check, filter change record, room temperature review, louvre inspection record, humidity control check) with gated workflows, ventilationops book and checks.
+
+- Erosion operations (erosion survey record, gully repair batch, ground cover assessment, sediment fence check, topsoil restoration record) with gated workflows, erosionops book and checks.
+
+- Fencing operations (fence line inspection, mesh repair batch, post replacement record, signage audit record, barbed wire check) with gated workflows, fencingops book and checks.
+
+- Site security operations (cctv camera check, intruder alarm test, patrol round record, gate motor service, security lighting audit) with gated workflows, securityops book and checks.
+
+- Degradation operations (degradation rate review, light induced loss check, potential induced review, output warranty claim, module ageing sample) with gated workflows, degradationops book and checks.
+
+- IV curve operations (iv curve trace, string current comparison, tracer calibration record, bypass diode test, module flash test batch) with gated workflows, ivcurveops book and checks.
+
+- Sensor operations (pyranometer calibration, anemometer check record, temperature sensor audit, soiling sensor cleaning, data logger service) with gated workflows, sensorops book and checks.
+
+- Communications operations (fibre loss test, radio survey record, network latency review, antenna alignment check, comms cabinet service) with gated workflows, commsops book and checks.
+
+- Relay operations (relay injection test, setting audit record, event record review, battery trip test, relay firmware update) with gated workflows, relayops book and checks.
+
+- Transformer operations (oil analysis record, cooling fan check, tap changer service, winding temperature review, buchholz relay test) with gated workflows, transformerops book and checks.
+
+- Switchgear operations (breaker timing test, busbar inspection record, mechanism service visit, sf6 pressure check, switchgear cleaning record) with gated workflows, switchgearops book and checks.
+
+- Connector operations (connector torque check, mating audit record, connector replacement batch, contact resistance survey, crimp quality check) with gated workflows, connectorops book and checks.
+
+- Insulation operations (insulation resistance test, partial discharge survey, cable ageing review, joint replacement record, sheath integrity check) with gated workflows, insulationops book and checks.
+
+- Harmonics operations (harmonic survey, filter tuning record, flicker assessment, capacitor bank check, power quality report) with gated workflows, harmonicsops book and checks.
+
+- Pest operations (bird deterrent install, nesting survey, rodent control visit, cable gnaw inspection, pest treatment record) with gated workflows, pestops book and checks.
+
+- Corrosion operations (coating thickness check, rust treatment batch, galvanising audit, anode replacement record, corrosion rate review) with gated workflows, corrosionops book and checks.
+
+- Snow operations (snow load review record, snow clearing round, ice dam inspection, meltwater drainage check, winter yield review) with gated workflows, snowops book and checks.
+
 ## 0.9.0 - 2026-12-26
 
 - Microgrid operations (islanding test record, microgrid dispatch schedule, community load metering, grid resynchronisation test, diesel displacement account) with gated workflows, microgridops book and checks.

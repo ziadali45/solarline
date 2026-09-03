@@ -7,84 +7,39 @@ from __future__ import annotations
 
 from solarline import declarations
 
-THERMAL_SCAN = declarations.chain(
+THERMAL_SCAN = declarations.site_chain(
     "engineering",
-    name="thermal_scan",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:hotspots",
-        "int:hotspot_limit",
-        "day:scanned_on",
-        "text:camera_ref",
-    ),
-    states=("booked", "reviewed", "closed"),
-    readonly_fields=("site_id", "hotspots"),
-    summary_fields=("site_id", "hotspots", "hotspot_limit", "scanned_on"),
-    unique_fields=("site_id", "scanned_on"),
+    "thermal_scan",
+    ("int:hotspots", "int:hotspot_limit", "day:scanned_on", "text:camera_ref"),
+    ("booked", "reviewed", "closed"),
 )
 
-COOLING_CHECK = declarations.chain(
+COOLING_CHECK = declarations.site_chain(
     "ops",
-    name="cooling_check",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:airflow_bp",
-        "int:minimum_airflow_bp",
-        "day:checked_on",
-        "text:method",
-    ),
-    states=("scheduled", "verified", "closed"),
-    readonly_fields=("site_id", "airflow_bp"),
-    summary_fields=("site_id", "airflow_bp", "minimum_airflow_bp", "checked_on"),
-    unique_fields=("site_id", "checked_on"),
+    "cooling_check",
+    ("int:airflow_bp", "int:minimum_airflow_bp", "day:checked_on", "text:method"),
+    ("scheduled", "verified", "closed"),
 )
 
-HEAT_DERATING_REVIEW = declarations.chain(
+HEAT_DERATING_REVIEW = declarations.site_chain(
     "engineering",
-    name="heat_derating_review",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:derating_bp",
-        "bp:derating_limit_bp",
-        "day:reviewed_on",
-        "int:ambient_c",
-    ),
-    states=("draft", "accepted", "applied"),
-    readonly_fields=("site_id", "derating_bp"),
-    summary_fields=("site_id", "derating_bp", "derating_limit_bp", "reviewed_on"),
-    unique_fields=("site_id", "reviewed_on"),
+    "heat_derating_review",
+    ("bp:derating_bp", "bp:derating_limit_bp", "day:reviewed_on", "int:ambient_c"),
+    ("draft", "accepted", "applied"),
 )
 
-JUNCTION_BOX_INSPECTION = declarations.chain(
+JUNCTION_BOX_INSPECTION = declarations.site_chain(
     "ops",
-    name="junction_box_inspection",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:boxes_checked",
-        "int:boxes_failed",
-        "day:inspected_on",
-        "text:inspector",
-    ),
-    states=("planned", "passed", "closed"),
-    readonly_fields=("site_id", "boxes_checked"),
-    summary_fields=("site_id", "boxes_checked", "boxes_failed", "inspected_on"),
-    unique_fields=("site_id", "inspected_on"),
+    "junction_box_inspection",
+    ("int:boxes_checked", "int:boxes_failed", "day:inspected_on", "text:inspector"),
+    ("planned", "passed", "closed"),
 )
 
-THERMAL_REMEDIATION = declarations.chain(
+THERMAL_REMEDIATION = declarations.site_chain(
     "ops",
-    name="thermal_remediation",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:actions_done",
-        "int:actions_required",
-        "day:due_on",
-        "cents:cost_cents",
-    ),
-    states=("open", "verified", "closed"),
-    readonly_fields=("site_id", "actions_done"),
-    summary_fields=("site_id", "actions_done", "actions_required", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "thermal_remediation",
+    ("int:actions_done", "int:actions_required", "day:due_on", "cents:cost_cents"),
+    ("open", "verified", "closed"),
 )
 
 ENTITIES = (
