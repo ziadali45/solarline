@@ -7,164 +7,74 @@ from __future__ import annotations
 
 from solarline import declarations
 
-MODULE_RECYCLING_BATCH = declarations.chain(
+MODULE_RECYCLING_BATCH = declarations.site_chain(
     "ops",
-    name="module_recycling_batch",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:modules_recycled",
-        "int:modules_received",
-        "day:processed_on",
-        "cents:gate_cents",
-    ),
-    states=("received", "processed", "closed"),
-    readonly_fields=("site_id", "modules_recycled"),
-    summary_fields=("site_id", "modules_recycled", "modules_received", "processed_on"),
-    unique_fields=("site_id", "processed_on"),
+    "module_recycling_batch",
+    ("int:modules_recycled", "int:modules_received", "day:processed_on", "cents:gate_cents"),
+    ("received", "processed", "closed"),
 )
 
-GLASS_RECOVERY_YIELD = declarations.chain(
+GLASS_RECOVERY_YIELD = declarations.site_chain(
     "engineering",
-    name="glass_recovery_yield",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:yield_bp",
-        "bp:yield_floor_bp",
-        "day:assayed_on",
-        "int:tonnes_glass",
-    ),
-    states=("recorded", "verified", "closed"),
-    readonly_fields=("site_id", "yield_bp"),
-    summary_fields=("site_id", "yield_bp", "yield_floor_bp", "assayed_on"),
-    unique_fields=("site_id", "assayed_on"),
+    "glass_recovery_yield",
+    ("bp:yield_bp", "bp:yield_floor_bp", "day:assayed_on", "int:tonnes_glass"),
+    ("recorded", "verified", "closed"),
 )
 
-ALUMINIUM_FRAME_RECOVERY = declarations.chain(
+ALUMINIUM_FRAME_RECOVERY = declarations.site_chain(
     "ops",
-    name="aluminium_frame_recovery",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:frames_recovered",
-        "int:frames_stripped",
-        "day:stripped_on",
-        "int:kg_recovered",
-    ),
-    states=("scheduled", "completed", "closed"),
-    readonly_fields=("site_id", "frames_recovered"),
-    summary_fields=("site_id", "frames_recovered", "frames_stripped", "stripped_on"),
-    unique_fields=("site_id", "stripped_on"),
+    "aluminium_frame_recovery",
+    ("int:frames_recovered", "int:frames_stripped", "day:stripped_on", "int:kg_recovered"),
+    ("scheduled", "completed", "closed"),
 )
 
-HAZARDOUS_WASTE_MANIFEST = declarations.chain(
+HAZARDOUS_WASTE_MANIFEST = declarations.site_chain(
     "ops",
-    name="hazardous_waste_manifest",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:drums_shipped",
-        "int:drums_manifested",
-        "day:shipped_on",
-        "text:manifest_ref",
-    ),
-    states=("draft", "verified", "closed"),
-    readonly_fields=("site_id", "drums_shipped"),
-    summary_fields=("site_id", "drums_shipped", "drums_manifested", "shipped_on"),
-    unique_fields=("site_id", "shipped_on"),
+    "hazardous_waste_manifest",
+    ("int:drums_shipped", "int:drums_manifested", "day:shipped_on", "text:manifest_ref"),
+    ("draft", "verified", "closed"),
 )
 
-PANEL_REUSE_GRADING = declarations.chain(
+PANEL_REUSE_GRADING = declarations.site_chain(
     "engineering",
-    name="panel_reuse_grading",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:panels_graded",
-        "int:panels_passed",
-        "day:graded_on",
-        "bp:pass_rate_bp",
-    ),
-    states=("booked", "graded", "closed"),
-    readonly_fields=("site_id", "panels_graded"),
-    summary_fields=("site_id", "panels_graded", "panels_passed", "graded_on"),
-    unique_fields=("site_id", "graded_on"),
+    "panel_reuse_grading",
+    ("int:panels_graded", "int:panels_passed", "day:graded_on", "bp:pass_rate_bp"),
+    ("booked", "graded", "closed"),
 )
 
-RECYCLING_CONTRACTOR_AUDIT = declarations.chain(
+RECYCLING_CONTRACTOR_AUDIT = declarations.site_chain(
     "commercial",
-    name="recycling_contractor_audit",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:diversion_bp",
-        "bp:diversion_target_bp",
-        "day:inspected_on",
-        "text:contractor_ref",
-    ),
-    states=("scheduled", "accepted", "filed"),
-    readonly_fields=("site_id", "diversion_bp"),
-    summary_fields=("site_id", "diversion_bp", "diversion_target_bp", "inspected_on"),
-    unique_fields=("site_id", "inspected_on"),
+    "recycling_contractor_audit",
+    ("bp:diversion_bp", "bp:diversion_target_bp", "day:inspected_on", "text:contractor_ref"),
+    ("scheduled", "accepted", "filed"),
 )
 
-BATTERY_RECYCLING_SHIPMENT = declarations.chain(
+BATTERY_RECYCLING_SHIPMENT = declarations.site_chain(
     "ops",
-    name="battery_recycling_shipment",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:cells_shipped",
-        "int:cells_stored",
-        "day:consigned_on",
-        "enum:route:road|rail",
-    ),
-    states=("packed", "consigned", "closed"),
-    readonly_fields=("site_id", "cells_shipped"),
-    summary_fields=("site_id", "cells_shipped", "cells_stored", "consigned_on"),
-    unique_fields=("site_id", "consigned_on"),
+    "battery_recycling_shipment",
+    ("int:cells_shipped", "int:cells_stored", "day:consigned_on", "enum:route:road|rail"),
+    ("packed", "consigned", "closed"),
 )
 
-SILICON_RECOVERY_TRIAL = declarations.chain(
+SILICON_RECOVERY_TRIAL = declarations.site_chain(
     "engineering",
-    name="silicon_recovery_trial",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "bp:purity_bp",
-        "bp:purity_floor_bp",
-        "day:trialled_on",
-        "text:lab_ref",
-    ),
-    states=("booked", "reviewed", "closed"),
-    readonly_fields=("site_id", "purity_bp"),
-    summary_fields=("site_id", "purity_bp", "purity_floor_bp", "trialled_on"),
-    unique_fields=("site_id", "trialled_on"),
+    "silicon_recovery_trial",
+    ("bp:purity_bp", "bp:purity_floor_bp", "day:trialled_on", "text:lab_ref"),
+    ("booked", "reviewed", "closed"),
 )
 
-END_OF_LIFE_PROVISION = declarations.chain(
+END_OF_LIFE_PROVISION = declarations.site_chain(
     "finance",
-    name="end_of_life_provision",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "cents:provision_cents",
-        "cents:estimated_cents",
-        "day:provided_on",
-        "bp:discount_bp",
-    ),
-    states=("draft", "accepted", "filed"),
-    readonly_fields=("site_id", "provision_cents"),
-    summary_fields=("site_id", "provision_cents", "estimated_cents", "provided_on"),
-    unique_fields=("site_id", "provided_on"),
+    "end_of_life_provision",
+    ("cents:provision_cents", "cents:estimated_cents", "day:provided_on", "bp:discount_bp"),
+    ("draft", "accepted", "filed"),
 )
 
-DECOMMISSIONING_WASTE_PLAN = declarations.chain(
+DECOMMISSIONING_WASTE_PLAN = declarations.site_chain(
     "ops",
-    name="decommissioning_waste_plan",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:tonnes_removed",
-        "int:tonnes_planned",
-        "day:due_on",
-        "cents:removal_cents",
-    ),
-    states=("open", "completed", "closed"),
-    readonly_fields=("site_id", "tonnes_removed"),
-    summary_fields=("site_id", "tonnes_removed", "tonnes_planned", "due_on"),
-    unique_fields=("site_id", "due_on"),
+    "decommissioning_waste_plan",
+    ("int:tonnes_removed", "int:tonnes_planned", "day:due_on", "cents:removal_cents"),
+    ("open", "completed", "closed"),
 )
 
 ENTITIES = (

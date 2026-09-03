@@ -7,132 +7,95 @@ from __future__ import annotations
 
 from solarline import declarations
 
-OPTIMIZER_RETROFIT_BATCH = declarations.chain(
+OPTIMIZER_RETROFIT_BATCH = declarations.site_chain(
     "ops",
-    name="optimizer_retrofit_batch",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "optimizer_retrofit_batch",
+    (
         "int:optimizers_fitted",
         "int:modules_targeted",
         "day:fitted_on",
         "cents:optimizer_cost_cents",
     ),
-    states=("scheduled", "installed", "closed"),
-    readonly_fields=("site_id", "optimizers_fitted"),
-    summary_fields=("site_id", "optimizers_fitted", "modules_targeted", "fitted_on"),
-    unique_fields=("site_id", "fitted_on"),
+    ("scheduled", "installed", "closed"),
 )
 
-INVERTER_UPGRADE_RECORD = declarations.chain(
+INVERTER_UPGRADE_RECORD = declarations.site_chain(
     "engineering",
-    name="inverter_upgrade_record",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "inverter_upgrade_record",
+    (
         "int:upgraded_capacity_kw",
         "int:legacy_capacity_kw",
         "day:upgraded_on",
         "text:inverter_model_ref",
     ),
-    states=("planned", "verified", "closed"),
-    readonly_fields=("site_id", "upgraded_capacity_kw"),
-    summary_fields=("site_id", "upgraded_capacity_kw", "legacy_capacity_kw", "upgraded_on"),
-    unique_fields=("site_id", "upgraded_on"),
+    ("planned", "verified", "closed"),
 )
 
-BIFACIAL_PANEL_RETROFIT = declarations.chain(
+BIFACIAL_PANEL_RETROFIT = declarations.site_chain(
     "ops",
-    name="bifacial_panel_retrofit",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "bifacial_panel_retrofit",
+    (
         "int:bifacial_panels_fitted",
         "int:monofacial_panels_removed",
         "day:swapped_on",
         "bp:rear_gain_bp",
     ),
-    states=("scheduled", "completed", "closed"),
-    readonly_fields=("site_id", "bifacial_panels_fitted"),
-    summary_fields=("site_id", "bifacial_panels_fitted", "monofacial_panels_removed", "swapped_on"),
-    unique_fields=("site_id", "swapped_on"),
+    ("scheduled", "completed", "closed"),
 )
 
-TRACKER_CONTROLLER_RETROFIT = declarations.chain(
+TRACKER_CONTROLLER_RETROFIT = declarations.site_chain(
     "ops",
-    name="tracker_controller_retrofit",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "tracker_controller_retrofit",
+    (
         "int:controllers_replaced",
         "int:controllers_surveyed",
         "day:replaced_on",
         "bp:tracking_accuracy_bp",
     ),
-    states=("planned", "commissioned", "closed"),
-    readonly_fields=("site_id", "controllers_replaced"),
-    summary_fields=("site_id", "controllers_replaced", "controllers_surveyed", "replaced_on"),
-    unique_fields=("site_id", "replaced_on"),
+    ("planned", "commissioned", "closed"),
 )
 
-MONITORING_GATEWAY_RETROFIT = declarations.chain(
+MONITORING_GATEWAY_RETROFIT = declarations.site_chain(
     "engineering",
-    name="monitoring_gateway_retrofit",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
-        "int:gateways_online",
-        "int:gateways_installed",
-        "day:validated_on",
-        "text:firmware_ref",
-    ),
-    states=("planned", "validated", "closed"),
-    readonly_fields=("site_id", "gateways_online"),
-    summary_fields=("site_id", "gateways_online", "gateways_installed", "validated_on"),
-    unique_fields=("site_id", "validated_on"),
+    "monitoring_gateway_retrofit",
+    ("int:gateways_online", "int:gateways_installed", "day:validated_on", "text:firmware_ref"),
+    ("planned", "validated", "closed"),
 )
 
-BATTERY_STORAGE_RETROFIT = declarations.chain(
+BATTERY_STORAGE_RETROFIT = declarations.site_chain(
     "commercial",
-    name="battery_storage_retrofit",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "battery_storage_retrofit",
+    (
         "int:storage_kwh_added",
         "int:storage_kwh_designed",
         "day:energised_on",
         "cents:storage_retrofit_cost_cents",
     ),
-    states=("installed", "energised", "closed"),
-    readonly_fields=("site_id", "storage_kwh_added"),
-    summary_fields=("site_id", "storage_kwh_added", "storage_kwh_designed", "energised_on"),
-    unique_fields=("site_id", "energised_on"),
+    ("installed", "energised", "closed"),
 )
 
-DC_COMBINER_REWIRING = declarations.chain(
+DC_COMBINER_REWIRING = declarations.site_chain(
     "engineering",
-    name="dc_combiner_rewiring",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "dc_combiner_rewiring",
+    (
         "int:combiners_rewired",
         "int:combiners_surveyed",
         "day:rewired_on",
         "int:strings_reterminated",
     ),
-    states=("open", "rewired", "closed"),
-    readonly_fields=("site_id", "combiners_rewired"),
-    summary_fields=("site_id", "combiners_rewired", "combiners_surveyed", "rewired_on"),
-    unique_fields=("site_id", "rewired_on"),
+    ("open", "rewired", "closed"),
 )
 
-ROOF_RAIL_REINFORCEMENT = declarations.chain(
+ROOF_RAIL_REINFORCEMENT = declarations.site_chain(
     "ops",
-    name="roof_rail_reinforcement",
-    fields=declarations.field_spec(
-        "ref:site_id:site",
+    "roof_rail_reinforcement",
+    (
         "int:rails_strengthened",
         "int:rails_assessed",
         "day:strengthened_on",
         "cents:rail_steel_cost_cents",
     ),
-    states=("open", "reinforced", "closed"),
-    readonly_fields=("site_id", "rails_strengthened"),
-    summary_fields=("site_id", "rails_strengthened", "rails_assessed", "strengthened_on"),
-    unique_fields=("site_id", "strengthened_on"),
+    ("open", "reinforced", "closed"),
 )
 
 RETROFIT_COMMISSIONING_TEST = declarations.chain(

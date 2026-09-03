@@ -9,11 +9,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from solarline import engine, errors, reports_diary, store, validation
+from solarline import engine, errors, store, validation
 from solarline.config import DEFAULT_CONFIG, DomainConfig
 from solarline.reports_academy import academy_book
 from solarline.reports_access import access_book
+from solarline.reports_accessops import accessops_book
 from solarline.reports_ancillaryops import ancillaryops_book
+from solarline.reports_archiveops import archiveops_book
 from solarline.reports_assetops import assetops_book
 from solarline.reports_assets import component_book, retirement_book, transfer_book, valuation_book
 from solarline.reports_audit import audit_book
@@ -26,40 +28,60 @@ from solarline.reports_care import care_book
 from solarline.reports_charging import charging_book, roaming_book
 from solarline.reports_cleaningops import cleaningops_book
 from solarline.reports_commercialops import commercialops_book
+from solarline.reports_commsops import commsops_book
 from solarline.reports_community import allocation_book, community_book
+from solarline.reports_competencyops import competencyops_book
+from solarline.reports_connectorops import connectorops_book
+from solarline.reports_corrosionops import corrosionops_book
 from solarline.reports_crm import activity_book, campaign_book, lead_funnel_book, pipeline_book
+from solarline.reports_customsops import customsops_book
 from solarline.reports_cyber import firmware_book, security_book
 from solarline.reports_dataops import dataops_book
 from solarline.reports_decommissioningops import decommissioningops_book
+from solarline.reports_degradationops import degradationops_book
 from solarline.reports_design import design_book
 from solarline.reports_dispatch import dispatch_book
 from solarline.reports_domain import contract_book, procurement_book, safety_book
+from solarline.reports_drainageops import drainageops_book
 from solarline.reports_drone import drone_book
 from solarline.reports_earthingops import earthingops_book
 from solarline.reports_ecology import ecology_book
 from solarline.reports_engagement import engagement_book
 from solarline.reports_environment import environment_book
 from solarline.reports_eol import eol_book
+from solarline.reports_erosionops import erosionops_book
 from solarline.reports_evops import evops_book
 from solarline.reports_exportops import exportops_book
+from solarline.reports_fencingops import fencingops_book
 from solarline.reports_fieldops import fieldops_book
 from solarline.reports_fire import fire_book
 from solarline.reports_fleetops import fleetops_book
 from solarline.reports_flexibility import flexibility_book
 from solarline.reports_floodops import floodops_book
+from solarline.reports_generatorops import generatorops_book
+from solarline.reports_glareops import glareops_book
 from solarline.reports_gridcode import gridcode_book
 from solarline.reports_gridops import gridops_book
 from solarline.reports_hailops import hailops_book
+from solarline.reports_harmonicsops import harmonicsops_book
+from solarline.reports_heritageops import heritageops_book
 from solarline.reports_imageryops import imageryops_book
+from solarline.reports_insulationops import insulationops_book
 from solarline.reports_insurance import claims_book, insurance_book
 from solarline.reports_inverterops import inverterops_book
+from solarline.reports_ivcurveops import ivcurveops_book
 from solarline.reports_land import bond_book, easement_book, land_book
 from solarline.reports_landops import landops_book
+from solarline.reports_leaseops import leaseops_book
 from solarline.reports_legal import legal_book
+from solarline.reports_liaisonops import liaisonops_book
 from solarline.reports_lightningops import lightningops_book
+from solarline.reports_lockoutops import lockoutops_book
 from solarline.reports_logistics import logistics_book
+from solarline.reports_lookup import diary, search
 from solarline.reports_microgridops import microgridops_book
 from solarline.reports_mounting import mounting_book
+from solarline.reports_noiseops import noiseops_book
 from solarline.reports_obsolescence import obsolescence_book
 from solarline.reports_offsetops import offsetops_book
 from solarline.reports_ops import (
@@ -90,10 +112,13 @@ from solarline.reports_ops import (
     training_book,
 )
 from solarline.reports_panelops import panelops_book
+from solarline.reports_pestops import pestops_book
 from solarline.reports_portal import portal_book
+from solarline.reports_privacyops import privacyops_book
 from solarline.reports_protection import protection_book
 from solarline.reports_quality import calibration_book, quality_book
 from solarline.reports_recyclingops import recyclingops_book
+from solarline.reports_relayops import relayops_book
 from solarline.reports_repowering import repowering_book
 from solarline.reports_reserveops import reserveops_book
 from solarline.reports_retrofitops import retrofitops_book
@@ -101,17 +126,26 @@ from solarline.reports_returns import claim_decision_book, rma_logistics_book
 from solarline.reports_roofing import roofing_book
 from solarline.reports_safetyops import safetyops_book
 from solarline.reports_scadaops import scadaops_book
+from solarline.reports_securityops import securityops_book
 from solarline.reports_seismicops import seismicops_book
+from solarline.reports_sensorops import sensorops_book
 from solarline.reports_settlementops import settlementops_book
+from solarline.reports_snaggingops import snaggingops_book
+from solarline.reports_snowops import snowops_book
+from solarline.reports_stocktakeops import stocktakeops_book
 from solarline.reports_storm import storm_book
+from solarline.reports_switchgearops import switchgearops_book
 from solarline.reports_tariff import commitment_book, optimisation_book, tariff_book
 from solarline.reports_telemetryops import telemetryops_book
 from solarline.reports_thermalops import thermalops_book
 from solarline.reports_trackerops import trackerops_book
 from solarline.reports_trading import trading_book
+from solarline.reports_transformerops import transformerops_book
 from solarline.reports_treasury import treasury_book
 from solarline.reports_vegetationops import vegetationops_book
+from solarline.reports_ventilationops import ventilationops_book
 from solarline.reports_warehouse import warehouse_book
+from solarline.reports_wasteops import wasteops_book
 from solarline.reports_water import water_book
 from solarline.reports_waterops import waterops_book
 from solarline.reports_windops import windops_book
@@ -119,6 +153,8 @@ from solarline.reports_workforce import fleet_book, workforce_book
 from solarline.yield_math import performance_ratio_bp
 
 Book = dict[str, Any]
+
+__all__ = ["REPORTS", "Book", "diary", "run_report", "search"]
 
 
 def pipeline(store: store.Store, catalog: engine.Catalog) -> Book:
@@ -256,38 +292,6 @@ def invoice_book(store: store.Store, as_of: str) -> Book:
     }
 
 
-def diary(store: store.Store, as_of: str) -> Book:
-    """Everything due on or before the date, across operational areas."""
-    day = validation.parse_date("as_of", as_of)
-    sources = reports_diary.DIARY_SOURCES
-    items: list[dict[str, Any]] = []
-    for entity, sql in sources:
-        for row in store.query(sql, (day,)):
-            items.append({"entity": entity, **row})
-    items.sort(key=lambda r: (str(r["due_on"]), str(r["entity"]), str(r["id"])))
-    return {"as_of": day, "items": items}
-
-
-def search(store: store.Store, catalog: engine.Catalog, text: str, limit: int = 20) -> Book:
-    """Literal substring search over summary fields, one query per entity."""
-    if not text.strip():
-        raise errors.InputError("bad_value", "search text must not be blank")
-    pattern = f"%{validation.escape_like(text.strip())}%"
-    hits: list[dict[str, Any]] = []
-    for entity in catalog.entities():
-        if len(hits) >= limit:
-            break
-        fields = entity.summary_fields or ("id",)
-        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in fields)
-        rows = store.query(
-            f"SELECT id, state FROM {entity.table} WHERE {clauses} ORDER BY id LIMIT ?",
-            (*[pattern for _ in fields], limit - len(hits)),
-        )
-        for row in rows:
-            hits.append({"entity": entity.name, **row})
-    return {"query": text, "hits": hits}
-
-
 _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("pipeline", pipeline, "catalog"),
     ("quote-conversion", quote_conversion, "store"),
@@ -420,6 +424,39 @@ _BOOK_ROWS: tuple[tuple[Any, ...], ...] = (
     ("decommissioningops", decommissioningops_book),
     ("retrofitops", retrofitops_book),
     ("microgridops", microgridops_book),
+    ("snowops", snowops_book),
+    ("corrosionops", corrosionops_book),
+    ("pestops", pestops_book),
+    ("harmonicsops", harmonicsops_book),
+    ("insulationops", insulationops_book),
+    ("connectorops", connectorops_book),
+    ("switchgearops", switchgearops_book),
+    ("transformerops", transformerops_book),
+    ("relayops", relayops_book),
+    ("commsops", commsops_book),
+    ("sensorops", sensorops_book),
+    ("ivcurveops", ivcurveops_book),
+    ("degradationops", degradationops_book),
+    ("securityops", securityops_book),
+    ("fencingops", fencingops_book),
+    ("erosionops", erosionops_book),
+    ("ventilationops", ventilationops_book),
+    ("generatorops", generatorops_book),
+    ("lockoutops", lockoutops_book),
+    ("snaggingops", snaggingops_book),
+    ("privacyops", privacyops_book),
+    ("customsops", customsops_book),
+    ("stocktakeops", stocktakeops_book),
+    ("liaisonops", liaisonops_book),
+    ("wasteops", wasteops_book),
+    ("competencyops", competencyops_book),
+    ("archiveops", archiveops_book),
+    ("leaseops", leaseops_book),
+    ("drainageops", drainageops_book),
+    ("accessops", accessops_book),
+    ("heritageops", heritageops_book),
+    ("noiseops", noiseops_book),
+    ("glareops", glareops_book),
 )
 
 

@@ -6,7 +6,7 @@ same code path.  Each query returns only contradicting rows."""
 
 from __future__ import annotations
 
-from solarline.checkspec import Check, checks_from, field_checks
+from solarline.checkspec import Check, checks_from
 
 CHECKS_ROUND5: tuple[Check, ...] = checks_from(
     (

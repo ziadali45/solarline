@@ -1790,3 +1790,597 @@ solarline --db $DB --actor boss report microgridops --as-of 2027-12-31
 ```
 
 Islanding, dispatch and diesel displacement records keep microgrids provable.
+
+## 102. Snow operations
+
+```bash
+solarline --db $DB --actor boss snow_load_review_record create r10snowops1 --site-id site1 --load-kg-m2 42 --load-limit-kg-m2 60 --assessed-on 2027-11-01 --method probe_grid
+solarline --db $DB --actor boss accept-snow-load-review-record r10snowops1
+solarline --db $DB --actor boss snow_clearing_round create r10snowops2 --site-id site1 --rows-cleared 64 --rows-planned 64 --due-on 2027-11-20 --cost-cents 3200.00
+solarline --db $DB --actor boss complete-snow-clearing-round r10snowops2
+solarline --db $DB --actor boss ice_dam_inspection create r10snowops3 --site-id site1 --dams-found 1 --dams-allowed 3 --inspected-on 2027-11-03 --inspector Novak
+solarline --db $DB --actor boss pass-ice-dam-inspection r10snowops3
+solarline --db $DB --actor boss meltwater_drainage_check create r10snowops4 --site-id site1 --channels-clear 18 --channels-total 18 --checked-on 2027-11-05 --route-ref MW-2
+solarline --db $DB --actor boss verify-meltwater-drainage-check r10snowops4
+solarline --db $DB --actor boss winter_yield_review create r10snowops5 --site-id site1 --yield-bp 7100 --yield-floor-bp 6500 --reviewed-on 2027-11-07 --snow-days 12
+solarline --db $DB --actor boss accept-winter-yield-review r10snowops5
+solarline --db $DB --actor boss report snowops --as-of 2027-12-31
+```
+
+Snow load, clearing and melt records keep winter losses visible.
+
+## 103. Corrosion operations
+
+```bash
+solarline --db $DB --actor boss coating_thickness_check create r10corrosionops1 --site-id site1 --thickness-um 86 --minimum-um 70 --checked-on 2027-11-02 --gauge-ref DFT-4
+solarline --db $DB --actor boss verify-coating-thickness-check r10corrosionops1
+solarline --db $DB --actor boss rust_treatment_batch create r10corrosionops2 --site-id site1 --posts-treated 140 --posts-due 140 --due-on 2027-11-22 --cost-cents 5600.00
+solarline --db $DB --actor boss complete-rust-treatment-batch r10corrosionops2
+solarline --db $DB --actor boss galvanising_audit create r10corrosionops3 --site-id site1 --samples-passed 24 --samples-tested 24 --audited-on 2027-11-04 --lab-ref LAB-9
+solarline --db $DB --actor boss pass-galvanising-audit r10corrosionops3
+solarline --db $DB --actor boss anode_replacement_record create r10corrosionops4 --site-id site1 --anodes-replaced 36 --anodes-due 36 --due-on 2027-11-24 --cost-cents 2900.00
+solarline --db $DB --actor boss complete-anode-replacement-record r10corrosionops4
+solarline --db $DB --actor boss corrosion_rate_review create r10corrosionops5 --site-id site1 --rate-um-year 18 --rate-limit-um-year 30 --reviewed-on 2027-11-06 --coupon-ref CPN-3
+solarline --db $DB --actor boss accept-corrosion-rate-review r10corrosionops5
+solarline --db $DB --actor boss report corrosionops --as-of 2027-12-31
+```
+
+Coating, galvanising and rust records keep steel condition provable.
+
+## 104. Pest operations
+
+```bash
+solarline --db $DB --actor boss bird_deterrent_install create r10pestops1 --site-id site1 --units-installed 220 --units-planned 220 --due-on 2027-11-25 --cost-cents 4100.00
+solarline --db $DB --actor boss complete-bird-deterrent-install r10pestops1
+solarline --db $DB --actor boss nesting_survey create r10pestops2 --site-id site1 --nests-found 2 --nests-allowed 4 --surveyed-on 2027-11-08 --ecologist Harper
+solarline --db $DB --actor boss review-nesting-survey r10pestops2
+solarline --db $DB --actor boss rodent_control_visit create r10pestops3 --site-id site1 --stations-checked 48 --stations-total 48 --visited-on 2027-11-10 --activity-signs 3
+solarline --db $DB --actor boss complete-rodent-control-visit r10pestops3
+solarline --db $DB --actor boss cable_gnaw_inspection create r10pestops4 --site-id site1 --cables-checked 180 --cables-damaged 1 --inspected-on 2027-11-12 --inspector Rivera
+solarline --db $DB --actor boss pass-cable-gnaw-inspection r10pestops4
+solarline --db $DB --actor boss pest_treatment_record create r10pestops5 --site-id site1 --areas-treated 16 --areas-required 16 --due-on 2027-11-27 --cost-cents 1800.00
+solarline --db $DB --actor boss verify-pest-treatment-record r10pestops5
+solarline --db $DB --actor boss report pestops --as-of 2027-12-31
+```
+
+Deterrence, nesting and rodent records keep pest risk managed.
+
+## 105. Harmonics operations
+
+```bash
+solarline --db $DB --actor boss harmonic_survey create r10harmonicsops1 --site-id site1 --thd-bp 320 --thd-limit-bp 500 --surveyed-on 2027-11-09 --analyser-ref PQA-7
+solarline --db $DB --actor boss review-harmonic-survey r10harmonicsops1
+solarline --db $DB --actor boss filter_tuning_record create r10harmonicsops2 --site-id site1 --filters-tuned 8 --filters-due 8 --due-on 2027-11-28 --cost-cents 6400.00
+solarline --db $DB --actor boss complete-filter-tuning-record r10harmonicsops2
+solarline --db $DB --actor boss flicker_assessment create r10harmonicsops3 --site-id site1 --flicker-milli 640 --flicker-limit-milli 1000 --assessed-on 2027-11-11 --meter-ref FLK-2
+solarline --db $DB --actor boss accept-flicker-assessment r10harmonicsops3
+solarline --db $DB --actor boss capacitor_bank_check create r10harmonicsops4 --site-id site1 --cans-checked 36 --cans-failed 0 --checked-on 2027-11-13 --inspector Novak
+solarline --db $DB --actor boss pass-capacitor-bank-check r10harmonicsops4
+solarline --db $DB --actor boss power_quality_report create r10harmonicsops5 --site-id site1 --events-recorded 4 --events-allowed 10 --reported-on 2027-11-15 --report-ref PQ-11
+solarline --db $DB --actor boss accept-power-quality-report r10harmonicsops5
+solarline --db $DB --actor boss report harmonicsops --as-of 2027-12-31
+```
+
+Harmonic surveys and filter records keep distortion inside limits.
+
+## 106. Insulation operations
+
+```bash
+solarline --db $DB --actor boss insulation_resistance_test create r10insulationops1 --site-id site1 --resistance-mohm 420 --minimum-mohm 100 --tested-on 2027-11-14 --tester-ref IR-5
+solarline --db $DB --actor boss pass-insulation-resistance-test r10insulationops1
+solarline --db $DB --actor boss partial_discharge_survey create r10insulationops2 --site-id site1 --discharge-pc 180 --discharge-limit-pc 500 --surveyed-on 2027-11-16 --detector-ref PD-8
+solarline --db $DB --actor boss review-partial-discharge-survey r10insulationops2
+solarline --db $DB --actor boss cable_ageing_review create r10insulationops3 --site-id site1 --ageing-bp 3800 --ageing-limit-bp 6000 --reviewed-on 2027-11-18 --cable-years 9
+solarline --db $DB --actor boss accept-cable-ageing-review r10insulationops3
+solarline --db $DB --actor boss joint_replacement_record create r10insulationops4 --site-id site1 --joints-replaced 22 --joints-due 22 --due-on 2027-11-29 --cost-cents 8700.00
+solarline --db $DB --actor boss complete-joint-replacement-record r10insulationops4
+solarline --db $DB --actor boss sheath_integrity_check create r10insulationops5 --site-id site1 --sections-checked 54 --sections-failed 1 --checked-on 2027-11-20 --inspector Harper
+solarline --db $DB --actor boss pass-sheath-integrity-check r10insulationops5
+solarline --db $DB --actor boss report insulationops --as-of 2027-12-31
+```
+
+Insulation tests and discharge surveys keep cable health provable.
+
+## 107. Connector operations
+
+```bash
+solarline --db $DB --actor boss connector_torque_check create r10connectorops1 --site-id site1 --connectors-checked 640 --connectors-loose 2 --checked-on 2027-11-17 --inspector Rivera
+solarline --db $DB --actor boss pass-connector-torque-check r10connectorops1
+solarline --db $DB --actor boss mating_audit_record create r10connectorops2 --site-id site1 --pairs-audited 320 --pairs-mismatched 0 --audited-on 2027-11-19 --audit-ref MA-6
+solarline --db $DB --actor boss review-mating-audit-record r10connectorops2
+solarline --db $DB --actor boss connector_replacement_batch create r10connectorops3 --site-id site1 --connectors-replaced 180 --connectors-due 180 --due-on 2027-11-30 --cost-cents 4600.00
+solarline --db $DB --actor boss complete-connector-replacement-batch r10connectorops3
+solarline --db $DB --actor boss contact_resistance_survey create r10connectorops4 --site-id site1 --resistance-uohm 240 --resistance-limit-uohm 500 --surveyed-on 2027-11-21 --meter-ref CR-3
+solarline --db $DB --actor boss review-contact-resistance-survey r10connectorops4
+solarline --db $DB --actor boss crimp_quality_check create r10connectorops5 --site-id site1 --crimps-tested 96 --crimps-failed 1 --checked-on 2027-11-23 --lab-ref LAB-4
+solarline --db $DB --actor boss pass-crimp-quality-check r10connectorops5
+solarline --db $DB --actor boss report connectorops --as-of 2027-12-31
+```
+
+Torque, mating and replacement records keep connectors reliable.
+
+## 108. Switchgear operations
+
+```bash
+solarline --db $DB --actor boss breaker_timing_test create r10switchgearops1 --site-id site1 --open-ms 42 --open-limit-ms 80 --tested-on 2027-11-22 --tester-ref BT-9
+solarline --db $DB --actor boss pass-breaker-timing-test r10switchgearops1
+solarline --db $DB --actor boss busbar_inspection_record create r10switchgearops2 --site-id site1 --joints-checked 88 --joints-hot 1 --inspected-on 2027-11-24 --inspector Novak
+solarline --db $DB --actor boss pass-busbar-inspection-record r10switchgearops2
+solarline --db $DB --actor boss mechanism_service_visit create r10switchgearops3 --site-id site1 --mechanisms-serviced 14 --mechanisms-due 14 --due-on 2027-12-01 --cost-cents 7200.00
+solarline --db $DB --actor boss complete-mechanism-service-visit r10switchgearops3
+solarline --db $DB --actor boss sf6_pressure_check create r10switchgearops4 --site-id site1 --pressure-mbar 5600 --minimum-mbar 5000 --checked-on 2027-11-26 --gauge-ref SF6-2
+solarline --db $DB --actor boss verify-sf6-pressure-check r10switchgearops4
+solarline --db $DB --actor boss switchgear_cleaning_record create r10switchgearops5 --site-id site1 --cubicles-cleaned 26 --cubicles-planned 26 --due-on 2027-12-02 --cost-cents 3900.00
+solarline --db $DB --actor boss complete-switchgear-cleaning-record r10switchgearops5
+solarline --db $DB --actor boss report switchgearops --as-of 2027-12-31
+```
+
+Breaker, busbar and mechanism records keep switchgear dependable.
+
+## 109. Transformer operations
+
+```bash
+solarline --db $DB --actor boss oil_analysis_record create r10transformerops1 --site-id site1 --moisture-ppm 14 --moisture-limit-ppm 25 --sampled-on 2027-11-25 --lab-ref OIL-7
+solarline --db $DB --actor boss review-oil-analysis-record r10transformerops1
+solarline --db $DB --actor boss cooling_fan_check create r10transformerops2 --site-id site1 --fans-running 12 --fans-total 12 --checked-on 2027-11-27 --inspector Harper
+solarline --db $DB --actor boss verify-cooling-fan-check r10transformerops2
+solarline --db $DB --actor boss tap_changer_service create r10transformerops3 --site-id site1 --operations-done 480 --operations-due 480 --due-on 2027-12-03 --cost-cents 9800.00
+solarline --db $DB --actor boss complete-tap-changer-service r10transformerops3
+solarline --db $DB --actor boss winding_temperature_review create r10transformerops4 --site-id site1 --temp-c 78 --temp-limit-c 105 --reviewed-on 2027-11-29 --sensor-ref WT-5
+solarline --db $DB --actor boss accept-winding-temperature-review r10transformerops4
+solarline --db $DB --actor boss buchholz_relay_test create r10transformerops5 --site-id site1 --trips-tested 6 --trips-failed 0 --tested-on 2027-12-01 --tester-ref BR-3
+solarline --db $DB --actor boss pass-buchholz-relay-test r10transformerops5
+solarline --db $DB --actor boss report transformerops --as-of 2027-12-31
+```
+
+Oil, cooling and tap changer records keep transformers provable.
+
+## 110. Relay operations
+
+```bash
+solarline --db $DB --actor boss relay_injection_test create r10relayops1 --site-id site1 --elements-tested 42 --elements-failed 0 --tested-on 2027-11-28 --tester-ref RLY-6
+solarline --db $DB --actor boss pass-relay-injection-test r10relayops1
+solarline --db $DB --actor boss setting_audit_record create r10relayops2 --site-id site1 --settings-checked 128 --settings-wrong 0 --audited-on 2027-11-30 --audit-ref SA-8
+solarline --db $DB --actor boss review-setting-audit-record r10relayops2
+solarline --db $DB --actor boss event_record_review create r10relayops3 --site-id site1 --events-reviewed 18 --events-total 18 --reviewed-on 2027-12-02 --reviewer Novak
+solarline --db $DB --actor boss accept-event-record-review r10relayops3
+solarline --db $DB --actor boss battery_trip_test create r10relayops4 --site-id site1 --voltage-mv 118000 --minimum-mv 105000 --tested-on 2027-12-04 --meter-ref TV-4
+solarline --db $DB --actor boss pass-battery-trip-test r10relayops4
+solarline --db $DB --actor boss relay_firmware_update create r10relayops5 --site-id site1 --relays-updated 24 --relays-due 24 --due-on 2027-12-04 --cost-cents 5100.00
+solarline --db $DB --actor boss complete-relay-firmware-update r10relayops5
+solarline --db $DB --actor boss report relayops --as-of 2027-12-31
+```
+
+Relay tests, settings and event records keep protection trustworthy.
+
+## 111. Communications operations
+
+```bash
+solarline --db $DB --actor boss fibre_loss_test create r10commsops1 --site-id site1 --loss-mdb 1800 --loss-limit-mdb 3000 --tested-on 2027-12-01 --tester-ref OTDR-2
+solarline --db $DB --actor boss pass-fibre-loss-test r10commsops1
+solarline --db $DB --actor boss radio_survey_record create r10commsops2 --site-id site1 --signal-loss-db 68 --loss-limit-db 85 --surveyed-on 2027-12-03 --radio-ref RAD-7
+solarline --db $DB --actor boss review-radio-survey-record r10commsops2
+solarline --db $DB --actor boss network_latency_review create r10commsops3 --site-id site1 --latency-ms 46 --latency-limit-ms 120 --reviewed-on 2027-12-05 --probe-ref PRB-9
+solarline --db $DB --actor boss accept-network-latency-review r10commsops3
+solarline --db $DB --actor boss antenna_alignment_check create r10commsops4 --site-id site1 --antennas-checked 16 --antennas-misaligned 0 --checked-on 2027-12-07 --inspector Harper
+solarline --db $DB --actor boss pass-antenna-alignment-check r10commsops4
+solarline --db $DB --actor boss comms_cabinet_service create r10commsops5 --site-id site1 --cabinets-serviced 9 --cabinets-due 9 --due-on 2027-12-05 --cost-cents 2700.00
+solarline --db $DB --actor boss complete-comms-cabinet-service r10commsops5
+solarline --db $DB --actor boss report commsops --as-of 2027-12-31
+```
+
+Fibre, radio and latency records keep communications dependable.
+
+## 112. Sensor operations
+
+```bash
+solarline --db $DB --actor boss pyranometer_calibration create r10sensorops1 --site-id site1 --drift-bp 140 --drift-limit-bp 300 --calibrated-on 2027-12-06 --lab-ref CAL-8
+solarline --db $DB --actor boss pass-pyranometer-calibration r10sensorops1
+solarline --db $DB --actor boss anemometer_check_record create r10sensorops2 --site-id site1 --reading-kmh 38 --reference-kmh 42 --checked-on 2027-12-08 --inspector Rivera
+solarline --db $DB --actor boss verify-anemometer-check-record r10sensorops2
+solarline --db $DB --actor boss temperature_sensor_audit create r10sensorops3 --site-id site1 --sensors-checked 44 --sensors-faulty 1 --audited-on 2027-12-10 --audit-ref TSA-3
+solarline --db $DB --actor boss review-temperature-sensor-audit r10sensorops3
+solarline --db $DB --actor boss soiling_sensor_cleaning create r10sensorops4 --site-id site1 --sensors-cleaned 18 --sensors-due 18 --due-on 2027-12-06 --cost-cents 1500.00
+solarline --db $DB --actor boss complete-soiling-sensor-cleaning r10sensorops4
+solarline --db $DB --actor boss data_logger_service create r10sensorops5 --site-id site1 --loggers-serviced 11 --loggers-due 11 --due-on 2027-12-07 --cost-cents 2300.00
+solarline --db $DB --actor boss complete-data-logger-service r10sensorops5
+solarline --db $DB --actor boss report sensorops --as-of 2027-12-31
+```
+
+Calibration, wind and drift records keep sensor data trustworthy.
+
+## 113. IV curve operations
+
+```bash
+solarline --db $DB --actor boss iv_curve_trace create r10ivcurveops1 --site-id site1 --strings-traced 96 --strings-failed 2 --traced-on 2027-12-09 --tracer-ref IVT-5
+solarline --db $DB --actor boss pass-iv-curve-trace r10ivcurveops1
+solarline --db $DB --actor boss string_current_comparison create r10ivcurveops2 --site-id site1 --deviation-bp 280 --deviation-limit-bp 600 --compared-on 2027-12-11 --method clamp_meter
+solarline --db $DB --actor boss review-string-current-comparison r10ivcurveops2
+solarline --db $DB --actor boss tracer_calibration_record create r10ivcurveops3 --site-id site1 --error-bp 90 --error-limit-bp 200 --calibrated-on 2027-12-13 --lab-ref CAL-2
+solarline --db $DB --actor boss pass-tracer-calibration-record r10ivcurveops3
+solarline --db $DB --actor boss bypass_diode_test create r10ivcurveops4 --site-id site1 --diodes-tested 144 --diodes-failed 1 --tested-on 2027-12-15 --inspector Novak
+solarline --db $DB --actor boss pass-bypass-diode-test r10ivcurveops4
+solarline --db $DB --actor boss module_flash_test_batch create r10ivcurveops5 --site-id site1 --modules-tested 60 --modules-below 2 --due-on 2027-12-08 --cost-cents 7800.00
+solarline --db $DB --actor boss complete-module-flash-test-batch r10ivcurveops5
+solarline --db $DB --actor boss report ivcurveops --as-of 2027-12-31
+```
+
+Traces, comparisons and calibration records keep string health provable.
+
+## 114. Degradation operations
+
+```bash
+solarline --db $DB --actor boss degradation_rate_review create r10degradationops1 --site-id site1 --rate-bp 52 --rate-limit-bp 80 --reviewed-on 2027-12-12 --array-years 7
+solarline --db $DB --actor boss accept-degradation-rate-review r10degradationops1
+solarline --db $DB --actor boss light_induced_loss_check create r10degradationops2 --site-id site1 --loss-bp 160 --loss-limit-bp 300 --checked-on 2027-12-14 --method iv_trace
+solarline --db $DB --actor boss verify-light-induced-loss-check r10degradationops2
+solarline --db $DB --actor boss potential_induced_review create r10degradationops3 --site-id site1 --pid-bp 210 --pid-limit-bp 500 --reviewed-on 2027-12-16 --lab-ref PID-4
+solarline --db $DB --actor boss accept-potential-induced-review r10degradationops3
+solarline --db $DB --actor boss output_warranty_claim create r10degradationops4 --site-id site1 --claim-kwh 42000 --shortfall-kwh 48000 --due-on 2027-12-09 --claim-cents 6300.00
+solarline --db $DB --actor boss settle-output-warranty-claim r10degradationops4
+solarline --db $DB --actor boss module_ageing_sample create r10degradationops5 --site-id site1 --samples-tested 36 --samples-failed 1 --due-on 2027-12-10 --cost-cents 5400.00
+solarline --db $DB --actor boss complete-module-ageing-sample r10degradationops5
+solarline --db $DB --actor boss report degradationops --as-of 2027-12-31
+```
+
+Degradation, light loss and claim records keep output decline visible.
+
+## 115. Site security operations
+
+```bash
+solarline --db $DB --actor boss cctv_camera_check create r10securityops1 --site-id site1 --cameras-working 28 --cameras-total 28 --checked-on 2027-12-13 --inspector Harper
+solarline --db $DB --actor boss verify-cctv-camera-check r10securityops1
+solarline --db $DB --actor boss intruder_alarm_test create r10securityops2 --site-id site1 --zones-tested 16 --zones-failed 0 --tested-on 2027-12-15 --tester-ref ALM-6
+solarline --db $DB --actor boss pass-intruder-alarm-test r10securityops2
+solarline --db $DB --actor boss patrol_round_record create r10securityops3 --site-id site1 --checkpoints-visited 22 --checkpoints-total 22 --due-on 2027-12-11 --cost-cents 1200.00
+solarline --db $DB --actor boss complete-patrol-round-record r10securityops3
+solarline --db $DB --actor boss gate_motor_service create r10securityops4 --site-id site1 --gates-serviced 6 --gates-due 6 --due-on 2027-12-12 --cost-cents 2100.00
+solarline --db $DB --actor boss complete-gate-motor-service r10securityops4
+solarline --db $DB --actor boss security_lighting_audit create r10securityops5 --site-id site1 --lights-working 34 --lights-total 34 --audited-on 2027-12-17 --audit-ref SLA-9
+solarline --db $DB --actor boss review-security-lighting-audit r10securityops5
+solarline --db $DB --actor boss report securityops --as-of 2027-12-31
+```
+
+Camera, alarm and patrol records keep site security provable.
+
+## 116. Fencing operations
+
+```bash
+solarline --db $DB --actor boss fence_line_inspection create r10fencingops1 --site-id site1 --metres-checked 2400 --metres-damaged 18 --inspected-on 2027-12-14 --inspector Rivera
+solarline --db $DB --actor boss pass-fence-line-inspection r10fencingops1
+solarline --db $DB --actor boss mesh_repair_batch create r10fencingops2 --site-id site1 --panels-repaired 46 --panels-due 46 --due-on 2027-12-13 --cost-cents 3800.00
+solarline --db $DB --actor boss complete-mesh-repair-batch r10fencingops2
+solarline --db $DB --actor boss post_replacement_record create r10fencingops3 --site-id site1 --posts-replaced 58 --posts-due 58 --due-on 2027-12-14 --cost-cents 4400.00
+solarline --db $DB --actor boss complete-post-replacement-record r10fencingops3
+solarline --db $DB --actor boss signage_audit_record create r10fencingops4 --site-id site1 --signs-present 72 --signs-required 72 --audited-on 2027-12-18 --audit-ref SGN-4
+solarline --db $DB --actor boss review-signage-audit-record r10fencingops4
+solarline --db $DB --actor boss barbed_wire_check create r10fencingops5 --site-id site1 --spans-checked 190 --spans-broken 2 --checked-on 2027-12-20 --inspector Novak
+solarline --db $DB --actor boss pass-barbed-wire-check r10fencingops5
+solarline --db $DB --actor boss report fencingops --as-of 2027-12-31
+```
+
+Inspection, repair and signage records keep boundaries defensible.
+
+## 117. Erosion operations
+
+```bash
+solarline --db $DB --actor boss erosion_survey_record create r10erosionops1 --site-id site1 --gullies-found 3 --gullies-allowed 6 --surveyed-on 2027-12-15 --surveyor Harper
+solarline --db $DB --actor boss review-erosion-survey-record r10erosionops1
+solarline --db $DB --actor boss gully_repair_batch create r10erosionops2 --site-id site1 --gullies-repaired 14 --gullies-due 14 --due-on 2027-12-15 --cost-cents 4700.00
+solarline --db $DB --actor boss complete-gully-repair-batch r10erosionops2
+solarline --db $DB --actor boss ground_cover_assessment create r10erosionops3 --site-id site1 --cover-bp 7600 --cover-floor-bp 6500 --assessed-on 2027-12-17 --method quadrat
+solarline --db $DB --actor boss accept-ground-cover-assessment r10erosionops3
+solarline --db $DB --actor boss sediment_fence_check create r10erosionops4 --site-id site1 --metres-checked 850 --metres-failed 12 --checked-on 2027-12-19 --inspector Rivera
+solarline --db $DB --actor boss pass-sediment-fence-check r10erosionops4
+solarline --db $DB --actor boss topsoil_restoration_record create r10erosionops5 --site-id site1 --hectares-restored 9 --hectares-planned 9 --due-on 2027-12-16 --cost-cents 6200.00
+solarline --db $DB --actor boss complete-topsoil-restoration-record r10erosionops5
+solarline --db $DB --actor boss report erosionops --as-of 2027-12-31
+```
+
+Survey, repair and cover records keep erosion controlled.
+
+## 118. Ventilation operations
+
+```bash
+solarline --db $DB --actor boss room_airflow_check create r10ventilationops1 --site-id site1 --airflow-m3h 4200 --minimum-m3h 3500 --checked-on 2027-12-16 --meter-ref AF-7
+solarline --db $DB --actor boss verify-room-airflow-check r10ventilationops1
+solarline --db $DB --actor boss filter_change_record create r10ventilationops2 --site-id site1 --filters-changed 24 --filters-due 24 --due-on 2027-12-17 --cost-cents 1900.00
+solarline --db $DB --actor boss complete-filter-change-record r10ventilationops2
+solarline --db $DB --actor boss room_temperature_review create r10ventilationops3 --site-id site1 --temp-c 31 --temp-limit-c 40 --reviewed-on 2027-12-18 --sensor-ref RT-3
+solarline --db $DB --actor boss accept-room-temperature-review r10ventilationops3
+solarline --db $DB --actor boss louvre_inspection_record create r10ventilationops4 --site-id site1 --louvres-checked 40 --louvres-blocked 1 --inspected-on 2027-12-20 --inspector Novak
+solarline --db $DB --actor boss pass-louvre-inspection-record r10ventilationops4
+solarline --db $DB --actor boss humidity_control_check create r10ventilationops5 --site-id site1 --humidity-bp 5200 --humidity-limit-bp 7000 --checked-on 2027-12-22 --sensor-ref HU-5
+solarline --db $DB --actor boss verify-humidity-control-check r10ventilationops5
+solarline --db $DB --actor boss report ventilationops --as-of 2027-12-31
+```
+
+Airflow, filter and temperature records keep rooms within limits.
+
+## 119. Generator operations
+
+```bash
+solarline --db $DB --actor boss generator_start_test create r10generatorops1 --site-id site1 --starts-passed 4 --starts-tested 4 --tested-on 2027-12-17 --tester-ref GEN-2
+solarline --db $DB --actor boss pass-generator-start-test r10generatorops1
+solarline --db $DB --actor boss fuel_quality_check create r10generatorops2 --site-id site1 --water-ppm 120 --water-limit-ppm 200 --checked-on 2027-12-19 --lab-ref FUEL-6
+solarline --db $DB --actor boss verify-fuel-quality-check r10generatorops2
+solarline --db $DB --actor boss load_bank_run_record create r10generatorops3 --site-id site1 --load-kw 180 --rated-kw 220 --due-on 2027-12-18 --cost-cents 8400.00
+solarline --db $DB --actor boss complete-load-bank-run-record r10generatorops3
+solarline --db $DB --actor boss fuel_tank_inspection create r10generatorops4 --site-id site1 --litres-stored 3200 --litres-capacity 5000 --inspected-on 2027-12-21 --inspector Harper
+solarline --db $DB --actor boss pass-fuel-tank-inspection r10generatorops4
+solarline --db $DB --actor boss generator_service_visit create r10generatorops5 --site-id site1 --items-serviced 18 --items-due 18 --due-on 2027-12-19 --cost-cents 5600.00
+solarline --db $DB --actor boss complete-generator-service-visit r10generatorops5
+solarline --db $DB --actor boss report generatorops --as-of 2027-12-31
+```
+
+Generator tests, fuel and load records keep standby provable.
+
+## 120. Lockout operations
+
+```bash
+solarline --db $DB --actor boss lockout_audit_record create r10lockoutops1 --site-id site1 --locks-checked 64 --locks-missing 0 --audited-on 2027-12-18 --auditor Novak
+solarline --db $DB --actor boss review-lockout-audit-record r10lockoutops1
+solarline --db $DB --actor boss isolation_verification create r10lockoutops2 --site-id site1 --points-verified 12 --points-required 12 --verified-on 2027-12-20 --verifier Rivera
+solarline --db $DB --actor boss accept-isolation-verification r10lockoutops2
+solarline --db $DB --actor boss tag_station_check create r10lockoutops3 --site-id site1 --stations-stocked 10 --stations-total 10 --checked-on 2027-12-22 --inspector Harper
+solarline --db $DB --actor boss verify-tag-station-check r10lockoutops3
+solarline --db $DB --actor boss hasp_replacement_batch create r10lockoutops4 --site-id site1 --hasps-replaced 40 --hasps-due 40 --due-on 2027-12-20 --cost-cents 1600.00
+solarline --db $DB --actor boss complete-hasp-replacement-batch r10lockoutops4
+solarline --db $DB --actor boss stored_energy_review create r10lockoutops5 --site-id site1 --sources-checked 26 --sources-live 0 --reviewed-on 2027-12-24 --reviewer Novak
+solarline --db $DB --actor boss accept-stored-energy-review r10lockoutops5
+solarline --db $DB --actor boss report lockoutops --as-of 2027-12-31
+```
+
+Lockout, tag and isolation records keep safety provable.
+
+## 121. Snagging operations
+
+```bash
+solarline --db $DB --actor boss snag_list_record create r10snaggingops1 --site-id site1 --snags-open 14 --snags-total 96 --listed-on 2027-12-19 --inspector Novak
+solarline --db $DB --actor boss accept-snag-list-record r10snaggingops1
+solarline --db $DB --actor boss defect_closure_batch create r10snaggingops2 --site-id site1 --defects-closed 58 --defects-due 58 --due-on 2027-12-21 --cost-cents 4900.00
+solarline --db $DB --actor boss complete-defect-closure-batch r10snaggingops2
+solarline --db $DB --actor boss handover_walk_record create r10snaggingops3 --site-id site1 --areas-walked 12 --areas-total 12 --walked-on 2027-12-21 --lead Harper
+solarline --db $DB --actor boss complete-handover-walk-record r10snaggingops3
+solarline --db $DB --actor boss punch_item_review create r10snaggingops4 --site-id site1 --items-reviewed 74 --items-total 74 --reviewed-on 2027-12-23 --reviewer Rivera
+solarline --db $DB --actor boss accept-punch-item-review r10snaggingops4
+solarline --db $DB --actor boss completion_certificate_check create r10snaggingops5 --site-id site1 --conditions-met 9 --conditions-total 9 --due-on 2027-12-22 --retention-cents 25000.00
+solarline --db $DB --actor boss verify-completion-certificate-check r10snaggingops5
+solarline --db $DB --actor boss report snaggingops --as-of 2027-12-31
+```
+
+Snag, defect and handover records keep completion provable.
+
+## 122. Privacy operations
+
+```bash
+solarline --db $DB --actor boss data_subject_request create r10privacyops1 --customer-id acme --requests-done 3 --requests-due 3 --due-on 2027-12-23 --handler Harper
+solarline --db $DB --actor boss complete-data-subject-request r10privacyops1
+solarline --db $DB --actor boss retention_review_record create r10privacyops2 --site-id site1 --records-reviewed 420 --records-due 420 --reviewed-on 2027-12-24 --reviewer Novak
+solarline --db $DB --actor boss accept-retention-review-record r10privacyops2
+solarline --db $DB --actor boss access_audit_record create r10privacyops3 --site-id site1 --accounts-checked 86 --accounts-stale 2 --audited-on 2027-12-26 --auditor Rivera
+solarline --db $DB --actor boss review-access-audit-record r10privacyops3
+solarline --db $DB --actor boss consent_record_audit create r10privacyops4 --customer-id acme --consents-checked 240 --consents-missing 0 --audited-on 2027-12-28 --auditor Harper
+solarline --db $DB --actor boss review-consent-record-audit r10privacyops4
+solarline --db $DB --actor boss breach_drill_record create r10privacyops5 --site-id site1 --actions-done 16 --actions-required 16 --due-on 2027-12-24 --cost-cents 3300.00
+solarline --db $DB --actor boss complete-breach-drill-record r10privacyops5
+solarline --db $DB --actor boss report privacyops --as-of 2027-12-31
+```
+
+Request, retention and access records keep privacy defensible.
+
+## 123. Customs operations
+
+```bash
+solarline --db $DB --actor boss import_declaration_record create r10customsops1 --site-id site1 --lines-declared 48 --lines-total 48 --declared-on 2027-12-25 --broker-ref BRK-7
+solarline --db $DB --actor boss accept-import-declaration-record r10customsops1
+solarline --db $DB --actor boss duty_payment_record create r10customsops2 --site-id site1 --duty-paid-cents 18400.00 --duty-due-cents 18400.00 --due-on 2027-12-25 --receipt-ref DUT-3
+solarline --db $DB --actor boss settle-duty-payment-record r10customsops2
+solarline --db $DB --actor boss origin_certificate_check create r10customsops3 --site-id site1 --certificates-checked 36 --certificates-missing 0 --checked-on 2027-12-27 --inspector Novak
+solarline --db $DB --actor boss verify-origin-certificate-check r10customsops3
+solarline --db $DB --actor boss bonded_warehouse_record create r10customsops4 --site-id site1 --pallets-stored 140 --pallets-capacity 220 --due-on 2027-12-26 --cost-cents 6100.00
+solarline --db $DB --actor boss complete-bonded-warehouse-record r10customsops4
+solarline --db $DB --actor boss tariff_classification_review create r10customsops5 --site-id site1 --lines-reviewed 64 --lines-total 64 --reviewed-on 2027-12-29 --reviewer Harper
+solarline --db $DB --actor boss accept-tariff-classification-review r10customsops5
+solarline --db $DB --actor boss report customsops --as-of 2027-12-31
+```
+
+Declaration, duty and origin records keep imports compliant.
+
+## 124. Stocktake operations
+
+```bash
+solarline --db $DB --actor boss cycle_count_record create r10stocktakeops1 --site-id site1 --lines-counted 320 --lines-planned 320 --counted-on 2027-12-26 --counter Rivera
+solarline --db $DB --actor boss complete-cycle-count-record r10stocktakeops1
+solarline --db $DB --actor boss variance_review_record create r10stocktakeops2 --site-id site1 --variance-units 6 --variance-limit 20 --reviewed-on 2027-12-28 --reviewer Novak
+solarline --db $DB --actor boss accept-variance-review-record r10stocktakeops2
+solarline --db $DB --actor boss obsolescence_check_record create r10stocktakeops3 --site-id site1 --lines-checked 210 --lines-obsolete 8 --checked-on 2027-12-30 --provision-cents 7400.00
+solarline --db $DB --actor boss verify-obsolescence-check-record r10stocktakeops3
+solarline --db $DB --actor boss bin_location_audit create r10stocktakeops4 --site-id site1 --bins-checked 180 --bins-wrong 3 --audited-on 2028-01-01 --auditor Harper
+solarline --db $DB --actor boss review-bin-location-audit r10stocktakeops4
+solarline --db $DB --actor boss stock_adjustment_record create r10stocktakeops5 --site-id site1 --adjustments-done 24 --adjustments-due 24 --due-on 2027-12-27 --value-cents 2900.00
+solarline --db $DB --actor boss complete-stock-adjustment-record r10stocktakeops5
+solarline --db $DB --actor boss report stocktakeops --as-of 2027-12-31
+```
+
+Count, variance and obsolescence records keep inventory honest.
+
+## 125. Liaison operations
+
+```bash
+solarline --db $DB --actor boss neighbour_notice_record create r10liaisonops1 --site-id site1 --notices-sent 86 --notices-required 86 --due-on 2027-12-28 --method letter
+solarline --db $DB --actor boss complete-neighbour-notice-record r10liaisonops1
+solarline --db $DB --actor boss community_meeting_record create r10liaisonops2 --site-id site1 --attendees 42 --invited 120 --held-on 2027-12-29 --chair Harper
+solarline --db $DB --actor boss complete-community-meeting-record r10liaisonops2
+solarline --db $DB --actor boss complaint_handling_record create r10liaisonops3 --site-id site1 --complaints-closed 11 --complaints-due 11 --due-on 2027-12-29 --cost-cents 1700.00
+solarline --db $DB --actor boss complete-complaint-handling-record r10liaisonops3
+solarline --db $DB --actor boss stakeholder_visit_record create r10liaisonops4 --site-id site1 --visits-done 8 --visits-planned 8 --due-on 2027-12-30 --host Novak
+solarline --db $DB --actor boss complete-stakeholder-visit-record r10liaisonops4
+solarline --db $DB --actor boss consent_condition_review create r10liaisonops5 --site-id site1 --conditions-met 17 --conditions-total 17 --reviewed-on 2027-12-31 --reviewer Rivera
+solarline --db $DB --actor boss accept-consent-condition-review r10liaisonops5
+solarline --db $DB --actor boss report liaisonops --as-of 2027-12-31
+```
+
+Notice, meeting and complaint records keep liaison provable.
+
+## 126. Waste operations
+
+```bash
+solarline --db $DB --actor boss panel_recycling_batch create r10wasteops1 --site-id site1 --panels-recycled 340 --panels-due 340 --due-on 2027-12-28 --cost-cents 9200.00
+solarline --db $DB --actor boss complete-panel-recycling-batch r10wasteops1
+solarline --db $DB --actor boss packaging_waste_record create r10wasteops2 --site-id site1 --kg-diverted 820 --kg-total 1100 --weighed-on 2027-12-29 --contractor Novak
+solarline --db $DB --actor boss review-packaging-waste-record r10wasteops2
+solarline --db $DB --actor boss hazardous_consignment_record create r10wasteops3 --site-id site1 --drums-shipped 26 --drums-due 26 --due-on 2027-12-30 --carrier-ref HAZ-4
+solarline --db $DB --actor boss complete-hazardous-consignment-record r10wasteops3
+solarline --db $DB --actor boss spill_response_drill create r10wasteops4 --site-id site1 --actions-done 14 --actions-required 14 --due-on 2027-12-31 --lead Rivera
+solarline --db $DB --actor boss complete-spill-response-drill r10wasteops4
+solarline --db $DB --actor boss waste_transfer_audit create r10wasteops5 --site-id site1 --notes-checked 96 --notes-missing 1 --audited-on 2028-01-02 --auditor Harper
+solarline --db $DB --actor boss review-waste-transfer-audit r10wasteops5
+solarline --db $DB --actor boss report wasteops --as-of 2027-12-31
+```
+
+Recycling, consignment and spill records keep waste auditable.
+
+## 127. Competency operations
+
+```bash
+solarline --db $DB --actor boss authorisation_renewal_record create r10competencyops1 --site-id site1 --renewals-done 18 --renewals-due 18 --due-on 2027-12-28 --assessor Novak
+solarline --db $DB --actor boss complete-authorisation-renewal-record r10competencyops1
+solarline --db $DB --actor boss refresher_training_batch create r10competencyops2 --site-id site1 --staff-trained 42 --staff-due 42 --due-on 2027-12-29 --cost-cents 3800.00
+solarline --db $DB --actor boss complete-refresher-training-batch r10competencyops2
+solarline --db $DB --actor boss competency_assessment_record create r10competencyops3 --site-id site1 --assessed 24 --passed 21 --assessed-on 2027-12-30 --assessor Rivera
+solarline --db $DB --actor boss review-competency-assessment-record r10competencyops3
+solarline --db $DB --actor boss permit_holder_audit create r10competencyops4 --site-id site1 --holders-checked 36 --holders-expired 0 --audited-on 2028-01-03 --auditor Harper
+solarline --db $DB --actor boss review-permit-holder-audit r10competencyops4
+solarline --db $DB --actor boss induction_completion_record create r10competencyops5 --site-id site1 --inductions-done 27 --inductions-due 27 --due-on 2027-12-31 --trainer Novak
+solarline --db $DB --actor boss complete-induction-completion-record r10competencyops5
+solarline --db $DB --actor boss report competencyops --as-of 2027-12-31
+```
+
+Authorisation, training and assessment records keep competency current.
+
+## 128. Archive operations
+
+```bash
+solarline --db $DB --actor boss drawing_register_review create r10archiveops1 --site-id site1 --drawings-checked 220 --drawings-stale 4 --reviewed-on 2027-12-28 --reviewer Rivera
+solarline --db $DB --actor boss accept-drawing-register-review r10archiveops1
+solarline --db $DB --actor boss retention_disposal_record create r10archiveops2 --site-id site1 --boxes-disposed 64 --boxes-due 64 --due-on 2027-12-29 --cost-cents 2100.00
+solarline --db $DB --actor boss complete-retention-disposal-record r10archiveops2
+solarline --db $DB --actor boss retrieval_audit_record create r10archiveops3 --site-id site1 --retrievals-done 31 --retrievals-due 31 --due-on 2027-12-30 --auditor Harper
+solarline --db $DB --actor boss complete-retrieval-audit-record r10archiveops3
+solarline --db $DB --actor boss scan_quality_check create r10archiveops4 --site-id site1 --pages-checked 480 --pages-illegible 6 --checked-on 2028-01-04 --inspector Novak
+solarline --db $DB --actor boss verify-scan-quality-check r10archiveops4
+solarline --db $DB --actor boss handover_pack_audit create r10archiveops5 --site-id site1 --sections-checked 58 --sections-missing 1 --audited-on 2028-01-05 --auditor Rivera
+solarline --db $DB --actor boss review-handover-pack-audit r10archiveops5
+solarline --db $DB --actor boss report archiveops --as-of 2027-12-31
+```
+
+Register, disposal and retrieval records keep archives trustworthy.
+
+## 129. Lease operations
+
+```bash
+solarline --db $DB --actor boss lease_obligation_review create r10leaseops1 --site-id site1 --obligations-met 23 --obligations-total 23 --reviewed-on 2027-12-28 --reviewer Harper
+solarline --db $DB --actor boss accept-lease-obligation-review r10leaseops1
+solarline --db $DB --actor boss boundary_inspection_record create r10leaseops2 --site-id site1 --markers-checked 64 --markers-missing 2 --inspected-on 2027-12-29 --inspector Novak
+solarline --db $DB --actor boss verify-boundary-inspection-record r10leaseops2
+solarline --db $DB --actor boss rent_review_record create r10leaseops3 --site-id site1 --rent-agreed-cents 48200.00 --rent-due-cents 48200.00 --due-on 2027-12-30 --agent-ref AGT-9
+solarline --db $DB --actor boss settle-rent-review-record r10leaseops3
+solarline --db $DB --actor boss wayleave_audit_record create r10leaseops4 --site-id site1 --agreements-checked 19 --agreements-expired 0 --audited-on 2028-01-06 --auditor Rivera
+solarline --db $DB --actor boss review-wayleave-audit-record r10leaseops4
+solarline --db $DB --actor boss land_restoration_check create r10leaseops5 --site-id site1 --hectares-restored 38 --hectares-due 38 --due-on 2027-12-31 --cost-cents 16400.00
+solarline --db $DB --actor boss complete-land-restoration-check r10leaseops5
+solarline --db $DB --actor boss report leaseops --as-of 2027-12-31
+```
+
+Lease, boundary and rent records keep land management provable.
+
+## 130. Drainage operations
+
+```bash
+solarline --db $DB --actor boss drainage_inspection_record create r10drainageops1 --site-id site1 --drains-checked 86 --drains-blocked 3 --inspected-on 2027-12-28 --inspector Novak
+solarline --db $DB --actor boss verify-drainage-inspection-record r10drainageops1
+solarline --db $DB --actor boss abstraction_meter_reading create r10drainageops2 --site-id site1 --kilolitres-used 420 --kilolitres-licensed 600 --read-on 2027-12-29 --meter-ref WM-3
+solarline --db $DB --actor boss review-abstraction-meter-reading r10drainageops2
+solarline --db $DB --actor boss flood_defence_check create r10drainageops3 --site-id site1 --defences-checked 24 --defences-failed 0 --checked-on 2027-12-30 --inspector Rivera
+solarline --db $DB --actor boss pass-flood-defence-check r10drainageops3
+solarline --db $DB --actor boss silt_trap_service create r10drainageops4 --site-id site1 --traps-serviced 16 --traps-due 16 --due-on 2027-12-31 --cost-cents 3400.00
+solarline --db $DB --actor boss complete-silt-trap-service r10drainageops4
+solarline --db $DB --actor boss water_sampling_round create r10drainageops5 --site-id site1 --samples-taken 28 --samples-due 28 --due-on 2028-01-07 --lab-ref LAB-8
+solarline --db $DB --actor boss complete-water-sampling-round r10drainageops5
+solarline --db $DB --actor boss report drainageops --as-of 2027-12-31
+```
+
+Drainage, metering and flood records keep water compliance provable.
+
+## 131. Access operations
+
+```bash
+solarline --db $DB --actor boss track_repair_record create r10accessops1 --site-id site1 --metres-repaired 640 --metres-due 640 --due-on 2027-12-28 --cost-cents 12800.00
+solarline --db $DB --actor boss complete-track-repair-record r10accessops1
+solarline --db $DB --actor boss gate_maintenance_record create r10accessops2 --site-id site1 --gates-serviced 22 --gates-due 22 --due-on 2027-12-29 --contractor Novak
+solarline --db $DB --actor boss complete-gate-maintenance-record r10accessops2
+solarline --db $DB --actor boss bridge_inspection_record create r10accessops3 --site-id site1 --bridges-checked 7 --bridges-failed 0 --inspected-on 2027-12-30 --inspector Rivera
+solarline --db $DB --actor boss pass-bridge-inspection-record r10accessops3
+solarline --db $DB --actor boss wayfinding_sign_audit create r10accessops4 --site-id site1 --signs-checked 118 --signs-missing 4 --audited-on 2028-01-08 --auditor Harper
+solarline --db $DB --actor boss review-wayfinding-sign-audit r10accessops4
+solarline --db $DB --actor boss winter_gritting_round create r10accessops5 --site-id site1 --routes-gritted 12 --routes-due 12 --due-on 2027-12-31 --cost-cents 1900.00
+solarline --db $DB --actor boss complete-winter-gritting-round r10accessops5
+solarline --db $DB --actor boss report accessops --as-of 2027-12-31
+```
+
+Track, gate and bridge records keep site access provable.
+
+## 132. Heritage operations
+
+```bash
+solarline --db $DB --actor boss watching_brief_record create r10heritageops1 --site-id site1 --days-covered 18 --days-required 18 --due-on 2027-12-28 --archaeologist Rivera
+solarline --db $DB --actor boss complete-watching-brief-record r10heritageops1
+solarline --db $DB --actor boss listed_structure_check create r10heritageops2 --site-id site1 --structures-checked 9 --structures-damaged 0 --checked-on 2027-12-29 --inspector Harper
+solarline --db $DB --actor boss verify-listed-structure-check r10heritageops2
+solarline --db $DB --actor boss finds_processing_record create r10heritageops3 --site-id site1 --finds-processed 146 --finds-due 146 --due-on 2027-12-30 --cost-cents 5600.00
+solarline --db $DB --actor boss complete-finds-processing-record r10heritageops3
+solarline --db $DB --actor boss heritage_condition_survey create r10heritageops4 --site-id site1 --features-surveyed 34 --features-at-risk 2 --surveyed-on 2028-01-09 --surveyor Novak
+solarline --db $DB --actor boss review-heritage-condition-survey r10heritageops4
+solarline --db $DB --actor boss exclusion_zone_audit create r10heritageops5 --site-id site1 --zones-checked 13 --zones-breached 0 --audited-on 2028-01-10 --auditor Rivera
+solarline --db $DB --actor boss review-exclusion-zone-audit r10heritageops5
+solarline --db $DB --actor boss report heritageops --as-of 2027-12-31
+```
+
+Watching brief, structure and finds records keep heritage compliance provable.
+
+## 133. Noise operations
+
+```bash
+solarline --db $DB --actor boss acoustic_survey_record create r10noiseops1 --site-id site1 --decibels-measured 38 --decibels-limit 45 --surveyed-on 2027-12-28 --consultant Rivera
+solarline --db $DB --actor boss review-acoustic-survey-record r10noiseops1
+solarline --db $DB --actor boss noise_complaint_investigation create r10noiseops2 --site-id site1 --complaints-investigated 9 --complaints-due 9 --due-on 2027-12-29 --cost-cents 2600.00
+solarline --db $DB --actor boss complete-noise-complaint-investigation r10noiseops2
+solarline --db $DB --actor boss acoustic_barrier_check create r10noiseops3 --site-id site1 --panels-checked 84 --panels-damaged 3 --checked-on 2027-12-30 --inspector Novak
+solarline --db $DB --actor boss verify-acoustic-barrier-check r10noiseops3
+solarline --db $DB --actor boss inverter_hum_audit create r10noiseops4 --site-id site1 --units-checked 36 --units-noisy 1 --audited-on 2028-01-11 --auditor Harper
+solarline --db $DB --actor boss review-inverter-hum-audit r10noiseops4
+solarline --db $DB --actor boss night_noise_monitoring create r10noiseops5 --site-id site1 --nights-monitored 14 --nights-due 14 --due-on 2027-12-31 --method logger
+solarline --db $DB --actor boss complete-night-noise-monitoring r10noiseops5
+solarline --db $DB --actor boss report noiseops --as-of 2027-12-31
+```
+
+Survey, investigation and barrier records keep noise compliance provable.
+
+## 134. Glare operations
+
+```bash
+solarline --db $DB --actor boss glint_assessment_record create r10glareops1 --site-id site1 --receptors-assessed 26 --receptors-affected 1 --assessed-on 2027-12-28 --consultant Rivera
+solarline --db $DB --actor boss review-glint-assessment-record r10glareops1
+solarline --db $DB --actor boss screening_planting_round create r10glareops2 --site-id site1 --plants-set 480 --plants-due 480 --due-on 2027-12-29 --cost-cents 8900.00
+solarline --db $DB --actor boss complete-screening-planting-round r10glareops2
+solarline --db $DB --actor boss receptor_complaint_review create r10glareops3 --site-id site1 --complaints-reviewed 7 --complaints-due 7 --due-on 2027-12-30 --handler Harper
+solarline --db $DB --actor boss complete-receptor-complaint-review r10glareops3
+solarline --db $DB --actor boss screening_fence_check create r10glareops4 --site-id site1 --panels-checked 96 --panels-damaged 4 --checked-on 2027-12-31 --inspector Novak
+solarline --db $DB --actor boss verify-screening-fence-check r10glareops4
+solarline --db $DB --actor boss aviation_glare_notice create r10glareops5 --site-id site1 --notices-sent 12 --notices-required 12 --due-on 2028-01-12 --method letter
+solarline --db $DB --actor boss complete-aviation-glare-notice r10glareops5
+solarline --db $DB --actor boss report glareops --as-of 2027-12-31
+```
+
+Assessment, receptor and screening records keep glare compliance provable.
