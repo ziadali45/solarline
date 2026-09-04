@@ -1,6 +1,7 @@
 """Albedo gain arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the reflective ground;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the reflective ground.
 """
 
 from solarline import errors, validation
