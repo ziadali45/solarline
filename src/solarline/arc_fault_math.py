@@ -1,6 +1,7 @@
 """Arc fault protection arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the protected circuit;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the protected circuit.
 """
 
 from solarline import errors, validation
