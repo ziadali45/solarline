@@ -1,6 +1,7 @@
 """Embodied carbon arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the module batch;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the module batch.
 """
 
 from solarline import errors, validation
