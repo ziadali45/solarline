@@ -1,6 +1,7 @@
 """Net metering arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the metered site;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the metered site.
 """
 
 from solarline import errors, validation

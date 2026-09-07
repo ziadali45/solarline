@@ -1,6 +1,7 @@
 """Parabolic trough arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the collector loop;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the collector loop.
 """
 
 from solarline import errors, validation
