@@ -1,6 +1,7 @@
 """Battery state of health arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the battery rack;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the battery rack.
 """
 
 from solarline import errors, validation

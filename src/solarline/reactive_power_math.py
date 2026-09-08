@@ -1,6 +1,7 @@
 """Reactive power support arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the inverter fleet;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the inverter fleet.
 """
 
 from solarline import errors, validation
