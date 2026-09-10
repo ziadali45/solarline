@@ -1,6 +1,7 @@
 """Transmission loss arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the export line;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the export line.
 """
 
 from solarline import errors, validation
