@@ -1,6 +1,7 @@
 """Thermal runaway protection arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the battery enclosure;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the battery enclosure.
 """
 
 from solarline import errors, validation
