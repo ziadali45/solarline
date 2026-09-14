@@ -1,6 +1,7 @@
 """Round-trip efficiency arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the storage cycle;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the storage cycle.
 """
 
 from solarline import errors, validation

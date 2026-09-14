@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-26
+
+- Completed truncated calculator module docstrings, renamed water-use calculator parameters, and pinned empty-database books to report no activity figures.
+
 ## 1.0.0 - 2026-12-26
 
 - Glare operations (glint assessment record, screening planting round, receptor complaint review, screening fence check, aviation glare notice) with gated workflows, glareops book and checks.

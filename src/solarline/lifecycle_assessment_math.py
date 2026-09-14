@@ -1,6 +1,7 @@
 """Lifecycle assessment arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the assessed system;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the assessed system.
 """
 
 from solarline import errors, validation

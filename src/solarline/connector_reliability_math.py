@@ -1,6 +1,7 @@
 """Connector reliability arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the connector pair;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the connector pair.
 """
 
 from solarline import errors, validation

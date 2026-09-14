@@ -1,6 +1,7 @@
 """Tilt optimisation arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the tilted row;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the tilted row.
 """
 
 from solarline import errors, validation

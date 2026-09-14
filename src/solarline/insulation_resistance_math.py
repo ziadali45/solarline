@@ -1,6 +1,7 @@
 """Insulation resistance arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the tested string;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the tested string.
 """
 
 from solarline import errors, validation

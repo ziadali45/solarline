@@ -1,6 +1,7 @@
 """Tax credit arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the eligible project;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the eligible project.
 """
 
 from solarline import errors, validation

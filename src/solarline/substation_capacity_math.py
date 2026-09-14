@@ -1,6 +1,7 @@
 """Substation capacity arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the feeder bay;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the feeder bay.
 """
 
 from solarline import errors, validation
