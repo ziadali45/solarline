@@ -13,8 +13,8 @@ import pathlib
 import re
 import sys
 
-CEILING_FILTERED_PCT = 18.0
-CEILING_BLOCKS = 24
+CEILING_FILTERED_PCT = 17.95
+CEILING_BLOCKS = 12
 BLOCK = 6
 ROOTS = ("src", "tests", "tools")
 _PUNCT = re.compile(r"^[\s\(\)\[\]\{\},:;]+$")
