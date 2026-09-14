@@ -1,6 +1,7 @@
 """Biodiversity offset arithmetic for solar PV operations.
 
-integer watt-hours.  Figures describe the habitat parcel;
+Money is integer cents, rates are basis points, power is watts
+and energy is integer watt-hours.  Figures describe the habitat parcel.
 """
 
 from solarline import errors, validation
