@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-26
+
+- Guard test pinning service parser specs to dispatch calls; duplication ceilings ratcheted down to 17.95% and 12 blocks.
+
 ## 1.0.1 - 2026-12-26
 
 - Completed truncated calculator module docstrings, renamed water-use calculator parameters, and pinned empty-database books to report no activity figures.

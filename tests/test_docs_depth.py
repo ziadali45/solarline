@@ -31,4 +31,4 @@ def test_every_service_command_documented() -> None:
 
 def test_changelog_has_current_release() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text()
-    assert "## 1.0.1" in changelog
+    assert "## 1.0.2" in changelog
