@@ -167,3 +167,24 @@ def test_command_reference_matches_catalog() -> None:
     spec.loader.exec_module(module)
     documented = (ROOT / "docs" / "command-reference.md").read_text()
     assert documented == module.render()
+
+
+def test_service_parser_specs_match_calls() -> None:
+    """Parser specs and dispatch calls declare the same commands.
+
+    The two registries are keyed by command name; this pin makes a
+    hand-sync slip (a command dispatched but not parsed, or a parser
+    field the call never receives) a test failure, not a runtime one.
+    """
+    from solarline import cli_services
+
+    calls = cli_services.SERVICE_CALLS
+    specs = cli_services._PARSER_SPECS
+    assert set(calls) <= set(specs)
+    assert set(specs) - set(calls) == {"diagnose", "import-telemetry"}
+    for command, (_help, positional, integers, defaults, optional) in specs.items():
+        fields = calls.get(
+            command, (None, positional + cli_services._EXTRA_FIELDS.get(command, ()))
+        )[1]
+        for group in (positional, integers, tuple(defaults), optional):
+            assert set(group) <= set(fields), (command, group, fields)
