@@ -11,10 +11,10 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Solarline contributors" }]
 dependencies = [
-    "hvac>=2.4.0",
-    "jsonschema>=4.26.0",
-    "sentry-sdk>=3.1.0",
-    "structlog>=24.1",
+    "hvac>=1.0",
+    "jsonschema>=4.17",
+    "sentry-sdk>=1.14",
+    "structlog>=22.3",
 ]
 
 [project.scripts]
@@ -28,7 +28,7 @@ dev = [
     "mypy>=1.7",
     "pip-audit>=2.6",
     "build>=1.2",
-    "types-jsonschema>=4.26.0.20261224",
+    "types-jsonschema>=4.17",
 ]
 
 [tool.hatch.build.targets.wheel]

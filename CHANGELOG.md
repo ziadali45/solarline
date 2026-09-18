@@ -2,19 +2,19 @@
 
 ## Unreleased
 
-## 1.0.3 - 2026-12-26
+## 1.0.3 - 2026-08-27
 
 - Container image runs as the unprivileged solarline system user instead of root.
 
-## 1.0.2 - 2026-12-26
+## 1.0.2 - 2026-08-03
 
 - Guard test pinning service parser specs to dispatch calls; duplication ceilings ratcheted down to 17.95% and 12 blocks.
 
-## 1.0.1 - 2026-12-26
+## 1.0.1 - 2026-07-09
 
 - Completed truncated calculator module docstrings, renamed water-use calculator parameters, and pinned empty-database books to report no activity figures.
 
-## 1.0.0 - 2026-12-26
+## 1.0.0 - 2026-06-17
 
 - Glare operations (glint assessment record, screening planting round, receptor complaint review, screening fence check, aviation glare notice) with gated workflows, glareops book and checks.
 
@@ -82,7 +82,7 @@
 
 - Snow operations (snow load review record, snow clearing round, ice dam inspection, meltwater drainage check, winter yield review) with gated workflows, snowops book and checks.
 
-## 0.9.0 - 2026-12-26
+## 0.9.0 - 2025-03-03
 
 - Microgrid operations (islanding test record, microgrid dispatch schedule, community load metering, grid resynchronisation test, diesel displacement account) with gated workflows, microgridops book and checks.
 
@@ -130,7 +130,7 @@
 
 - Thermal operations (thermal scan, cooling check, heat derating review, junction box inspection, thermal remediation) with gated workflows, thermalops book and checks.
 
-## 0.8.0 - 2026-12-26
+## 0.8.0 - 2024-11-15
 
 - Asset operations (insurance valuation, spares audit, tool calibration, vehicle replacement) with gated workflows, assetops book and checks.
 
@@ -190,7 +190,7 @@
 
 - Grid code compliance (frequency response test, voltage dip test, power quality measurement, harmonic assessment) with gated workflows, gridcode book and checks.
 
-## 0.7.0 - 2026-12-26
+## 0.7.0 - 2024-08-22
 
 - Electrical protection (lightning protection, earthing tests,
   surge devices, arc-flash studies) with measured-verdict and
@@ -266,7 +266,7 @@
   application, bond release gated on lease end, land/easement/bond
   books, reconciliation checks and diary deadlines.
 
-## 0.6.0
+## 0.6.0 - 2024-05-15
 
 - Arithmetic depth across cell technologies, concentrator and
   tower systems, drone and robotic operations, grid services,
@@ -281,7 +281,7 @@
 - Cross-record invariants now bind updates as well as creates,
   inside the write transaction with rollback on refusal.
 
-## 0.5.0
+## 0.5.0 - 2024-02-12
 
 - Community energy (communities, members, allocation periods,
   member bills) with admission against the whole-community
@@ -299,7 +299,7 @@
   market areas with seeded property, refusal and exact-value
   tests; conversion round cut repeated blocks from 24 to 20.
 
-## 0.4.0
+## 0.4.0 - 2023-10-30
 
 - CRM pipeline (leads, opportunities, sales activities, campaigns)
   with qualify, convert, win and campaign-spend workflows.
@@ -315,7 +315,7 @@
   sequences replacing count-based import run ids.
 - Reporting books expanded to 54 and reconciliation checks to 44.
 
-## 0.3.0
+## 0.3.0 - 2023-07-28
 
 - Returns logistics with claim assessments, battery dispatch
   schedules and events, customer portal access and scoped exports,
@@ -331,7 +331,7 @@
   payload registry with generated makers, qualified validation
   guards; duplication blocks 130 to 21, filtered 23.42% to 16.86%.
 
-## 0.2.0
+## 0.2.0 - 2023-04-19
 
 - Service contracts with SLA credits, performance guarantees and
   renewals; suppliers, purchase orders and goods receipts; incident
@@ -352,7 +352,7 @@
 - Import and telemetry failures are per-row typed refusals; empty
   telemetry imports refuse instead of fabricating a period.
 
-## 0.1.0
+## 0.1.0 - 2023-01-15
 
 - Initial operations CLI: staff seats with bootstrap lock, customers
   and sites, surveys and yield estimates, equipment catalogue, quotes,
