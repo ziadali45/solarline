@@ -1721,10 +1721,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hvac", specifier = ">=2.4.0" },
-    { name = "jsonschema", specifier = ">=4.26.0" },
-    { name = "sentry-sdk", specifier = ">=3.1.0" },
-    { name = "structlog", specifier = ">=24.1" },
+    { name = "hvac", specifier = ">=1.0" },
+    { name = "jsonschema", specifier = ">=4.17" },
+    { name = "sentry-sdk", specifier = ">=1.14" },
+    { name = "structlog", specifier = ">=22.3" },
 ]
 
 [package.metadata.requires-dev]
@@ -1735,7 +1735,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=6.0" },
     { name = "ruff", specifier = ">=0.8" },
-    { name = "types-jsonschema", specifier = ">=4.26.0.20261224" },
+    { name = "types-jsonschema", specifier = ">=4.17" },
 ]
 
 [[package]]
