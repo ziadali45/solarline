@@ -126,7 +126,7 @@ def require_bp(field: str, value: int, maximum: int = FULL_BP) -> int:
 def int_or_zero(row: dict[str, object], key: str) -> int:
     """Aggregate value as int; SQL NULL from an empty set reads zero."""
     value = row.get(key)
-    return int(value) if isinstance(value, int) else 0
+    return int(value) if isinstance(value, (int, float)) else 0
 
 
 def ratio_bp(

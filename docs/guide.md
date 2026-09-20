@@ -1412,7 +1412,7 @@ solarline --db $DB --actor boss hail_protection_review create r9hailops3 --site-
 solarline --db $DB --actor boss accept-hail-protection-review r9hailops3
 solarline --db $DB --actor boss cracked_module_swap create r9hailops4 --site-id site1 --modules-swapped 42 --modules-due 42 --due-on 2027-10-05 --cost-cents 12400.00
 solarline --db $DB --actor boss complete-cracked-module-swap r9hailops4
-solarline --db $DB --actor boss hail_sensor_check create r9hailops5 --site-id site1 --sensors-checked 8 --sensors-faulty 0 --checked-on 2027-09-20 --availability-bp 9980
+solarline --db $DB --actor boss hail_sensor_check create r9hailops5 --site-id site1 --hail-sensors-checked 8 --hail-sensors-faulty 0 --checked-on 2027-09-20 --availability-bp 9980
 solarline --db $DB --actor boss verify-hail-sensor-check r9hailops5
 solarline --db $DB --actor boss report hailops --as-of 2027-12-31
 ```
