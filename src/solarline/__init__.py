@@ -1,3 +1,3 @@
 """Solarline: solar PV installation and O&M contractor operations."""
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"

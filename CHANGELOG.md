@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.3 - 2026-12-26
+
+- Container image runs as the unprivileged solarline system user instead of root.
+
 ## 1.0.2 - 2026-12-26
 
 - Guard test pinning service parser specs to dispatch calls; duplication ceilings ratcheted down to 17.95% and 12 blocks.
