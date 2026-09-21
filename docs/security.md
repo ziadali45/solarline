@@ -79,3 +79,5 @@ names; LIKE wildcards in caller text are escaped so search matches
 literally. Secrets come from the environment only and are never
 stored in the database or logs. Structured logs go to stderr so
 stdout JSON stays machine-readable.
+The container image runs as the unprivileged `solarline` system
+user, never root; the database volume is owned by that user.
