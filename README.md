@@ -26,14 +26,14 @@ with a stable error code.
 ## Quick start
 
 ```bash
-pip install -e . --group dev
-uv run solarline --db solarline.db --actor boss init
-uv run solarline --db solarline.db --actor boss staff create boss \
+pip install -e ".[dev]"
+solarline --db solarline.db --actor boss init
+solarline --db solarline.db --actor boss staff create boss \
   --full-name "Boss" --role admin --email boss@example.com
-uv run solarline --db solarline.db --actor boss customer create acme \
+solarline --db solarline.db --actor boss customer create acme \
   --name Acme --kind commercial --email ops@acme.example \
   --credit-limit-cents 50000.00
-uv run solarline --db solarline.db --actor boss --json customer list
+solarline --db solarline.db --actor boss --json customer list
 ```
 
 ## Operating model
@@ -127,7 +127,7 @@ in `.env.example`.
 ## Development
 
 ```bash
-pip install -e . --group dev
+pip install -e ".[dev]"
 pytest
 ruff check src tests tools
 mypy

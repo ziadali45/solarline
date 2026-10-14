@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-pip install -e . --group dev
+pip install -e ".[dev]"
 pytest
 ruff check src tests tools
 ruff format --check src tests tools
